@@ -1,0 +1,304 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: var(--spacing-6);
+  box-shadow: var(--shadow);
+  transition: transform var(--animation-duration-normal) ease, box-shadow var(--animation-duration-normal) ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.creatorLink {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  flex: 1;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  margin-right: var(--spacing-3);
+}
+
+.creatorInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.nameContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.displayName {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.badge {
+  font-size: 0.7rem;
+  padding: 0 var(--spacing-2);
+  height: 1.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.eliteBadge {
+  background: var(--elite-gradient);
+  border: none;
+}
+
+.contentTypeBadge {
+  font-size: 0.7rem;
+  padding: 0 var(--spacing-2);
+  height: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.metaInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-1);
+}
+
+.location {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.content {
+  position: relative;
+}
+
+.mediaContainer {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+
+.media {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  max-height: 600px;
+}
+
+.paywall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--paywall-overlay);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.paywallContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-4);
+  max-width: 300px;
+}
+
+.lockIcon {
+  color: var(--primary-foreground);
+  margin-bottom: var(--spacing-3);
+}
+
+.paywallText {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary-foreground);
+  margin-bottom: var(--spacing-2);
+}
+
+.paywallSubtext {
+  font-size: 1rem;
+  color: var(--primary-foreground);
+  opacity: 0.9;
+  margin-bottom: var(--spacing-3);
+  text-align: center;
+}
+
+.pricingText {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: var(--spacing-4);
+}
+
+.upgradeButton {
+  background: var(--premium-gradient);
+  border: none;
+  font-weight: 600;
+}
+
+.subscribeButton {
+  background: var(--premium-gradient);
+  border: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.subscribeButton:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+}
+
+.purchaseButton {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  border: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.purchaseButton:hover {
+  background-color: color-mix(in srgb, var(--accent) 90%, black);
+}
+
+.purchaseButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.insufficientFunds {
+  font-size: 0.875rem;
+  color: var(--error);
+  margin-top: var(--spacing-2);
+  text-align: center;
+}
+
+.shopLink {
+  color: var(--primary);
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.subscribeButtonSmall {
+  background: var(--premium-gradient);
+  border: none;
+  color: var(--primary-foreground);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-right: var(--spacing-2);
+}
+
+.subscribeButtonSmall:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+}
+
+.caption {
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+
+.username {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-2) var(--spacing-4);
+  border-top: 1px solid var(--border);
+}
+
+.actionButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  color: var(--muted-foreground);
+  transition: color var(--animation-duration-fast) ease;
+}
+
+.actionButton:hover {
+  color: var(--foreground);
+}
+
+.liked {
+  color: var(--error);
+}
+
+.liked:hover {
+  color: var(--error);
+}
+
+.actionCount {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.tipButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  background-color: var(--tip-button);
+  color: var(--tip-button-foreground);
+  border: none;
+}
+
+.tipButton:hover {
+  background-color: color-mix(in srgb, var(--tip-button) 90%, black);
+}
+
+@media (max-width: 768px) {
+  .card {
+    border-radius: var(--radius);
+  }
+  
+  .header {
+    padding: var(--spacing-3);
+  }
+  
+  .caption {
+    padding: var(--spacing-3);
+  }
+  
+  .actions {
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+}

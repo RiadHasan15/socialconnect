@@ -1,0 +1,130 @@
+.container {
+  display: flex;
+  height: calc(100vh - 65px - (var(--spacing-4) * 2)); /* Full height minus header and padding */
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.listPanel {
+  width: 350px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.chatPanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chatPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--muted-foreground);
+  padding: var(--spacing-6);
+}
+
+.placeholderIcon {
+  color: var(--primary);
+  opacity: 0.5;
+  margin-bottom: var(--spacing-4);
+}
+
+.placeholderTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-2);
+}
+
+.placeholderText {
+  max-width: 300px;
+}
+
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--muted-foreground);
+  padding: var(--spacing-6);
+}
+
+.errorState h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin-top: var(--spacing-4);
+  margin-bottom: var(--spacing-2);
+}
+
+.listHeader {
+  padding: var(--spacing-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.skeletonList {
+  padding: var(--spacing-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.skeletonItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2);
+}
+
+.skeletonItemText {
+  flex: 1;
+}
+
+.listPanelHiddenOnMobile {
+  display: none;
+}
+
+.chatPanelHiddenOnMobile {
+  display: flex;
+}
+
+@media (min-width: 769px) {
+  .listPanelHiddenOnMobile {
+    display: flex;
+  }
+  .chatPanelHiddenOnMobile {
+    display: flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .listPanel {
+    width: 100%;
+    height: 100%;
+    border-right: none;
+  }
+
+  .chatPanel {
+    width: 100%;
+    height: 100%;
+  }
+  
+  .chatPanelHiddenOnMobile {
+    display: none;
+  }
+}

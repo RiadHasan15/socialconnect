@@ -1,0 +1,281 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav-sticky);
+  background-color: var(--card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-3) var(--spacing-4);
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logoText {
+  font-family: var(--font-family-cursive);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--premium-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.searchContainer {
+  position: relative;
+  flex: 1;
+  max-width: 400px;
+  margin: 0 var(--spacing-4);
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: calc(var(--spacing-3) * 2 + 18px);
+  background-color: var(--muted);
+  border-color: transparent;
+}
+
+.searchInput:focus {
+  background-color: var(--card);
+  border-color: var(--primary);
+}
+
+.desktopNav {
+  margin-right: var(--spacing-4);
+}
+
+.navList {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--spacing-2);
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color var(--animation-duration-fast) ease;
+}
+
+.navLink:hover {
+  background-color: var(--muted);
+}
+
+.navLinkActive {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.navLinkActive:hover {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.adminBadge {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  background: linear-gradient(135deg, hsl(265, 80%, 50%), hsl(210, 80%, 55%));
+  color: white;
+  border: none;
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: var(--spacing-1) var(--spacing-2);
+  box-shadow: 0 2px 4px hsla(265, 80%, 25%, 0.2);
+}
+
+.coinBalance {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  background: linear-gradient(135deg, hsl(45, 90%, 55%), hsl(35, 85%, 45%));
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--animation-duration-fast) ease;
+  border: 2px solid hsl(45, 90%, 65%);
+  box-shadow: 0 2px 4px hsla(45, 90%, 25%, 0.2);
+}
+
+.coinBalance:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px hsla(45, 90%, 25%, 0.3);
+  background: linear-gradient(135deg, hsl(45, 90%, 60%), hsl(35, 85%, 50%));
+}
+
+.coinIcon {
+  color: hsl(45, 100%, 25%);
+  filter: drop-shadow(0 1px 2px hsla(45, 90%, 25%, 0.3));
+}
+
+.coinAmount {
+  font-weight: 600;
+  color: hsl(45, 100%, 25%);
+  font-size: 0.9rem;
+  text-shadow: 0 1px 2px hsla(45, 90%, 25%, 0.2);
+}
+
+.createButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  background: var(--premium-gradient);
+  border: none;
+  transition: transform var(--animation-duration-fast) ease, box-shadow var(--animation-duration-fast) ease;
+}
+
+.createButton:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.avatarTrigger {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.menuIcon {
+  margin-right: var(--spacing-2);
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobileMenu {
+  padding: var(--spacing-6) var(--spacing-4);
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.mobileCreateButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  background: var(--premium-gradient);
+  border: none;
+}
+
+.mobileNavList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--spacing-4);
+}
+
+.mobileNavLink {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: 1.1rem;
+  transition: background-color var(--animation-duration-fast) ease;
+}
+
+.mobileNavLink:hover {
+  background-color: var(--muted);
+}
+
+.mobileNavLinkActive {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.mobileNavLinkActive:hover {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-4);
+}
+
+@media (max-width: 768px) {
+  .headerContent {
+    padding: var(--spacing-3) var(--spacing-3);
+  }
+  
+  .searchContainer {
+    margin: 0 var(--spacing-2);
+  }
+  
+  .coinBalance {
+    padding: var(--spacing-1) var(--spacing-2);
+    gap: var(--spacing-1);
+  }
+  
+  .coinAmount {
+    font-size: 0.8rem;
+  }
+  
+  .main {
+    padding: var(--spacing-3);
+  }
+}

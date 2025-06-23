@@ -1,0 +1,197 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--card);
+  flex-shrink: 0;
+}
+
+.backButton {
+  margin-right: var(--spacing-2);
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .backButton {
+    display: inline-flex;
+  }
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  margin-right: var(--spacing-3);
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.displayName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.creatorIcon {
+  color: var(--elite-badge);
+}
+
+.statusInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.username {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.subscriptionStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.75rem;
+  color: var(--success);
+  background-color: color-mix(in srgb, var(--success) 15%, transparent);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-full);
+}
+
+.messageList {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.messageRow {
+  display: flex;
+  gap: var(--spacing-2);
+  max-width: 75%;
+}
+
+.messageRow.sent {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.messageRow.received {
+  align-self: flex-start;
+}
+
+.messageBubble {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-lg);
+  position: relative;
+}
+
+.messageBubble p {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sent .messageBubble {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.received .messageBubble {
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.messageTimestamp {
+  display: block;
+  font-size: 0.75rem;
+  margin-top: var(--spacing-1);
+  text-align: right;
+  opacity: 0.7;
+}
+
+.inputArea {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-top: 1px solid var(--border);
+  background-color: var(--card);
+}
+
+.messageInput {
+  flex: 1;
+}
+
+.paywall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-6) var(--spacing-4);
+  border-top: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.paywall p {
+  font-weight: 500;
+  margin: 0;
+}
+
+.paywallContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.paywallContent h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.paywallContent .creatorIcon {
+  color: var(--elite-badge);
+  margin-bottom: var(--spacing-2);
+}
+
+.subscriptionPrice {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: var(--spacing-1) !important;
+}
+
+.errorState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--muted-foreground);
+}

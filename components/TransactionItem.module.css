@@ -1,0 +1,65 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  background-color: var(--card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  transition: background-color var(--animation-duration-fast) ease, transform var(--animation-duration-fast) ease;
+}
+
+.item:hover {
+  background-color: var(--surface);
+  transform: var(--card-hover-transform);
+}
+
+.iconContainer {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.details {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.description {
+  font-weight: 500;
+  color: var(--foreground);
+  line-height: 1.2;
+}
+
+.timestamp {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.amount {
+  font-weight: 600;
+  font-family: var(--font-family-monospace);
+  font-size: 1.1rem;
+}
+
+.add {
+  color: var(--success);
+}
+
+.iconContainer.add {
+  background-color: color-mix(in srgb, var(--success) 15%, transparent);
+}
+
+.spend {
+  color: var(--error);
+}
+
+.iconContainer.spend {
+  background-color: color-mix(in srgb, var(--error) 15%, transparent);
+}

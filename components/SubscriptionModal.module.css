@@ -1,0 +1,128 @@
+.dialogContent {
+  padding: var(--spacing-8);
+}
+
+.creatorInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-2);
+}
+
+.avatar {
+  width: 4rem;
+  height: 4rem;
+  border: 3px solid var(--primary);
+}
+
+.priceInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  background-color: var(--surface);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-md);
+  margin: var(--spacing-6) 0;
+  border: 1px solid var(--border);
+}
+
+.priceLabel {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.priceAmount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  font-family: var(--font-family-heading);
+}
+
+.paymentSection {
+  margin-bottom: var(--spacing-6);
+}
+
+.paymentTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-3);
+  color: var(--foreground);
+}
+
+.paymentOptions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.paymentOption {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--animation-duration-fast) ease;
+  background-color: var(--surface);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  width: 100%;
+  text-align: left;
+}
+
+.paymentOption:hover {
+  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.paymentOption.active {
+  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 15%, transparent);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.paymentOption:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--muted);
+}
+
+.paymentOption:disabled:hover {
+  border-color: var(--border);
+  background-color: var(--muted);
+}
+
+.paymentIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--primary);
+}
+
+.balance {
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.comingSoon {
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--warning);
+  font-style: italic;
+}
+
+.loaderIcon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

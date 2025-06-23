@@ -1,0 +1,309 @@
+.container {
+  width: 100%;
+  background-color: var(--card);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overflow: hidden;
+}
+
+.banner {
+  width: 100%;
+  height: 250px;
+  background-color: var(--muted);
+}
+
+.bannerImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.headerContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 var(--spacing-6);
+  margin-top: -60px; /* Pulls avatar up into banner */
+}
+
+.avatarContainer {
+  position: relative;
+}
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  border: 4px solid var(--card);
+}
+
+.badgeContainer {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  align-items: flex-end;
+}
+
+.badge {
+  font-size: 0.8rem;
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.eliteBadge {
+  background: var(--elite-gradient);
+  border: none;
+  color: var(--elite-badge-foreground);
+}
+
+.creatorBadge {
+  background: var(--premium-gradient);
+  border: none;
+  color: var(--primary-foreground);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.75rem;
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+  flex-wrap: wrap;
+}
+
+.tipButton {
+  background-color: var(--tip-button);
+  color: var(--tip-button-foreground);
+  position: relative;
+  overflow: visible;
+}
+
+.tipButton:hover {
+  background-color: color-mix(in srgb, var(--tip-button) 90%, black);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.tipButton:hover::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, var(--accent), var(--tip-button));
+  border-radius: var(--radius);
+  z-index: -1;
+  opacity: 0.3;
+}
+
+.subscribeButton {
+  background: var(--premium-gradient);
+  color: var(--primary-foreground);
+  border: none;
+  position: relative;
+  overflow: visible;
+  font-weight: 600;
+}
+
+.subscribeButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.subscribeButton:hover::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: var(--premium-gradient);
+  border-radius: var(--radius);
+  z-index: -1;
+  opacity: 0.8;
+  filter: blur(4px);
+}
+
+.subscriptionInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.subscribedBadge {
+  background-color: var(--success);
+  color: var(--success-foreground);
+  border: none;
+}
+
+.coinBalance {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, white));
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-full);
+  border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.coinIcon {
+  color: var(--accent-foreground);
+  animation: coinGlow 2s ease-in-out infinite alternate;
+}
+
+.balanceText {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--accent-foreground);
+}
+
+.creatorStats {
+  display: flex;
+  gap: var(--spacing-4);
+  background-color: var(--muted);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+}
+
+.statItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+@keyframes coinGlow {
+  0% {
+    filter: drop-shadow(0 0 2px var(--accent));
+  }
+  100% {
+    filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 12px var(--accent));
+  }
+}
+
+.userInfo {
+  padding: var(--spacing-4) var(--spacing-6) var(--spacing-6);
+}
+
+.displayName {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.username {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-2);
+}
+
+.location {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-3);
+}
+
+.bio {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-4);
+  max-width: 600px;
+}
+
+.subscriptionDetails {
+  background: linear-gradient(135deg, 
+    color-mix(in srgb, var(--primary) 10%, transparent),
+    color-mix(in srgb, var(--secondary) 5%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+}
+
+.subscriptionPrice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: var(--spacing-2);
+}
+
+.crownIcon {
+  color: var(--accent);
+}
+
+.subscriberCount {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.socials {
+  display: flex;
+  gap: var(--spacing-4);
+}
+
+.socialLink {
+  color: var(--muted-foreground);
+  transition: color var(--animation-duration-fast) ease;
+}
+
+.socialLink:hover {
+  color: var(--primary);
+}
+
+@media (max-width: 768px) {
+  .headerContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    margin-top: -80px;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: space-around;
+    flex-wrap: wrap;
+  }
+  
+  .actions > *:not(.coinBalance):not(.creatorStats) {
+    flex: 1;
+  }
+
+  .coinBalance {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: var(--spacing-2);
+  }
+
+  .creatorStats {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: var(--spacing-2);
+  }
+
+  .subscribeButton {
+    font-size: 0.875rem;
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+
+  .subscriptionInfo {
+    flex-direction: column;
+    gap: var(--spacing-1);
+    align-items: stretch;
+  }
+}

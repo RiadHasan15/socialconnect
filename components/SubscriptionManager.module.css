@@ -1,0 +1,201 @@
+.managerContainer {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.tabs {
+  width: 100%;
+}
+
+.tabContent {
+  padding-top: var(--spacing-6);
+}
+
+/* User Subscriptions List */
+.subscriptionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.subscriptionCard {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  transition: all var(--animation-duration-normal) ease;
+  box-shadow: var(--shadow);
+}
+
+.subscriptionCard:hover {
+  transform: var(--card-hover-transform);
+  box-shadow: var(--shadow-md);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.creatorDetails {
+  display: flex;
+  flex-direction: column;
+}
+
+.creatorName {
+  font-weight: 600;
+  color: var(--card-foreground);
+}
+
+.price {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.cardBody {
+  flex-grow: 1;
+}
+
+.infoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  padding-top: var(--spacing-4);
+  margin-top: var(--spacing-2);
+}
+
+.loaderIcon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Empty State */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-16) var(--spacing-8);
+  text-align: center;
+  background-color: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border);
+}
+
+.emptyIcon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--primary);
+  margin-bottom: var(--spacing-4);
+}
+
+.emptyTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-2);
+}
+
+.emptyText {
+  color: var(--muted-foreground);
+  max-width: 300px;
+  margin-bottom: var(--spacing-4);
+}
+
+/* Creator Dashboard */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.statCard {
+  background-color: var(--surface);
+  padding: var(--spacing-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.statHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+}
+
+.statIcon {
+  color: var(--primary);
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.statTitle {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.statValue {
+  font-size: 2rem;
+  font-weight: 700;
+  font-family: var(--font-family-heading);
+  color: var(--foreground);
+  margin-bottom: var(--spacing-2);
+}
+
+.statChange {
+  font-size: 0.875rem;
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.editButton {
+  margin-top: var(--spacing-4);
+}
+
+.subscriberListSection {
+  background-color: var(--surface);
+  padding: var(--spacing-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.sectionTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-4);
+}
+
+.comingSoonText {
+  color: var(--muted-foreground);
+  text-align: center;
+  padding: var(--spacing-8) 0;
+}

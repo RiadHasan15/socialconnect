@@ -1,0 +1,74 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.featuredCreators {
+  margin-bottom: var(--spacing-6);
+}
+
+.feedSection {
+  width: 100%;
+}
+
+.feedHeader {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--spacing-4);
+}
+
+.feedTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-3);
+  color: var(--foreground);
+}
+
+.filterGroup {
+  display: flex;
+  overflow-x: auto;
+  padding-bottom: var(--spacing-2);
+  margin-bottom: var(--spacing-2);
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.filterGroup::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.filterItem {
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--card);
+  border-radius: var(--radius);
+  padding: var(--spacing-8);
+  text-align: center;
+  color: var(--muted-foreground);
+  border: 1px dashed var(--border);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0;
+  }
+  
+  .feedHeader {
+    padding: 0 var(--spacing-2);
+  }
+} 

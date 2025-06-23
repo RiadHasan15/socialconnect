@@ -1,0 +1,219 @@
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--spacing-6) 0;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-8);
+}
+
+.headerIcon {
+  color: var(--accent);
+  margin-bottom: var(--spacing-2);
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--muted-foreground);
+  margin-top: var(--spacing-2);
+}
+
+.leaderboardList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.leaderboardItem {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--animation-duration-normal) ease, box-shadow var(--animation-duration-normal) ease;
+}
+
+.leaderboardItem:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+}
+
+.rankBadge {
+  font-size: 1.2rem;
+  font-weight: 700;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.rankBadge.gold {
+  background: linear-gradient(135deg, hsl(45, 100%, 50%), hsl(50, 100%, 60%));
+  color: var(--elite-badge-foreground);
+  box-shadow: 0 2px 10px hsla(45, 100%, 50%, 0.4);
+}
+
+.rankBadge.silver {
+  background: linear-gradient(135deg, hsl(210, 15%, 80%), hsl(210, 15%, 95%));
+  color: var(--foreground);
+  box-shadow: 0 2px 10px hsla(210, 15%, 50%, 0.2);
+}
+
+.rankBadge.bronze {
+  background: linear-gradient(135deg, hsl(30, 50%, 50%), hsl(35, 55%, 60%));
+  color: var(--primary-foreground);
+  box-shadow: 0 2px 10px hsla(30, 50%, 40%, 0.3);
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.displayName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.username {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.badges {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.planBadge {
+  font-size: 0.75rem;
+  padding: 0 var(--spacing-2);
+  height: 1.5rem;
+}
+
+.eliteBadge {
+  background: var(--elite-gradient);
+  border: none;
+  color: var(--elite-badge-foreground);
+}
+
+.tipsInfo {
+  text-align: right;
+}
+
+.tipsAmount {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.tipsLabel {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+/* Skeleton styles */
+.skeletonItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.skeletonRank {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skeletonAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skeletonInfo {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.skeletonTips {
+  width: 100px;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+.errorState {
+  text-align: center;
+  padding: var(--spacing-8);
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 640px) {
+  .leaderboardItem {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    gap: var(--spacing-2) var(--spacing-3);
+    padding: var(--spacing-3);
+  }
+
+  .rankBadge {
+    grid-row: 1 / 3;
+  }
+
+  .avatar {
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 40px;
+  }
+
+  .userInfo {
+    grid-column: 3 / 4;
+    grid-row: 1 / 2;
+  }
+
+  .badges {
+    grid-column: 3 / 4;
+    grid-row: 2 / 3;
+    justify-content: flex-start;
+  }
+
+  .tipsInfo {
+    grid-column: 4 / 5;
+    grid-row: 1 / 3;
+  }
+}

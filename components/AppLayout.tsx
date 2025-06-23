@@ -1,0 +1,182 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useAuth } from "../helpers/useAuth";
+import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
+import { Button } from "./Button";
+import { Input } from "./Input";
+import { Sheet, SheetContent, SheetTrigger } from "./Sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./DropdownMenu";
+import { Badge } from "./Badge";
+import { useIsMobile } from "../helpers/useIsMobile";
+import { Footer } from "./Footer";
+import styles from "./AppLayout.module.css";
+
+interface AppLayoutProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
+  const isMobile = useIsMobile();
+  const router = useRouter();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user } = useAuth();
+
+  const baseNavItems = [
+    { icon: <Home size={20} />, label: "Home", path: "/" },
+    { icon: <Compass size={20} />, label: "Explore", path: "/explore" },
+    { icon: <Crown size={20} />, label: "Premium", path: "/premium" },
+    { icon: <Heart size={20} />, label: "Subscriptions", path: "/subscriptions" },
+    { icon: <Coins size={20} />, label: "Shop", path: "/shop" },
+    { icon: <Wallet size={20} />, label: "Wallet", path: "/wallet" },
+    { icon: <Trophy size={20} />, label: "Leaderboard", path: "/leaderboard" },
+    { icon: <MessageSquare size={20} />, label: "Messages", path: "/messages" },
+  ];
+
+  const adminNavItems = user?.isAdmin ? [
+    { icon: <Shield size={20} />, label: "Admin", path: "/admin" },
+  ] : [];
+
+  const navItems = [...baseNavItems, ...adminNavItems];
+
+  const handleCreatePost = () => {
+    router.push("/post/new");
+  };
+
+  // Helper to get current path for active link styling
+  const currentPath = router.pathname;
+
+  return (
+    <div className={styles.layout}>
+      <header className={styles.header}>
+        <div className={styles.headerContent}>
+          <Link href="/" className={styles.logo}>
+            <span className={styles.logoText}>Tip</span>
+          </Link>
+
+          <div className={styles.searchContainer}>
+            <Search size={18} className={styles.searchIcon} />
+            <Input type="search" placeholder="Search creators..." className={styles.searchInput} />
+          </div>
+
+          {!isMobile && (
+            <nav className={styles.desktopNav}>
+              <ul className={styles.navList}>
+                {navItems.map((item) => (
+                  <li key={item.path}>
+                    <Link 
+                      href={item.path} 
+                      className={`${styles.navLink} ${currentPath === item.path ? styles.navLinkActive : ''}`}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div className={styles.actions}>
+            {user?.isAdmin && (
+              <Badge variant="secondary" className={styles.adminBadge}>
+                <Shield size={14} />
+                Admin
+              </Badge>
+            )}
+
+            <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
+              <Coins size={18} className={styles.coinIcon} />
+              <span className={styles.coinAmount}>{user?.coinBalance || 0}</span>
+            </div>
+
+            {!isMobile && (
+              <Button onClick={handleCreatePost} className={styles.createButton}>
+                <PlusCircle size={18} />
+                <span>Post</span>
+              </Button>
+            )}
+
+            <DropdownMenu>
+              <DropdownMenuTrigger className={styles.avatarTrigger}>
+                <Avatar>
+                  <AvatarImage src={user?.avatarUrl} alt="User" />
+                  <AvatarFallback>{user?.displayName?.slice(0, 2)?.toUpperCase() || "U"}</AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link href={`/profile/${user?.username}`} className={styles.menuLink}>
+                    <User size={16} className={styles.menuIcon} />
+                    Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/settings" className={styles.menuLink}>
+                    <Settings size={16} className={styles.menuIcon} />
+                    Settings
+                  </Link>
+                </DropdownMenuItem>
+                {user?.isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin" className={styles.menuLink}>
+                      <Shield size={16} className={styles.menuIcon} />
+                      Admin Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <LogOut size={16} className={styles.menuIcon} />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {isMobile && (
+              <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className={styles.menuButton}>
+                    <Menu size={24} />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className={styles.mobileMenu}>
+                  <nav className={styles.mobileNav}>
+                    <Button onClick={handleCreatePost} className={styles.mobileCreateButton}>
+                      <PlusCircle size={18} />
+                      <span>Create Post</span>
+                    </Button>
+                    <ul className={styles.mobileNavList}>
+                      {navItems.map((item) => (
+                        <li key={item.path}>
+                          <Link 
+                            href={item.path} 
+                            className={`${styles.mobileNavLink} ${currentPath === item.path ? styles.mobileNavLinkActive : ''}`}
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            {item.icon}
+                            <span>{item.label}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                </SheetContent>
+              </Sheet>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className={`${styles.main} ${className}`}>
+        {children}
+      </main>
+
+      <Footer />
+    </div>
+  );
+};

@@ -1,0 +1,149 @@
+.container {
+  width: 100%;
+  margin-bottom: var(--spacing-6);
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-4);
+  color: var(--foreground);
+}
+
+.carousel {
+  position: relative;
+  padding: var(--spacing-2) 0;
+}
+
+.carouselItem {
+  flex: 0 0 auto;
+  width: 220px;
+  padding-right: var(--spacing-4);
+}
+
+.creatorCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-4);
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  transition: transform var(--animation-duration-normal) ease, box-shadow var(--animation-duration-normal) ease;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.creatorCard:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.creatorImageWrapper {
+  position: relative;
+  margin-bottom: var(--spacing-3);
+}
+
+.creatorAvatar {
+  width: 80px;
+  height: 80px;
+  border: 3px solid var(--card);
+}
+
+.creatorBadge {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.eliteBadge {
+  background: var(--elite-gradient);
+  border: none;
+}
+
+.creatorInfo {
+  text-align: center;
+  margin-bottom: var(--spacing-3);
+  width: 100%;
+}
+
+.creatorName {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.creatorUsername {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  margin: var(--spacing-1) 0 0;
+}
+
+.creatorActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  width: 100%;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--animation-duration-normal) ease, transform var(--animation-duration-normal) ease;
+}
+
+.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tipButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  background-color: var(--tip-button);
+  color: var(--tip-button-foreground);
+  border: none;
+}
+
+.tipButton:hover {
+  background-color: color-mix(in srgb, var(--tip-button) 90%, black);
+}
+
+.profileButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  width: 100%;
+}
+
+.carouselButton {
+  opacity: 0.8;
+  transition: opacity var(--animation-duration-fast) ease;
+}
+
+.carouselButton:hover {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .carouselItem {
+    width: 180px;
+  }
+  
+  .creatorAvatar {
+    width: 70px;
+    height: 70px;
+  }
+  
+  .creatorActions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

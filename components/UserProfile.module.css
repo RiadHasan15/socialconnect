@@ -1,0 +1,239 @@
+.container {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.subscriptionSection {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  margin: var(--spacing-6) 0;
+  box-shadow: var(--shadow);
+}
+
+.subscriptionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.subscriptionInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.crownIcon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.subscriptionTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.subscriptionPrice {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  margin: var(--spacing-1) 0 0 0;
+}
+
+.subscribedStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.subscribedBadge {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  background: linear-gradient(135deg, var(--success), color-mix(in srgb, var(--success) 80%, white));
+  color: var(--success-foreground);
+  border: none;
+}
+
+.subscribeButton {
+  background: var(--premium-gradient);
+  color: var(--primary-foreground);
+  border: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.subscribeButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.postsSection {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.tabsList {
+  padding: 0 var(--spacing-6);
+  background-color: var(--surface);
+}
+
+.premiumTab {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.lockedBadge {
+  font-size: 0.7rem;
+  padding: 0 var(--spacing-1);
+  height: 1rem;
+  margin-left: var(--spacing-1);
+}
+
+.tabContent {
+  padding: var(--spacing-6);
+}
+
+.postsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.emptyState {
+  text-align: center;
+  padding: var(--spacing-12);
+  color: var(--muted-foreground);
+}
+
+.premiumLocked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-12);
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--surface) 95%, var(--primary)));
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--border);
+}
+
+.lockIcon {
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-4);
+}
+
+.premiumLocked h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 var(--spacing-2) 0;
+}
+
+.premiumLocked p {
+  color: var(--muted-foreground);
+  margin: 0 0 var(--spacing-6) 0;
+}
+
+.unlockButton {
+  background: var(--premium-gradient);
+  color: var(--primary-foreground);
+  border: none;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: var(--spacing-3) var(--spacing-6);
+}
+
+.aboutSection {
+  max-width: 600px;
+}
+
+.aboutGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.aboutItem h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 var(--spacing-2) 0;
+}
+
+.aboutItem p {
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.postSkeleton {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+
+.postSkeletonHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--spacing-3);
+}
+
+.postSkeletonAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  margin-right: var(--spacing-3);
+}
+
+.postSkeletonInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  .subscriptionHeader {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .subscriptionInfo {
+    justify-content: center;
+  }
+
+  .subscribedStatus {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .tabsList {
+    padding: 0 var(--spacing-3);
+  }
+
+  .tabContent {
+    padding: var(--spacing-3);
+  }
+
+  .aboutGrid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-4);
+  }
+}

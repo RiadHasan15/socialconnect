@@ -1,0 +1,145 @@
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  font-family: var(--font-family-base);
+}
+
+.header {
+  width: 100%;
+}
+
+.header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--foreground);
+  font-family: var(--font-family-heading);
+}
+
+.balanceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.balanceCard {
+  background-color: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform var(--animation-duration-fast) ease;
+}
+
+.balanceCard:hover {
+  transform: var(--card-hover-transform);
+}
+
+.balanceLabel {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-2);
+}
+
+.balanceAmount {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: var(--spacing-6);
+  font-family: var(--font-family-monospace);
+}
+
+.coinIcon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--accent);
+}
+
+.subscriberCount {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin-top: var(--spacing-2);
+}
+
+.transactionsSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.transactionsSection h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-4);
+}
+
+.tabs {
+  width: 100%;
+}
+
+.tabContent {
+  margin-top: var(--spacing-4);
+}
+
+.transactionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.emptyState {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--spacing-8);
+  background-color: var(--surface);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+  color: var(--muted-foreground);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .balanceGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .balanceAmount {
+    font-size: 2rem;
+  }
+  
+  .coinIcon {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    gap: var(--spacing-6);
+  }
+  
+  .balanceCard {
+    padding: var(--spacing-4);
+  }
+  
+  .balanceAmount {
+    font-size: 1.75rem;
+    gap: var(--spacing-2);
+  }
+  
+  .coinIcon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}

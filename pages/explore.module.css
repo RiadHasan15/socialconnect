@@ -1,0 +1,116 @@
+.container {
+  width: 100%;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-6);
+  padding: var(--spacing-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.headerIcon {
+  color: var(--secondary);
+  margin-bottom: var(--spacing-2);
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--muted-foreground);
+  margin-top: var(--spacing-2);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  justify-content: center;
+  margin-bottom: var(--spacing-8);
+}
+
+.feedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-6);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Adjust PostCard for grid layout */
+.feedGrid > :global(.card) {
+  margin-bottom: 0;
+}
+
+/* Skeleton styles */
+.skeletonCard {
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  padding: var(--spacing-4);
+}
+
+.skeletonHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+}
+
+.skeletonAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skeletonUserInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.skeletonMedia {
+  width: 100%;
+  height: 200px;
+  border-radius: var(--radius);
+  margin-bottom: var(--spacing-3);
+}
+
+.skeletonCaption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.errorState {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: var(--spacing-8);
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 768px) {
+  .feedGrid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-4);
+  }
+  .filters {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: var(--spacing-2);
+    scrollbar-width: none; /* Firefox */
+  }
+  .filters::-webkit-scrollbar {
+    display: none; /* Safari and Chrome */
+  }
+}

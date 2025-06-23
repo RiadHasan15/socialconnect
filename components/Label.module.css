@@ -1,0 +1,54 @@
+@layer base {
+  .label {
+    font-family: var(--font-family-base);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--foreground);
+    display: inline-block;
+    margin-bottom: var(--spacing-1);
+    cursor: pointer;
+    transition: color var(--animation-duration-fast) ease;
+  }
+
+  .label:hover {
+    color: var(--primary);
+  }
+
+  .required {
+    color: var(--error);
+    margin-left: var(--spacing-1);
+    font-weight: 600;
+  }
+
+  /* Disabled state - when associated with disabled form controls */
+  .label:has(+ :disabled),
+  .label[data-disabled="true"] {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  .label:has(+ :disabled):hover,
+  .label[data-disabled="true"]:hover {
+    color: var(--muted-foreground);
+  }
+
+  /* Dark mode adjustments */
+  :global(.dark) .label {
+    color: var(--foreground);
+  }
+
+  :global(.dark) .label:hover {
+    color: var(--primary);
+  }
+
+  :global(.dark) .label:has(+ :disabled),
+  :global(.dark) .label[data-disabled="true"] {
+    color: var(--muted-foreground);
+  }
+
+  :global(.dark) .label:has(+ :disabled):hover,
+  :global(.dark) .label[data-disabled="true"]:hover {
+    color: var(--muted-foreground);
+  }
+}

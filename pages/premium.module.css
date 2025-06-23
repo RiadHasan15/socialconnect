@@ -1,0 +1,158 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-8);
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: var(--spacing-3);
+  background: var(--premium-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  color: var(--muted-foreground);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.benefitsSection {
+  margin-bottom: var(--spacing-12);
+}
+
+.benefitsTitle {
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: var(--spacing-6);
+  color: var(--foreground);
+}
+
+.benefitsList {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-6);
+  flex-wrap: wrap;
+}
+
+.benefitCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  width: 100%;
+  max-width: 300px;
+  border: 1px solid var(--border);
+  transition: transform var(--animation-duration-normal) ease, box-shadow var(--animation-duration-normal) ease;
+}
+
+.benefitCard:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.benefitIcon {
+  font-size: 2.5rem;
+  margin-bottom: var(--spacing-3);
+}
+
+.benefitName {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-2);
+  color: var(--foreground);
+}
+
+.benefitDescription {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+.pricingSection {
+  margin-bottom: var(--spacing-12);
+}
+
+.faqSection {
+  margin-bottom: var(--spacing-12);
+}
+
+.faqTitle {
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: var(--spacing-6);
+  color: var(--foreground);
+}
+
+.faqList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.faqItem {
+  background-color: var(--card);
+  border-radius: var(--radius);
+  padding: var(--spacing-4) var(--spacing-6);
+  border: 1px solid var(--border);
+}
+
+.faqQuestion {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-2);
+  color: var(--foreground);
+}
+
+.faqAnswer {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 2rem;
+  }
+  
+  .subtitle {
+    font-size: 1.1rem;
+    padding: 0 var(--spacing-4);
+  }
+  
+  .benefitsList {
+    gap: var(--spacing-4);
+    padding: 0 var(--spacing-4);
+  }
+  
+  .benefitCard {
+    max-width: 100%;
+  }
+  
+  .faqList {
+    padding: 0 var(--spacing-4);
+  }
+  
+  .faqItem {
+    padding: var(--spacing-4);
+  }
+}
