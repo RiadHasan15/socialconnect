@@ -228,33 +228,30 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
       </div>
       
       <div className={styles.actions}>
-        <Button 
-          variant="ghost" 
-          size="icon-md" 
-          className={`${styles.actionButton} ${liked ? styles.liked : ""}`}
-          onClick={handleLike}
-        >
-          <Heart size={20} />
-          <span className={styles.actionCount}>{liked ? post.likes + 1 : post.likes}</span>
-        </Button>
-        
-        <Button variant="ghost" size="icon-md" className={styles.actionButton}>
-          <MessageCircle size={20} />
-          <span className={styles.actionCount}>{post.comments}</span>
-        </Button>
-        
-        <Button variant="ghost" size="icon-md" className={styles.actionButton}>
-          <Share2 size={20} />
-        </Button>
-        
+        <div className={styles.socialActions}>
+          <Button 
+            variant="ghost" 
+            size="icon-md" 
+            className={`${styles.actionButton} ${liked ? styles.liked : ""}`}
+            onClick={handleLike}
+          >
+            <Heart size={20} />
+            <span className={styles.actionCount}>{liked ? post.likes + 1 : post.likes}</span>
+          </Button>
+          <Button variant="ghost" size="icon-md" className={styles.actionButton}>
+            <MessageCircle size={20} />
+            <span className={styles.actionCount}>{post.comments}</span>
+          </Button>
+          <Button variant="ghost" size="icon-md" className={styles.actionButton}>
+            <Share2 size={20} />
+          </Button>
+        </div>
         <div className={styles.spacer}></div>
-        
         {post.contentType === "subscription" && !subscriptionStatus.isSubscribed && (
           <Button size="sm" className={styles.subscribeButtonSmall} onClick={handleSubscribeClick}>
             <Crown size={16} /> Subscribe
           </Button>
         )}
-        
         <Button size="sm" className={styles.tipButton} onClick={handleTipClick}>
           <Coins size={16} /> Tip Coins
         </Button>

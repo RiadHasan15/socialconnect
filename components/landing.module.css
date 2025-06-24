@@ -1,0 +1,70 @@
+.sectionPeachClean {
+  background: #FFD6B0;
+  color: #111;
+  padding: 64px 0;
+}
+
+.sectionTitleBlackClean {
+  color: #111;
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.sectionTurquoiseClean {
+  background: #4BE3C1;
+  color: #111;
+  padding: 64px 0;
+}
+
+.landingRoot {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.heroSectionSplit {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-height: 600px;
+  box-sizing: border-box;
+}
+
+.heroSplitLeft {
+  background: #20B2AA;
+  color: #fff;
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 5vw;
+  min-height: 400px;
+  box-sizing: border-box;
+}
+
+.heroSplitRight {
+  background: #fff;
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 5vw;
+  min-height: 400px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .heroSectionSplit {
+    flex-direction: column;
+    min-height: unset;
+  }
+  .heroSplitLeft, .heroSplitRight {
+    flex: unset;
+    width: 100%;
+    justify-content: center;
+    padding: 32px 0;
+    min-height: unset;
+  }
+}

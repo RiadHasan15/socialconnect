@@ -46,19 +46,19 @@
   .checkboxItem:hover,
   .radioItem:hover,
   .subTrigger:hover {
-    background-color: color-mix(in srgb, var(--primary) 8%, transparent);
-    color: var(--primary);
+    background-color: var(--muted);
+    color: var(--foreground);
+    border: 1.5px solid var(--foreground);
   }
 
   .item:focus-visible,
   .checkboxItem:focus-visible,
   .radioItem:focus-visible,
   .subTrigger:focus-visible {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-    box-shadow:
-      0 0 0 1px var(--primary),
-      var(--shadow-focus);
+    background-color: var(--muted);
+    color: var(--foreground);
+    box-shadow: 0 0 0 2px var(--foreground), var(--shadow-focus);
+    border: 1.5px solid var(--foreground);
   }
 
   .item[data-disabled],
@@ -73,8 +73,9 @@
   .checkboxItem[data-highlighted],
   .radioItem[data-highlighted],
   .subTrigger[data-highlighted] {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
+    background-color: var(--muted);
+    color: var(--foreground);
+    border: 1.5px solid var(--foreground);
   }
 
   .checkboxItem,

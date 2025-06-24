@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth } from "../helpers/useAuth";
-import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart } from "lucide-react";
+import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -28,20 +28,26 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
 
   const baseNavItems = [
     { icon: <Home size={20} />, label: "Home", path: "/" },
+    { icon: <Users size={20} />, label: "Feed", path: "/feed" },
     { icon: <Compass size={20} />, label: "Explore", path: "/explore" },
     { icon: <Crown size={20} />, label: "Premium", path: "/premium" },
     { icon: <Heart size={20} />, label: "Subscriptions", path: "/subscriptions" },
     { icon: <Coins size={20} />, label: "Shop", path: "/shop" },
+    { icon: <MessageSquare size={20} />, label: "Messages", path: "/messages" },
+  ];
+
+  // Additional items only for mobile
+  const mobileOnlyItems = [
     { icon: <Wallet size={20} />, label: "Wallet", path: "/wallet" },
     { icon: <Trophy size={20} />, label: "Leaderboard", path: "/leaderboard" },
-    { icon: <MessageSquare size={20} />, label: "Messages", path: "/messages" },
   ];
 
   const adminNavItems = user?.isAdmin ? [
     { icon: <Shield size={20} />, label: "Admin", path: "/admin" },
   ] : [];
 
-  const navItems = [...baseNavItems, ...adminNavItems];
+  const desktopNavItems = [...baseNavItems, ...adminNavItems];
+  const mobileNavItems = [...baseNavItems, ...mobileOnlyItems, ...adminNavItems];
 
   const handleCreatePost = () => {
     router.push("/post/new");
@@ -55,7 +61,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <Link href="/" className={styles.logo}>
-            <span className={styles.logoText}>Tip</span>
+            <img src="/tip.jpg" alt="Tip" className={styles.logoImage} />
           </Link>
 
           <div className={styles.searchContainer}>
@@ -66,7 +72,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
           {!isMobile && (
             <nav className={styles.desktopNav}>
               <ul className={styles.navList}>
-                {navItems.map((item) => (
+                {desktopNavItems.map((item) => (
                   <li key={item.path}>
                     <Link 
                       href={item.path} 
@@ -151,7 +157,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                       <span>Create Post</span>
                     </Button>
                     <ul className={styles.mobileNavList}>
-                      {navItems.map((item) => (
+                      {mobileNavItems.map((item) => (
                         <li key={item.path}>
                           <Link 
                             href={item.path} 

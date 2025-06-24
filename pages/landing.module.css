@@ -623,6 +623,12 @@
   padding: 6rem 0;
 }
 
+.sectionTealClean {
+  background: #20B2AA;
+  color: #111;
+  padding: 64px 0;
+}
+
 .sectionContentClean {
   display: flex;
   align-items: center;
@@ -703,7 +709,7 @@
 }
 
 .phoneMockupClean img {
-  width: 280px;
+  width: 400px;
   height: auto;
   border-radius: 25px;
   box-shadow: 0 20px 40px rgba(0,0,0,0.3);
@@ -715,8 +721,8 @@
 }
 
 .sectionImageClean img {
-  width: 300px;
-  height: 300px;
+  width: 400px;
+  height: 400px;
   object-fit: cover;
   border-radius: 20px;
 }
@@ -914,4 +920,30 @@
   .footerLinksClean {
     grid-template-columns: 1fr;
   }
-} 
+}
+
+.heroSectionSplit {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-height: 600px;
+}
+
+.heroSplitLeft {
+  background: #20B2AA;
+  color: #fff;
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 5vw;
+}
+
+.heroSplitRight {
+  background: #fff;
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 5vw;
+}

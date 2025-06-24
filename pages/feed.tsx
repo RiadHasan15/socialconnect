@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Helmet } from "react-helmet";
+import { Home, Users, Lock, Star, Crown } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
 import { CreatorCarousel } from "../components/CreatorCarousel";
 import { PostCard } from "../components/PostCard";
-import styles from "./index.module.css";
+import { Button } from "../components/Button";
+import styles from "./feed.module.css";
 
 // Sample data
 const creators = [
@@ -67,9 +70,8 @@ const posts = [
   }
 ];
 
-export default function HomePage() {
+export default function FeedPage() {
   const [filter, setFilter] = useState("all");
-  const currentUserPlan = "free" as const; // This would come from auth context in a real app
   
   // Filter posts based on selected filter
   const filteredPosts = posts.filter(post => {
@@ -81,49 +83,84 @@ export default function HomePage() {
   });
 
   return (
-    <div className={styles.container}>
-      <section className={styles.featuredCreators}>
-        <CreatorCarousel creators={creators} />
-      </section>
-      
-      <section className={styles.feedSection}>
-        <div className={styles.feedHeader}>
-          <h2 className={styles.feedTitle}>Your Feed</h2>
-          <ToggleGroup 
-            type="single" 
-            value={filter} 
-            onValueChange={(value) => value && setFilter(value)}
-            className={styles.filterGroup}
-          >
-            <ToggleGroupItem value="all" className={styles.filterItem}>All</ToggleGroupItem>
-            <ToggleGroupItem value="premium" className={styles.filterItem}>Premium Only 🔒</ToggleGroupItem>
-            <ToggleGroupItem value="pro" className={styles.filterItem}>PRO Creators</ToggleGroupItem>
-            <ToggleGroupItem value="elite" className={styles.filterItem}>ELITE Creators</ToggleGroupItem>
-          </ToggleGroup>
-        </div>
+    <>
+      <Helmet>
+        <title>Feed | Tip</title>
+        <meta name="description" content="Your personalized content feed from creators you follow." />
+      </Helmet>
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <Home size={32} className={styles.headerIcon} />
+          <h1 className={styles.title}>Your Feed</h1>
+          <p className={styles.subtitle}>Stay updated with content from creators you follow.</p>
+        </header>
+
+        <section className={styles.featuredCreators}>
+          <CreatorCarousel creators={creators} />
+        </section>
         
-        <div className={styles.feed}>
-          {filteredPosts.length > 0 ? (
-            filteredPosts.map(post => {
-              const creator = creators.find(c => c.id === post.creatorId)!;
-              return (
-                <PostCard 
-                  key={post.id} 
-                  post={post} 
-                  creator={{
-                    ...creator,
-                    monthlySubscriptionPrice: creator.plan === "pro" ? 9.99 : creator.plan === "elite" ? 19.99 : undefined
-                  }}
-                />
-              );
-            })
-          ) : (
-            <div className={styles.emptyState}>
-              <p>No posts match your current filter.</p>
+        <section className={styles.feedSection}>
+          <div className={styles.feedHeader}>
+            <h2 className={styles.feedTitle}>Latest Posts</h2>
+            <div className={styles.filters}>
+              <Button 
+                variant={filter === "all" ? "primary" : "outline"}
+                onClick={() => setFilter("all")}
+                size="sm"
+              >
+                <Users size={16} /> All
+              </Button>
+              <Button 
+                variant={filter === "premium" ? "primary" : "outline"}
+                onClick={() => setFilter("premium")}
+                size="sm"
+              >
+                <Lock size={16} /> Premium Only
+              </Button>
+              <Button 
+                variant={filter === "pro" ? "primary" : "outline"}
+                onClick={() => setFilter("pro")}
+                size="sm"
+              >
+                <Star size={16} /> PRO Creators
+              </Button>
+              <Button 
+                variant={filter === "elite" ? "primary" : "outline"}
+                onClick={() => setFilter("elite")}
+                size="sm"
+              >
+                <Crown size={16} /> ELITE Creators
+              </Button>
             </div>
-          )}
-        </div>
-      </section>
-    </div>
+          </div>
+          
+          <div className={styles.feed}>
+            {filteredPosts.length > 0 ? (
+              filteredPosts.map(post => {
+                const creator = creators.find(c => c.id === post.creatorId)!;
+                return (
+                  <PostCard 
+                    key={post.id} 
+                    post={post} 
+                    creator={{
+                      ...creator,
+                      monthlySubscriptionPrice: creator.plan === "pro" ? 9.99 : creator.plan === "elite" ? 19.99 : undefined
+                    }}
+                  />
+                );
+              })
+            ) : (
+              <div className={styles.emptyState}>
+                <div className={styles.emptyStateContent}>
+                  <Home size={48} className={styles.emptyIcon} />
+                  <h3 className={styles.emptyTitle}>No posts match your filter</h3>
+                  <p className={styles.emptyDescription}>Try adjusting your filters or follow more creators to see content here.</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </>
   );
 } 

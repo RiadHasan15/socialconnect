@@ -239,20 +239,30 @@
 .actions {
   display: flex;
   align-items: center;
-  padding: var(--spacing-2) var(--spacing-4);
+  flex-wrap: nowrap;
+  padding: var(--spacing-3) var(--spacing-4);
   border-top: 1px solid var(--border);
+  gap: var(--spacing-1);
 }
 
 .actionButton {
   display: flex;
   align-items: center;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
   color: var(--muted-foreground);
   transition: color var(--animation-duration-fast) ease;
+  padding: var(--spacing-2);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: none;
+  min-width: unset;
+  width: auto;
 }
 
 .actionButton:hover {
   color: var(--foreground);
+  background-color: var(--muted);
 }
 
 .liked {
@@ -261,11 +271,13 @@
 
 .liked:hover {
   color: var(--error);
+  background-color: color-mix(in srgb, var(--error) 10%, transparent);
 }
 
 .actionCount {
   font-size: 0.9rem;
   font-weight: 500;
+  margin-left: var(--spacing-1);
 }
 
 .spacer {
@@ -285,6 +297,15 @@
   background-color: color-mix(in srgb, var(--tip-button) 90%, black);
 }
 
+.socialActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-right: var(--spacing-2);
+  flex-wrap: nowrap;
+}
+
 @media (max-width: 768px) {
   .card {
     border-radius: var(--radius);
@@ -300,5 +321,21 @@
   
   .actions {
     padding: var(--spacing-2) var(--spacing-3);
+    gap: var(--spacing-1);
+  }
+  
+  .actionButton {
+    padding: var(--spacing-1);
+    min-height: 36px;
+    font-size: 0.85rem;
+  }
+  
+  .actionCount {
+    font-size: 0.85rem;
+  }
+  
+  .tipButton {
+    font-size: 0.85rem;
+    padding: var(--spacing-1) var(--spacing-2);
   }
 }
