@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, DollarSign, Award } from "lucide-react";
+import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, DollarSign, Award, UserX } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
@@ -51,6 +51,8 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [isBlocking, setIsBlocking] = useState(false);
   
   const { subscribeToCreator, unsubscribeFromCreator, checkSubscription } = useAuth();
   const planBadge = getUserPlanBadge(user.plan);
@@ -104,6 +106,20 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
       console.error('Error unsubscribing:', error);
     } finally {
       setIsUnsubscribing(false);
+    }
+  };
+
+  const handleBlockUser = async () => {
+    setIsBlocking(true);
+    try {
+      // Mock block/unblock logic - in real app this would call API
+      setIsBlocked(!isBlocked);
+      console.log(isBlocked ? 'User unblocked' : 'User blocked');
+      // In a real app, you might want to show a success toast
+    } catch (error) {
+      console.error('Error blocking/unblocking user:', error);
+    } finally {
+      setIsBlocking(false);
     }
   };
 
@@ -269,6 +285,17 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
               )}
               <Button className={styles.tipButton} onClick={handleTipClick}>
                 <Coins size={16} /> Tip
+              </Button>
+              <Button 
+                variant={isBlocked ? "outline" : "destructive"} 
+                size="sm"
+                onClick={handleBlockUser}
+                disabled={isBlocking}
+                className={styles.blockButton}
+                data-state={isBlocked ? "blocked" : "unblocked"}
+              >
+                <UserX size={16} />
+                {isBlocking ? 'Loading...' : (isBlocked ? 'Unblock' : 'Block')}
               </Button>
             </>
           )}

@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import { Helmet } from "react-helmet";
+import Link from "next/link";
 import { Home, Users, Lock, Star, Crown, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
 import { CreatorCarousel } from "../components/CreatorCarousel";
 import { PostCard } from "../components/PostCard";
 import { Button } from "../components/Button";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/Avatar";
+import { Badge } from "../components/Badge";
+import { useAuth } from "../helpers/useAuth";
+import { getUserPlanBadge } from "../helpers/UserPlanUtils";
+import { toast } from "sonner";
 import styles from "./feed.module.css";
 
 // Sample data
@@ -118,9 +124,117 @@ const posts = [
   }
 ];
 
+// Sample suggested creators data
+const suggestedCreators = [
+  {
+    id: 4,
+    username: "sherniece.g",
+    displayName: "Sherniece G",
+    plan: "elite" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["remzjugg", "8 mutual friends"],
+    bio: "Fashion & Lifestyle Creator ✨",
+    followers: 85600,
+  },
+  {
+    id: 5,
+    username: "dxlondon_",
+    displayName: "DX London",
+    plan: "pro" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["remzjugg", "5 mutual friends"],
+    bio: "London Street Photography 📸",
+    followers: 42300,
+  },
+  {
+    id: 6,
+    username: "arthxnaa",
+    displayName: "Arth Xnaa",
+    plan: "elite" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: [],
+    bio: "Digital Artist & NFT Creator 🎨",
+    followers: 67800,
+    suggested: "Suggested for you",
+  },
+  {
+    id: 7,
+    username: "jhunchox3",
+    displayName: "Jhun Chox",
+    plan: "pro" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["miyahdeen", "6 mutual friends"],
+    bio: "Fitness & Wellness Coach 💪",
+    followers: 34500,
+  },
+  {
+    id: 8,
+    username: "barbiechantz",
+    displayName: "Barbie Chantz",
+    plan: "elite" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["exotic_n_tatted", "12 mutual friends"],
+    bio: "Beauty & Makeup Artist 💄",
+    followers: 98200,
+  },
+  {
+    id: 9,
+    username: "musicmaven_",
+    displayName: "Music Maven",
+    plan: "pro" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["soundlover", "3 mutual friends"],
+    bio: "Music Producer & DJ 🎵",
+    followers: 56700,
+  },
+  {
+    id: 10,
+    username: "foodie_explorer",
+    displayName: "Foodie Explorer",
+    plan: "elite" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["tastybites", "7 mutual friends"],
+    bio: "Food Blogger & Chef 🍽️",
+    followers: 73400,
+  },
+  {
+    id: 11,
+    username: "techguru2024",
+    displayName: "Tech Guru",
+    plan: "pro" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: [],
+    bio: "Tech Reviews & Tutorials 💻",
+    followers: 91200,
+    suggested: "Popular in your area",
+  },
+  {
+    id: 12,
+    username: "yogazen_",
+    displayName: "Yoga Zen",
+    plan: "elite" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["mindfullife", "4 mutual friends"],
+    bio: "Yoga Instructor & Wellness Coach 🧘‍♀️",
+    followers: 48900,
+  },
+  {
+    id: 13,
+    username: "gamerpro_x",
+    displayName: "Gamer Pro X",
+    plan: "pro" as const,
+    avatarUrl: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80",
+    followedBy: ["gamingfan", "9 mutual friends"],
+    bio: "Gaming Streamer & Reviews 🎮",
+    followers: 62800,
+  },
+];
+
 export default function FeedPage() {
+  const { user } = useAuth();
   const [filter, setFilter] = useState("all");
   const [selectedTipSnap, setSelectedTipSnap] = useState(null);
+  const [followingUsers, setFollowingUsers] = useState(new Set());
   
   // Sort TipSnaps by tier priority (Elite -> Pro -> Free)
   const sortedTipSnaps = [...tipSnaps].sort((a, b) => {
@@ -147,6 +261,72 @@ export default function FeedPage() {
     return false;
   });
 
+  const handleFollowUser = (userId) => {
+    const newFollowingUsers = new Set(followingUsers);
+    if (followingUsers.has(userId)) {
+      newFollowingUsers.delete(userId);
+      toast.success("Unfollowed successfully!");
+    } else {
+      newFollowingUsers.add(userId);
+      toast.success("Following successfully!");
+    }
+    setFollowingUsers(newFollowingUsers);
+  };
+
+  const SuggestedCreatorsSidebar = () => (
+    <div className={styles.suggestedSidebar}>
+      <div className={styles.suggestedHeader}>
+        <h3 className={styles.suggestedTitle}>Suggested for you</h3>
+        <Link href="/explore" className={styles.seeAllButton}>See All</Link>
+      </div>
+      
+      <div className={styles.suggestedList}>
+        {suggestedCreators.map((creator) => (
+          <div key={creator.id} className={styles.suggestedCreator}>
+            <Avatar className={styles.suggestedAvatar}>
+              <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
+              <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+            </Avatar>
+            
+            <div className={styles.suggestedCreatorInfo}>
+              <div className={styles.suggestedCreatorHeader}>
+                <h4 className={styles.suggestedCreatorName}>{creator.username}</h4>
+                <Badge 
+                  variant={creator.plan === "elite" ? "default" : creator.plan === "pro" ? "secondary" : "outline"}
+                  className={styles.suggestedCreatorBadge}
+                >
+                  {creator.plan.toUpperCase()}
+                </Badge>
+              </div>
+              
+              <p className={styles.suggestedCreatorFollowedBy}>
+                {creator.followedBy.length > 0 
+                  ? `Followed by ${creator.followedBy.join(" and ")}`
+                  : creator.suggested || "Suggested for you"
+                }
+              </p>
+              
+              <p className={styles.suggestedCreatorBio}>{creator.bio}</p>
+            </div>
+            
+            <Button
+              variant={followingUsers.has(creator.id) ? "outline" : "primary"}
+              size="sm"
+              className={styles.suggestedFollowButton}
+              onClick={() => handleFollowUser(creator.id)}
+            >
+              {followingUsers.has(creator.id) ? "Following" : "Follow"}
+            </Button>
+          </div>
+        ))}
+      </div>
+      
+      <div className={styles.suggestedFooter}>
+        <p className={styles.copyright}>© 2025 TIP PLATFORM</p>
+      </div>
+    </div>
+  );
+
   return (
     <>
       <Helmet>
@@ -154,14 +334,16 @@ export default function FeedPage() {
         <meta name="description" content="Your personalized content feed from creators you follow." />
       </Helmet>
       <div className={styles.container}>
-        <header className={styles.header}>
-          <Home size={32} className={styles.headerIcon} />
-          <h1 className={styles.title}>Your Feed</h1>
-          <p className={styles.subtitle}>Stay updated with content from creators you follow.</p>
-        </header>
+        <div className={styles.mainContent}>
+          <div className={styles.feedContent}>
+            <header className={styles.header}>
+              <Home size={32} className={styles.headerIcon} />
+              <h1 className={styles.title}>Your Feed</h1>
+              <p className={styles.subtitle}>Stay updated with content from creators you follow.</p>
+            </header>
 
-        {/* TipSnaps Section */}
-        <section className={styles.tipSnapsSection}>
+            {/* TipSnaps Section */}
+            <section className={styles.tipSnapsSection}>
           <div className={styles.tipSnapsScrollContainer}>
             {sortedTipSnaps.map((tipSnap, index) => {
               const creator = creators.find(c => c.id === tipSnap.creatorId);
@@ -257,6 +439,13 @@ export default function FeedPage() {
             )}
           </div>
         </section>
+          </div>
+          
+          {/* Suggested Creators Sidebar */}
+          <aside className={styles.sidebar}>
+            <SuggestedCreatorsSidebar />
+          </aside>
+        </div>
 
         {/* TipSnap Modal */}
         {selectedTipSnap && (
