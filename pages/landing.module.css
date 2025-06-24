@@ -1,0 +1,917 @@
+.landingRoot {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #fff 0%, #f3e7ff 100%);
+  color: #111;
+}
+
+.heroSection {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60vh;
+  background: linear-gradient(90deg, #fff 60%, #ffe600 100%);
+  padding: 4rem 2rem 2rem 2rem;
+}
+
+.heroText {
+  flex: 1;
+  padding-right: 2rem;
+}
+
+.brand {
+  color: #7c3aed;
+  background: #ffe600;
+  padding: 0 0.5rem;
+  border-radius: 0.3em;
+  font-weight: 900;
+}
+
+.tagline {
+  font-size: 1.3rem;
+  margin: 1.5rem 0 2.5rem 0;
+  color: #222;
+}
+
+.ctaButton {
+  background: #111;
+  color: #ffe600;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 2em;
+  padding: 1rem 2.5rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  box-shadow: 0 2px 16px 0 rgba(124,58,237,0.08);
+}
+.ctaButton:hover {
+  background: #ffe600;
+  color: #111;
+}
+
+.heroImage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.heroImage img {
+  width: 340px;
+  height: 340px;
+  object-fit: cover;
+  border-radius: 2em;
+  box-shadow: 0 4px 32px 0 rgba(124,58,237,0.12);
+  border: 6px solid #fff;
+}
+
+.phoneSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, #fff 60%, #e0e7ff 100%);
+  padding: 3rem 2rem;
+  gap: 3rem;
+}
+.phoneMockup img {
+  width: 220px;
+  border-radius: 2em;
+  box-shadow: 0 2px 24px 0 rgba(124,58,237,0.10);
+  background: #fff;
+}
+.phoneText {
+  max-width: 320px;
+}
+.phoneText h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #7c3aed;
+  margin-bottom: 1.2rem;
+}
+.storeBadges {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.storeBadge {
+  height: 48px;
+  width: auto;
+}
+
+.introSection {
+  background: #111;
+  color: #fff;
+  text-align: center;
+  padding: 4rem 2rem 3rem 2rem;
+}
+.introSection h2 {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #ffe600;
+}
+.introSection p {
+  font-size: 1.2rem;
+  margin: 1.2rem 0 2rem 0;
+  color: #fff;
+}
+
+.chillSection {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, #fff 60%, #e0e7ff 100%);
+  padding: 3rem 2rem;
+  gap: 3rem;
+}
+.chillImage img {
+  width: 260px;
+  border-radius: 2em;
+  box-shadow: 0 2px 24px 0 rgba(124,58,237,0.10);
+  background: #fff;
+}
+.chillText {
+  max-width: 340px;
+}
+.chillText h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #7c3aed;
+  margin-bottom: 1.2rem;
+}
+.chillText p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.blogSection {
+  background: #fff;
+  padding: 4rem 2rem 3rem 2rem;
+  text-align: center;
+}
+.blogSection h2 {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 2rem;
+}
+.blogGrid {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.blogTile {
+  background: #f3e7ff;
+  border-radius: 1.5em;
+  box-shadow: 0 2px 16px 0 rgba(124,58,237,0.08);
+  padding: 1.5rem 1rem 1rem 1rem;
+  width: 240px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.blogTile img {
+  width: 100%;
+  border-radius: 1em;
+  margin-bottom: 1rem;
+}
+.blogTile h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.readTag {
+  background: #ffe600;
+  color: #111;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 1em;
+  padding: 0.2em 0.8em;
+}
+
+.footer {
+  background: #111;
+  color: #fff;
+  padding: 2.5rem 2rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2rem;
+}
+.footerLinks {
+  display: flex;
+  gap: 3rem;
+  margin-bottom: 1.5rem;
+}
+.footerLinks h4 {
+  color: #ffe600;
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 0.7rem;
+}
+.footerLinks a {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 1rem;
+  transition: color 0.2s;
+}
+.footerLinks a:hover {
+  color: #7c3aed;
+}
+.footerSocial {
+  display: flex;
+  gap: 1.5rem;
+}
+.footerSocial img {
+  width: 32px;
+  height: 32px;
+  filter: grayscale(0) brightness(1.2);
+  transition: filter 0.2s;
+}
+.footerSocial img:hover {
+  filter: grayscale(0) brightness(1.2) drop-shadow(0 0 8px #ffe600);
+}
+
+@media (max-width: 900px) {
+  .heroSection, .chillSection, .phoneSection {
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem 1rem;
+  }
+  .footerLinks {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+  }
+}
+
+/* Yubo-inspired homepage styles for Tip, using Tip color theme */
+
+.heroSectionYubo {
+  display: flex;
+  min-height: 60vh;
+  background: linear-gradient(90deg, #fff 60%, #ffe600 100%);
+  align-items: stretch;
+  justify-content: stretch;
+}
+.heroLeftYubo {
+  flex: 1;
+  background: #ffe600;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 2rem 4rem 6vw;
+}
+.logoYubo {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
+  color: #7c3aed;
+  margin-bottom: 2rem;
+  letter-spacing: -1px;
+}
+.heroTitleYubo {
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 1.2rem;
+  line-height: 1.1;
+}
+.heroSubtitleYubo {
+  font-size: 1.3rem;
+  color: #222;
+  margin-bottom: 2.5rem;
+  max-width: 420px;
+}
+.ctaButtonYubo {
+  background: #111;
+  color: #ffe600;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 2em;
+  padding: 1rem 2.5rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  box-shadow: 0 2px 16px 0 rgba(124,58,237,0.08);
+  margin-top: 1.5rem;
+}
+.ctaButtonYubo:hover {
+  background: #ffe600;
+  color: #111;
+}
+.heroRightYubo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+.heroImageYubo {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 2em;
+  object-fit: cover;
+  box-shadow: 0 4px 32px 0 rgba(124,58,237,0.12);
+  border: 6px solid #fff;
+}
+
+.sectionBlackYubo {
+  background: #111;
+  color: #fff;
+  padding: 4rem 0;
+}
+.sectionYellowYubo {
+  background: #ffe600;
+  color: #111;
+  padding: 4rem 0;
+}
+.sectionPurpleYubo {
+  background: #e0e7ff;
+  color: #111;
+  padding: 4rem 0 3rem 0;
+}
+.sectionContentYubo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+.sectionTextYubo {
+  flex: 1;
+  min-width: 260px;
+}
+.sectionTextYubo h2 {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #ffe600;
+  margin-bottom: 1.2rem;
+}
+.sectionBlackYubo .sectionTextYubo h2 {
+  color: #ffe600;
+}
+.sectionYellowYubo .sectionTextYubo h2 {
+  color: #111;
+}
+.sectionTextYubo p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+.storeBadgesYubo {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.storeBadgeYubo {
+  height: 48px;
+  width: auto;
+}
+.phoneMockupYubo img {
+  width: 220px;
+  border-radius: 2em;
+  box-shadow: 0 2px 24px 0 rgba(124,58,237,0.10);
+  background: #fff;
+}
+.sectionImageYubo img {
+  width: 260px;
+  border-radius: 2em;
+  box-shadow: 0 2px 24px 0 rgba(124,58,237,0.10);
+  background: #fff;
+}
+
+.sectionTitleYubo {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #7c3aed;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+.blogGridYubo {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.blogTileYubo {
+  background: #fff;
+  border-radius: 1.5em;
+  box-shadow: 0 2px 16px 0 rgba(124,58,237,0.08);
+  padding: 1.5rem 1rem 1rem 1rem;
+  width: 240px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.blogTileYubo img {
+  width: 100%;
+  border-radius: 1em;
+  margin-bottom: 1rem;
+}
+.blogTileYubo h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.readTagYubo {
+  background: #ffe600;
+  color: #111;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 1em;
+  padding: 0.2em 0.8em;
+}
+
+.footerYubo {
+  background: #111;
+  color: #fff;
+  padding: 2.5rem 2rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2rem;
+}
+.footerLinksYubo {
+  display: flex;
+  gap: 3rem;
+  margin-bottom: 1.5rem;
+}
+.footerLinksYubo h4 {
+  color: #ffe600;
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 0.7rem;
+}
+.footerLinksYubo a {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 1rem;
+  transition: color 0.2s;
+}
+.footerLinksYubo a:hover {
+  color: #7c3aed;
+}
+.footerSocialYubo {
+  display: flex;
+  gap: 1.5rem;
+}
+.footerSocialYubo img {
+  width: 32px;
+  height: 32px;
+  filter: grayscale(0) brightness(1.2);
+  transition: filter 0.2s;
+}
+.footerSocialYubo img:hover {
+  filter: grayscale(0) brightness(1.2) drop-shadow(0 0 8px #ffe600);
+}
+
+@media (max-width: 900px) {
+  .heroSectionYubo {
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem 1rem;
+  }
+  .footerLinksYubo {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .sectionContentYubo {
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem 1rem;
+  }
+}
+
+/* Clean, organized homepage styles matching Yubo structure */
+
+.landingRoot {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  background: #fff;
+  color: #111;
+  overflow-x: hidden;
+}
+
+.containerClean {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* Hero Section */
+.heroSectionClean {
+  display: flex;
+  min-height: 100vh;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.heroLeftClean {
+  flex: 1;
+  background: #ffe600;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 3rem 4rem 6vw;
+  position: relative;
+}
+
+.logoClean {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 2.5rem;
+  color: #7c3aed;
+  margin-bottom: 3rem;
+  letter-spacing: -2px;
+}
+
+.heroTitleClean {
+  font-size: 4rem;
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 2rem;
+  line-height: 0.9;
+  letter-spacing: -3px;
+}
+
+.heroSubtitleClean {
+  font-size: 1.1rem;
+  color: #333;
+  margin-bottom: 3rem;
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+.ctaButtonClean {
+  background: #111;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  align-self: flex-start;
+}
+
+.ctaButtonClean:hover {
+  background: #333;
+  transform: translateY(-1px);
+}
+
+.ctaButtonSecondaryClean {
+  background: #ffe600;
+  color: #111;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ctaButtonSecondaryClean:hover {
+  background: #ffed33;
+  transform: translateY(-1px);
+}
+
+.heroRightClean {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  padding: 2rem;
+}
+
+.heroImageClean {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+/* Section Styles */
+.sectionBlackClean {
+  background: #111;
+  color: #fff;
+  padding: 6rem 0;
+}
+
+.sectionYellowClean {
+  background: #ffe600;
+  color: #111;
+  padding: 6rem 0;
+}
+
+.sectionPurpleClean {
+  background: #8b5cf6;
+  color: #fff;
+  padding: 6rem 0;
+}
+
+.sectionContentClean {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4rem;
+}
+
+.sectionContentFullClean {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4rem;
+}
+
+.sectionTextClean {
+  flex: 1;
+  max-width: 500px;
+}
+
+.sectionTextCenterClean {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 4rem;
+}
+
+.sectionRightTextClean {
+  max-width: 400px;
+}
+
+.sectionTitleClean {
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: #ffe600;
+  margin-bottom: 2rem;
+  line-height: 0.9;
+  letter-spacing: -2px;
+}
+
+.sectionTitleLargeClean {
+  font-size: 4rem;
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 0;
+  line-height: 0.9;
+  letter-spacing: -3px;
+}
+
+.sectionTitleYellowClean {
+  font-size: 3rem;
+  font-weight: 900;
+  color: #ffe600;
+  margin-bottom: 1.5rem;
+  line-height: 0.9;
+  letter-spacing: -2px;
+}
+
+.sectionTitleDarkClean {
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 0;
+  line-height: 0.9;
+  letter-spacing: -2px;
+}
+
+.sectionHeaderClean {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 3rem;
+}
+
+/* Phone Mockup */
+.phoneMockupClean {
+  flex-shrink: 0;
+}
+
+.phoneMockupClean img {
+  width: 280px;
+  height: auto;
+  border-radius: 25px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+/* Section Image */
+.sectionImageClean {
+  flex-shrink: 0;
+}
+
+.sectionImageClean img {
+  width: 300px;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+/* Store Badges */
+.storeBadgesClean {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.storeBadgeClean {
+  height: 50px;
+  width: auto;
+}
+
+/* Blog Grid */
+.blogGridClean {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.blogTileClean {
+  background: #111;
+  border-radius: 15px;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.blogTileClean:hover {
+  transform: translateY(-5px);
+}
+
+.blogTileLargeClean {
+  background: #111;
+  border-radius: 15px;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.blogTileLargeClean:hover {
+  transform: translateY(-5px);
+}
+
+.blogTileClean img,
+.blogTileLargeClean img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.blogContentClean {
+  padding: 1.5rem;
+}
+
+.blogContentClean h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.readTagClean {
+  background: #ffe600;
+  color: #111;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 15px;
+  padding: 0.3rem 0.8rem;
+}
+
+/* Footer */
+.footerClean {
+  background: #111;
+  color: #fff;
+  padding: 4rem 0 2rem 0;
+}
+
+.footerContentClean {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+.footerLogoClean {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 2rem;
+  color: #ffe600;
+  letter-spacing: -1px;
+}
+
+.footerLinksClean {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3rem;
+}
+
+.footerLinksClean h4 {
+  color: #ffe600;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.footerLinksClean a {
+  color: #ccc;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+
+.footerLinksClean a:hover {
+  color: #ffe600;
+}
+
+.footerSocialClean {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.footerSocialClean img {
+  width: 30px;
+  height: 30px;
+  filter: brightness(0.7);
+  transition: filter 0.2s;
+}
+
+.footerSocialClean img:hover {
+  filter: brightness(1);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .heroSectionClean {
+    flex-direction: column;
+    min-height: auto;
+  }
+  
+  .heroLeftClean {
+    padding: 3rem 2rem;
+  }
+  
+  .heroTitleClean {
+    font-size: 3rem;
+  }
+  
+  .sectionContentClean,
+  .sectionContentFullClean,
+  .sectionTextCenterClean {
+    flex-direction: column;
+    gap: 2rem;
+  }
+  
+  .blogGridClean {
+    grid-template-columns: 1fr;
+  }
+  
+  .footerLinksClean {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+  
+  .sectionHeaderClean {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .containerClean {
+    padding: 0 1rem;
+  }
+  
+  .heroTitleClean {
+    font-size: 2.5rem;
+  }
+  
+  .sectionTitleClean,
+  .sectionTitleLargeClean {
+    font-size: 2.5rem;
+  }
+  
+  .sectionTitleYellowClean {
+    font-size: 2rem;
+  }
+  
+  .footerLinksClean {
+    grid-template-columns: 1fr;
+  }
+} 

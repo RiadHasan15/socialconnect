@@ -2,15 +2,24 @@ import '../global.css';
 import { AppLayout } from '../components/AppLayout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useRouter } from 'next/router';
 
 export default function MyApp({ Component, pageProps }) {
   const [queryClient] = useState(() => new QueryClient());
+  const router = useRouter();
+
+  // Only wrap with AppLayout if not on the landing page
+  const isLanding = router.pathname === '/';
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AppLayout>
+      {isLanding ? (
         <Component {...pageProps} />
-      </AppLayout>
+      ) : (
+        <AppLayout>
+          <Component {...pageProps} />
+        </AppLayout>
+      )}
     </QueryClientProvider>
   );
 } 
