@@ -262,6 +262,23 @@
 - [ ] Add success messages
 - [ ] Form auto-save for long forms
 
+### 4.3 Mobile App-Like Experience
+- [ ] Implement native app-like navigation with bottom tab bar
+- [ ] Add touch gestures (swipe, pull-to-refresh, etc.)
+- [ ] Implement haptic feedback for interactions
+- [ ] Add smooth page transitions and animations
+- [ ] Design full-screen mobile layouts (no browser chrome feeling)
+- [ ] Implement mobile-first responsive breakpoints
+- [ ] Add mobile-specific UI patterns (cards, sheets, modals)
+- [ ] Optimize touch targets for finger navigation
+- [ ] Add loading skeletons and micro-interactions
+- [ ] Implement native-like scrolling behavior
+- [ ] Add mobile status bar styling and PWA capabilities
+- [ ] Design thumb-friendly button placement
+- [ ] Add swipe gestures for navigation and actions
+- [ ] Implement mobile keyboard optimizations
+- [ ] Add mobile-specific error states and empty states
+
 ---
 
 ## 🔍 Phase 5: Testing & Bug Fixes
@@ -340,6 +357,28 @@
 - [ ] Integrate conversation fetching (fetch all messages in a conversation)
 - [ ] Add real-time updates for new messages (Supabase subscriptions)
 - [ ] Add push notification support for new messages (optional/phase 2)
+
+### Enhanced Messaging UI/UX (BBM/Instagram DMs Style)
+- [ ] Redesign conversation list with modern chat interface
+- [ ] Add user avatars and online status indicators
+- [ ] Implement message bubbles with rounded corners and colors
+- [ ] Add message status indicators (sent, delivered, read)
+- [ ] Design typing indicators with animated dots
+- [ ] Add message timestamps with smart formatting
+- [ ] Implement swipe gestures for message actions
+- [ ] Add photo/video sharing with preview thumbnails
+- [ ] Design message reactions with emoji picker
+- [ ] Add voice message recording and playback
+- [ ] Implement message search and filtering
+- [ ] Add conversation pinning and archiving
+- [ ] Design group chat capabilities
+- [ ] Add message forwarding and reply features
+- [ ] Implement message encryption indicators
+- [ ] Add dark mode support for messaging
+- [ ] Design chat backgrounds and themes
+- [ ] Add GIF and sticker support
+- [ ] Implement message scheduling
+- [ ] Add chat export functionality
 
 ### Other Core Features to Add to Supabase
 - [ ] User profiles (if not already in Supabase)
