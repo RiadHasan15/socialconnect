@@ -208,20 +208,285 @@
   flex-direction: column;
 }
 
+/* TipHighlights Section */
+.tipHighlightsSection {
+  margin: var(--spacing-6) 0;
+  padding: var(--spacing-4) 0;
+  background-color: var(--background);
+}
+
+.tipHighlightsTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 var(--spacing-4) 0;
+  padding: 0 var(--spacing-4);
+}
+
+.tipHighlightsScrollContainer {
+  display: flex;
+  gap: var(--spacing-4);
+  overflow-x: auto;
+  padding: 0 var(--spacing-4);
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.tipHighlightsScrollContainer::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.tipHighlightStory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.tipHighlightStory:hover {
+  transform: scale(1.05);
+}
+
+.tipHighlightStoryRing {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.tipHighlightStoryRing.elite {
+  background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+}
+
+.tipHighlightStoryRing.pro {
+  background: linear-gradient(45deg, #8b5cf6, #a78bfa, #8b5cf6);
+}
+
+.tipHighlightStoryContent {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--background);
+  border: 2px solid var(--background);
+}
+
+.tipHighlightStoryImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tipHighlightStoryOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tipHighlightStory:hover .tipHighlightStoryOverlay {
+  opacity: 1;
+}
+
+.tipHighlightStoryPlayIcon {
+  color: white;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.pinnedBadge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  font-size: 0.8rem;
+  background-color: var(--primary);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--background);
+}
+
+.tipHighlightStoryTitle {
+  font-size: 0.8rem;
+  color: var(--foreground);
+  font-weight: 500;
+  text-align: center;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* TipHighlight Modal */
+.tipHighlightModal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-4);
+}
+
+.tipHighlightModalContent {
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.tipHighlightModalClose {
+  position: absolute;
+  top: var(--spacing-3);
+  right: var(--spacing-3);
+  background-color: rgba(0, 0, 0, 0.8);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  z-index: 10;
+  transition: background-color 0.2s ease;
+}
+
+.tipHighlightModalClose:hover {
+  background-color: rgba(0, 0, 0, 0.9);
+}
+
+.tipHighlightModalVideo {
+  position: relative;
+  background-color: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.tipHighlightVideo {
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: contain;
+}
+
+.tipHighlightModalInfo {
+  padding: var(--spacing-6);
+}
+
+.tipHighlightModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-4);
+}
+
+.tipHighlightModalCreator {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.tipHighlightModalCreatorAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tipHighlightModalCreatorName {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.tipHighlightModalCategory {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.tipHighlightModalTierBadge {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tipHighlightModalTierBadge.elite {
+  background-color: #ffd700;
+  color: #000;
+}
+
+.tipHighlightModalTierBadge.pro {
+  background-color: #8b5cf6;
+  color: white;
+}
+
+.tipHighlightModalTitle {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 var(--spacing-3) 0;
+  line-height: 1.4;
+}
+
+.tipHighlightModalStats {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-4);
+}
+
+.tipHighlightModalActions {
+  display: flex;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+}
+
 @media (max-width: 768px) {
   .subscriptionHeader {
     flex-direction: column;
     align-items: stretch;
-    text-align: center;
+    gap: var(--spacing-3);
   }
 
   .subscriptionInfo {
-    justify-content: center;
+    text-align: center;
   }
 
   .subscribedStatus {
-    justify-content: center;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-2);
   }
 
   .tabsList {
@@ -235,5 +500,78 @@
   .aboutGrid {
     grid-template-columns: 1fr;
     gap: var(--spacing-4);
+  }
+
+  /* TipHighlights Mobile Styles */
+  .tipHighlightsSection {
+    margin: var(--spacing-4) 0;
+    padding: var(--spacing-3) 0;
+  }
+
+  .tipHighlightsTitle {
+    font-size: 1.1rem;
+    padding: 0 var(--spacing-3);
+  }
+
+  .tipHighlightsScrollContainer {
+    gap: var(--spacing-3);
+    padding: 0 var(--spacing-3);
+  }
+
+  .tipHighlightStoryRing {
+    width: 70px;
+    height: 70px;
+  }
+
+  .tipHighlightStoryTitle {
+    font-size: 0.75rem;
+    max-width: 80px;
+  }
+
+  /* TipHighlight Modal Mobile Styles */
+  .tipHighlightModal {
+    padding: var(--spacing-2);
+  }
+
+  .tipHighlightModalContent {
+    max-height: 95vh;
+  }
+
+  .tipHighlightModalClose {
+    top: var(--spacing-2);
+    right: var(--spacing-2);
+    width: 36px;
+    height: 36px;
+  }
+
+  .tipHighlightModalVideo {
+    min-height: 300px;
+  }
+
+  .tipHighlightVideo {
+    max-height: 50vh;
+  }
+
+  .tipHighlightModalInfo {
+    padding: var(--spacing-4);
+  }
+
+  .tipHighlightModalHeader {
+    flex-direction: column;
+    gap: var(--spacing-3);
+    align-items: flex-start;
+  }
+
+  .tipHighlightModalCreatorAvatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tipHighlightModalTitle {
+    font-size: 1.1rem;
+  }
+
+  .tipHighlightModalActions {
+    gap: var(--spacing-2);
   }
 }

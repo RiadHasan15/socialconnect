@@ -8,7 +8,7 @@ import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Skeleton } from "./Skeleton";
-import { Lock, Crown, Calendar, CreditCard } from "lucide-react";
+import { Lock, Crown, Calendar, CreditCard, Play, X } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUtils";
 import { Profile } from "../helpers/profileApi";
@@ -52,10 +52,51 @@ const mockPosts = [
   },
 ];
 
+// Mock TipHighlights data - only for Pro and Elite users
+const mockTipHighlights = [
+  {
+    id: "th1",
+    title: "Best Moments 2024 ✨",
+    category: "Best Moments",
+    thumbnailUrl: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
+    duration: "2:15",
+    views: 3420,
+    likes: 267,
+    tier: "elite" as const,
+    isPinned: true,
+  },
+  {
+    id: "th2",
+    title: "Behind the Scenes 🎬",
+    category: "Behind the Scenes",
+    thumbnailUrl: "https://images.unsplash.com/photo-1485846234645-a62644f84728?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_2mb.mp4",
+    duration: "1:45",
+    views: 2156,
+    likes: 189,
+    tier: "pro" as const,
+    isPinned: false,
+  },
+  {
+    id: "th3",
+    title: "Creative Process 🎨",
+    category: "Process",
+    thumbnailUrl: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
+    duration: "3:22",
+    views: 4890,
+    likes: 356,
+    tier: "elite" as const,
+    isPinned: true,
+  },
+];
+
 export const UserProfile = ({ user }: UserProfileProps) => {
   const { user: currentUser, checkSubscription, subscribeToCreator, unsubscribeFromCreator } = useAuth();
   const [activeTab, setActiveTab] = useState("free");
   const [isSubscribing, setIsSubscribing] = useState(false);
+  const [selectedHighlight, setSelectedHighlight] = useState(null);
   
   const isOwnProfile = currentUser?.id === user.id;
   const { isSubscribed, subscription } = checkSubscription(user.id);
@@ -72,6 +113,14 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const premiumPosts = mockPosts.filter(post => post.contentType !== "free");
 
   const canAccessPremium = isOwnProfile || isSubscribed || canAccessPremiumContent(currentUser?.plan || "free", "pro");
+  
+  // TipHighlights are only available for Pro and Elite users
+  const showTipHighlights = user.plan === "pro" || user.plan === "elite";
+  const sortedHighlights = mockTipHighlights.sort((a, b) => {
+    if (a.isPinned && !b.isPinned) return -1;
+    if (!a.isPinned && b.isPinned) return 1;
+    return 0;
+  });
 
   const handleSubscribe = async () => {
     if (!user.monthlySubscriptionPrice) return;
@@ -99,6 +148,14 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
+  const openHighlightModal = (highlight) => {
+    setSelectedHighlight(highlight);
+  };
+
+  const closeHighlightModal = () => {
+    setSelectedHighlight(null);
+  };
+
   const PostSkeleton = () => (
     <div className={styles.postSkeleton}>
       <div className={styles.postSkeletonHeader}>
@@ -116,6 +173,41 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   return (
     <div className={styles.container}>
       <ProfileHeader user={userForComponents} currentUser={currentUser} />
+      
+      {/* TipHighlights Section - Pro/Elite Only */}
+      {showTipHighlights && (
+        <div className={styles.tipHighlightsSection}>
+          <h3 className={styles.tipHighlightsTitle}>Highlights</h3>
+          <div className={styles.tipHighlightsScrollContainer}>
+            {sortedHighlights.map((highlight) => (
+              <div 
+                key={highlight.id} 
+                className={styles.tipHighlightStory}
+                onClick={() => openHighlightModal(highlight)}
+              >
+                <div className={`${styles.tipHighlightStoryRing} ${styles[highlight.tier]}`}>
+                  <div className={styles.tipHighlightStoryContent}>
+                    <img 
+                      src={highlight.thumbnailUrl}
+                      alt={highlight.title}
+                      className={styles.tipHighlightStoryImage}
+                    />
+                    <div className={styles.tipHighlightStoryOverlay}>
+                      <Play size={20} className={styles.tipHighlightStoryPlayIcon} />
+                    </div>
+                    {highlight.isPinned && (
+                      <div className={styles.pinnedBadge}>📌</div>
+                    )}
+                  </div>
+                </div>
+                <span className={styles.tipHighlightStoryTitle}>
+                  {highlight.category}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       
       {/* Subscription Status Section */}
       {!isOwnProfile && user.monthlySubscriptionPrice && (
@@ -274,6 +366,83 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* TipHighlight Modal */}
+      {selectedHighlight && (
+        <div className={styles.tipHighlightModal} onClick={closeHighlightModal}>
+          <div className={styles.tipHighlightModalContent} onClick={(e) => e.stopPropagation()}>
+            <button 
+              className={styles.tipHighlightModalClose}
+              onClick={closeHighlightModal}
+            >
+              <X size={24} />
+            </button>
+            
+            <div className={styles.tipHighlightModalVideo}>
+              <video
+                src={selectedHighlight.videoUrl}
+                poster={selectedHighlight.thumbnailUrl}
+                controls
+                autoPlay
+                className={styles.tipHighlightVideo}
+              >
+                Your browser does not support the video tag.
+              </video>
+            </div>
+            
+            <div className={styles.tipHighlightModalInfo}>
+              <div className={styles.tipHighlightModalHeader}>
+                <div className={styles.tipHighlightModalCreator}>
+                  <img 
+                    src={user.avatarUrl}
+                    alt={user.displayName}
+                    className={styles.tipHighlightModalCreatorAvatar}
+                  />
+                  <div>
+                    <h3 className={styles.tipHighlightModalCreatorName}>
+                      {user.displayName}
+                    </h3>
+                    <p className={styles.tipHighlightModalCategory}>
+                      {selectedHighlight.category}
+                    </p>
+                  </div>
+                </div>
+                <div className={`${styles.tipHighlightModalTierBadge} ${styles[selectedHighlight.tier]}`}>
+                  {selectedHighlight.tier.toUpperCase()}
+                </div>
+              </div>
+              
+              <h2 className={styles.tipHighlightModalTitle}>{selectedHighlight.title}</h2>
+              
+              <div className={styles.tipHighlightModalStats}>
+                <span>{selectedHighlight.views.toLocaleString()} views</span>
+                <span>•</span>
+                <span>{selectedHighlight.likes} likes</span>
+                <span>•</span>
+                <span>{selectedHighlight.duration}</span>
+                {selectedHighlight.isPinned && (
+                  <>
+                    <span>•</span>
+                    <span>📌 Pinned</span>
+                  </>
+                )}
+              </div>
+              
+              <div className={styles.tipHighlightModalActions}>
+                <Button variant="outline" size="sm">
+                  👍 Like
+                </Button>
+                <Button variant="outline" size="sm">
+                  💬 Comment
+                </Button>
+                <Button variant="primary" size="sm">
+                  💰 Tip
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

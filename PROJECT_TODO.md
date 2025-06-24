@@ -100,6 +100,22 @@
 - [ ] `/settings` - Test user settings
 - [ ] `/admin` - Test admin dashboard (admin only)
 
+### 2.5.1 Follow/Unfollow UI & Logic
+- [ ] Design and implement the Follow/Unfollow button on user profile pages
+- [ ] Show follower/following counts on profile
+- [ ] Add optimistic UI updates for follow/unfollow actions
+
+### 2.5.2 Backend & Supabase Integration
+- [ ] Design Supabase table for follows (id, follower_id, following_id, created_at)
+- [ ] Integrate follow/unfollow API endpoints with Supabase
+- [ ] Fetch and display follower/following counts from Supabase
+- [ ] Add real-time updates for follow status (optional)
+
+### 2.5.3 Testing & Polish
+- [ ] Test follow/unfollow flow across users
+- [ ] Ensure correct state for own profile (no follow button)
+- [ ] Add notifications for new followers (optional)
+
 ---
 
 ## 💎 Phase 3: Premium Features & UI Polish
@@ -122,12 +138,113 @@
 - [ ] Revenue analytics
 - [ ] Subscriber management
 
+### 3.8 TipSnaps (Vertical Video Feature)
+- [ ] Create TipSnaps upload page/modal for vertical videos
+- [ ] Support direct video file uploads (MP4, MOV, etc.)
+- [ ] Add URL import from TikTok, Instagram Reels, YouTube Shorts
+- [ ] Video processing and format validation (vertical aspect ratio)
+- [ ] TipSnaps feed page with infinite scroll
+- [ ] Video player with touch controls (pause/play, swipe navigation)
+- [ ] Share TipSnaps to other platforms
+- [ ] Creator attribution and profile links on TipSnaps
+
+### 3.8.1 TipSnaps Interaction Features
+- [ ] Implement like functionality on TipSnaps (toggle like/unlike)
+- [ ] Add like counter with real-time updates
+- [ ] Create comment system for TipSnaps
+- [ ] Comment threading and replies support
+- [ ] Real-time comment updates and notifications
+- [ ] Implement tip functionality on TipSnaps
+- [ ] Tip amount selection (predefined amounts + custom)
+- [ ] Tip confirmation modal with message option
+- [ ] Display tip counter and recent tippers
+- [ ] Tip notification system for creators
+- [ ] Comment moderation tools for creators
+- [ ] Report inappropriate comments/content
+- [ ] Like/comment/tip history tracking for users
+
+### 3.9 TipSnaps Feed Prioritization System
+- [ ] Implement tier-based content prioritization algorithm
+- [ ] Elite tier TipSnaps appear first in feed
+- [ ] Pro tier TipSnaps appear second in feed
+- [ ] Free user TipSnaps appear only if no Elite/Pro content available
+- [ ] Add "Boost TipSnap" feature for paid promotion
+- [ ] Display tier badges on TipSnaps (Elite/Pro indicators)
+- [ ] Analytics for TipSnap performance by tier
+- [ ] Notification system for TipSnap engagement
+
+### 3.10 TipHighlights (Profile Video Feature - Pro/Elite Only)
+- [ ] Create TipHighlights section on user profile pages
+- [ ] Restrict TipHighlights to Pro and Elite members only
+- [ ] Horizontal scrolling layout similar to TipSnaps
+- [ ] Video upload functionality for profile highlights
+- [ ] Support direct video file uploads (MP4, MOV, etc.)
+- [ ] Add URL import from TikTok, Instagram Reels, YouTube Shorts
+- [ ] Video processing and format validation (vertical aspect ratio)
+- [ ] Highlight categories/collections (e.g., "Best Moments", "Behind the Scenes")
+- [ ] Pin/unpin highlights functionality
+- [ ] Reorder highlights with drag and drop
+- [ ] Highlight analytics (views, engagement)
+- [ ] Modal video player for highlights
+- [ ] Share highlights to social media
+
+### 3.10.1 TipHighlights Interaction Features
+- [ ] Implement like functionality on TipHighlights
+- [ ] Add comment system for TipHighlights
+- [ ] Implement tip functionality on TipHighlights
+- [ ] View counter and engagement stats
+- [ ] Creator-only highlight management tools
+- [ ] Hide/show highlights from profile visitors
+- [ ] Highlight expiration dates (optional)
+- [ ] Cross-promote highlights in TipSnaps feed
+
+### 3.4 Subscription Sales & Discounts
+- [ ] Add subscription sale settings in creator settings page
+- [ ] Allow creators to set monthly discounts on their subscriptions
+- [ ] Display sale prices with original price crossed out
+- [ ] Add sale countdown timers for limited-time offers
+- [ ] Show sale badges on creator profiles
+- [ ] Add sale notifications to subscribers/followers
+
+### 3.5 Profile Customization System
+- [ ] Add banner upload functionality for creators
+- [ ] Create banner template gallery for free users
+- [ ] Add "Tip" watermark overlay for free user banners
+- [ ] Premium users can upload custom banners without watermark
+- [ ] Add banner cropping/resizing tools
+- [ ] Profile theme color customization
+- [ ] Custom bio formatting options
+
 ### 3.5.1 Paywall System
 - [ ] Implement paywall logic for premium/locked content
 - [ ] UI for locked content (blur, overlay, CTA)
 - [ ] Unlock flow for subscribers/tippers
 - [ ] Test paywall on posts, media, and profile sections
 - [ ] Analytics for paywall conversion
+
+### 3.6 Stripe Connect Payment Processing
+- [ ] Set up Stripe Connect for creator payouts
+- [ ] Integrate Stripe Connect onboarding flow for creators
+- [ ] Add creator payout dashboard and settings
+- [ ] Implement automatic payout scheduling (weekly/monthly)
+- [ ] Add manual payout requests for creators
+- [ ] Handle Stripe Connect webhooks for payment events
+- [ ] Add payment processing for subscriptions via Stripe
+- [ ] Implement coin purchase system with Stripe payments
+- [ ] Add transaction fees and platform commission handling
+- [ ] Tax documentation and 1099 generation for creators
+- [ ] Payment dispute and refund handling
+- [ ] Multi-currency support for international creators
+
+### 3.7 Withdrawal Limitations by User Tier
+- [ ] Implement withdrawal limits for free users (e.g., $50/month, weekly limits)
+- [ ] Add minimum withdrawal thresholds for free users
+- [ ] Pro tier gets unlimited withdrawals with lower fees
+- [ ] Elite tier gets unlimited withdrawals with no fees
+- [ ] Display withdrawal limits and remaining quota in creator dashboard
+- [ ] Add upgrade prompts when free users hit withdrawal limits
+- [ ] Track withdrawal history and enforce limits via database
+- [ ] Add notifications when approaching withdrawal limits
 
 ---
 
@@ -237,6 +354,36 @@
   - Fields: id, user_id, status (pending/approved/denied), submitted_at, reviewed_at, reviewer_id, etc.
 - [ ] Creator pricing/plans
   - Fields: id, creator_id, price, tier, description, etc.
+- [ ] Subscription sales/discounts
+  - Fields: id, creator_id, original_price, sale_price, discount_percentage, start_date, end_date, active, created_at
+- [ ] Profile customizations
+  - Fields: id, user_id, banner_url, banner_template_id, theme_color, custom_bio_html, created_at, updated_at
+- [ ] Banner templates (for free users)
+  - Fields: id, name, preview_url, template_data, category, is_active
+- [ ] Creator payouts (Stripe Connect)
+  - Fields: id, creator_id, stripe_account_id, amount, status, payout_date, stripe_payout_id, created_at
+- [ ] Payment transactions
+  - Fields: id, payer_id, recipient_id, amount, type (tip/subscription/coin_purchase), stripe_payment_intent_id, platform_fee, status, created_at
+- [ ] Withdrawal limits tracking
+  - Fields: id, creator_id, period_start, period_end, total_withdrawn, limit_amount, tier (free/pro/elite), created_at
+- [ ] TipSnaps videos
+  - Fields: id, creator_id, title, description, video_url, thumbnail_url, source_platform, source_url, duration, aspect_ratio, views, likes, tips_received, created_at
+- [ ] TipSnaps interactions
+  - Fields: id, tipsnap_id, user_id, type (like/comment/tip), content, amount (for tips), created_at
+- [ ] TipSnap comments
+  - Fields: id, tipsnap_id, user_id, content, parent_comment_id (for replies), likes, created_at, updated_at
+- [ ] TipSnap likes
+  - Fields: id, tipsnap_id, user_id, created_at
+- [ ] TipSnap tips
+  - Fields: id, tipsnap_id, sender_id, recipient_id, amount, message, stripe_payment_intent_id, created_at
+- [ ] TipHighlights videos (Pro/Elite only)
+  - Fields: id, creator_id, title, description, video_url, thumbnail_url, source_platform, source_url, duration, aspect_ratio, views, likes, tips_received, category, is_pinned, display_order, expires_at, created_at
+- [ ] TipHighlight comments
+  - Fields: id, tiphighlight_id, user_id, content, parent_comment_id, likes, created_at, updated_at
+- [ ] TipHighlight likes
+  - Fields: id, tiphighlight_id, user_id, created_at
+- [ ] TipHighlight tips
+  - Fields: id, tiphighlight_id, sender_id, recipient_id, amount, message, stripe_payment_intent_id, created_at
 - [ ] Notifications (for tips, messages, approvals, etc.)
   - Fields: id, user_id, type, content, read_at, created_at
 
