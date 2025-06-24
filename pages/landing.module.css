@@ -646,6 +646,9 @@
 .sectionTextClean {
   flex: 1;
   max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .sectionTextCenterClean {
@@ -946,4 +949,8 @@
   align-items: center;
   justify-content: flex-start;
   padding: 0 5vw;
+}
+
+.sectionTextClean .ctaButtonClean {
+  margin-top: 2.5rem;
 }

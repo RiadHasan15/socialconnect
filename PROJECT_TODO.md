@@ -63,7 +63,11 @@
   - [ ] `isAuthenticated` boolean
   - [ ] `isLoading` state
 - [ ] Add mock user data structure with all required fields
+- [ ] Integrate Google authentication
+- [ ] Integrate Facebook authentication
+- [ ] Connect authentication to Supabase
 - [ ] Test all existing components work without errors
+- [ ] Integrate real verification upload and admin review with Supabase (replace mock logic)
 
 ### 1.2 Fix Register Page Functionality
 - [ ] Connect register form to auth system
@@ -117,6 +121,13 @@
 - [ ] Content creation flow (/post/new)
 - [ ] Revenue analytics
 - [ ] Subscriber management
+
+### 3.5.1 Paywall System
+- [ ] Implement paywall logic for premium/locked content
+- [ ] UI for locked content (blur, overlay, CTA)
+- [ ] Unlock flow for subscribers/tippers
+- [ ] Test paywall on posts, media, and profile sections
+- [ ] Analytics for paywall conversion
 
 ---
 

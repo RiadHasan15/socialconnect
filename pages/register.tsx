@@ -18,6 +18,8 @@ const registerSchema = z.object({
   confirmPassword: z.string(),
   dateOfBirth: z.string().min(1, "Date of birth is required"),
   acceptTerms: z.boolean().refine(val => val === true, "You must accept the terms and conditions"),
+  profession: z.array(z.enum(["Influencer", "Brand", "Content Creator", "Artist", "Musician", "None"])).min(1, "Select at least one profession"),
+  is18ContentCreator: z.enum(["Yes", "No"], { required_error: "Please select an option" }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -41,6 +43,8 @@ export default function RegisterPage() {
       confirmPassword: "",
       dateOfBirth: "",
       acceptTerms: false,
+      profession: [],
+      is18ContentCreator: undefined,
     },
   });
 
@@ -283,6 +287,56 @@ export default function RegisterPage() {
                 {form.errors.acceptTerms && typeof form.errors.acceptTerms === "string" && (
                   <span className={styles.error}>{form.errors.acceptTerms}</span>
                 )}
+              </div>
+
+              {/* More Information Section */}
+              <div className={styles.moreInfoSection}>
+                <h2 className={styles.moreInfoTitle}>More Information</h2>
+                <div className={styles.fieldGroup}>
+                  <Label className={styles.label}>Select Your Profession <span style={{color: 'var(--error)'}}>*</span></Label>
+                  <div className={styles.checkboxGroup}>
+                    {["Influencer", "Brand", "Content Creator", "Artist", "Musician", "None"].map((prof) => (
+                      <label key={prof} className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={form.values.profession.includes(prof as RegisterFormData["profession"][number])}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              form.setValues((prev) => ({ ...prev, profession: [...prev.profession, prof as RegisterFormData["profession"][number]] }));
+                            } else {
+                              form.setValues((prev) => ({ ...prev, profession: prev.profession.filter((p) => p !== prof) }));
+                            }
+                          }}
+                          className={styles.checkbox}
+                        />
+                        {prof}
+                      </label>
+                    ))}
+                  </div>
+                  {form.errors.profession && typeof form.errors.profession === "string" && (
+                    <span className={styles.error}>{form.errors.profession}</span>
+                  )}
+                </div>
+                <div className={styles.fieldGroup}>
+                  <Label className={styles.label}>Are you a creator who produces 18+ content? <span style={{color: 'var(--error)'}}>*</span></Label>
+                  <div className={styles.radioGroup}>
+                    {["Yes", "No"].map((opt) => (
+                      <label key={opt} className={styles.checkboxLabel}>
+                        <input
+                          type="radio"
+                          name="is18ContentCreator"
+                          checked={form.values.is18ContentCreator === (opt as RegisterFormData["is18ContentCreator"])}
+                          onChange={() => form.setValues((prev) => ({ ...prev, is18ContentCreator: opt as RegisterFormData["is18ContentCreator"] }))}
+                          className={styles.checkbox}
+                        />
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                  {form.errors.is18ContentCreator && typeof form.errors.is18ContentCreator === "string" && (
+                    <span className={styles.error}>{form.errors.is18ContentCreator}</span>
+                  )}
+                </div>
               </div>
 
               <Button

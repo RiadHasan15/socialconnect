@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useAuth } from "../helpers/useAuth";
+import { useAuth, requestCreatorModeApproval } from "../helpers/useAuth";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Textarea } from "../components/Textarea";
@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/Tabs";
 import { PricingTiers } from "../components/PricingTiers";
 import { Separator } from "../components/Separator";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { DollarSign, Users, Eye, TrendingUp, Award, Settings } from "lucide-react";
 import styles from "./settings.module.css";
 
@@ -45,6 +45,10 @@ export default function SettingsPage() {
   const { user, updateCreatorPricing } = useAuth();
   const [isCreatorMode, setIsCreatorMode] = useState(user?.isCreator || false);
   const [isUpdatingPricing, setIsUpdatingPricing] = useState(false);
+  const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'verified'>(user?.verificationStatus || 'none');
+  const [verificationFile, setVerificationFile] = useState<File | null>(null);
+  const [isSubmittingVerification, setIsSubmittingVerification] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -102,10 +106,18 @@ export default function SettingsPage() {
     }
   };
 
-  const handleCreatorModeToggle = (enabled: boolean) => {
+  const handleCreatorModeToggle = async (enabled: boolean) => {
     setIsCreatorMode(enabled);
-    console.log("Creator mode:", enabled ? "enabled" : "disabled");
-    toast.success(enabled ? "Creator mode enabled!" : "Creator mode disabled!");
+    if (enabled) {
+      if (user) {
+        const result = await requestCreatorModeApproval(user.id, user.username) as { success: boolean; message: string };
+        toast.info(result.message);
+      }
+      console.log("Creator mode: request sent for approval");
+    } else {
+      toast.success("Creator mode disabled!");
+      console.log("Creator mode: disabled");
+    }
   };
 
   if (!user) {
@@ -153,6 +165,54 @@ export default function SettingsPage() {
               <label htmlFor="location">Location</label>
               <Input id="location" {...profileForm.register("location")} />
               {profileForm.formState.errors.location && <p className={styles.error}>{profileForm.formState.errors.location.message}</p>}
+            </div>
+            <div className={styles.formSection}>
+              <h2 className={styles.sectionTitle}>Request Verification</h2>
+              <p className={styles.sectionDescription}>Upload a selfie with your government-issued ID to request verification. This will be reviewed by our admin team. (TODO: Integrate with Supabase for real file storage and admin review)</p>
+              {verificationStatus === 'verified' ? (
+                <div className={styles.verifiedBadge}>
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="10" fill="#21cbf3"/><path d="M6 10.5l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  Verified &mdash; Withdraw limitations lifted
+                </div>
+              ) : verificationStatus === 'pending' ? (
+                <div className={styles.pendingBadge}>Verification Pending (Withdraw limitations in place)</div>
+              ) : (
+                <>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    ref={fileInputRef}
+                    style={{ display: 'none' }}
+                    onChange={e => {
+                      if (e.target.files && e.target.files[0]) {
+                        setVerificationFile(e.target.files[0]);
+                      }
+                    }}
+                  />
+                  <Button type="button" onClick={() => fileInputRef.current?.click()} className={styles.uploadButton}>
+                    {verificationFile ? 'Change File' : 'Upload Selfie with ID'}
+                  </Button>
+                  {verificationFile && <span className={styles.fileName}>{verificationFile.name}</span>}
+                  <Button
+                    type="button"
+                    onClick={async () => {
+                      if (!verificationFile) return;
+                      setIsSubmittingVerification(true);
+                      // MOCK: Simulate sending to admin
+                      setTimeout(() => {
+                        setVerificationStatus('pending');
+                        setIsSubmittingVerification(false);
+                        setVerificationFile(null);
+                        toast.info('Verification request sent to admin.');
+                      }, 1200);
+                    }}
+                    disabled={!verificationFile || isSubmittingVerification}
+                    className={styles.submitButton}
+                  >
+                    {isSubmittingVerification ? 'Submitting...' : 'Submit for Verification'}
+                  </Button>
+                </>
+              )}
             </div>
             <div className={styles.formActions}>
               <Button type="submit" disabled={profileForm.formState.isSubmitting}>
@@ -211,6 +271,12 @@ export default function SettingsPage() {
               </div>
               <Switch checked={isCreatorMode} onCheckedChange={handleCreatorModeToggle} />
             </div>
+            {user.creatorModeStatus === 'pending' && (
+              <div className={styles.creatorStatusPending}>Pending admin approval</div>
+            )}
+            {user.creatorModeStatus === 'approved' && (
+              <div className={styles.creatorStatusApproved}>Creator mode approved</div>
+            )}
           </div>
 
           {isCreatorMode && (
@@ -342,7 +408,7 @@ export default function SettingsPage() {
               <p className={styles.sectionDescription}>Manage your current plan and billing details.</p>
             </div>
             <div className={styles.currentPlan}>
-              <h3>Your current plan is <span className={styles.planName}>{user.plan.toUpperCase()}</span>.</h3>
+              <h3>Your current plan is <span className={styles.planName}>{user.plan ? user.plan.toUpperCase() : "Unknown"}</span>.</h3>
               <p>You can upgrade your plan below to unlock more features.</p>
             </div>
             <Separator className={styles.separator} />

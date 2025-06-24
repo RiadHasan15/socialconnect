@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, DollarSign } from "lucide-react";
+import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, DollarSign, Award } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
@@ -34,6 +34,9 @@ interface User {
   monthlySubscriptionPrice?: number;
   subscriptionRevenue?: number;
   subscriberCount?: number;
+  profession?: string[];
+  is18ContentCreator?: string;
+  verificationStatus?: string;
 }
 
 interface ProfileHeaderProps {
@@ -135,7 +138,35 @@ export const ProfileHeader = ({ user, currentUser, className }: ProfileHeaderPro
                 Creator
               </Badge>
             )}
+            {/* Profession Badges */}
+            {Array.isArray(user.profession) && user.profession.map((prof) => (
+              <Badge key={prof} profession={
+                prof === "Influencer" ? "influencer" :
+                prof === "Brand" ? "brand" :
+                prof === "Content Creator" ? "contentCreator" :
+                prof === "Artist" ? "artist" :
+                prof === "Musician" ? "musician" :
+                "none"
+              } className={styles.professionBadge}>
+                {prof}
+              </Badge>
+            ))}
+            {user.is18ContentCreator === "Yes" && (
+              <Badge profession="adult" className={styles.professionBadge}>
+                18+
+              </Badge>
+            )}
           </div>
+        </div>
+
+        <div className={styles.displayNameRow}>
+          <span className={styles.displayName}>{user.displayName}</span>
+          {user.verificationStatus === 'verified' && (
+            <span className={styles.profileVerifiedBadge}>
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="10" fill="#21cbf3"/><path d="M6 10.5l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              Verified
+            </span>
+          )}
         </div>
 
         <div className={styles.actions}>

@@ -53,4 +53,53 @@
   .outline:hover {
     background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
   }
+
+  .influencer {
+    background: linear-gradient(90deg, #fd5949 0%, #d6249f 50%, #285AEB 100%);
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 8px 0 rgba(253,89,73,0.10);
+  }
+
+  .brand {
+    background: #0077b5;
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 8px 0 rgba(0,119,181,0.10);
+  }
+
+  .contentCreator {
+    background: #ff0000;
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 8px 0 rgba(255,0,0,0.10);
+  }
+
+  .artist {
+    background: linear-gradient(90deg, #a18cd1 0%, #fbc2eb 100%);
+    color: #4b006e;
+    border: none;
+    box-shadow: 0 2px 8px 0 rgba(161,140,209,0.10);
+  }
+
+  .musician {
+    background: linear-gradient(90deg, #1db954 0%, #1ed760 100%);
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 8px 0 rgba(30,215,96,0.10);
+  }
+
+  .none {
+    background: #bdbdbd;
+    color: #fff;
+    border: none;
+  }
+
+  .adult {
+    background: linear-gradient(90deg, #000 0%, #ff1744 100%);
+    color: #fff;
+    border: none;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
 }

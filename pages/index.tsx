@@ -73,7 +73,7 @@ export default function LandingPage() {
                 Tip is a safe space to express, create, and get rewarded without chasing clout. No algorithms. No fakes. Just fans.
               </p>
               <Link href="/register" legacyBehavior>
-                <a className={styles.ctaButtonClean} style={{ marginTop: 24 }}>Become a Creator</a>
+                <a className={styles.ctaButtonClean}>Become a Creator</a>
               </Link>
             </div>
           </div>

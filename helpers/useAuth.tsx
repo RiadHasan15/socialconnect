@@ -84,6 +84,7 @@ interface AuthUser {
   subscriptionRevenue?: number; // Total revenue from subscriptions (for creators)
   // User subscription tracking
   activeSubscriptions: UserSubscription[];
+  creatorModeStatus?: 'off' | 'pending' | 'approved';
 }
 
 // Helper function to get initial coin balance based on plan
@@ -155,7 +156,8 @@ const dummyUser: AuthUser = {
   location: "San Francisco, CA",
   socialLinks: {
     twitter: "https://twitter.com/johndoe"
-  }
+  },
+  creatorModeStatus: 'off',
 };
 
 // Simulate spending coins
@@ -338,4 +340,25 @@ export const useAdminCheck = () => {
     isAdmin,
     requireAdmin,
   };
+};
+
+// Mock function to simulate sending a creator mode approval request to admin
+export const requestCreatorModeApproval = (userId, username) => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      dummyUser.creatorModeStatus = 'pending';
+      console.log(`Creator mode request sent to admin for user ${username} (ID: ${userId})`);
+      resolve({ success: true, message: "Request sent to admin for approval." });
+    }, 800);
+  });
+};
+
+// Mock function to simulate admin approval
+export const approveCreatorMode = (userId) => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      dummyUser.creatorModeStatus = 'approved';
+      resolve({ success: true, message: "Creator mode approved by admin." });
+    }, 800);
+  });
 };
