@@ -138,6 +138,25 @@
 - [ ] Revenue analytics
 - [ ] Subscriber management
 
+### 3.3.1 Enhanced Post Creation System
+- [ ] Create comprehensive post creation modal/page
+- [ ] Rich text editor with formatting options (bold, italic, links)
+- [ ] Caption/description field with character limit
+- [ ] Media upload functionality (images AND videos)
+- [ ] Support multiple file formats (JPG, PNG, WebP, MP4, MOV, AVI)
+- [ ] Drag & drop media upload with preview
+- [ ] Video thumbnail generation and preview
+- [ ] Image/video editing tools (crop, filter, resize)
+- [ ] Media arrangement and reordering
+- [ ] Post privacy settings (Free vs Premium content)
+- [ ] Hashtag suggestions and trending tags
+- [ ] Location tagging (optional)
+- [ ] Post scheduling for future publication
+- [ ] Draft saving functionality
+- [ ] Preview post before publishing
+- [ ] Integration with profile images (embed existing profile images)
+- [ ] Cross-posting options to social media platforms
+
 ### 3.8 TipSnaps (Vertical Video Feature)
 - [ ] Create TipSnaps upload page/modal for vertical videos
 - [ ] Support direct video file uploads (MP4, MOV, etc.)
@@ -197,6 +216,62 @@
 - [ ] Hide/show highlights from profile visitors
 - [ ] Highlight expiration dates (optional)
 - [ ] Cross-promote highlights in TipSnaps feed
+
+### 3.11 Profile Images Gallery (Tier-Based Limits)
+- [ ] Create profile images section above TipHighlights
+- [ ] Circular image layout similar to highlights design
+- [ ] Implement tier-based image limits (Free: 5, Pro/Elite: unlimited)
+- [ ] Add image upload functionality for profile gallery
+- [ ] Support direct image file uploads (JPG, PNG, WebP)
+- [ ] Image processing and optimization (compression, resizing)
+- [ ] Add "Create Post" button integration from profile images
+- [ ] Implement drag and drop image reordering
+- [ ] Add image deletion and management tools
+- [ ] Modal image viewer with navigation
+- [ ] Image analytics (views, engagement)
+- [ ] Bulk image operations (select multiple, delete)
+
+### 3.11.1 Profile Image Upload & Highlight Toggle (Pro/Elite)
+- [ ] Create dedicated image upload modal for profile images section
+- [ ] File picker with drag & drop support (JPG, PNG, WebP only)
+- [ ] Image preview before upload with cropping tools
+- [ ] Automatic resize to optimal dimensions for circular display
+- [ ] Image compression and optimization on upload
+- [ ] Upload progress indicator and error handling
+- [ ] Pro/Elite members get toggle option: "Add to Highlights"
+- [ ] When toggled, uploaded image automatically creates a TipHighlight
+- [ ] Highlight categorization options (Best Moments, Behind Scenes, etc.)
+- [ ] Option to pin new highlight immediately
+- [ ] Validation: ensure user hasn't exceeded tier limits
+- [ ] Success message with options to view or create post
+
+### 3.12 Last Seen & Activity Status
+- [ ] Add real-time last seen tracking
+- [ ] Implement smart time formatting ("just now", "5m ago", "2h ago", "yesterday")
+- [ ] Display last seen on profile pages
+- [ ] Add online status indicators (green dot for active)
+- [ ] Privacy settings for last seen visibility
+- [ ] Activity status in messaging interface
+- [ ] Last seen in conversation lists
+- [ ] Timezone-aware last seen calculations
+
+### 3.13 Profile Images vs Posts: User Flow Clarification
+- [ ] **Profile Images Section**: Dedicated for profile gallery images only
+  - [ ] "Add Photo" button → Opens image upload modal (images only)
+  - [ ] Circular thumbnail display in profile images section
+  - [ ] Pro/Elite: Toggle "Add to Highlights" during upload
+  - [ ] Images appear immediately in profile images gallery
+  - [ ] View counter and featured star system
+- [ ] **Create Post Button**: Comprehensive content creation
+  - [ ] "Create Post" button → Opens full post creation interface
+  - [ ] Rich text caption + multiple media upload (images & videos)
+  - [ ] Posts appear in Free/Premium posts tabs
+  - [ ] Full social media style posting with engagement features
+- [ ] **Clear User Experience**:
+  - [ ] Profile images = Personal photo gallery (Instagram profile grid style)
+  - [ ] Posts = Social media content with captions (Instagram feed style)
+  - [ ] Separate workflows prevent user confusion
+  - [ ] Different storage and display systems
 
 ### 3.4 Subscription Sales & Discounts
 - [ ] Add subscription sale settings in creator settings page
@@ -423,6 +498,16 @@
   - Fields: id, tiphighlight_id, user_id, created_at
 - [ ] TipHighlight tips
   - Fields: id, tiphighlight_id, sender_id, recipient_id, amount, message, stripe_payment_intent_id, created_at
+- [ ] Profile images gallery
+  - Fields: id, user_id, image_url, display_order, uploaded_at, views, is_featured, is_highlight
+- [ ] User activity tracking
+  - Fields: id, user_id, last_seen, is_online, activity_type, created_at
+- [ ] Posts with multimedia content
+  - Fields: id, user_id, caption, content_text, media_urls, media_types, is_premium, location, hashtags, scheduled_at, created_at, updated_at
+- [ ] Post media attachments
+  - Fields: id, post_id, media_url, media_type (image/video), file_size, dimensions, duration (for videos), display_order
+- [ ] Post drafts
+  - Fields: id, user_id, draft_content, media_urls, is_scheduled, scheduled_for, created_at, updated_at
 - [ ] Notifications (for tips, messages, approvals, etc.)
   - Fields: id, user_id, type, content, read_at, created_at
 

@@ -92,11 +92,72 @@ const mockTipHighlights = [
   },
 ];
 
+// Mock Profile Images data - tier-based limits
+const mockProfileImages = [
+  {
+    id: "pi1",
+    imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    uploadedAt: "2025-01-20T10:00:00Z",
+    views: 234,
+    isFeatured: true,
+  },
+  {
+    id: "pi2",
+    imageUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    uploadedAt: "2025-01-19T15:30:00Z",
+    views: 189,
+    isFeatured: false,
+  },
+  {
+    id: "pi3",
+    imageUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    uploadedAt: "2025-01-18T12:15:00Z",
+    views: 156,
+    isFeatured: false,
+  },
+  {
+    id: "pi4",
+    imageUrl: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    uploadedAt: "2025-01-17T09:45:00Z",
+    views: 145,
+    isFeatured: false,
+  },
+  {
+    id: "pi5",
+    imageUrl: "https://images.unsplash.com/photo-1566753323558-f4e0952af115?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    uploadedAt: "2025-01-16T14:20:00Z",
+    views: 123,
+    isFeatured: false,
+  },
+  // Additional images for Pro/Elite users
+  {
+    id: "pi6",
+    imageUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    uploadedAt: "2025-01-15T11:30:00Z",
+    views: 98,
+    isFeatured: false,
+  },
+];
+
+// Helper function to format last seen time
+const formatLastSeen = (lastSeenDate: Date): string => {
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - lastSeenDate.getTime()) / 1000);
+  
+  if (diffInSeconds < 60) return "just now";
+  if (diffInSeconds < 300) return `${Math.floor(diffInSeconds / 60)}m ago`;
+  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+  if (diffInSeconds < 172800) return "yesterday";
+  return `${Math.floor(diffInSeconds / 86400)}d ago`;
+};
+
 export const UserProfile = ({ user }: UserProfileProps) => {
   const { user: currentUser, checkSubscription, subscribeToCreator, unsubscribeFromCreator } = useAuth();
   const [activeTab, setActiveTab] = useState("free");
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [selectedHighlight, setSelectedHighlight] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
   
   const isOwnProfile = currentUser?.id === user.id;
   const { isSubscribed, subscription } = checkSubscription(user.id);
@@ -121,6 +182,16 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     if (!a.isPinned && b.isPinned) return 1;
     return 0;
   });
+
+  // Profile Images - tier-based limits
+  const imageLimit = user.plan === "free" ? 5 : mockProfileImages.length;
+  const allowedImages = mockProfileImages.slice(0, imageLimit);
+  const canAddMoreImages = user.plan !== "free" || allowedImages.length < 5;
+
+  // Mock last seen - in real app this would come from API
+  const mockLastSeen = new Date(Date.now() - Math.random() * 7200000); // Random time within last 2 hours
+  const lastSeenText = formatLastSeen(mockLastSeen);
+  const isOnline = Date.now() - mockLastSeen.getTime() < 300000; // Online if active within 5 minutes
 
   const handleSubscribe = async () => {
     if (!user.monthlySubscriptionPrice) return;
@@ -156,6 +227,14 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     setSelectedHighlight(null);
   };
 
+  const openImageModal = (image) => {
+    setSelectedImage(image);
+  };
+
+  const closeImageModal = () => {
+    setSelectedImage(null);
+  };
+
   const PostSkeleton = () => (
     <div className={styles.postSkeleton}>
       <div className={styles.postSkeletonHeader}>
@@ -172,7 +251,87 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
   return (
     <div className={styles.container}>
-      <ProfileHeader user={userForComponents} currentUser={currentUser} />
+      <ProfileHeader 
+        user={userForComponents} 
+        currentUser={currentUser}
+        lastSeen={lastSeenText}
+        isOnline={isOnline}
+      />
+      
+      {/* Profile Images Section */}
+      <div className={styles.profileImagesSection}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Photos</h3>
+          <div className={styles.sectionActions}>
+            <span className={styles.sectionSubtitle}>
+              {user.plan === "free" 
+                ? `${allowedImages.length}/5 photos` 
+                : `${allowedImages.length} photos`}
+            </span>
+            {isOwnProfile && canAddMoreImages && (
+              <button className={styles.addButton}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 5v14m-7-7h14"/>
+                </svg>
+                Add Photo
+              </button>
+            )}
+            {isOwnProfile && (
+              <button className={styles.createPostButton}>
+                Create Post
+              </button>
+            )}
+          </div>
+        </div>
+        
+        <div className={styles.imagesContainer}>
+          {allowedImages.map((image) => (
+            <div 
+              key={image.id} 
+              className={styles.imageItem}
+              onClick={() => openImageModal(image)}
+            >
+              <div className={styles.imageWrapper}>
+                <img 
+                  src={image.imageUrl} 
+                  alt="Profile photo"
+                  className={styles.profileImage}
+                />
+                {image.isFeatured && (
+                  <div className={styles.featuredBadge}>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
+                    </svg>
+                  </div>
+                )}
+                <div className={styles.imageOverlay}>
+                  <span className={styles.viewCount}>{image.views}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+          
+          {/* Add photo placeholder for free users */}
+          {isOwnProfile && user.plan === "free" && allowedImages.length < 5 && (
+            <div className={styles.addPhotoPlaceholder}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 5v14m-7-7h14"/>
+              </svg>
+              <span>Add Photo</span>
+            </div>
+          )}
+          
+          {/* Upgrade prompt for free users at limit */}
+          {isOwnProfile && user.plan === "free" && allowedImages.length >= 5 && (
+            <div className={styles.upgradePrompt}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
+              </svg>
+              <span>Upgrade for unlimited photos</span>
+            </div>
+          )}
+        </div>
+      </div>
       
       {/* TipHighlights Section - Pro/Elite Only */}
       {showTipHighlights && (
@@ -439,6 +598,74 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                   💰 Tip
                 </Button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Image Modal */}
+      {selectedImage && (
+        <div className={styles.imageModal} onClick={closeImageModal}>
+          <div className={styles.imageModalContent} onClick={(e) => e.stopPropagation()}>
+            <button 
+              className={styles.imageModalClose}
+              onClick={closeImageModal}
+            >
+              <X size={24} />
+            </button>
+            
+            <div className={styles.imageModalPhoto}>
+              <img
+                src={selectedImage.imageUrl}
+                alt="Profile photo"
+                className={styles.modalImage}
+              />
+            </div>
+            
+            <div className={styles.imageModalInfo}>
+              <div className={styles.imageModalHeader}>
+                <div className={styles.imageModalCreator}>
+                  <img 
+                    src={user.avatarUrl}
+                    alt={user.displayName}
+                    className={styles.imageModalCreatorAvatar}
+                  />
+                  <div className={styles.imageModalCreatorInfo}>
+                    <h3 className={styles.imageModalCreatorName}>
+                      {user.displayName}
+                    </h3>
+                    <p className={styles.imageModalDate}>
+                      {new Date(selectedImage.uploadedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                {selectedImage.isFeatured && (
+                  <div className={styles.imageModalFeaturedBadge}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
+                    </svg>
+                    Featured
+                  </div>
+                )}
+              </div>
+              
+              <div className={styles.imageModalStats}>
+                <span>{selectedImage.views.toLocaleString()} views</span>
+              </div>
+              
+              {isOwnProfile && (
+                <div className={styles.imageModalActions}>
+                  <Button variant="outline" size="sm">
+                    ✏️ Edit
+                  </Button>
+                  <Button variant="outline" size="sm">
+                    🗑️ Delete
+                  </Button>
+                  <Button variant="primary" size="sm">
+                    📝 Create Post
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>

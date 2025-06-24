@@ -43,9 +43,11 @@ interface ProfileHeaderProps {
   user: User;
   currentUser: ReturnType<typeof useAuth>['user'];
   className?: string;
+  lastSeen?: string;
+  isOnline?: boolean;
 }
 
-export const ProfileHeader = ({ user, currentUser, className }: ProfileHeaderProps) => {
+export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline }: ProfileHeaderProps) => {
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
@@ -276,6 +278,14 @@ export const ProfileHeader = ({ user, currentUser, className }: ProfileHeaderPro
       <div className={styles.userInfo}>
         <h1 className={styles.displayName}>{user.displayName}</h1>
         <p className={styles.username}>@{user.username}</p>
+        {!isOwnProfile && lastSeen && (
+          <div className={styles.lastSeenContainer}>
+            {isOnline && <span className={styles.onlineIndicator} />}
+            <span className={`${styles.lastSeen} ${isOnline ? styles.online : ''}`}>
+              {isOnline ? 'Online' : `Last seen ${lastSeen}`}
+            </span>
+          </div>
+        )}
         {user.location && <p className={styles.location}>{user.location}</p>}
         <p className={styles.bio}>{user.bio}</p>
         

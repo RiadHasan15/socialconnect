@@ -208,6 +208,358 @@
   flex-direction: column;
 }
 
+/* Profile Images Section */
+.profileImagesSection {
+  margin: var(--spacing-6) 0;
+  padding: var(--spacing-4) 0;
+  background-color: var(--background);
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-4);
+  padding: 0 var(--spacing-4);
+}
+
+.sectionTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.sectionActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.sectionSubtitle {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.addButton, .createPostButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.addButton:hover, .createPostButton:hover {
+  background-color: color-mix(in srgb, var(--primary) 90%, black);
+  transform: translateY(-1px);
+}
+
+.createPostButton {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.createPostButton:hover {
+  background-color: color-mix(in srgb, var(--accent) 90%, black);
+}
+
+.imagesContainer {
+  display: flex;
+  gap: var(--spacing-4);
+  overflow-x: auto;
+  padding: 0 var(--spacing-4);
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.imagesContainer::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.imageItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.imageItem:hover {
+  transform: scale(1.05);
+}
+
+.imageWrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 3px solid var(--border);
+  background-color: var(--background);
+}
+
+.profileImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.featuredBadge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  border: 2px solid var(--background);
+}
+
+.imageOverlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+  color: white;
+  padding: var(--spacing-1);
+  font-size: 0.75rem;
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--animation-duration-fast) ease;
+  border-radius: 0 0 50% 50%;
+}
+
+.imageItem:hover .imageOverlay {
+  opacity: 1;
+}
+
+.viewCount {
+  font-weight: 500;
+}
+
+.addPhotoPlaceholder, .upgradePrompt {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border: 2px dashed var(--border);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.addPhotoPlaceholder:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+.upgradePrompt {
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, white));
+  color: var(--accent-foreground);
+  border-color: var(--accent);
+}
+
+.upgradePrompt:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-md);
+}
+
+.imageModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-4);
+  backdrop-filter: blur(4px);
+}
+
+.imageModalContent {
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  max-width: 800px;
+  max-height: 90vh;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  isolation: isolate;
+}
+
+.imageModalClose {
+  position: absolute;
+  top: var(--spacing-4);
+  right: var(--spacing-4);
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all var(--animation-duration-fast) ease;
+  backdrop-filter: blur(4px);
+}
+
+.imageModalClose:hover {
+  background: rgba(0, 0, 0, 0.9);
+  transform: scale(1.1);
+}
+
+.imageModalPhoto {
+  width: 100%;
+  max-height: 65vh;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.modalImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.imageModalInfo {
+  padding: var(--spacing-6);
+  flex-shrink: 0;
+  position: relative;
+  background-color: var(--card);
+}
+
+.imageModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-4);
+  gap: var(--spacing-4);
+  width: 100%;
+  position: relative;
+}
+
+.imageModalCreator {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.imageModalCreatorAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.imageModalCreatorInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.imageModalCreatorName {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 var(--spacing-1) 0;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imageModalDate {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin: 0;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imageModalFeaturedBadge {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.imageModalStats {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  margin-bottom: var(--spacing-5);
+  padding: var(--spacing-3) 0;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  position: relative;
+}
+
+.imageModalActions {
+  display: flex;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  position: relative;
+  margin-top: var(--spacing-2);
+}
+
 /* TipHighlights Section */
 .tipHighlightsSection {
   margin: var(--spacing-6) 0;
@@ -503,6 +855,93 @@
   }
 
   /* TipHighlights Mobile Styles */
+  .profileImagesSection {
+    margin: var(--spacing-4) 0;
+    padding: var(--spacing-3) 0;
+  }
+
+  .sectionHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    padding: 0 var(--spacing-3);
+  }
+
+  .sectionActions {
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+
+  .addButton, .createPostButton {
+    font-size: 0.8rem;
+    padding: var(--spacing-1) var(--spacing-2);
+  }
+
+  .imagesContainer {
+    padding: 0 var(--spacing-3);
+    gap: var(--spacing-3);
+  }
+
+  .imageWrapper {
+    width: 70px;
+    height: 70px;
+  }
+
+  .addPhotoPlaceholder, .upgradePrompt {
+    width: 70px;
+    height: 70px;
+    font-size: 0.7rem;
+  }
+
+  .imageModal {
+    padding: var(--spacing-2);
+  }
+
+  .imageModalContent {
+    max-height: 95vh;
+    max-width: 95vw;
+  }
+
+  .imageModalClose {
+    width: 36px;
+    height: 36px;
+    top: var(--spacing-2);
+    right: var(--spacing-2);
+  }
+
+  .imageModalPhoto {
+    max-height: 50vh;
+    min-height: 200px;
+  }
+
+  .imageModalInfo {
+    padding: var(--spacing-4);
+  }
+
+  .imageModalHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+  }
+
+  .imageModalCreatorAvatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .imageModalCreatorName {
+    font-size: 1rem;
+  }
+
+  .imageModalStats {
+    font-size: 0.8rem;
+    margin-bottom: var(--spacing-3);
+  }
+
+  .imageModalActions {
+    gap: var(--spacing-2);
+  }
+
   .tipHighlightsSection {
     margin: var(--spacing-4) 0;
     padding: var(--spacing-3) 0;

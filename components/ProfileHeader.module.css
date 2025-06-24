@@ -206,6 +206,40 @@
   margin-bottom: var(--spacing-2);
 }
 
+.lastSeenContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-2);
+}
+
+.onlineIndicator {
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.lastSeen {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.lastSeen.online {
+  color: #22c55e;
+  font-weight: 500;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
 .location {
   font-size: 0.9rem;
   color: var(--muted-foreground);
