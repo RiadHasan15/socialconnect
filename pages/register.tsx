@@ -263,39 +263,15 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <div className={styles.termsSection}>
-                <label className={styles.checkboxLabel}>
-                  <input
-                    type="checkbox"
-                    checked={form.values.acceptTerms}
-                    onChange={(e) =>
-                      form.setValues((prev) => ({ ...prev, acceptTerms: e.target.checked }))
-                    }
-                    className={styles.checkbox}
-                  />
-                  <span className={styles.checkboxText}>
-                    I agree to the{" "}
-                    <Link href="/terms" className={styles.termsLink}>
-                      Terms of Service
-                    </Link>{" "}
-                    and{" "}
-                    <Link href="/privacy" className={styles.termsLink}>
-                      Privacy Policy
-                    </Link>
-                  </span>
-                </label>
-                {form.errors.acceptTerms && typeof form.errors.acceptTerms === "string" && (
-                  <span className={styles.error}>{form.errors.acceptTerms}</span>
-                )}
-              </div>
-
               {/* More Information Section */}
               <div className={styles.moreInfoSection}>
                 <h2 className={styles.moreInfoTitle}>More Information</h2>
                 <div className={styles.fieldGroup}>
                   <Label className={styles.label}>Select Your Profession <span style={{color: 'var(--error)'}}>*</span></Label>
                   <div className={styles.checkboxGroup}>
-                    {["Influencer", "Brand", "Content Creator", "Artist", "Musician", "None"].map((prof) => (
+                    {[
+                      "Influencer", "Brand", "Content Creator", "Artist", "Musician", "None"
+                    ].map((prof) => (
                       <label key={prof} className={styles.checkboxLabel}>
                         <input
                           type="checkbox"
@@ -337,6 +313,32 @@ export default function RegisterPage() {
                     <span className={styles.error}>{form.errors.is18ContentCreator}</span>
                   )}
                 </div>
+              </div>
+
+              <div className={styles.termsSection}>
+                <label className={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={form.values.acceptTerms}
+                    onChange={(e) =>
+                      form.setValues((prev) => ({ ...prev, acceptTerms: e.target.checked }))
+                    }
+                    className={styles.checkbox}
+                  />
+                  <span className={styles.checkboxText}>
+                    I agree to the{" "}
+                    <Link href="/terms" className={styles.termsLink}>
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className={styles.termsLink}>
+                      Privacy Policy
+                    </Link>
+                  </span>
+                </label>
+                {form.errors.acceptTerms && typeof form.errors.acceptTerms === "string" && (
+                  <span className={styles.error}>{form.errors.acceptTerms}</span>
+                )}
               </div>
 
               <Button

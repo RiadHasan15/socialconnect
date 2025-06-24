@@ -336,3 +336,19 @@
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
 }
+
+.socialIconInstagram svg {
+  color: #E1306C;
+}
+
+.socialIconTikTok svg {
+  color: #25F4EE;
+}
+
+.socialIconYouTube svg {
+  color: #FF0000;
+}
+
+.socialIconTwitter svg {
+  color: #1DA1F2;
+}

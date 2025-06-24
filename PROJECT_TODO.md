@@ -205,4 +205,42 @@
 - Focus on getting basic functionality working before advanced features
 - Test each phase thoroughly before moving to the next
 - Keep the Gen Z aesthetic and modern design throughout
-- Prioritize user experience and smooth flows 
+- Prioritize user experience and smooth flows
+
+---
+
+## 🗄️ Supabase Integration (Database & Realtime)
+
+### Messaging System
+- [ ] Design Supabase tables for:
+  - [ ] `users` (if not already present)
+  - [ ] `conversations` (tracks conversation between two users)
+    - Fields: id, participant1_id, participant2_id, last_message_id, created_at, updated_at
+  - [ ] `messages`
+    - Fields: id, conversation_id, sender_id, content, created_at, read_at, attachments (optional)
+- [ ] Integrate message sending with Supabase (store messages in DB)
+- [ ] Integrate conversation listing with Supabase (fetch user's conversations)
+- [ ] Integrate conversation fetching (fetch all messages in a conversation)
+- [ ] Add real-time updates for new messages (Supabase subscriptions)
+- [ ] Add push notification support for new messages (optional/phase 2)
+
+### Other Core Features to Add to Supabase
+- [ ] User profiles (if not already in Supabase)
+  - Fields: id, username, displayName, avatarUrl, bio, profession, is18ContentCreator, badges, etc.
+- [ ] Creator subscriptions
+  - Fields: id, user_id, creator_id, status, started_at, ended_at, plan, etc.
+- [ ] Tipping/coin transactions
+  - Fields: id, sender_id, recipient_id, amount, message_id (optional), created_at
+- [ ] Posts/content
+  - Fields: id, user_id, content, media_url, created_at, is_premium, etc.
+- [ ] Admin/creator verification requests
+  - Fields: id, user_id, status (pending/approved/denied), submitted_at, reviewed_at, reviewer_id, etc.
+- [ ] Creator pricing/plans
+  - Fields: id, creator_id, price, tier, description, etc.
+- [ ] Notifications (for tips, messages, approvals, etc.)
+  - Fields: id, user_id, type, content, read_at, created_at
+
+### General
+- [ ] Set up Supabase Row Level Security (RLS) for privacy and access control
+- [ ] Add Supabase triggers/functions for notifications, analytics, etc.
+- [ ] Migrate all mock logic to Supabase-backed logic (auth, registration, messaging, tipping, etc.) 

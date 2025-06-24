@@ -954,3 +954,35 @@
 .sectionTextClean .ctaButtonClean {
   margin-top: 2.5rem;
 }
+
+.socialIconInstagram svg {
+  transition: color 0.2s, fill 0.2s;
+  color: #fff;
+}
+.socialIconInstagram:hover svg {
+  color: #E1306C;
+}
+
+.socialIconTikTok svg {
+  transition: color 0.2s, fill 0.2s;
+  color: #fff;
+}
+.socialIconTikTok:hover svg {
+  color: #25F4EE;
+}
+
+.socialIconYouTube svg {
+  transition: color 0.2s, fill 0.2s;
+  color: #fff;
+}
+.socialIconYouTube:hover svg {
+  color: #FF0000;
+}
+
+.socialIconTwitter svg {
+  transition: color 0.2s, fill 0.2s;
+  color: #fff;
+}
+.socialIconTwitter:hover svg {
+  color: #1DA1F2;
+}
