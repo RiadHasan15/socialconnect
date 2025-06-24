@@ -1,9 +1,48 @@
 "use client";
 
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserPlan } from "./UserPlanUtils";
 
 // This is a dummy auth hook. In a real app, this would come from a context provider
 // that manages the user's session.
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+
+  // Persist login state in localStorage
+  useEffect(() => {
+    const stored = localStorage.getItem('mockUser');
+    if (stored) setUser(JSON.parse(stored));
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem('mockUser', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('mockUser');
+    }
+  }, [user]);
+
+  const login = (userData) => setUser(userData);
+  const logout = () => setUser(null);
+
+  // Mock checkSubscription always returns not subscribed
+  const checkSubscription = (creatorId) => {
+    return { isSubscribed: false, subscription: null };
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, login, logout, checkSubscription }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
 
 export interface CoinTransaction {
   id: string;
@@ -298,25 +337,5 @@ export const useAdminCheck = () => {
   return {
     isAdmin,
     requireAdmin,
-  };
-};
-
-export const useAuth = () => {
-  // In a real app, you might have loading and error states
-  // const [user, setUser] = useState<AuthUser | null>(null);
-  // const [isLoading, setIsLoading] = useState(true);
-  // useEffect(() => { ... fetch user ... }, []);
-
-  return {
-    user: dummyUser,
-    isLoading: false,
-    isAuthenticated: !!dummyUser,
-    spendCoins,
-    addCoins,
-    // Subscription management functions
-    subscribeToCreator,
-    unsubscribeFromCreator,
-    checkSubscription,
-    updateCreatorPricing,
   };
 };

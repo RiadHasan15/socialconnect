@@ -24,7 +24,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const isMobile = useIsMobile();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const baseNavItems = [
     { icon: <Home size={20} />, label: "Home", path: "/" },
@@ -88,62 +88,75 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
           )}
 
           <div className={styles.actions}>
-            {user?.isAdmin && (
-              <Badge variant="secondary" className={styles.adminBadge}>
-                <Shield size={14} />
-                Admin
-              </Badge>
-            )}
-
-            <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
-              <Coins size={18} className={styles.coinIcon} />
-              <span className={styles.coinAmount}>{user?.coinBalance || 0}</span>
-            </div>
-
-            {!isMobile && (
-              <Button onClick={handleCreatePost} className={styles.createButton}>
-                <PlusCircle size={18} />
-                <span>Post</span>
-              </Button>
-            )}
-
-            <DropdownMenu>
-              <DropdownMenuTrigger className={styles.avatarTrigger}>
-                <Avatar>
-                  <AvatarImage src={user?.avatarUrl} alt="User" />
-                  <AvatarFallback>{user?.displayName?.slice(0, 2)?.toUpperCase() || "U"}</AvatarFallback>
-                </Avatar>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                  <Link href={`/profile/${user?.username}`} className={styles.menuLink}>
-                    <User size={16} className={styles.menuIcon} />
-                    Profile
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/settings" className={styles.menuLink}>
-                    <Settings size={16} className={styles.menuIcon} />
-                    Settings
-                  </Link>
-                </DropdownMenuItem>
+            {user ? (
+              <>
                 {user?.isAdmin && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin" className={styles.menuLink}>
-                      <Shield size={16} className={styles.menuIcon} />
-                      Admin Dashboard
-                    </Link>
-                  </DropdownMenuItem>
+                  <Badge variant="secondary" className={styles.adminBadge}>
+                    <Shield size={14} />
+                    Admin
+                  </Badge>
                 )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <LogOut size={16} className={styles.menuIcon} />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
 
-            {isMobile && (
+                <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
+                  <Coins size={18} className={styles.coinIcon} />
+                  <span className={styles.coinAmount}>{user?.coinBalance || 0}</span>
+                </div>
+
+                {!isMobile && (
+                  <Button onClick={handleCreatePost} className={styles.createButton}>
+                    <PlusCircle size={18} />
+                    <span>Post</span>
+                  </Button>
+                )}
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger className={styles.avatarTrigger}>
+                    <Avatar>
+                      <AvatarImage src={user?.avatarUrl} alt="User" />
+                      <AvatarFallback>{user?.displayName?.slice(0, 2)?.toUpperCase() || "U"}</AvatarFallback>
+                    </Avatar>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                      <Link href={`/profile/${user?.username}`} className={styles.menuLink}>
+                        <User size={16} className={styles.menuIcon} />
+                        Profile
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/settings" className={styles.menuLink}>
+                        <Settings size={16} className={styles.menuIcon} />
+                        Settings
+                      </Link>
+                    </DropdownMenuItem>
+                    {user?.isAdmin && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin" className={styles.menuLink}>
+                          <Shield size={16} className={styles.menuIcon} />
+                          Admin Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={logout}>
+                      <LogOut size={16} className={styles.menuIcon} />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className={styles.loginButton}>
+                  Login
+                </Link>
+                <Link href="/register" className={styles.signupButton}>
+                  Sign Up
+                </Link>
+              </>
+            )}
+
+            {isMobile && user && (
               <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="icon" className={styles.menuButton}>

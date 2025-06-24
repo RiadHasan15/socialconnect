@@ -3,6 +3,7 @@ import { AppLayout } from '../components/AppLayout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
+import { AuthProvider } from '../helpers/useAuth';
 
 export default function MyApp({ Component, pageProps }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -12,14 +13,16 @@ export default function MyApp({ Component, pageProps }) {
   const isLanding = router.pathname === '/';
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {isLanding ? (
-        <Component {...pageProps} />
-      ) : (
-        <AppLayout>
+    <AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        {isLanding ? (
           <Component {...pageProps} />
-        </AppLayout>
-      )}
-    </QueryClientProvider>
+        ) : (
+          <AppLayout>
+            <Component {...pageProps} />
+          </AppLayout>
+        )}
+      </QueryClientProvider>
+    </AuthProvider>
   );
 } 

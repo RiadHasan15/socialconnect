@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import styles from './landing.module.css';
 
 export default function LandingPage() {
@@ -12,7 +13,9 @@ export default function LandingPage() {
             <p className={styles.heroSubtitleClean}>
               Tip lets creators share photos, videos, or ideas—and earn real money through tips from fans. No ads. Just appreciation.
             </p>
-            <button className={styles.ctaButtonClean}>Start Creating on Tip</button>
+            <Link href="/register" legacyBehavior>
+              <a className={styles.ctaButtonClean}>Start Creating on Tip</a>
+            </Link>
           </div>
         </div>
         <div className={styles.heroSplitRight}>
@@ -69,7 +72,9 @@ export default function LandingPage() {
               <p className={styles.sectionSubtitleClean}>
                 Tip is a safe space to express, create, and get rewarded without chasing clout. No algorithms. No fakes. Just fans.
               </p>
-              <button className={styles.ctaButtonClean} style={{ marginTop: 24 }}>Become a Creator</button>
+              <Link href="/register" legacyBehavior>
+                <a className={styles.ctaButtonClean} style={{ marginTop: 24 }}>Become a Creator</a>
+              </Link>
             </div>
           </div>
         </div>

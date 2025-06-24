@@ -106,4 +106,4 @@ A Next.js-based social media and creator monetization platform prototype, using 
 
 - **To add new features:** Follow the modular structure, use dummy data for now.
 - **To swap in real backend:** Replace dummy endpoints and JSON with real API/database logic.
-- **To style:** Use Tailwind, CSS modules, or Combini as needed. 
+- **To style:** Use Tailwind, CSS modules as needed. 
