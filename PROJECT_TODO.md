@@ -4,11 +4,12 @@
 
 ### Current Status
 - ✅ Login/Register pages created with stunning Gen Z design
-- ✅ Basic mock authentication (login/logout/user state)
+- ✅ Basic authentication UI (login/logout/user state)
 - ✅ AppLayout with conditional nav (shows login/signup when not authenticated)
 - ✅ Admin credentials: admin@tip.com / admin123
 - ✅ Demo credentials: demo@tip.com / password123
 - ⚠️ Many components missing auth functions causing errors
+- 🚀 **Note:** Project will use Supabase integration from the start (no mock/dummy data)
 
 ---
 
@@ -51,7 +52,15 @@
 
 ---
 
-## 🔧 Phase 1: Fix Authentication & Core Functionality
+## 🔧 Phase 1: Supabase Integration & Core Functionality
+
+- [ ] Integrate Supabase authentication (sign up, login, logout, session management)
+- [ ] Set up Supabase database schema for users, posts, messages, subscriptions, etc.
+- [ ] Replace all mock/dummy data with live Supabase queries
+- [ ] Implement real-time features (e.g., chat, notifications) using Supabase
+- [ ] Secure API endpoints and data access with Supabase RLS (Row Level Security)
+- [ ] Migrate any remaining placeholder logic to use Supabase
+- [ ] Test and validate all Supabase-powered flows
 
 ### 1.1 Complete Mock Authentication System
 - [ ] Add missing auth functions to prevent component errors:
