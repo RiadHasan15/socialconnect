@@ -67,4 +67,72 @@
     padding: 32px 0;
     min-height: unset;
   }
+  .sectionContentClean, .sectionContentFullClean {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 32px;
+  }
+  .sectionTextClean, .sectionTextCenterClean {
+    text-align: center;
+    align-items: center;
+    width: 100%;
+    padding: 0 16px;
+  }
+  .sectionImageClean, .phoneMockupClean {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto 24px auto;
+  }
+  .sectionImageClean img, .phoneMockupClean img {
+    max-width: 90vw;
+    height: auto;
+  }
+  .containerClean {
+    padding: 0 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .footerContentClean {
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    text-align: center;
+  }
+  .footerLinksClean {
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+  .footerSocialClean {
+    margin-top: 16px;
+    justify-content: center;
+  }
+  .ctaButtonClean, .ctaButtonSecondaryClean {
+    width: 100%;
+    max-width: 320px;
+    font-size: 1.1rem;
+    padding: 14px 0;
+  }
+  .sectionTitleClean, .sectionTitleLargeClean, .sectionTitleBlackClean {
+    font-size: 2rem;
+  }
+  .heroTitleClean {
+    font-size: 2.2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .sectionTitleClean, .sectionTitleLargeClean, .sectionTitleBlackClean, .heroTitleClean {
+    font-size: 1.3rem;
+  }
+  .sectionSubtitleClean, .heroSubtitleClean {
+    font-size: 1rem;
+  }
+  .containerClean {
+    padding: 0 4px;
+  }
+  .footerLogoClean {
+    font-size: 1.2rem;
+  }
 }
