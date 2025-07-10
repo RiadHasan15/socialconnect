@@ -4,117 +4,6 @@
   color: #111;
 }
 
-.heroSection {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 60vh;
-  background: linear-gradient(90deg, #fff 60%, #ffe600 100%);
-  padding: 4rem 2rem 2rem 2rem;
-}
-
-.heroText {
-  flex: 1;
-  padding-right: 2rem;
-}
-
-.brand {
-  color: #7c3aed;
-  background: #ffe600;
-  padding: 0 0.5rem;
-  border-radius: 0.3em;
-  font-weight: 900;
-}
-
-.tagline {
-  font-size: 1.3rem;
-  margin: 1.5rem 0 2.5rem 0;
-  color: #222;
-}
-
-.ctaButton {
-  background: #111;
-  color: #ffe600;
-  font-size: 1.2rem;
-  font-weight: 700;
-  border: none;
-  border-radius: 2em;
-  padding: 1rem 2.5rem;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-  box-shadow: 0 2px 16px 0 rgba(124,58,237,0.08);
-}
-.ctaButton:hover {
-  background: #ffe600;
-  color: #111;
-}
-
-.heroImage {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.heroImage img {
-  width: 340px;
-  height: 340px;
-  object-fit: cover;
-  border-radius: 2em;
-  box-shadow: 0 4px 32px 0 rgba(124,58,237,0.12);
-  border: 6px solid #fff;
-}
-
-.phoneSection {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(90deg, #fff 60%, #e0e7ff 100%);
-  padding: 3rem 2rem;
-  gap: 3rem;
-}
-.phoneMockup img {
-  width: 220px;
-  border-radius: 2em;
-  box-shadow: 0 2px 24px 0 rgba(124,58,237,0.10);
-  background: #fff;
-}
-.phoneText {
-  max-width: 320px;
-}
-.phoneText h2 {
-  font-size: 2rem;
-  font-weight: 800;
-  color: #7c3aed;
-  margin-bottom: 1.2rem;
-}
-.storeBadges {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1.2rem;
-}
-.storeBadge {
-  height: 48px;
-  width: auto;
-}
-
-.introSection {
-  background: #111;
-  color: #fff;
-  text-align: center;
-  padding: 4rem 2rem 3rem 2rem;
-}
-.introSection h2 {
-  font-size: 2.2rem;
-  font-weight: 900;
-  color: #ffe600;
-}
-.introSection p {
-  font-size: 1.2rem;
-  margin: 1.2rem 0 2rem 0;
-  color: #fff;
-}
-
 .chillSection {
   display: flex;
   flex-direction: row;
@@ -237,7 +126,7 @@
 }
 
 @media (max-width: 900px) {
-  .heroSection, .chillSection, .phoneSection {
+  .chillSection {
     flex-direction: column;
     gap: 2rem;
     padding: 2.5rem 1rem;
