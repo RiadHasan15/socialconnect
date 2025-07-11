@@ -107,7 +107,9 @@ export const SubscriptionModal = ({
             >
               <Coins className={styles.paymentIcon} />
               <span>Pay with Coins</span>
-              <span className={styles.balance}>(Balance: {user?.coinBalance.toFixed(0) || 0})</span>
+              <span className={styles.balance}>
+                (Balance: {user && typeof user.coinBalance === 'number' ? user.coinBalance.toFixed(0) : 0})
+              </span>
             </button>
             <button
               className={`${styles.paymentOption} ${paymentMethod === 'card' ? styles.active : ''}`}

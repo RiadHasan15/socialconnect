@@ -10,6 +10,7 @@ import { useForm, Form } from "../components/Form";
 import { AppLayout } from "../components/AppLayout";
 import { useAuth } from "../helpers/useAuth";
 import styles from "./Login.module.css";
+import { supabase } from '../helpers/_publicConfigs';
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -20,7 +21,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, error: authError, isLoading: authLoading } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -33,34 +34,20 @@ export default function LoginPage() {
   });
 
   const handleSubmit = async (data: LoginFormData) => {
+    console.log('[LOGIN] Form submitted:', data);
     setIsLoading(true);
     try {
-      // Mock login logic with admin support
-      await new Promise((resolve) => setTimeout(resolve, 800)); // simulate network delay
-      if (data.email === "admin@tip.com" && data.password === "admin123") {
-        login({
-          email: data.email,
-          displayName: "Admin User",
-          username: "admin",
-          isAdmin: true,
-          coinBalance: 1000,
-          avatarUrl: "/avatars/admin.png"
-        });
-        router.push("/feed");
-      } else if (data.email === "demo@tip.com" && data.password === "password123") {
-        login({
-          email: data.email,
-          displayName: "Demo User",
-          username: "demo",
-          isAdmin: false,
-          coinBalance: 100,
-          avatarUrl: "/avatars/demo.png"
-        });
+      const { error: loginError, data: loginData } = await login(data.email, data.password);
+      console.log('[LOGIN] login() response:', { loginError, loginData });
+      if (!loginError && (loginData?.user || loginData?.session)) {
+        console.log('[LOGIN] Success! Redirecting to /feed');
         router.push("/feed");
       } else {
-        form.setFieldError("email", "Invalid email or password");
+        console.log('[LOGIN] Failure:', loginError, loginData);
+        form.setFieldError("email", loginError?.message || "Invalid email or password");
       }
     } catch (error) {
+      console.log('[LOGIN] Exception:', error);
       form.setFieldError("email", "Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
@@ -109,8 +96,8 @@ export default function LoginPage() {
                     className={styles.input}
                   />
                 </div>
-                {form.errors.email && typeof form.errors.email === "string" && (
-                  <span className={styles.error}>{form.errors.email}</span>
+                {(form.errors.email || authError) && (
+                  <span className={styles.error}>{form.errors.email || authError}</span>
                 )}
               </div>
 

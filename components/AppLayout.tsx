@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth } from "../helpers/useAuth";
@@ -25,6 +25,13 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, logout } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) {
+    return null;
+  }
 
   const baseNavItems = [
     { icon: <Home size={20} />, label: "Home", path: "/" },
@@ -88,7 +95,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
           )}
 
           <div className={styles.actions}>
-            {user ? (
+            {mounted && user ? (
               <>
                 {user?.isAdmin && (
                   <Badge variant="secondary" className={styles.adminBadge}>

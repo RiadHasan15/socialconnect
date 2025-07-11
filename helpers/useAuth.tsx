@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserPlan } from "./UserPlanUtils";
+import { supabase } from './_publicConfigs';
 
 // This is a dummy auth hook. In a real app, this would come from a context provider
 // that manages the user's session.
@@ -10,23 +11,101 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Persist login state in localStorage
+  // Supabase session management
   useEffect(() => {
-    const stored = localStorage.getItem('mockUser');
-    if (stored) setUser(JSON.parse(stored));
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        setUser(session.user);
+      } else {
+        setUser(null);
+      }
+      setIsLoading(false);
+    });
+    // Initial check
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (data?.user) setUser(data.user);
+      setIsLoading(false);
+    });
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
   }, []);
 
+  // Ensure profile exists for authenticated user
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('mockUser', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('mockUser');
-    }
+    const createProfileIfNeeded = async () => {
+      if (user) {
+        const { data: profileData, error: profileFetchError } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('id', user.id)
+          .single();
+        const rowNotFound = profileFetchError && (profileFetchError.code === 'PGRST116' || profileFetchError.message?.toLowerCase().includes('row not found'));
+        const rlsBlocked = profileFetchError && (profileFetchError.code === '406');
+        if (!profileData && (!profileFetchError || rowNotFound)) {
+          // Try to get extra fields from localStorage
+          let extra: any = {};
+          try {
+            const pending = localStorage.getItem('pendingProfile');
+            if (pending) {
+              extra = JSON.parse(pending);
+              localStorage.removeItem('pendingProfile');
+            }
+          } catch {}
+          const { error: profileError } = await supabase.from('profiles').insert([
+            {
+              id: user.id,
+              email: user.email,
+              username: user.email?.split('@')[0] || 'user',
+              display_name: extra.display_name || user.email?.split('@')[0] || 'User',
+              profession: extra.profession || [],
+              is_18_content_creator: typeof extra.is_18_content_creator === 'boolean' ? extra.is_18_content_creator : null,
+              plan: 'free', // Always set to free on signup
+            },
+          ]);
+          // Ignore duplicate key error (409)
+        } else if (rlsBlocked) {
+          // Do not try to insert, just skip
+          return;
+        }
+      }
+    };
+    createProfileIfNeeded();
   }, [user]);
 
-  const login = (userData) => setUser(userData);
-  const logout = () => setUser(null);
+  // Supabase sign up
+  const signUp = async (email, password) => {
+    setIsLoading(true);
+    setError(null);
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    setIsLoading(false);
+    if (error) setError(error.message);
+    return { data, error };
+  };
+
+  // Supabase login
+  const login = async (email, password) => {
+    setIsLoading(true);
+    setError(null);
+    console.log('About to call supabase.auth.signInWithPassword', { email, password }); // Debug log
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    console.log('Supabase login result:', { data, error }); // Debug log
+    setIsLoading(false);
+    if (error) setError(error.message);
+    return { data, error };
+  };
+
+  // Supabase logout
+  const logout = async () => {
+    setIsLoading(true);
+    setError(null);
+    await supabase.auth.signOut();
+    setUser(null);
+    setIsLoading(false);
+  };
 
   // Mock checkSubscription always returns not subscribed
   const checkSubscription = (creatorId) => {
@@ -34,7 +113,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, checkSubscription }}>
+    <AuthContext.Provider value={{ user, isLoading, error, signUp, login, logout, checkSubscription }}>
       {children}
     </AuthContext.Provider>
   );
