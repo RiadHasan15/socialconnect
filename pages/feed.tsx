@@ -10,6 +10,7 @@ import { PostCard } from "../components/PostCard";
 import { Button } from "../components/Button";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/Avatar";
 import { Badge } from "../components/Badge";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, PaginationEllipsis } from "../components/Pagination";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge } from "../helpers/UserPlanUtils";
 import { toast } from "sonner";
@@ -120,6 +121,105 @@ const posts = [
     timestamp: "2023-06-21T09:15:00Z",
     likes: 312,
     comments: 45,
+    creatorId: 3,
+  },
+  {
+    id: "p4",
+    caption: "New fashion collection preview! Elite members get exclusive access 👗✨ #fashion #elite",
+    mediaUrl: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "subscription" as const,
+    location: "Paris, France",
+    timestamp: "2023-06-20T14:20:00Z",
+    likes: 428,
+    comments: 67,
+    creatorId: 1,
+  },
+  {
+    id: "p5",
+    caption: "Free digital art tutorial! Learn basic color theory with me 🎨 #tutorial #free",
+    mediaUrl: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "free" as const,
+    location: "San Francisco, CA",
+    timestamp: "2023-06-19T10:45:00Z",
+    likes: 156,
+    comments: 23,
+    creatorId: 2,
+  },
+  {
+    id: "p6",
+    caption: "Elite travel guide: Hidden gems in Tokyo! 🗾 Book your trip with my exclusive tips",
+    mediaUrl: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "subscription" as const,
+    location: "Tokyo, Japan",
+    timestamp: "2023-06-18T07:30:00Z",
+    likes: 892,
+    comments: 134,
+    creatorId: 3,
+  },
+  {
+    id: "p7",
+    caption: "Elite nightlife photography session in Miami! 🌴🌙 #photography #miami #elite",
+    mediaUrl: "https://images.unsplash.com/photo-1520637776862-4d197d17c938?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "subscription" as const,
+    location: "Miami, FL",
+    timestamp: "2023-06-17T22:15:00Z",
+    likes: 567,
+    comments: 89,
+    creatorId: 1,
+  },
+  {
+    id: "p8",
+    caption: "Pro art techniques: Mixed media masterclass 🖼️ #art #pro #techniques",
+    mediaUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "subscription" as const,
+    location: "London, UK",
+    timestamp: "2023-06-16T16:00:00Z",
+    likes: 234,
+    comments: 41,
+    creatorId: 2,
+  },
+  {
+    id: "p9",
+    caption: "Travel vlog: Elite mountain climbing adventure! 🏔️ #adventure #elite #climbing",
+    mediaUrl: "https://images.unsplash.com/photo-1464822759844-d150baec3013?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "subscription" as const,
+    location: "Swiss Alps",
+    timestamp: "2023-06-15T08:00:00Z",
+    likes: 723,
+    comments: 98,
+    creatorId: 3,
+  },
+  {
+    id: "p10",
+    caption: "Free lifestyle tips: Morning routine for creativity! ☀️ #lifestyle #free #morning",
+    mediaUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "free" as const,
+    location: "Los Angeles, CA",
+    timestamp: "2023-06-14T06:30:00Z",
+    likes: 145,
+    comments: 19,
+    creatorId: 1,
+  },
+  {
+    id: "p11",
+    caption: "Pro illustration workflow: From sketch to digital! ✏️➡️💻 #illustration #pro #workflow",
+    mediaUrl: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "subscription" as const,
+    location: "Berlin, Germany",
+    timestamp: "2023-06-13T13:45:00Z",
+    likes: 312,
+    comments: 56,
+    creatorId: 2,
+  },
+  {
+    id: "p12",
+    caption: "Elite culinary experience in Italy! 🍝 Exclusive restaurant recommendations",
+    mediaUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    contentType: "subscription" as const,
+    location: "Rome, Italy",
+    timestamp: "2023-06-12T19:20:00Z",
+    likes: 456,
+    comments: 78,
     creatorId: 3,
   }
 ];
@@ -236,6 +336,10 @@ export default function FeedPage() {
   const [selectedTipSnap, setSelectedTipSnap] = useState(null);
   const [followingUsers, setFollowingUsers] = useState(new Set());
   
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const postsPerPage = 6; // Number of posts per page
+  
   // Sort TipSnaps by tier priority (Elite -> Pro -> Free)
   const sortedTipSnaps = [...tipSnaps].sort((a, b) => {
     const tierOrder = { elite: 3, pro: 2, free: 1 };
@@ -260,6 +364,38 @@ export default function FeedPage() {
     if (filter === "elite" && (post.creatorId === 1 || post.creatorId === 3)) return true; // Creator Queen and Travel Guru are ELITE
     return false;
   });
+
+  // Calculate pagination
+  const totalPosts = filteredPosts.length;
+  const totalPages = Math.ceil(totalPosts / postsPerPage);
+  const startIndex = (currentPage - 1) * postsPerPage;
+  const endIndex = startIndex + postsPerPage;
+  const paginatedPosts = filteredPosts.slice(startIndex, endIndex);
+
+  // Reset to page 1 when filter changes
+  const handleFilterChange = (newFilter) => {
+    setFilter(newFilter);
+    setCurrentPage(1);
+  };
+
+  // Pagination handlers
+  const goToPage = (page) => {
+    setCurrentPage(page);
+    // Scroll to top of feed
+    document.querySelector(`.${styles.feed}`)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const goToPrevious = () => {
+    if (currentPage > 1) {
+      goToPage(currentPage - 1);
+    }
+  };
+
+  const goToNext = () => {
+    if (currentPage < totalPages) {
+      goToPage(currentPage + 1);
+    }
+  };
 
   const handleFollowUser = (userId) => {
     const newFollowingUsers = new Set(followingUsers);
@@ -384,28 +520,28 @@ export default function FeedPage() {
             <div className={styles.filters}>
               <Button 
                 variant={filter === "all" ? "primary" : "outline"}
-                onClick={() => setFilter("all")}
+                onClick={() => handleFilterChange("all")}
                 size="sm"
               >
                 <Users size={16} /> All
               </Button>
               <Button 
                 variant={filter === "premium" ? "primary" : "outline"}
-                onClick={() => setFilter("premium")}
+                onClick={() => handleFilterChange("premium")}
                 size="sm"
               >
                 <Lock size={16} /> Premium Only
               </Button>
               <Button 
                 variant={filter === "pro" ? "primary" : "outline"}
-                onClick={() => setFilter("pro")}
+                onClick={() => handleFilterChange("pro")}
                 size="sm"
               >
                 <Star size={16} /> PRO Creators
               </Button>
               <Button 
                 variant={filter === "elite" ? "primary" : "outline"}
-                onClick={() => setFilter("elite")}
+                onClick={() => handleFilterChange("elite")}
                 size="sm"
               >
                 <Crown size={16} /> ELITE Creators
@@ -415,19 +551,94 @@ export default function FeedPage() {
           
           <div className={styles.feed}>
             {filteredPosts.length > 0 ? (
-              filteredPosts.map(post => {
-                const creator = creators.find(c => c.id === post.creatorId)!;
-                return (
-                  <PostCard 
-                    key={post.id} 
-                    post={post} 
-                    creator={{
-                      ...creator,
-                      monthlySubscriptionPrice: creator.plan === "pro" ? 9.99 : creator.plan === "elite" ? 19.99 : undefined
-                    }}
-                  />
-                );
-              })
+              <>
+                {paginatedPosts.map(post => {
+                  const creator = creators.find(c => c.id === post.creatorId)!;
+                  return (
+                    <PostCard 
+                      key={post.id} 
+                      post={post} 
+                      creator={{
+                        ...creator,
+                        monthlySubscriptionPrice: creator.plan === "pro" ? 9.99 : creator.plan === "elite" ? 19.99 : undefined
+                      }}
+                    />
+                  );
+                })}
+                
+                {/* Pagination Component */}
+                {totalPages > 1 && (
+                  <div className={styles.paginationWrapper}>
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious 
+                            onClick={goToPrevious}
+                            style={{ 
+                              opacity: currentPage === 1 ? 0.5 : 1,
+                              cursor: currentPage === 1 ? 'not-allowed' : 'pointer'
+                            }}
+                          />
+                        </PaginationItem>
+                        
+                        {/* Page numbers */}
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                          if (totalPages <= 7) {
+                            // Show all pages if 7 or fewer
+                            return (
+                              <PaginationItem key={page}>
+                                <PaginationLink
+                                  onClick={() => goToPage(page)}
+                                  isActive={currentPage === page}
+                                  style={{ cursor: 'pointer' }}
+                                >
+                                  {page}
+                                </PaginationLink>
+                              </PaginationItem>
+                            );
+                          } else {
+                            // Show ellipsis for many pages
+                            if (page === 1 || page === totalPages || 
+                                (page >= currentPage - 1 && page <= currentPage + 1)) {
+                              return (
+                                <PaginationItem key={page}>
+                                  <PaginationLink
+                                    onClick={() => goToPage(page)}
+                                    isActive={currentPage === page}
+                                    style={{ cursor: 'pointer' }}
+                                  >
+                                    {page}
+                                  </PaginationLink>
+                                </PaginationItem>
+                              );
+                            } else if (page === 2 && currentPage > 4) {
+                              return <PaginationItem key={page}><PaginationEllipsis /></PaginationItem>;
+                            } else if (page === totalPages - 1 && currentPage < totalPages - 3) {
+                              return <PaginationItem key={page}><PaginationEllipsis /></PaginationItem>;
+                            }
+                            return null;
+                          }
+                        })}
+                        
+                        <PaginationItem>
+                          <PaginationNext 
+                            onClick={goToNext}
+                            style={{ 
+                              opacity: currentPage === totalPages ? 0.5 : 1,
+                              cursor: currentPage === totalPages ? 'not-allowed' : 'pointer'
+                            }}
+                          />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                    
+                    {/* Pagination Info */}
+                    <div className={styles.paginationInfo}>
+                      Showing {startIndex + 1}-{Math.min(endIndex, totalPosts)} of {totalPosts} posts
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
               <div className={styles.emptyState}>
                 <div className={styles.emptyStateContent}>

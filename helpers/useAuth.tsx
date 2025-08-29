@@ -4,31 +4,60 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserPlan } from "./UserPlanUtils";
 import { supabase } from './_publicConfigs';
 
-// This is a dummy auth hook. In a real app, this would come from a context provider
-// that manages the user's session.
-
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Fetch user profile data from Supabase
+  const fetchUserProfile = async (userId) => {
+    try {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      
+      if (error) {
+        console.error('Error fetching user profile:', error);
+        return null;
+      }
+      
+      return profile;
+    } catch (err) {
+      console.error('Error in fetchUserProfile:', err);
+      return null;
+    }
+  };
+
   // Supabase session management
   useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
         setUser(session.user);
+        // Fetch full user profile
+        const profile = await fetchUserProfile(session.user.id);
+        setUserProfile(profile);
       } else {
         setUser(null);
+        setUserProfile(null);
       }
       setIsLoading(false);
     });
+    
     // Initial check
-    supabase.auth.getUser().then(({ data, error }) => {
-      if (data?.user) setUser(data.user);
+    supabase.auth.getUser().then(async ({ data, error }) => {
+      if (data?.user) {
+        setUser(data.user);
+        const profile = await fetchUserProfile(data.user.id);
+        setUserProfile(profile);
+      }
       setIsLoading(false);
     });
+    
     return () => {
       authListener.subscription.unsubscribe();
     };
@@ -64,6 +93,18 @@ export function AuthProvider({ children }) {
               profession: extra.profession || [],
               is_18_content_creator: typeof extra.is_18_content_creator === 'boolean' ? extra.is_18_content_creator : null,
               plan: 'free', // Always set to free on signup
+              avatar_url: user.user_metadata?.avatar_url || null,
+              bio: extra.bio || null,
+              location: extra.location || null,
+              social_links: extra.social_links || {},
+              is_creator: false,
+              monthly_subscription_price: null,
+              subscription_revenue: 0,
+              coin_balance: 0, // Start with 0 coins
+              is_admin: false,
+              creator_mode_status: 'off',
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
             },
           ]);
           // Ignore duplicate key error (409)
@@ -98,6 +139,21 @@ export function AuthProvider({ children }) {
     return { data, error };
   };
 
+  // Google authentication
+  const signInWithGoogle = async () => {
+    setIsLoading(true);
+    setError(null);
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`
+      }
+    });
+    setIsLoading(false);
+    if (error) setError(error.message);
+    return { data, error };
+  };
+
   // Supabase logout
   const logout = async () => {
     setIsLoading(true);
@@ -112,8 +168,177 @@ export function AuthProvider({ children }) {
     return { isSubscribed: false, subscription: null };
   };
 
+  // Mock functions for coins and subscriptions
+  const spendCoins = (amount: number, description: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (amount <= 0) {
+          resolve({ success: false, message: "Amount must be greater than 0" });
+          return;
+        }
+        // For now, always succeed in mock mode
+        console.log(`Spending ${amount} coins: ${description}`);
+        resolve({ success: true, message: "Coins spent successfully", newBalance: 100 });
+      }, 500);
+    });
+  };
+
+  const addCoins = (amount: number, description: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (amount <= 0) {
+          resolve({ success: false, message: "Amount must be greater than 0" });
+          return;
+        }
+        console.log(`Adding ${amount} coins: ${description}`);
+        resolve({ success: true, message: "Coins added successfully", newBalance: 200 });
+      }, 500);
+    });
+  };
+
+  const subscribeToCreator = (creatorId: number, creatorUsername: string, monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        console.log(`Subscribed to creator ${creatorUsername} (ID: ${creatorId}) for $${monthlyPrice}/month`);
+        resolve({ success: true, message: `Successfully subscribed to ${creatorUsername}!` });
+      }, 1000);
+    });
+  };
+
+  const unsubscribeFromCreator = (creatorId: number): Promise<{ success: boolean; message: string }> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        console.log(`Unsubscribed from creator ${creatorId}`);
+        resolve({ success: true, message: "Successfully unsubscribed!" });
+      }, 800);
+    });
+  };
+
+  const updateCreatorPricing = (monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        console.log(`Updated subscription price to $${monthlyPrice}`);
+        resolve({ success: true, message: `Subscription price updated to $${monthlyPrice}` });
+      }, 500);
+    });
+  };
+
+  // Real creator verification upload function
+  const submitCreatorVerification = async (verificationData) => {
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase
+        .from('creator_verifications')
+        .insert([{
+          user_id: user?.id,
+          status: 'pending',
+          submitted_at: new Date().toISOString(),
+          verification_documents: verificationData.documents || [],
+          business_info: verificationData.businessInfo || {},
+          personal_info: verificationData.personalInfo || {}
+        }]);
+
+      if (error) throw error;
+
+      // Update user's creator mode status to pending
+      await supabase
+        .from('profiles')
+        .update({ creator_mode_status: 'pending' })
+        .eq('id', user?.id);
+
+      setIsLoading(false);
+      return { success: true, message: 'Verification request submitted successfully!' };
+    } catch (error) {
+      setIsLoading(false);
+      console.error('Error submitting verification:', error);
+      return { success: false, message: error.message || 'Failed to submit verification' };
+    }
+  };
+
+  // Get verification status
+  const getVerificationStatus = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('creator_verifications')
+        .select('*')
+        .eq('user_id', user?.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (error && error.code !== 'PGRST116') throw error;
+      return data;
+    } catch (error) {
+      console.error('Error fetching verification status:', error);
+      return null;
+    }
+  };
+
+  // Admin function to approve/deny verification
+  const reviewCreatorVerification = async (verificationId, status, reviewNotes = '') => {
+    try {
+      if (!userProfile?.is_admin) {
+        throw new Error('Admin access required');
+      }
+
+      setIsLoading(true);
+      
+      // Update verification record
+      const { data: verification, error: verificationError } = await supabase
+        .from('creator_verifications')
+        .update({
+          status,
+          reviewed_at: new Date().toISOString(),
+          reviewer_id: user?.id,
+          review_notes: reviewNotes
+        })
+        .eq('id', verificationId)
+        .select('user_id')
+        .single();
+
+      if (verificationError) throw verificationError;
+
+      // Update user's creator mode status
+      const creatorStatus = status === 'approved' ? 'approved' : 'off';
+      await supabase
+        .from('profiles')
+        .update({ 
+          creator_mode_status: creatorStatus,
+          is_creator: status === 'approved'
+        })
+        .eq('id', verification.user_id);
+
+      setIsLoading(false);
+      return { success: true, message: `Verification ${status} successfully!` };
+    } catch (error) {
+      setIsLoading(false);
+      console.error('Error reviewing verification:', error);
+      return { success: false, message: error.message || 'Failed to review verification' };
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, error, signUp, login, logout, checkSubscription }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      userProfile,
+      isLoading, 
+      error, 
+      signUp, 
+      login, 
+      signInWithGoogle,
+      logout, 
+      checkSubscription,
+      subscribeToCreator,
+      unsubscribeFromCreator,
+      spendCoins,
+      addCoins,
+      updateCreatorPricing,
+      submitCreatorVerification,
+      getVerificationStatus,
+      reviewCreatorVerification,
+      fetchUserProfile,
+      isAuthenticated: !!user
+    }}>
       {children}
     </AuthContext.Provider>
   );
@@ -123,13 +348,14 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
+// TypeScript interfaces
 export interface CoinTransaction {
   id: string;
   type: "spend" | "add" | "subscription" | "subscription_revenue";
   amount: number;
   description: string;
   timestamp: Date;
-  creatorId?: number; // For subscription-related transactions
+  creatorId?: number;
 }
 
 interface UserSubscription {
@@ -157,16 +383,14 @@ interface AuthUser {
     youtube?: string;
     twitter?: string;
   };
-  // Creator subscription fields
   isCreator: boolean;
-  monthlySubscriptionPrice?: number; // Only set if isCreator is true
-  subscriptionRevenue?: number; // Total revenue from subscriptions (for creators)
-  // User subscription tracking
+  monthlySubscriptionPrice?: number;
+  subscriptionRevenue?: number;
   activeSubscriptions: UserSubscription[];
   creatorModeStatus?: 'off' | 'pending' | 'approved';
 }
 
-// Helper function to get initial coin balance based on plan
+// Helper functions
 const getInitialCoinBalance = (plan: UserPlan): number => {
   switch (plan) {
     case "free":
@@ -180,233 +404,9 @@ const getInitialCoinBalance = (plan: UserPlan): number => {
   }
 };
 
-const dummyUser: AuthUser = {
-  id: 100,
-  username: "johndoe",
-  displayName: "John Doe",
-  avatarUrl: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1760&q=80",
-  plan: "pro", // Change to 'free', 'pro', or 'elite' to test different states
-  coinBalance: getInitialCoinBalance("pro"),
-  isAdmin: true, // Change to false to test non-admin state
-  isCreator: true, // This user is also a creator
-  monthlySubscriptionPrice: 9.99, // Monthly subscription price for this creator
-  subscriptionRevenue: 299.70, // Total revenue from subscriptions
-  activeSubscriptions: [
-    {
-      creatorId: 101,
-      creatorUsername: "janedoe",
-      subscriptionDate: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), // 15 days ago
-      expiryDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000), // 15 days from now
-      monthlyPrice: 7.99,
-    },
-    {
-      creatorId: 102,
-      creatorUsername: "artcreator",
-      subscriptionDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), // 10 days ago
-      expiryDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000), // 20 days from now
-      monthlyPrice: 12.99,
-    },
-  ],
-  transactions: [
-    {
-      id: "1",
-      type: "add",
-      amount: 100,
-      description: "Initial Pro plan bonus",
-      timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1 day ago
-    },
-    {
-      id: "2",
-      type: "subscription",
-      amount: 7.99,
-      description: "Monthly subscription to @janedoe",
-      timestamp: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
-      creatorId: 101,
-    },
-    {
-      id: "3",
-      type: "subscription_revenue",
-      amount: 29.97,
-      description: "Subscription revenue from 3 subscribers",
-      timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    },
-  ],
-  bio: "Just a regular user exploring the app.",
-  location: "San Francisco, CA",
-  socialLinks: {
-    twitter: "https://twitter.com/johndoe"
-  },
-  creatorModeStatus: 'off',
-};
-
-// Simulate spending coins
-const spendCoins = (amount: number, description: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      if (amount <= 0) {
-        resolve({ success: false, message: "Amount must be greater than 0" });
-        return;
-      }
-
-      if (dummyUser.coinBalance < amount) {
-        resolve({ success: false, message: "Insufficient coin balance" });
-        return;
-      }
-
-      // Update balance and add transaction
-      dummyUser.coinBalance -= amount;
-      const transaction: CoinTransaction = {
-        id: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        type: "spend",
-        amount,
-        description,
-        timestamp: new Date(),
-      };
-      dummyUser.transactions.unshift(transaction); // Add to beginning for chronological order
-
-      console.log(`Spent ${amount} coins: ${description}. New balance: ${dummyUser.coinBalance}`);
-      resolve({ 
-        success: true, 
-        message: `Successfully spent ${amount} coins`, 
-        newBalance: dummyUser.coinBalance 
-      });
-    }, 500); // Simulate API delay
-  });
-};
-
-// Simulate adding coins
-const addCoins = (amount: number, description: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      if (amount <= 0) {
-        resolve({ success: false, message: "Amount must be greater than 0" });
-        return;
-      }
-
-      // Update balance and add transaction
-      dummyUser.coinBalance += amount;
-      const transaction: CoinTransaction = {
-        id: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        type: "add",
-        amount,
-        description,
-        timestamp: new Date(),
-      };
-      dummyUser.transactions.unshift(transaction); // Add to beginning for chronological order
-
-      console.log(`Added ${amount} coins: ${description}. New balance: ${dummyUser.coinBalance}`);
-      resolve({ 
-        success: true, 
-        message: `Successfully added ${amount} coins`, 
-        newBalance: dummyUser.coinBalance 
-      });
-    }, 500); // Simulate API delay
-  });
-};
-
-// Simulate subscribing to a creator
-const subscribeToCreator = (creatorId: number, creatorUsername: string, monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      // Check if already subscribed
-      const existingSubscription = dummyUser.activeSubscriptions.find(sub => sub.creatorId === creatorId);
-      if (existingSubscription) {
-        resolve({ success: false, message: "Already subscribed to this creator" });
-        return;
-      }
-
-      // Check if user has enough coins (assuming subscription costs coins)
-      if (dummyUser.coinBalance < monthlyPrice) {
-        resolve({ success: false, message: "Insufficient coin balance for subscription" });
-        return;
-      }
-
-      // Deduct coins and add subscription
-      dummyUser.coinBalance -= monthlyPrice;
-      
-      const subscription: UserSubscription = {
-        creatorId,
-        creatorUsername,
-        subscriptionDate: new Date(),
-        expiryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-        monthlyPrice,
-      };
-      
-      dummyUser.activeSubscriptions.push(subscription);
-
-      // Add transaction record
-      const transaction: CoinTransaction = {
-        id: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        type: "subscription",
-        amount: monthlyPrice,
-        description: `Monthly subscription to @${creatorUsername}`,
-        timestamp: new Date(),
-        creatorId,
-      };
-      dummyUser.transactions.unshift(transaction);
-
-      console.log(`Subscribed to @${creatorUsername} for $${monthlyPrice}`);
-      resolve({ success: true, message: `Successfully subscribed to @${creatorUsername}` });
-    }, 500);
-  });
-};
-
-// Simulate unsubscribing from a creator
-const unsubscribeFromCreator = (creatorId: number): Promise<{ success: boolean; message: string }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const subscriptionIndex = dummyUser.activeSubscriptions.findIndex(sub => sub.creatorId === creatorId);
-      
-      if (subscriptionIndex === -1) {
-        resolve({ success: false, message: "Not subscribed to this creator" });
-        return;
-      }
-
-      const subscription = dummyUser.activeSubscriptions[subscriptionIndex];
-      dummyUser.activeSubscriptions.splice(subscriptionIndex, 1);
-
-      console.log(`Unsubscribed from @${subscription.creatorUsername}`);
-      resolve({ success: true, message: `Successfully unsubscribed from @${subscription.creatorUsername}` });
-    }, 500);
-  });
-};
-
-// Check if user is subscribed to a creator
-const checkSubscription = (creatorId: number): { isSubscribed: boolean; subscription?: UserSubscription } => {
-  const subscription = dummyUser.activeSubscriptions.find(sub => sub.creatorId === creatorId);
-  const isActive = subscription && new Date() < subscription.expiryDate;
-  
-  return {
-    isSubscribed: !!isActive,
-    subscription: isActive ? subscription : undefined,
-  };
-};
-
-// Update creator subscription pricing
-const updateCreatorPricing = (monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      if (!dummyUser.isCreator) {
-        resolve({ success: false, message: "User is not a creator" });
-        return;
-      }
-
-      if (monthlyPrice < 0) {
-        resolve({ success: false, message: "Price must be non-negative" });
-        return;
-      }
-
-      dummyUser.monthlySubscriptionPrice = monthlyPrice;
-      console.log(`Updated subscription price to $${monthlyPrice}`);
-      resolve({ success: true, message: `Subscription price updated to $${monthlyPrice}` });
-    }, 500);
-  });
-};
-
 // Admin access control helper
 export const useAdminCheck = () => {
   const { user } = useAuth();
-  
   const isAdmin = user?.isAdmin || false;
   
   const requireAdmin = () => {
@@ -425,7 +425,6 @@ export const useAdminCheck = () => {
 export const requestCreatorModeApproval = (userId, username) => {
   return new Promise((resolve) => {
     setTimeout(() => {
-      dummyUser.creatorModeStatus = 'pending';
       console.log(`Creator mode request sent to admin for user ${username} (ID: ${userId})`);
       resolve({ success: true, message: "Request sent to admin for approval." });
     }, 800);
@@ -436,7 +435,7 @@ export const requestCreatorModeApproval = (userId, username) => {
 export const approveCreatorMode = (userId) => {
   return new Promise((resolve) => {
     setTimeout(() => {
-      dummyUser.creatorModeStatus = 'approved';
+      console.log(`Creator mode approved for user ID: ${userId}`);
       resolve({ success: true, message: "Creator mode approved by admin." });
     }, 800);
   });

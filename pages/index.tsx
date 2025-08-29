@@ -6,7 +6,7 @@ export default function LandingPage() {
   return (
     <div className={styles.landingRoot}>
       {/* 1. Hero Section (Top Banner) - Split Teal/White */}
-      <section className={styles.heroSectionSplit}>
+      <section id="hero" className={styles.heroSectionSplit}>
         <div className={styles.heroSplitLeft}>
           <div className={styles.heroLeftClean}>
             <h1 className={styles.heroTitleClean}>Turn Creativity into Currency</h1>
@@ -26,7 +26,7 @@ export default function LandingPage() {
       </section>
 
       {/* 2. Discover Creators Section */}
-      <section className={styles.sectionBlackClean}>
+      <section id="discover" className={styles.sectionBlackClean}>
         <div className={styles.containerClean}>
           <div className={styles.sectionContentClean}>
             <div className={styles.sectionTextClean}>
@@ -43,7 +43,7 @@ export default function LandingPage() {
       </section>
 
       {/* 3. Fast & Fun Tipping Section */}
-      <section className={styles.sectionTealClean}>
+      <section id="tipping" className={styles.sectionTealClean}>
         <div className={styles.containerClean}>
           <div className={styles.sectionContentFullClean}>
             <div className={styles.sectionTextCenterClean}>
@@ -61,7 +61,7 @@ export default function LandingPage() {
       </section>
 
       {/* 4. Creator-Friendly Vibes Section (White) */}
-      <section className={styles.sectionWhiteClean}>
+      <section id="creators" className={styles.sectionWhiteClean}>
         <div className={styles.containerClean}>
           <div className={styles.sectionContentClean}>
             <div className={styles.sectionImageClean}>
