@@ -723,3 +723,137 @@
   color: var(--muted-foreground);
   text-align: center;
 }
+
+/* Loading States */
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-16) var(--spacing-4);
+  gap: var(--spacing-4);
+  color: var(--muted-foreground);
+}
+
+.creatorsLoading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  color: var(--muted-foreground);
+}
+
+.postsLoading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.postSkeleton {
+  background-color: var(--card);
+  border-radius: var(--radius);
+  padding: var(--spacing-4);
+  border: 1px solid var(--border);
+}
+
+.skeletonHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-3);
+}
+
+.skeletonAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--muted);
+  animation: pulse 2s infinite;
+}
+
+.skeletonInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.skeletonLine {
+  height: 12px;
+  background-color: var(--muted);
+  border-radius: 4px;
+  animation: pulse 2s infinite;
+}
+
+.skeletonLine:first-child {
+  width: 120px;
+}
+
+.skeletonLine:last-child {
+  width: 80px;
+}
+
+.skeletonMedia {
+  width: 100%;
+  height: 200px;
+  background-color: var(--muted);
+  border-radius: var(--radius);
+  margin-bottom: var(--spacing-3);
+  animation: pulse 2s infinite;
+}
+
+.skeletonContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.skeletonContent .skeletonLine {
+  height: 10px;
+}
+
+.skeletonContent .skeletonLine:first-child {
+  width: 100%;
+}
+
+.skeletonContent .skeletonLine:last-child {
+  width: 70%;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Empty State */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-16) var(--spacing-4);
+  text-align: center;
+  gap: var(--spacing-4);
+}
+
+.emptyStateIcon {
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-2);
+}
+
+.emptyState h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.emptyState p {
+  color: var(--muted-foreground);
+  margin: 0;
+}

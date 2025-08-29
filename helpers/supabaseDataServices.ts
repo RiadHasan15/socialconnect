@@ -1,0 +1,838 @@
+/**
+ * Supabase Data Services
+ * Replaces all mock data with live Supabase queries
+ * Created: August 29, 2025
+ */
+
+import { supabase } from './_publicConfigs';
+import { Profile } from './profileApi';
+
+// =============================================
+// PROFILE SERVICES
+// =============================================
+
+export interface SupabaseProfile {
+  id: string;
+  email: string;
+  username: string;
+  display_name: string;
+  bio?: string;
+  location?: string;
+  avatar_url?: string;
+  banner_url?: string;
+  profession: string[];
+  is_18_content_creator?: boolean;
+  plan: 'free' | 'pro' | 'elite';
+  is_creator: boolean;
+  is_admin: boolean;
+  monthly_subscription_price?: number;
+  subscription_revenue: number;
+  coin_balance: number;
+  creator_mode_status: 'off' | 'pending' | 'approved';
+  social_links: Record<string, string>;
+  interests: string[];
+  joined_date: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupabasePost {
+  id: string;
+  user_id: string;
+  caption?: string;
+  content_text?: string;
+  media_urls: string[];
+  media_types: string[];
+  is_premium: boolean;
+  location?: string;
+  hashtags: string[];
+  likes_count: number;
+  comments_count: number;
+  tips_count: number;
+  tips_amount: number;
+  scheduled_at?: string;
+  created_at: string;
+  updated_at: string;
+  // Joined data
+  profiles?: SupabaseProfile;
+}
+
+export interface SupabaseMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  content: string;
+  read_at?: string;
+  attachments: any[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupabaseConversation {
+  id: string;
+  participant1_id: string;
+  participant2_id: string;
+  last_message_id?: string;
+  created_at: string;
+  updated_at: string;
+  // Joined data
+  profiles?: SupabaseProfile[];
+  messages?: SupabaseMessage;
+}
+
+// =============================================
+// FEED DATA SERVICE
+// =============================================
+
+class FeedDataService {
+  /**
+   * Get user feed with security and access control
+   */
+  static async getUserFeed(
+    userId?: string,
+    page = 0,
+    limit = 10,
+    filter: 'all' | 'premium' | 'pro' | 'elite' = 'all'
+  ): Promise<{ posts: SupabasePost[]; hasMore: boolean; total: number }> {
+    try {
+      let query = supabase
+        .from('posts')
+        .select(`
+          *,
+          profiles:user_id (
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan,
+            is_creator,
+            monthly_subscription_price
+          )
+        `)
+        .order('created_at', { ascending: false });
+
+      // Apply filters
+      if (filter === 'premium') {
+        query = query.eq('is_premium', true);
+      } else if (filter === 'pro') {
+        query = query.eq('profiles.plan', 'pro');
+      } else if (filter === 'elite') {
+        query = query.eq('profiles.plan', 'elite');
+      }
+
+      // Pagination
+      const from = page * limit;
+      const to = from + limit - 1;
+      query = query.range(from, to);
+
+      const { data: posts, error, count } = await query;
+
+      if (error) {
+        console.error('Error fetching feed:', error);
+        return { posts: [], hasMore: false, total: 0 };
+      }
+
+      return {
+        posts: posts || [],
+        hasMore: (posts?.length || 0) === limit,
+        total: count || 0
+      };
+    } catch (error) {
+      console.error('Error in getUserFeed:', error);
+      return { posts: [], hasMore: false, total: 0 };
+    }
+  }
+
+  /**
+   * Get trending creators for carousel
+   */
+  static async getTrendingCreators(limit = 10): Promise<SupabaseProfile[]> {
+    try {
+      const { data: creators, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('is_creator', true)
+        .in('plan', ['pro', 'elite'])
+        .order('subscription_revenue', { ascending: false })
+        .limit(limit);
+
+      if (error) {
+        console.error('Error fetching trending creators:', error);
+        return [];
+      }
+
+      return creators || [];
+    } catch (error) {
+      console.error('Error in getTrendingCreators:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get posts by user ID
+   */
+  static async getUserPosts(
+    userId: string,
+    contentType: 'all' | 'free' | 'premium' = 'all',
+    page = 0,
+    limit = 10
+  ): Promise<{ posts: SupabasePost[]; hasMore: boolean }> {
+    try {
+      let query = supabase
+        .from('posts')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+
+      if (contentType === 'free') {
+        query = query.eq('is_premium', false);
+      } else if (contentType === 'premium') {
+        query = query.eq('is_premium', true);
+      }
+
+      const from = page * limit;
+      const to = from + limit - 1;
+      query = query.range(from, to);
+
+      const { data: posts, error } = await query;
+
+      if (error) {
+        console.error('Error fetching user posts:', error);
+        return { posts: [], hasMore: false };
+      }
+
+      return {
+        posts: posts || [],
+        hasMore: (posts?.length || 0) === limit
+      };
+    } catch (error) {
+      console.error('Error in getUserPosts:', error);
+      return { posts: [], hasMore: false };
+    }
+  }
+}
+
+// =============================================
+// PROFILE DATA SERVICE
+// =============================================
+
+class ProfileDataService {
+  /**
+   * Get profile by username
+   */
+  static async getProfileByUsername(username: string): Promise<SupabaseProfile | null> {
+    try {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('username', username)
+        .single();
+
+      if (error) {
+        console.error('Error fetching profile:', error);
+        return null;
+      }
+
+      return profile;
+    } catch (error) {
+      console.error('Error in getProfileByUsername:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get profile by ID
+   */
+  static async getProfileById(id: string): Promise<SupabaseProfile | null> {
+    try {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (error) {
+        console.error('Error fetching profile by ID:', error);
+        return null;
+      }
+
+      return profile;
+    } catch (error) {
+      console.error('Error in getProfileById:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Update user profile
+   */
+  static async updateProfile(
+    userId: string,
+    updates: Partial<SupabaseProfile>
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update(updates)
+        .eq('id', userId);
+
+      if (error) {
+        console.error('Error updating profile:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Profile updated successfully' };
+    } catch (error) {
+      console.error('Error in updateProfile:', error);
+      return { success: false, message: 'Failed to update profile' };
+    }
+  }
+
+  /**
+   * Get follower count
+   */
+  static async getFollowerCount(userId: string): Promise<number> {
+    try {
+      const { count, error } = await supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('following_id', userId);
+
+      if (error) {
+        console.error('Error getting follower count:', error);
+        return 0;
+      }
+
+      return count || 0;
+    } catch (error) {
+      console.error('Error in getFollowerCount:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Get following count
+   */
+  static async getFollowingCount(userId: string): Promise<number> {
+    try {
+      const { count, error } = await supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('follower_id', userId);
+
+      if (error) {
+        console.error('Error getting following count:', error);
+        return 0;
+      }
+
+      return count || 0;
+    } catch (error) {
+      console.error('Error in getFollowingCount:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Check if user follows another user
+   */
+  static async checkIfFollowing(
+    followerId: string,
+    followingId: string
+  ): Promise<boolean> {
+    try {
+      const { data, error } = await supabase
+        .from('follows')
+        .select('id')
+        .eq('follower_id', followerId)
+        .eq('following_id', followingId)
+        .single();
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error checking follow status:', error);
+        return false;
+      }
+
+      return !!data;
+    } catch (error) {
+      console.error('Error in checkIfFollowing:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Follow a user
+   */
+  static async followUser(
+    followerId: string,
+    followingId: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('follows')
+        .insert([{
+          follower_id: followerId,
+          following_id: followingId
+        }]);
+
+      if (error) {
+        console.error('Error following user:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Successfully followed user' };
+    } catch (error) {
+      console.error('Error in followUser:', error);
+      return { success: false, message: 'Failed to follow user' };
+    }
+  }
+
+  /**
+   * Unfollow a user
+   */
+  static async unfollowUser(
+    followerId: string,
+    followingId: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('follows')
+        .delete()
+        .eq('follower_id', followerId)
+        .eq('following_id', followingId);
+
+      if (error) {
+        console.error('Error unfollowing user:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Successfully unfollowed user' };
+    } catch (error) {
+      console.error('Error in unfollowUser:', error);
+      return { success: false, message: 'Failed to unfollow user' };
+    }
+  }
+}
+
+// =============================================
+// SUBSCRIPTION DATA SERVICE
+// =============================================
+
+class SubscriptionDataService {
+  /**
+   * Check if user is subscribed to creator
+   */
+  static async checkSubscription(
+    subscriberId: string,
+    creatorId: string
+  ): Promise<{ isSubscribed: boolean; subscription: any | null }> {
+    try {
+      const { data: subscription, error } = await supabase
+        .from('subscriptions')
+        .select('*')
+        .eq('subscriber_id', subscriberId)
+        .eq('creator_id', creatorId)
+        .eq('status', 'active')
+        .single();
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error checking subscription:', error);
+        return { isSubscribed: false, subscription: null };
+      }
+
+      return {
+        isSubscribed: !!subscription,
+        subscription: subscription || null
+      };
+    } catch (error) {
+      console.error('Error in checkSubscription:', error);
+      return { isSubscribed: false, subscription: null };
+    }
+  }
+
+  /**
+   * Subscribe to creator
+   */
+  static async subscribeToCreator(
+    subscriberId: string,
+    creatorId: string,
+    price: number
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('subscriptions')
+        .insert([{
+          subscriber_id: subscriberId,
+          creator_id: creatorId,
+          price,
+          status: 'active',
+          billing_cycle: 'monthly'
+        }]);
+
+      if (error) {
+        console.error('Error subscribing to creator:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Successfully subscribed!' };
+    } catch (error) {
+      console.error('Error in subscribeToCreator:', error);
+      return { success: false, message: 'Failed to subscribe' };
+    }
+  }
+
+  /**
+   * Get user's subscriptions
+   */
+  static async getUserSubscriptions(userId: string): Promise<any[]> {
+    try {
+      const { data: subscriptions, error } = await supabase
+        .from('subscriptions')
+        .select(`
+          *,
+          profiles:creator_id (
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan
+          )
+        `)
+        .eq('subscriber_id', userId)
+        .eq('status', 'active');
+
+      if (error) {
+        console.error('Error fetching subscriptions:', error);
+        return [];
+      }
+
+      return subscriptions || [];
+    } catch (error) {
+      console.error('Error in getUserSubscriptions:', error);
+      return [];
+    }
+  }
+}
+
+// =============================================
+// POST INTERACTION SERVICE
+// =============================================
+
+class PostInteractionService {
+  /**
+   * Like a post
+   */
+  static async likePost(
+    postId: string,
+    userId: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('post_likes')
+        .insert([{
+          post_id: postId,
+          user_id: userId
+        }]);
+
+      if (error) {
+        console.error('Error liking post:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Post liked successfully' };
+    } catch (error) {
+      console.error('Error in likePost:', error);
+      return { success: false, message: 'Failed to like post' };
+    }
+  }
+
+  /**
+   * Unlike a post
+   */
+  static async unlikePost(
+    postId: string,
+    userId: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('post_likes')
+        .delete()
+        .eq('post_id', postId)
+        .eq('user_id', userId);
+
+      if (error) {
+        console.error('Error unliking post:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Post unliked successfully' };
+    } catch (error) {
+      console.error('Error in unlikePost:', error);
+      return { success: false, message: 'Failed to unlike post' };
+    }
+  }
+
+  /**
+   * Check if user liked a post
+   */
+  static async checkIfLiked(postId: string, userId: string): Promise<boolean> {
+    try {
+      const { data, error } = await supabase
+        .from('post_likes')
+        .select('id')
+        .eq('post_id', postId)
+        .eq('user_id', userId)
+        .single();
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error checking like status:', error);
+        return false;
+      }
+
+      return !!data;
+    } catch (error) {
+      console.error('Error in checkIfLiked:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Add comment to post
+   */
+  static async addComment(
+    postId: string,
+    userId: string,
+    content: string,
+    parentCommentId?: string
+  ): Promise<{ success: boolean; message: string; comment?: any }> {
+    try {
+      const { data: comment, error } = await supabase
+        .from('post_comments')
+        .insert([{
+          post_id: postId,
+          user_id: userId,
+          content,
+          parent_comment_id: parentCommentId
+        }])
+        .select(`
+          *,
+          profiles:user_id (
+            id,
+            username,
+            display_name,
+            avatar_url
+          )
+        `)
+        .single();
+
+      if (error) {
+        console.error('Error adding comment:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Comment added successfully', comment };
+    } catch (error) {
+      console.error('Error in addComment:', error);
+      return { success: false, message: 'Failed to add comment' };
+    }
+  }
+
+  /**
+   * Get comments for a post
+   */
+  static async getPostComments(postId: string): Promise<any[]> {
+    try {
+      const { data: comments, error } = await supabase
+        .from('post_comments')
+        .select(`
+          *,
+          profiles:user_id (
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan
+          )
+        `)
+        .eq('post_id', postId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching comments:', error);
+        return [];
+      }
+
+      return comments || [];
+    } catch (error) {
+      console.error('Error in getPostComments:', error);
+      return [];
+    }
+  }
+}
+
+// =============================================
+// TRANSACTION SERVICE
+// =============================================
+
+class TransactionService {
+  /**
+   * Send tip to creator
+   */
+  static async sendTip(
+    senderId: string,
+    recipientId: string,
+    amount: number,
+    description: string,
+    postId?: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('transactions')
+        .insert([{
+          sender_id: senderId,
+          recipient_id: recipientId,
+          amount,
+          currency: 'USD',
+          type: 'tip',
+          status: 'completed',
+          description,
+          related_post_id: postId,
+          platform_fee: amount * 0.1, // 10% platform fee
+          net_amount: amount * 0.9
+        }]);
+
+      if (error) {
+        console.error('Error sending tip:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Tip sent successfully!' };
+    } catch (error) {
+      console.error('Error in sendTip:', error);
+      return { success: false, message: 'Failed to send tip' };
+    }
+  }
+
+  /**
+   * Get user transaction history
+   */
+  static async getTransactionHistory(
+    userId: string,
+    type?: 'sent' | 'received'
+  ): Promise<any[]> {
+    try {
+      let query = supabase
+        .from('transactions')
+        .select(`
+          *,
+          sender:sender_id (
+            id,
+            username,
+            display_name,
+            avatar_url
+          ),
+          recipient:recipient_id (
+            id,
+            username,
+            display_name,
+            avatar_url
+          )
+        `)
+        .order('created_at', { ascending: false });
+
+      if (type === 'sent') {
+        query = query.eq('sender_id', userId);
+      } else if (type === 'received') {
+        query = query.eq('recipient_id', userId);
+      } else {
+        query = query.or(`sender_id.eq.${userId},recipient_id.eq.${userId}`);
+      }
+
+      const { data: transactions, error } = await query;
+
+      if (error) {
+        console.error('Error fetching transactions:', error);
+        return [];
+      }
+
+      return transactions || [];
+    } catch (error) {
+      console.error('Error in getTransactionHistory:', error);
+      return [];
+    }
+  }
+}
+
+// =============================================
+// LOCATION SERVICE
+// =============================================
+
+class LocationService {
+  /**
+   * Get popular locations
+   */
+  static async getPopularLocations(): Promise<any[]> {
+    try {
+      const { data: locations, error } = await supabase
+        .from('location_data')
+        .select('*')
+        .eq('is_popular', true)
+        .order('user_count', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching locations:', error);
+        return [];
+      }
+
+      return locations || [];
+    } catch (error) {
+      console.error('Error in getPopularLocations:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Search users by location
+   */
+  static async searchUsersByLocation(
+    country?: string,
+    city?: string
+  ): Promise<SupabaseProfile[]> {
+    try {
+      let query = supabase
+        .from('profiles')
+        .select('*')
+        .eq('is_creator', true);
+
+      if (country && city) {
+        query = query.ilike('location', `%${city}%`).ilike('location', `%${country}%`);
+      } else if (country) {
+        query = query.ilike('location', `%${country}%`);
+      }
+
+      const { data: users, error } = await query.limit(20);
+
+      if (error) {
+        console.error('Error searching users by location:', error);
+        return [];
+      }
+
+      return users || [];
+    } catch (error) {
+      console.error('Error in searchUsersByLocation:', error);
+      return [];
+    }
+  }
+}
+
+// =============================================
+// EXPORT ALL SERVICES
+// =============================================
+
+export {
+  FeedDataService,
+  ProfileDataService,
+  SubscriptionDataService,
+  PostInteractionService,
+  TransactionService,
+  LocationService
+};

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { AuthProvider } from '../helpers/useAuth';
+import { SonnerToaster } from '../components/SonnerToaster';
 
 export default function MyApp({ Component, pageProps }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -22,6 +23,7 @@ export default function MyApp({ Component, pageProps }) {
             <Component {...pageProps} />
           </AppLayout>
         )}
+        <SonnerToaster />
       </QueryClientProvider>
     </AuthProvider>
   );

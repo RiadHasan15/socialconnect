@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserPlan } from "./UserPlanUtils";
 import { supabase } from './_publicConfigs';
+import { SubscriptionDataService } from './supabaseDataServices';
 
 const AuthContext = createContext(null);
 
