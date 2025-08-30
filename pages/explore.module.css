@@ -32,10 +32,58 @@
 
 .filters {
   display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-8);
+  position: relative;
+  z-index: 10;
+}
+
+.locationDropdownWrapper {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: var(--spacing-2);
+}
+
+.filterButtons {
+  display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2);
   justify-content: center;
-  margin-bottom: var(--spacing-8);
+}
+
+.noResults {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-12) var(--spacing-4);
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.noResultsIcon {
+  opacity: 0.5;
+  margin-bottom: var(--spacing-4);
+}
+
+.noResults h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 var(--spacing-2) 0;
+  color: var(--foreground);
+}
+
+.noResults p {
+  font-size: 1rem;
+  margin: 0 0 var(--spacing-4) 0;
+  max-width: 400px;
+}
+
+.showAllButton {
+  margin-top: var(--spacing-2);
 }
 
 .creatorsGrid {
@@ -136,6 +184,7 @@
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-shadow: 0 1px 2px rgba(0,0,0,0.8);
@@ -264,6 +313,34 @@
   .container {
     padding: 0 var(--spacing-3);
   }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .filters {
+    margin-bottom: var(--spacing-6);
+  }
+
+  .locationDropdownWrapper {
+    justify-content: center;
+  }
+
+  .filterButtons {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: var(--spacing-1);
+  }
+
+  .filterButtons::-webkit-scrollbar {
+    display: none;
+  }
   
   .creatorsGrid {
     grid-template-columns: 1fr;
@@ -274,16 +351,17 @@
     grid-template-columns: 1fr;
     gap: var(--spacing-4);
   }
-  
-  .filters {
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding-bottom: var(--spacing-2);
-    scrollbar-width: none; /* Firefox */
+
+  .noResults {
+    padding: var(--spacing-8) var(--spacing-4);
   }
-  
-  .filters::-webkit-scrollbar {
-    display: none; /* Safari and Chrome */
+
+  .noResults h3 {
+    font-size: 1.25rem;
+  }
+
+  .noResults p {
+    font-size: 0.9rem;
   }
 
   .creatorHeader {

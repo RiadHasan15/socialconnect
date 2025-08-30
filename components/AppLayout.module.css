@@ -46,6 +46,7 @@
   font-weight: 700;
   color: var(--primary);
   background: var(--premium-gradient);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -274,6 +275,52 @@
   border: 1px solid var(--primary);
 }
 
+.mobileAuthButtons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding-bottom: var(--spacing-4);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--spacing-4);
+}
+
+.mobileLoginButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-3);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.mobileLoginButton:hover {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.mobileSignupButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-3);
+  background: linear-gradient(90deg, #ff6bcb 0%, #7366ff 100%);
+  border: none;
+  border-radius: var(--radius);
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.mobileSignupButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(115, 102, 255, 0.3);
+}
+
 .main {
   flex: 1;
   width: 100%;
@@ -356,13 +403,17 @@
 
 @media (max-width: 768px) {
   .headerContent {
-    padding: var(--spacing-3) var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-3);
     max-width: 100%;
+    gap: var(--spacing-2);
   }
   
   .searchContainer {
-    margin: 0 var(--spacing-2);
-    max-width: 200px;
+    display: none; /* Hide search on mobile, can be accessed via menu */
+  }
+  
+  .desktopNav {
+    display: none; /* Hide desktop nav on mobile */
   }
   
   .coinBalance {
@@ -375,13 +426,19 @@
   }
   
   .main {
-    padding: var(--spacing-3);
+    padding: var(--spacing-2);
     max-width: 100%;
   }
   
   .loginButton, .signupButton {
-    font-size: 0.98rem;
-    padding: 0.45rem 1.1rem;
-    margin-right: 0.2rem;
+    display: none; /* Hide desktop auth buttons on mobile */
+  }
+  
+  .logoText {
+    font-size: 1.5rem;
+  }
+  
+  .menuButton {
+    display: flex !important;
   }
 }

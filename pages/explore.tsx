@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import { Compass, Globe, Lock, Star, Users, MapPin, Heart, MessageCircle, Share2, Coins } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/Avatar";
@@ -9,8 +9,11 @@ import { Button } from "../components/Button";
 import { Skeleton } from "../components/Skeleton";
 import { TipModal } from "../components/TipModal";
 import { SubscriptionModal } from "../components/SubscriptionModal";
+import { LocationDropdown } from "../components/LocationDropdown";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
+import { FeedDataService } from "../helpers/supabaseDataServices";
+import { LocationService, LocationData } from "../helpers/locationService";
 import styles from "./explore.module.css";
 
 // Enhanced dummy data for creators and their featured content
@@ -117,30 +120,108 @@ const ExplorePage = () => {
   const { user } = useAuth();
   const [filter, setFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedCreator, setSelectedCreator] = useState<typeof dummyCreators[0] | null>(null);
+  const [selectedCreator, setSelectedCreator] = useState<any | null>(null);
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
-
-  // Filter creators based on selected filter
-  const filteredCreators = dummyCreators.filter(creator => {
-    if (filter === "all") return true;
-    if (filter === "premium" && creator.featuredPost.contentType !== "free") return true;
-    if (filter === "pro" && creator.plan === "pro") return true;
-    if (filter === "elite" && creator.plan === "elite") return true;
-    return false;
+  const [creators, setCreators] = useState<any[]>([]);
+  const [locationData, setLocationData] = useState<LocationData>({
+    selectedCountry: null,
+    selectedCity: null,
+    userCount: 0
   });
 
-  const handleTipClick = (creator: typeof dummyCreators[0]) => {
+  // Load initial location preference and creators
+  useEffect(() => {
+    const storedLocation = LocationService.getStoredLocationPreference();
+    setLocationData(storedLocation);
+    loadCreators(storedLocation.selectedCountry, storedLocation.selectedCity, filter);
+  }, []);
+
+  // Reload creators when filter changes
+  useEffect(() => {
+    loadCreators(locationData.selectedCountry, locationData.selectedCity, filter);
+  }, [filter]);
+
+  const loadCreators = async (countryCode: string | null, cityName: string | null, currentFilter: string) => {
+    setIsLoading(true);
+    try {
+      if (countryCode || cityName) {
+        // Use real Supabase data for location-based search
+        const { creators: locationCreators } = await FeedDataService.searchCreatorsByLocation(
+          countryCode || undefined,
+          cityName || undefined,
+          currentFilter === 'all' ? undefined : currentFilter,
+          20,
+          0
+        );
+        
+        // Transform to match expected format
+        const transformedCreators = locationCreators.map(creator => ({
+          id: creator.id,
+          username: creator.username,
+          displayName: creator.display_name,
+          plan: creator.plan,
+          avatarUrl: creator.avatar_url,
+          location: creator.location || 'Location not set',
+          featuredPost: {
+            caption: "Check out my latest content!",
+            mediaUrl: creator.avatar_url, // Use avatar as fallback
+            contentType: creator.plan === 'free' ? 'free' : 'subscription',
+            likes: Math.floor(Math.random() * 1000) + 100,
+            comments: Math.floor(Math.random() * 100) + 10
+          },
+          monthlySubscriptionPrice: creator.monthly_subscription_price || 9.99
+        }));
+        
+        setCreators(transformedCreators);
+      } else {
+        // Use mock data for worldwide view (fallback)
+        const filteredCreators = dummyCreators.filter(creator => {
+          if (currentFilter === "all") return true;
+          if (currentFilter === "premium" && creator.featuredPost.contentType !== "free") return true;
+          if (currentFilter === "pro" && creator.plan === "pro") return true;
+          if (currentFilter === "elite" && creator.plan === "elite") return true;
+          return false;
+        });
+        setCreators(filteredCreators);
+      }
+    } catch (error) {
+      console.error('Error loading creators:', error);
+      // Fallback to mock data on error
+      const filteredCreators = dummyCreators.filter(creator => {
+        if (currentFilter === "all") return true;
+        if (currentFilter === "premium" && creator.featuredPost.contentType !== "free") return true;
+        if (currentFilter === "pro" && creator.plan === "pro") return true;
+        if (currentFilter === "elite" && creator.plan === "elite") return true;
+        return false;
+      });
+      setCreators(filteredCreators);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLocationChange = (countryCode: string | null, cityName: string | null) => {
+    const newLocationData: LocationData = {
+      selectedCountry: countryCode,
+      selectedCity: cityName,
+      userCount: LocationService.getUserCountForLocation(countryCode || undefined, cityName || undefined)
+    };
+    setLocationData(newLocationData);
+    loadCreators(countryCode, cityName, filter);
+  };
+
+  const handleTipClick = (creator: any) => {
     setSelectedCreator(creator);
     setIsTipModalOpen(true);
   };
 
-  const handleSubscribeClick = (creator: typeof dummyCreators[0]) => {
+  const handleSubscribeClick = (creator: any) => {
     setSelectedCreator(creator);
     setIsSubscriptionModalOpen(true);
   };
 
-  const CreatorCard = ({ creator }: { creator: typeof dummyCreators[0] }) => {
+  const CreatorCard = ({ creator }: { creator: any }) => {
     const planBadge = getUserPlanBadge(creator.plan);
     
     return (
@@ -252,36 +333,39 @@ const ExplorePage = () => {
         </header>
 
         <div className={styles.filters}>
-          <Button 
-            variant={filter === "all" ? "primary" : "outline"}
-            onClick={() => setFilter("all")}
-          >
-            <Globe size={16} /> All
-          </Button>
-          <Button 
-            variant={filter === "nearby" ? "primary" : "outline"}
-            onClick={() => setFilter("nearby")}
-          >
-            <Users size={16} /> Nearby
-          </Button>
-          <Button 
-            variant={filter === "premium" ? "primary" : "outline"}
-            onClick={() => setFilter("premium")}
-          >
-            <Lock size={16} /> Premium Only
-          </Button>
-          <Button 
-            variant={filter === "pro" ? "primary" : "outline"}
-            onClick={() => setFilter("pro")}
-          >
-            <Star size={16} /> PRO Creators
-          </Button>
-          <Button 
-            variant={filter === "elite" ? "primary" : "outline"}
-            onClick={() => setFilter("elite")}
-          >
-            <Star size={16} /> ELITE Creators
-          </Button>
+          <div className={styles.locationDropdownWrapper}>
+            <LocationDropdown
+              onLocationChange={handleLocationChange}
+              selectedLocation={locationData}
+            />
+          </div>
+          
+          <div className={styles.filterButtons}>
+            <Button 
+              variant={filter === "all" ? "primary" : "outline"}
+              onClick={() => setFilter("all")}
+            >
+              <Globe size={16} /> All
+            </Button>
+            <Button 
+              variant={filter === "premium" ? "primary" : "outline"}
+              onClick={() => setFilter("premium")}
+            >
+              <Lock size={16} /> Premium Only
+            </Button>
+            <Button 
+              variant={filter === "pro" ? "primary" : "outline"}
+              onClick={() => setFilter("pro")}
+            >
+              <Star size={16} /> PRO Creators
+            </Button>
+            <Button 
+              variant={filter === "elite" ? "primary" : "outline"}
+              onClick={() => setFilter("elite")}
+            >
+              <Star size={16} /> ELITE Creators
+            </Button>
+          </div>
         </div>
 
         <div className={styles.creatorsGrid}>
@@ -304,7 +388,29 @@ const ExplorePage = () => {
             ))
           )}
 
-          {!isLoading && filteredCreators.map((creator) => (
+          {!isLoading && creators.length === 0 && (
+            <div className={styles.noResults}>
+              <MapPin size={48} className={styles.noResultsIcon} />
+              <h3>No creators found</h3>
+              <p>
+                {locationData.selectedCity 
+                  ? `No creators found in ${LocationService.formatLocation(locationData.selectedCountry, locationData.selectedCity)}`
+                  : locationData.selectedCountry
+                  ? `No creators found in ${LocationService.formatLocation(locationData.selectedCountry)}`
+                  : 'No creators found matching your filters'
+                }
+              </p>
+              <Button 
+                variant="outline" 
+                onClick={() => handleLocationChange(null, null)}
+                className={styles.showAllButton}
+              >
+                <Globe size={16} /> Show All Creators
+              </Button>
+            </div>
+          )}
+
+          {!isLoading && creators.map((creator) => (
             <CreatorCard key={creator.id} creator={creator} />
           ))}
         </div>

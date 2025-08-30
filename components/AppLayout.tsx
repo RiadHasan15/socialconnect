@@ -157,12 +157,50 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
               </>
             ) : (
               <>
-                <Link href="/login" className={styles.loginButton}>
-                  Login
-                </Link>
-                <Link href="/register" className={styles.signupButton}>
-                  Sign Up
-                </Link>
+                {!isMobile ? (
+                  <>
+                    <Link href="/login" className={styles.loginButton}>
+                      Login
+                    </Link>
+                    <Link href="/register" className={styles.signupButton}>
+                      Sign Up
+                    </Link>
+                  </>
+                ) : (
+                  <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+                    <SheetTrigger asChild>
+                      <Button variant="ghost" size="icon" className={styles.menuButton}>
+                        <Menu size={24} />
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="right" className={styles.mobileMenu}>
+                      <nav className={styles.mobileNav}>
+                        <div className={styles.mobileAuthButtons}>
+                          <Link href="/login" className={styles.mobileLoginButton} onClick={() => setIsMenuOpen(false)}>
+                            Login
+                          </Link>
+                          <Link href="/register" className={styles.mobileSignupButton} onClick={() => setIsMenuOpen(false)}>
+                            Sign Up
+                          </Link>
+                        </div>
+                        <ul className={styles.mobileNavList}>
+                          {baseNavItems.slice(0, 4).map((item) => (
+                            <li key={item.path}>
+                              <Link 
+                                href={item.path} 
+                                className={`${styles.mobileNavLink} ${currentPath === item.path ? styles.mobileNavLinkActive : ''}`}
+                                onClick={() => setIsMenuOpen(false)}
+                              >
+                                {item.icon}
+                                <span>{item.label}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </nav>
+                    </SheetContent>
+                  </Sheet>
+                )}
               </>
             )}
 

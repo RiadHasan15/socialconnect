@@ -169,12 +169,43 @@
   align-items: center;
 }
 
+.followStats {
+  display: flex;
+  gap: var(--spacing-4);
+  align-items: center;
+  margin-right: var(--spacing-3);
+}
+
 .statItem {
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
   font-size: 0.875rem;
   color: var(--muted-foreground);
+}
+
+.followButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-weight: 600;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.followButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.followButton[data-variant="outline"] {
+  background-color: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+.followButton[data-variant="outline"]:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
 }
 
 .blockButton {

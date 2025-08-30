@@ -211,6 +211,76 @@ class FeedDataService {
   }
 
   /**
+   * Search creators by location
+   */
+  static async searchCreatorsByLocation(
+    countryCode?: string,
+    cityName?: string,
+    filter?: string,
+    limit = 20,
+    offset = 0
+  ): Promise<{ creators: SupabaseProfile[]; hasMore: boolean; total: number }> {
+    try {
+      let query = supabase
+        .from('profiles')
+        .select('*', { count: 'exact' })
+        .eq('is_creator', true);
+
+      // Apply location filters
+      if (countryCode && cityName) {
+        // Search for specific city
+        query = query.ilike('location', `%${cityName}%`);
+      } else if (countryCode) {
+        // Search for country (get country name from location service)
+        const countries = {
+          'GB': 'United Kingdom',
+          'US': 'United States', 
+          'CA': 'Canada',
+          'AU': 'Australia',
+          'DE': 'Germany',
+          'FR': 'France',
+          'NL': 'Netherlands',
+          'ES': 'Spain'
+        };
+        const countryName = countries[countryCode];
+        if (countryName) {
+          query = query.ilike('location', `%${countryName}%`);
+        }
+      }
+
+      // Apply additional filters
+      if (filter === 'premium') {
+        query = query.in('plan', ['pro', 'elite']);
+      } else if (filter === 'pro') {
+        query = query.eq('plan', 'pro');
+      } else if (filter === 'elite') {
+        query = query.eq('plan', 'elite');
+      }
+
+      // Add ordering and pagination
+      query = query
+        .order('subscription_revenue', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      const { data: creators, error, count } = await query;
+
+      if (error) {
+        console.error('Error searching creators by location:', error);
+        return { creators: [], hasMore: false, total: 0 };
+      }
+
+      return {
+        creators: creators || [],
+        hasMore: (creators?.length || 0) === limit,
+        total: count || 0
+      };
+    } catch (error) {
+      console.error('Error in searchCreatorsByLocation:', error);
+      return { creators: [], hasMore: false, total: 0 };
+    }
+  }
+
+  /**
    * Get posts by user ID
    */
   static async getUserPosts(
@@ -419,6 +489,31 @@ class ProfileDataService {
       if (error) {
         console.error('Error following user:', error);
         return { success: false, message: error.message };
+      }
+
+      // Create follow notification for the user being followed
+      try {
+        // Get follower's name for the notification
+        const { data: followerData } = await supabase
+          .from('users')
+          .select('display_name, username')
+          .eq('id', followerId)
+          .single();
+
+        if (followerData) {
+          const followerName = followerData.display_name || followerData.username;
+          
+          // Import NotificationService dynamically to avoid circular imports
+          const { NotificationService } = await import('./notificationService');
+          await NotificationService.createFollowNotification(
+            followingId,
+            followerName,
+            `${followerId}-${followingId}` // Use a composite ID for follow notifications
+          );
+        }
+      } catch (notificationError) {
+        // Don't fail the follow action if notification fails
+        console.warn('Failed to create follow notification:', notificationError);
       }
 
       return { success: true, message: 'Successfully followed user' };
@@ -997,33 +1092,10 @@ class TransactionService {
 }
 
 // =============================================
-// LOCATION SERVICE
+// LOCATION SERVICE  
 // =============================================
 
 class LocationService {
-  /**
-   * Get popular locations
-   */
-  static async getPopularLocations(): Promise<any[]> {
-    try {
-      const { data: locations, error } = await supabase
-        .from('location_data')
-        .select('*')
-        .eq('is_popular', true)
-        .order('user_count', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching locations:', error);
-        return [];
-      }
-
-      return locations || [];
-    } catch (error) {
-      console.error('Error in getPopularLocations:', error);
-      return [];
-    }
-  }
-
   /**
    * Search users by location
    */
@@ -1053,6 +1125,66 @@ class LocationService {
       return users || [];
     } catch (error) {
       console.error('Error in searchUsersByLocation:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Update user location
+   */
+  static async updateUserLocation(
+    userId: string,
+    location: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ location })
+        .eq('id', userId);
+
+      if (error) {
+        console.error('Error updating user location:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Location updated successfully' };
+    } catch (error) {
+      console.error('Error in updateUserLocation:', error);
+      return { success: false, message: 'Failed to update location' };
+    }
+  }
+
+  /**
+   * Get popular locations with user counts
+   */
+  static async getPopularLocations(): Promise<any[]> {
+    try {
+      const { data: locations, error } = await supabase
+        .from('profiles')
+        .select('location')
+        .eq('is_creator', true)
+        .not('location', 'is', null);
+
+      if (error) {
+        console.error('Error fetching locations:', error);
+        return [];
+      }
+
+      // Count occurrences of each location
+      const locationCounts: { [key: string]: number } = {};
+      locations?.forEach(profile => {
+        if (profile.location) {
+          locationCounts[profile.location] = (locationCounts[profile.location] || 0) + 1;
+        }
+      });
+
+      // Convert to array and sort by count
+      return Object.entries(locationCounts)
+        .map(([location, count]) => ({ location, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 20);
+    } catch (error) {
+      console.error('Error in getPopularLocations:', error);
       return [];
     }
   }

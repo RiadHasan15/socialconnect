@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, DollarSign, Award, UserX } from "lucide-react";
+import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, DollarSign, Award, UserX, UserPlus, UserCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { TipModal } from "./TipModal";
 import { getUserPlanBadge } from "../helpers/UserPlanUtils";
+import { ProfileDataService } from "../helpers/supabaseDataServices";
+import { RealtimeService } from "../helpers/realtimeService";
 
 import { useAuth } from "../helpers/useAuth";
 import styles from "./ProfileHeader.module.css";
@@ -37,6 +39,9 @@ interface User {
   profession?: string[];
   is18ContentCreator?: string;
   verificationStatus?: string;
+  // Follow/Following counts
+  followerCount?: number;
+  followingCount?: number;
 }
 
 interface ProfileHeaderProps {
@@ -53,6 +58,10 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isBlocking, setIsBlocking] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isFollowLoading, setIsFollowLoading] = useState(false);
+  const [followerCount, setFollowerCount] = useState(user.followerCount || 0);
+  const [followingCount, setFollowingCount] = useState(user.followingCount || 0);
   
   const { subscribeToCreator, unsubscribeFromCreator, checkSubscription } = useAuth();
   const planBadge = getUserPlanBadge(user.plan);
@@ -62,6 +71,86 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   // Check subscription status
   const subscriptionStatus = checkSubscription(user.id);
   const isSubscribed = subscriptionStatus.isSubscribed;
+
+  // Check follow status on component mount
+  useEffect(() => {
+    const checkFollowStatus = async () => {
+      if (currentUser && !isOwnProfile) {
+        try {
+          const following = await ProfileDataService.checkIfFollowing(
+            currentUser.id.toString(),
+            user.id.toString()
+          );
+          setIsFollowing(following);
+        } catch (error) {
+          console.error('Error checking follow status:', error);
+        }
+      }
+    };
+
+    checkFollowStatus();
+  }, [currentUser, user.id, isOwnProfile]);
+
+  // Load follower/following counts
+  useEffect(() => {
+    const loadCounts = async () => {
+      try {
+        const [followers, following] = await Promise.all([
+          ProfileDataService.getFollowerCount(user.id.toString()),
+          ProfileDataService.getFollowingCount(user.id.toString())
+        ]);
+        setFollowerCount(followers);
+        setFollowingCount(following);
+      } catch (error) {
+        console.error('Error loading follow counts:', error);
+      }
+    };
+
+    loadCounts();
+  }, [user.id]);
+
+  // Subscribe to real-time follow updates for this profile
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const subscription = RealtimeService.subscribeToFollowUpdates(
+      user.id.toString(),
+      (update) => {
+        console.log('Real-time follow update:', update);
+        
+        if (update.type === 'received') {
+          // Someone followed/unfollowed this user
+          if (update.event === 'INSERT') {
+            setFollowerCount(prev => prev + 1);
+            // Check if current user was the one who followed
+            if (currentUser && update.data.new?.follower_id === currentUser.id.toString()) {
+              setIsFollowing(true);
+            }
+          } else if (update.event === 'DELETE') {
+            setFollowerCount(prev => Math.max(0, prev - 1));
+            // Check if current user was the one who unfollowed
+            if (currentUser && update.data.old?.follower_id === currentUser.id.toString()) {
+              setIsFollowing(false);
+            }
+          }
+        }
+        
+        if (update.type === 'made' && currentUser && user.id.toString() === currentUser.id.toString()) {
+          // This user followed/unfollowed someone else (update following count on own profile)
+          if (update.event === 'INSERT') {
+            setFollowingCount(prev => prev + 1);
+          } else if (update.event === 'DELETE') {
+            setFollowingCount(prev => Math.max(0, prev - 1));
+          }
+        }
+      }
+    );
+
+    return () => {
+      RealtimeService.unsubscribe(`follows-received:${user.id}`);
+      RealtimeService.unsubscribe(`follows-made:${user.id}`);
+    };
+  }, [user.id, currentUser]);
 
   const handleTipClick = () => {
     setIsTipModalOpen(true);
@@ -120,6 +209,45 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
       console.error('Error blocking/unblocking user:', error);
     } finally {
       setIsBlocking(false);
+    }
+  };
+
+  const handleFollow = async () => {
+    if (!currentUser || isOwnProfile) return;
+
+    setIsFollowLoading(true);
+    try {
+      if (isFollowing) {
+        // Unfollow
+        const result = await ProfileDataService.unfollowUser(
+          currentUser.id.toString(),
+          user.id.toString()
+        );
+        
+        if (result.success) {
+          setIsFollowing(false);
+          setFollowerCount(prev => Math.max(0, prev - 1));
+        } else {
+          console.error('Failed to unfollow:', result.message);
+        }
+      } else {
+        // Follow
+        const result = await ProfileDataService.followUser(
+          currentUser.id.toString(),
+          user.id.toString()
+        );
+        
+        if (result.success) {
+          setIsFollowing(true);
+          setFollowerCount(prev => prev + 1);
+        } else {
+          console.error('Failed to follow:', result.message);
+        }
+      }
+    } catch (error) {
+      console.error('Error in follow/unfollow:', error);
+    } finally {
+      setIsFollowLoading(false);
     }
   };
 
@@ -229,6 +357,16 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
         <div className={styles.actions}>
           {isOwnProfile ? (
             <>
+              <div className={styles.followStats}>
+                <div className={styles.statItem}>
+                  <Users size={16} />
+                  <span>{followerCount} followers</span>
+                </div>
+                <div className={styles.statItem}>
+                  <Heart size={16} />
+                  <span>{followingCount} following</span>
+                </div>
+              </div>
               <div className={styles.coinBalance}>
                 <Coins size={20} className={styles.coinIcon} />
                 <span className={styles.balanceText}>
@@ -239,7 +377,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                 <div className={styles.creatorStats}>
                   <div className={styles.statItem}>
                     <Users size={16} />
-                    <span>{user.subscriberCount || 0}</span>
+                    <span>{user.subscriberCount || 0} subscribers</span>
                   </div>
                   <div className={styles.statItem}>
                     <DollarSign size={16} />
@@ -253,7 +391,36 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
             </>
           ) : (
             <>
-              <Button variant="outline">Follow</Button>
+              <div className={styles.followStats}>
+                <div className={styles.statItem}>
+                  <Users size={16} />
+                  <span>{followerCount} followers</span>
+                </div>
+                <div className={styles.statItem}>
+                  <Heart size={16} />
+                  <span>{followingCount} following</span>
+                </div>
+              </div>
+              <Button 
+                variant={isFollowing ? "outline" : "primary"}
+                onClick={handleFollow}
+                disabled={isFollowLoading}
+                className={styles.followButton}
+              >
+                {isFollowLoading ? (
+                  'Loading...'
+                ) : isFollowing ? (
+                  <>
+                    <UserCheck size={16} />
+                    Following
+                  </>
+                ) : (
+                  <>
+                    <UserPlus size={16} />
+                    Follow
+                  </>
+                )}
+              </Button>
               <Button>
                 <MessageSquare size={16} /> Message
               </Button>

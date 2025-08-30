@@ -171,6 +171,62 @@ export class RealtimeService {
   }
 
   /**
+   * Subscribe to real-time follow status changes
+   */
+  static subscribeToFollowUpdates(userId: string, onFollowUpdate: (update: any) => void) {
+    if (!userId) return null;
+
+    // Subscribe to follows where this user is being followed
+    const followedSubscription = supabase
+      .channel(`follows-received:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'follows',
+          filter: `following_id=eq.${userId}`
+        },
+        (payload) => {
+          console.log('Follow update (received):', payload);
+          onFollowUpdate({ 
+            type: 'received', 
+            event: payload.eventType,
+            data: payload 
+          });
+        }
+      )
+      .subscribe();
+
+    // Subscribe to follows where this user is following others
+    const followingSubscription = supabase
+      .channel(`follows-made:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'follows',
+          filter: `follower_id=eq.${userId}`
+        },
+        (payload) => {
+          console.log('Follow update (made):', payload);
+          onFollowUpdate({ 
+            type: 'made', 
+            event: payload.eventType,
+            data: payload 
+          });
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`follows-received:${userId}`, followedSubscription);
+    this.subscriptions.set(`follows-made:${userId}`, followingSubscription);
+    
+    return { followedSubscription, followingSubscription };
+  }
+
+  /**
    * Subscribe to real-time tip notifications
    */
   static subscribeToTips(userId: string, onTip: (tip: any) => void) {

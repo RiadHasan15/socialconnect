@@ -45,6 +45,20 @@ create table user_interests (
   interest text,
   primary key (user_id, interest)
 );
+
+-- FOLLOWS TABLE (for follow/unfollow functionality)
+create table follows (
+  id bigserial primary key,
+  follower_id bigint references users(id) on delete cascade,
+  following_id bigint references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique(follower_id, following_id),
+  constraint no_self_follow check (follower_id != following_id)
+);
+
+-- Create index for better performance on follow queries
+create index idx_follows_follower_id on follows(follower_id);
+create index idx_follows_following_id on follows(following_id);
 ```
 
 ---
