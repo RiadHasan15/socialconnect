@@ -34,7 +34,7 @@ export const SubscriptionModal = ({
   onOpenChange,
   onSubscriptionSuccess,
 }: SubscriptionModalProps) => {
-  const { user, subscribeToCreator } = useAuth();
+  const { user, subscribeToCreator, spendCoins } = useAuth();
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'coins' | 'card'>('coins');
 
@@ -47,9 +47,37 @@ export const SubscriptionModal = ({
           setIsSubscribing(false);
           return;
         }
+        
+        // First spend the coins
+        const spendResult = await spendCoins(
+          creator.monthlyPrice, 
+          `Subscription to ${creator.username}`,
+          String(creator.id)
+        );
+        
+        if (!spendResult.success) {
+          toast.error(spendResult.message);
+          setIsSubscribing(false);
+          return;
+        }
+        
+        // Then create the subscription
         const result = await subscribeToCreator(creator.id, creator.username, creator.monthlyPrice);
         if (result.success) {
           toast.success(result.message);
+          
+          // Send subscription notification to creator
+          try {
+            const { NotificationService } = await import('../helpers/notificationService');
+            await NotificationService.createSubscriptionNotification(
+              String(creator.id),
+              user.username || user.email?.split('@')[0] || 'Someone',
+              `subscription-${Date.now()}-${user.id}-${creator.id}`
+            );
+          } catch (notificationError) {
+            console.warn('Failed to send subscription notification:', notificationError);
+          }
+          
           onOpenChange(false);
           if (onSubscriptionSuccess) {
             onSubscriptionSuccess();

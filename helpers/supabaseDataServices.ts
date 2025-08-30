@@ -923,7 +923,7 @@ class TransactionService {
 
       const newBalance = currentBalance - amount;
 
-      // Update balance
+      // Update sender's balance
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ coin_balance: newBalance })
@@ -934,6 +934,23 @@ class TransactionService {
         return { success: false, message: 'Failed to update balance' };
       }
 
+      // If this is a tip (has recipientId), add to recipient's balance
+      if (recipientId) {
+        const { data: recipientProfile, error: recipientError } = await supabase
+          .from('profiles')
+          .select('coin_balance')
+          .eq('id', recipientId)
+          .single();
+
+        if (!recipientError && recipientProfile) {
+          const recipientNewBalance = (recipientProfile.coin_balance || 0) + amount;
+          await supabase
+            .from('profiles')
+            .update({ coin_balance: recipientNewBalance })
+            .eq('id', recipientId);
+        }
+      }
+
       // Record transaction
       await supabase
         .from('transactions')
@@ -942,14 +959,14 @@ class TransactionService {
           recipient_id: recipientId || null,
           amount,
           currency: 'COINS',
-          type: 'tip',
+          type: recipientId ? 'tip' : 'spend',
           status: 'completed',
           description,
           platform_fee: 0,
           net_amount: amount
         }]);
 
-      return { success: true, message: 'Coins spent successfully', newBalance };
+      return { success: true, message: recipientId ? 'Tip sent successfully!' : 'Coins spent successfully', newBalance };
     } catch (error) {
       console.error('Error in spendCoins:', error);
       return { success: false, message: 'Failed to spend coins' };

@@ -73,11 +73,26 @@ export const TipModal = ({ isOpen, onClose, creator, className }: TipModalProps)
     setIsProcessing(true);
     
     try {
-      const result = await spendCoins(amount, `Tip to ${creator.displayName}`);
+      // Send tip using coin system and create transaction record
+      const result = await spendCoins(amount, `Tip to ${creator.displayName}`, String(creator.id));
       
       if (result.success) {
         setIsProcessing(false);
         setIsSuccess(true);
+        
+        // Send notification to the creator about the tip
+        try {
+          // Import notification service dynamically to avoid circular imports
+          const { NotificationService } = await import('../helpers/notificationService');
+          await NotificationService.createTipNotification(
+            String(creator.id),
+            user.username || user.email?.split('@')[0] || 'Someone',
+            amount,
+            `tip-${Date.now()}-${user.id}-${creator.id}`
+          );
+        } catch (notificationError) {
+          console.warn('Failed to send tip notification:', notificationError);
+        }
         
         // Auto-close after success
         setTimeout(() => {

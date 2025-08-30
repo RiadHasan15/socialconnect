@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../helpers/useAuth';
+import { SubscriptionDataService } from '../helpers/supabaseDataServices';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Button } from './Button';
@@ -21,22 +22,65 @@ import {
   XCircle,
   Loader2,
   Crown,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import styles from './SubscriptionManager.module.css';
 
 interface UserSubscription {
-  creatorId: number;
+  id: string;
+  creatorId: string;
   creatorUsername: string;
-  subscriptionDate: Date;
-  expiryDate: Date;
+  creatorDisplayName: string;
+  creatorAvatarUrl: string;
+  subscriptionDate: string;
+  expiryDate: string;
   monthlyPrice: number;
+  status: 'active' | 'cancelled' | 'paused';
+  totalSpent: number;
 }
 
 const UserSubscriptions = () => {
   const { user, unsubscribeFromCreator } = useAuth();
-  const [isCancelling, setIsCancelling] = useState<number | null>(null);
+  const [subscriptions, setSubscriptions] = useState<UserSubscription[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isCancelling, setIsCancelling] = useState<string | null>(null);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [selectedSubscription, setSelectedSubscription] = useState<UserSubscription | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      loadSubscriptions();
+    }
+  }, [user]);
+
+  const loadSubscriptions = async () => {
+    try {
+      setIsLoading(true);
+      const subscriptionsData = await SubscriptionDataService.getUserSubscriptions(user.id);
+      
+      // Transform the data to match our interface
+      const transformedSubs = subscriptionsData.map(sub => ({
+        id: sub.id,
+        creatorId: sub.creator_id,
+        creatorUsername: sub.profiles?.username || 'Unknown',
+        creatorDisplayName: sub.profiles?.display_name || 'Unknown',
+        creatorAvatarUrl: sub.profiles?.avatar_url || '',
+        subscriptionDate: sub.start_date,
+        expiryDate: sub.end_date,
+        monthlyPrice: sub.monthly_price,
+        status: sub.status,
+        totalSpent: sub.total_spent || sub.monthly_price
+      }));
+      
+      setSubscriptions(transformedSubs);
+    } catch (error) {
+      console.error('Error loading subscriptions:', error);
+      toast.error('Failed to load subscriptions');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleCancelClick = (subscription: UserSubscription) => {
     setSelectedSubscription(subscription);
@@ -51,8 +95,14 @@ const UserSubscriptions = () => {
       const result = await unsubscribeFromCreator(selectedSubscription.creatorId);
       if (result.success) {
         toast.success(result.message);
-        // In a real app, we would invalidate a query to refetch subscriptions.
-        // For this dummy setup, we rely on a page refresh or state management.
+        // Update local state to reflect cancellation
+        setSubscriptions(prev => 
+          prev.map(sub => 
+            sub.creatorId === selectedSubscription.creatorId 
+              ? { ...sub, status: 'cancelled' as const }
+              : sub
+          )
+        );
       } else {
         toast.error(result.message);
       }
@@ -68,7 +118,37 @@ const UserSubscriptions = () => {
 
   const getInitials = (name: string) => name.split(' ').map((n) => n[0]).join('').toUpperCase();
 
-  if (!user || user.activeSubscriptions.length === 0) {
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'active':
+        return <Badge variant="default" className={styles.activeBadge}>Active</Badge>;
+      case 'cancelled':
+        return <Badge variant="destructive" className={styles.cancelledBadge}>Cancelled</Badge>;
+      case 'paused':
+        return <Badge variant="secondary" className={styles.pausedBadge}>Paused</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className={styles.loadingState}>
+        <Loader2 className={styles.spinner} />
+        <p>Loading your subscriptions...</p>
+      </div>
+    );
+  }
+
+  if (!user || subscriptions.length === 0) {
     return (
       <div className={styles.emptyState}>
         <Crown className={styles.emptyIcon} />
@@ -83,38 +163,69 @@ const UserSubscriptions = () => {
 
   return (
     <div className={styles.subscriptionList}>
-      {user.activeSubscriptions.map((sub) => (
-        <div key={sub.creatorId} className={styles.subscriptionCard}>
+      {subscriptions.map((sub) => (
+        <div key={sub.id} className={styles.subscriptionCard}>
           <div className={styles.cardHeader}>
             <Avatar>
-              {/* In a real app, we'd fetch the creator's avatar URL */}
-              <AvatarFallback>{getInitials(sub.creatorUsername)}</AvatarFallback>
+              {sub.creatorAvatarUrl ? (
+                <AvatarImage src={sub.creatorAvatarUrl} alt={sub.creatorDisplayName} />
+              ) : (
+                <AvatarFallback>{getInitials(sub.creatorDisplayName || sub.creatorUsername)}</AvatarFallback>
+              )}
             </Avatar>
             <div className={styles.creatorDetails}>
-              <span className={styles.creatorName}>@{sub.creatorUsername}</span>
-              <span className={styles.price}>${sub.monthlyPrice.toFixed(2)}/month</span>
+              <div className={styles.creatorName}>
+                <span className={styles.displayName}>{sub.creatorDisplayName}</span>
+                <span className={styles.username}>@{sub.creatorUsername}</span>
+              </div>
+              <div className={styles.creatorMeta}>
+                <span className={styles.price}>${sub.monthlyPrice.toFixed(2)}/month</span>
+                {getStatusBadge(sub.status)}
+              </div>
             </div>
           </div>
           <div className={styles.cardBody}>
             <div className={styles.infoRow}>
               <Calendar size={16} />
-              <span>Renews on: {new Date(sub.expiryDate).toLocaleDateString()}</span>
+              <span>Started: {formatDate(sub.subscriptionDate)}</span>
             </div>
+            <div className={styles.infoRow}>
+              <DollarSign size={16} />
+              <span>Total spent: ${sub.totalSpent.toFixed(2)}</span>
+            </div>
+            {sub.status === 'active' && (
+              <div className={styles.infoRow}>
+                <Calendar size={16} />
+                <span>Next billing: {formatDate(sub.expiryDate)}</span>
+              </div>
+            )}
           </div>
           <div className={styles.cardFooter}>
             <Button
-              variant="destructive"
+              variant="outline"
               size="sm"
-              onClick={() => handleCancelClick(sub)}
-              disabled={isCancelling === sub.creatorId}
+              onClick={() => window.location.href = `/creator/${sub.creatorUsername}`}
+              className={styles.viewButton}
             >
-              {isCancelling === sub.creatorId ? (
-                <Loader2 className={styles.loaderIcon} size={16} />
-              ) : (
-                <XCircle size={16} />
-              )}
-              Cancel
+              <Eye size={16} />
+              View Profile
             </Button>
+            
+            {sub.status === 'active' && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => handleCancelClick(sub)}
+                disabled={isCancelling === sub.creatorId}
+              >
+                {isCancelling === sub.creatorId ? (
+                  <Loader2 className={styles.loaderIcon} size={16} />
+                ) : (
+                  <XCircle size={16} />
+                )}
+                Cancel
+              </Button>
+            )}
           </div>
         </div>
       ))}
