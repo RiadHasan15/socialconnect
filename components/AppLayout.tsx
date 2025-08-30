@@ -11,6 +11,7 @@ import { Input } from "./Input";
 import { Sheet, SheetContent, SheetTrigger } from "./Sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./DropdownMenu";
 import { Badge } from "./Badge";
+import { NotificationPanel } from "./NotificationPanel";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { Footer } from "./Footer";
 import styles from "./AppLayout.module.css";
@@ -115,6 +116,8 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                     <span>Post</span>
                   </Button>
                 )}
+
+                <NotificationPanel />
 
                 <DropdownMenu>
                   <DropdownMenuTrigger className={styles.avatarTrigger}>

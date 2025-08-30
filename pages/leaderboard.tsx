@@ -8,12 +8,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "../components/Avatar";
 import { Badge } from "../components/Badge";
 import { Skeleton } from "../components/Skeleton";
 import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
+import { FeedDataService } from "../helpers/supabaseDataServices";
 import styles from "./leaderboard.module.css";
 
 type LeaderboardEntry = {
   rank: number;
   user: {
-    id: number;
+    id: string;
     username: string;
     displayName: string;
     avatarUrl: string;
@@ -22,22 +23,9 @@ type LeaderboardEntry = {
   tipsEarned: number;
 };
 
-// Dummy data simulating an API response
-const dummyLeaderboardData: LeaderboardEntry[] = [
-  { rank: 1, user: { id: 1, username: "creatorqueen", displayName: "Creator Queen", avatarUrl: "/avatars/queen.jpg", plan: "elite" }, tipsEarned: 12500 },
-  { rank: 2, user: { id: 2, username: "digitalnomad", displayName: "Digital Nomad", avatarUrl: "/avatars/nomad.jpg", plan: "pro" }, tipsEarned: 9800 },
-  { rank: 3, user: { id: 3, username: "fitguru", displayName: "Fit Guru", avatarUrl: "/avatars/guru.jpg", plan: "pro" }, tipsEarned: 8200 },
-  { rank: 4, user: { id: 4, username: "artbyalex", displayName: "Alex Ray", avatarUrl: "/avatars/alex.jpg", plan: "elite" }, tipsEarned: 7500 },
-  { rank: 5, user: { id: 5, username: "codewizard", displayName: "Code Wizard", avatarUrl: "/avatars/wizard.jpg", plan: "pro" }, tipsEarned: 6100 },
-  { rank: 6, user: { id: 6, username: "foodiegal", displayName: "Foodie Gal", avatarUrl: "/avatars/foodie.jpg", plan: "free" }, tipsEarned: 4500 },
-  { rank: 7, user: { id: 7, username: "travelbug", displayName: "Travel Bug", avatarUrl: "/avatars/travel.jpg", plan: "pro" }, tipsEarned: 3200 },
-  { rank: 8, user: { id: 8, username: "musicianmax", displayName: "Max Power", avatarUrl: "/avatars/max.jpg", plan: "elite" }, tipsEarned: 2800 },
-];
-
+// Real Supabase leaderboard fetching
 const fetchLeaderboard = async (): Promise<LeaderboardEntry[]> => {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  return dummyLeaderboardData;
+  return await FeedDataService.getLeaderboard(20);
 };
 
 const LeaderboardPage = () => {

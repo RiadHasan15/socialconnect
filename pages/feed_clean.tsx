@@ -1,0 +1,250 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet";
+import Link from "next/link";
+import { Home, Users, Lock, Star, Crown, Loader2 } from "lucide-react";
+import { CreatorCarousel } from "../components/CreatorCarousel";
+import { PostCard } from "../components/PostCard";
+import { Button } from "../components/Button";
+import { useAuth } from "../helpers/useAuth";
+import { FeedDataService, SupabasePost, SupabaseProfile } from "../helpers/supabaseDataServices";
+import { toast } from "sonner";
+import styles from "./feed.module.css";
+
+export default function FeedPage() {
+  const { user, isLoading: authLoading } = useAuth();
+  
+  // State management
+  const [filter, setFilter] = useState<"all" | "premium" | "pro" | "elite">("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  
+  // Live data state
+  const [posts, setPosts] = useState<SupabasePost[]>([]);
+  const [creators, setCreators] = useState<SupabaseProfile[]>([]);
+  const [isLoadingFeed, setIsLoadingFeed] = useState(true);
+  const [isLoadingCreators, setIsLoadingCreators] = useState(true);
+  const [hasMorePosts, setHasMorePosts] = useState(true);
+  const [totalPosts, setTotalPosts] = useState(0);
+  
+  const postsPerPage = 6;
+
+  // Load feed data
+  useEffect(() => {
+    // Only load feed if not loading auth state
+    if (!authLoading) {
+      loadFeedData();
+    }
+  }, [filter, currentPage, authLoading]);
+
+  // Load creators carousel
+  useEffect(() => {
+    // Only load creators if not loading auth state
+    if (!authLoading) {
+      loadCreators();
+    }
+  }, [authLoading]);
+
+  const loadFeedData = async () => {
+    setIsLoadingFeed(true);
+    try {
+      const { posts: feedPosts, hasMore, total } = await FeedDataService.getUserFeed(
+        user?.id,
+        currentPage - 1,
+        postsPerPage,
+        filter
+      );
+      
+      setPosts(feedPosts);
+      setHasMorePosts(hasMore);
+      setTotalPosts(total);
+    } catch (error) {
+      console.error('Error loading feed:', error);
+      toast.error('Failed to load feed');
+    } finally {
+      setIsLoadingFeed(false);
+    }
+  };
+
+  const loadCreators = async () => {
+    setIsLoadingCreators(true);
+    try {
+      const trendingCreators = await FeedDataService.getTrendingCreators(10);
+      setCreators(trendingCreators);
+    } catch (error) {
+      console.error('Error loading creators:', error);
+      toast.error('Failed to load creators');
+    } finally {
+      setIsLoadingCreators(false);
+    }
+  };
+
+  // Calculate pagination
+  const totalPages = Math.ceil(totalPosts / postsPerPage);
+
+  // Reset to page 1 when filter changes
+  useEffect(() => {
+    if (currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [filter]);
+
+  const handleFilterChange = (newFilter: string) => {
+    setFilter(newFilter as typeof filter);
+    setCurrentPage(1);
+  };
+
+  // Transform Supabase posts to component format
+  const transformPostForCard = (post: SupabasePost) => {
+    const profile = post.profiles;
+    return {
+      post: {
+        id: post.id,
+        caption: post.caption || "",
+        mediaUrl: post.media_urls?.[0] || "",
+        contentType: (post.is_premium ? "subscription" : "free") as "free" | "subscription" | "pay-per-post",
+        timestamp: post.created_at,
+        likes: post.likes_count,
+        comments: post.comments_count,
+        location: post.location,
+      },
+      creator: {
+        id: parseInt(profile?.id || "0"),
+        username: profile?.username || "",
+        displayName: profile?.display_name || "",
+        avatarUrl: profile?.avatar_url || "",
+        plan: profile?.plan || "free",
+        monthlySubscriptionPrice: profile?.monthly_subscription_price || 0,
+      }
+    };
+  };
+
+  // Show loading state while auth is loading
+  if (authLoading) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.loadingState}>
+          <Loader2 size={32} className="animate-spin" />
+          <p>Loading feed...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Helmet>
+        <title>Feed | Tip</title>
+        <meta name="description" content="Discover amazing content from creators around the world." />
+      </Helmet>
+      
+      <div className={styles.container}>
+        <section className={styles.featuredCreators}>
+          {isLoadingCreators ? (
+            <div className={styles.creatorsLoading}>
+              <Loader2 size={20} className="animate-spin" />
+              <span>Loading creators...</span>
+            </div>
+          ) : (
+            <CreatorCarousel 
+              creators={creators.map(creator => ({
+                id: parseInt(creator.id) || Math.random(),
+                username: creator.username,
+                displayName: creator.display_name,
+                plan: creator.plan as "pro" | "elite",
+                avatarUrl: creator.avatar_url || "",
+              })).filter(creator => creator.plan === 'pro' || creator.plan === 'elite')}
+            />
+          )}
+        </section>
+        
+        <section className={styles.feedSection}>
+          <div className={styles.feedHeader}>
+            <h2 className={styles.feedTitle}>Latest Posts</h2>
+            <div className={styles.filters}>
+              <Button 
+                variant={filter === "all" ? "primary" : "outline"}
+                onClick={() => handleFilterChange("all")}
+                size="sm"
+              >
+                <Home size={16} /> All
+              </Button>
+              <Button 
+                variant={filter === "premium" ? "primary" : "outline"}
+                onClick={() => handleFilterChange("premium")}
+                size="sm"
+              >
+                <Lock size={16} /> Premium
+              </Button>
+              <Button 
+                variant={filter === "pro" ? "primary" : "outline"}
+                onClick={() => handleFilterChange("pro")}
+                size="sm"
+              >
+                <Star size={16} /> PRO
+              </Button>
+              <Button 
+                variant={filter === "elite" ? "primary" : "outline"}
+                onClick={() => handleFilterChange("elite")}
+                size="sm"
+              >
+                <Crown size={16} /> ELITE
+              </Button>
+            </div>
+          </div>
+
+          {isLoadingFeed ? (
+            <div className={styles.postsLoading}>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className={styles.postSkeleton}>
+                  <div className={styles.skeletonHeader}>
+                    <div className={styles.skeletonAvatar}></div>
+                    <div className={styles.skeletonInfo}>
+                      <div className={styles.skeletonLine}></div>
+                      <div className={styles.skeletonLine}></div>
+                    </div>
+                  </div>
+                  <div className={styles.skeletonMedia}></div>
+                  <div className={styles.skeletonContent}>
+                    <div className={styles.skeletonLine}></div>
+                    <div className={styles.skeletonLine}></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : posts.length === 0 ? (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyStateIcon}>
+                <Home size={48} />
+              </div>
+              <h3>No posts found</h3>
+              <p>
+                {filter === "all" 
+                  ? "Be the first to share something amazing!" 
+                  : `No ${filter} posts available right now.`
+                }
+              </p>
+              <Link href="/post/new">
+                <Button variant="primary">Create Post</Button>
+              </Link>
+            </div>
+          ) : (
+            <div className={styles.feed}>
+              {posts.map((post) => {
+                const transformed = transformPostForCard(post);
+                return (
+                  <PostCard
+                    key={post.id}
+                    post={transformed.post}
+                    creator={transformed.creator}
+                    className={styles.postCard}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

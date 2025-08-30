@@ -169,6 +169,48 @@ class FeedDataService {
   }
 
   /**
+   * Get leaderboard data based on tips earned
+   */
+  static async getLeaderboard(limit = 20): Promise<any[]> {
+    try {
+      const { data: leaderboard, error } = await supabase
+        .from('profiles')
+        .select(`
+          id,
+          username,
+          display_name,
+          avatar_url,
+          plan,
+          subscription_revenue
+        `)
+        .eq('is_creator', true)
+        .order('subscription_revenue', { ascending: false })
+        .limit(limit);
+
+      if (error) {
+        console.error('Error fetching leaderboard:', error);
+        return [];
+      }
+
+      // Transform to match expected format
+      return (leaderboard || []).map((creator, index) => ({
+        rank: index + 1,
+        user: {
+          id: creator.id,
+          username: creator.username,
+          displayName: creator.display_name,
+          avatarUrl: creator.avatar_url,
+          plan: creator.plan
+        },
+        tipsEarned: creator.subscription_revenue || 0
+      }));
+    } catch (error) {
+      console.error('Error in getLeaderboard:', error);
+      return [];
+    }
+  }
+
+  /**
    * Get posts by user ID
    */
   static async getUserPosts(
@@ -481,6 +523,33 @@ class SubscriptionDataService {
   }
 
   /**
+   * Unsubscribe from creator
+   */
+  static async unsubscribeFromCreator(
+    subscriberId: string,
+    creatorId: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      const { error } = await supabase
+        .from('subscriptions')
+        .update({ status: 'cancelled' })
+        .eq('subscriber_id', subscriberId)
+        .eq('creator_id', creatorId)
+        .eq('status', 'active');
+
+      if (error) {
+        console.error('Error unsubscribing from creator:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Successfully unsubscribed!' };
+    } catch (error) {
+      console.error('Error in unsubscribeFromCreator:', error);
+      return { success: false, message: 'Failed to unsubscribe' };
+    }
+  }
+
+  /**
    * Get user's subscriptions
    */
   static async getUserSubscriptions(userId: string): Promise<any[]> {
@@ -675,6 +744,124 @@ class PostInteractionService {
 
 class TransactionService {
   /**
+   * Add coins to user's balance
+   */
+  static async addCoins(
+    userId: string,
+    amount: number,
+    description: string
+  ): Promise<{ success: boolean; message: string; newBalance?: number }> {
+    try {
+      // Start a transaction
+      const { data: userProfile, error: profileError } = await supabase
+        .from('profiles')
+        .select('coin_balance')
+        .eq('id', userId)
+        .single();
+
+      if (profileError) {
+        console.error('Error fetching user profile:', profileError);
+        return { success: false, message: 'Failed to fetch user balance' };
+      }
+
+      const newBalance = (userProfile.coin_balance || 0) + amount;
+
+      // Update balance
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ coin_balance: newBalance })
+        .eq('id', userId);
+
+      if (updateError) {
+        console.error('Error updating coin balance:', updateError);
+        return { success: false, message: 'Failed to update balance' };
+      }
+
+      // Record transaction
+      await supabase
+        .from('transactions')
+        .insert([{
+          sender_id: null, // System transaction
+          recipient_id: userId,
+          amount,
+          currency: 'COINS',
+          type: 'coin_purchase',
+          status: 'completed',
+          description,
+          platform_fee: 0,
+          net_amount: amount
+        }]);
+
+      return { success: true, message: 'Coins added successfully', newBalance };
+    } catch (error) {
+      console.error('Error in addCoins:', error);
+      return { success: false, message: 'Failed to add coins' };
+    }
+  }
+
+  /**
+   * Spend coins from user's balance
+   */
+  static async spendCoins(
+    userId: string,
+    amount: number,
+    description: string,
+    recipientId?: string
+  ): Promise<{ success: boolean; message: string; newBalance?: number }> {
+    try {
+      // Check current balance
+      const { data: userProfile, error: profileError } = await supabase
+        .from('profiles')
+        .select('coin_balance')
+        .eq('id', userId)
+        .single();
+
+      if (profileError) {
+        console.error('Error fetching user profile:', profileError);
+        return { success: false, message: 'Failed to fetch user balance' };
+      }
+
+      const currentBalance = userProfile.coin_balance || 0;
+      if (currentBalance < amount) {
+        return { success: false, message: 'Insufficient coin balance' };
+      }
+
+      const newBalance = currentBalance - amount;
+
+      // Update balance
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ coin_balance: newBalance })
+        .eq('id', userId);
+
+      if (updateError) {
+        console.error('Error updating coin balance:', updateError);
+        return { success: false, message: 'Failed to update balance' };
+      }
+
+      // Record transaction
+      await supabase
+        .from('transactions')
+        .insert([{
+          sender_id: userId,
+          recipient_id: recipientId || null,
+          amount,
+          currency: 'COINS',
+          type: 'tip',
+          status: 'completed',
+          description,
+          platform_fee: 0,
+          net_amount: amount
+        }]);
+
+      return { success: true, message: 'Coins spent successfully', newBalance };
+    } catch (error) {
+      console.error('Error in spendCoins:', error);
+      return { success: false, message: 'Failed to spend coins' };
+    }
+  }
+
+  /**
    * Send tip to creator
    */
   static async sendTip(
@@ -757,6 +944,53 @@ class TransactionService {
       return transactions || [];
     } catch (error) {
       console.error('Error in getTransactionHistory:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get all transactions for admin view
+   */
+  static async getAllTransactions(
+    limit = 100,
+    offset = 0,
+    filterType?: string
+  ): Promise<any[]> {
+    try {
+      let query = supabase
+        .from('transactions')
+        .select(`
+          *,
+          sender:sender_id (
+            id,
+            username,
+            display_name,
+            avatar_url
+          ),
+          recipient:recipient_id (
+            id,
+            username,
+            display_name,
+            avatar_url
+          )
+        `)
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      if (filterType && filterType !== 'all') {
+        query = query.eq('type', filterType);
+      }
+
+      const { data: transactions, error } = await query;
+
+      if (error) {
+        console.error('Error fetching all transactions:', error);
+        return [];
+      }
+
+      return transactions || [];
+    } catch (error) {
+      console.error('Error in getAllTransactions:', error);
       return [];
     }
   }

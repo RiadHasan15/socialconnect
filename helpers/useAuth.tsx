@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserPlan } from "./UserPlanUtils";
 import { supabase } from './_publicConfigs';
-import { SubscriptionDataService } from './supabaseDataServices';
+import { SubscriptionDataService, TransactionService } from './supabaseDataServices';
 
 const AuthContext = createContext(null);
 
@@ -164,64 +164,87 @@ export function AuthProvider({ children }) {
     setIsLoading(false);
   };
 
-  // Mock checkSubscription always returns not subscribed
-  const checkSubscription = (creatorId) => {
-    return { isSubscribed: false, subscription: null };
+  // Real checkSubscription using Supabase
+  const checkSubscription = async (creatorId) => {
+    if (!user) return { isSubscribed: false, subscription: null };
+    return await SubscriptionDataService.checkSubscription(user.id, creatorId);
   };
 
-  // Mock functions for coins and subscriptions
-  const spendCoins = (amount: number, description: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        if (amount <= 0) {
-          resolve({ success: false, message: "Amount must be greater than 0" });
-          return;
-        }
-        // For now, always succeed in mock mode
-        console.log(`Spending ${amount} coins: ${description}`);
-        resolve({ success: true, message: "Coins spent successfully", newBalance: 100 });
-      }, 500);
-    });
+  // Real coin spending using Supabase
+  const spendCoins = async (amount: number, description: string, recipientId?: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
+    if (!user) {
+      return { success: false, message: "User not authenticated" };
+    }
+    
+    const result = await TransactionService.spendCoins(user.id, amount, description, recipientId);
+    
+    // Update local user profile if successful
+    if (result.success && result.newBalance !== undefined) {
+      setUserProfile(prev => prev ? { ...prev, coin_balance: result.newBalance } : prev);
+    }
+    
+    return result;
   };
 
-  const addCoins = (amount: number, description: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        if (amount <= 0) {
-          resolve({ success: false, message: "Amount must be greater than 0" });
-          return;
-        }
-        console.log(`Adding ${amount} coins: ${description}`);
-        resolve({ success: true, message: "Coins added successfully", newBalance: 200 });
-      }, 500);
-    });
+  // Real coin adding using Supabase
+  const addCoins = async (amount: number, description: string): Promise<{ success: boolean; message: string; newBalance?: number }> => {
+    if (!user) {
+      return { success: false, message: "User not authenticated" };
+    }
+    
+    const result = await TransactionService.addCoins(user.id, amount, description);
+    
+    // Update local user profile if successful
+    if (result.success && result.newBalance !== undefined) {
+      setUserProfile(prev => prev ? { ...prev, coin_balance: result.newBalance } : prev);
+    }
+    
+    return result;
   };
 
-  const subscribeToCreator = (creatorId: number, creatorUsername: string, monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        console.log(`Subscribed to creator ${creatorUsername} (ID: ${creatorId}) for $${monthlyPrice}/month`);
-        resolve({ success: true, message: `Successfully subscribed to ${creatorUsername}!` });
-      }, 1000);
-    });
+  // Real subscription using Supabase
+  const subscribeToCreator = async (creatorId: string, creatorUsername: string, monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
+    if (!user) {
+      return { success: false, message: "User not authenticated" };
+    }
+    
+    return await SubscriptionDataService.subscribeToCreator(user.id, creatorId, monthlyPrice);
   };
 
-  const unsubscribeFromCreator = (creatorId: number): Promise<{ success: boolean; message: string }> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        console.log(`Unsubscribed from creator ${creatorId}`);
-        resolve({ success: true, message: "Successfully unsubscribed!" });
-      }, 800);
-    });
+  // Real unsubscription using Supabase
+  const unsubscribeFromCreator = async (creatorId: string): Promise<{ success: boolean; message: string }> => {
+    if (!user) {
+      return { success: false, message: "User not authenticated" };
+    }
+    
+    return await SubscriptionDataService.unsubscribeFromCreator(user.id, creatorId);
   };
 
-  const updateCreatorPricing = (monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        console.log(`Updated subscription price to $${monthlyPrice}`);
-        resolve({ success: true, message: `Subscription price updated to $${monthlyPrice}` });
-      }, 500);
-    });
+  // Real creator pricing update using Supabase
+  const updateCreatorPricing = async (monthlyPrice: number): Promise<{ success: boolean; message: string }> => {
+    if (!user) {
+      return { success: false, message: "User not authenticated" };
+    }
+    
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ monthly_subscription_price: monthlyPrice })
+        .eq('id', user.id);
+
+      if (error) {
+        console.error('Error updating creator pricing:', error);
+        return { success: false, message: error.message };
+      }
+
+      // Update local user profile
+      setUserProfile(prev => prev ? { ...prev, monthly_subscription_price: monthlyPrice } : prev);
+
+      return { success: true, message: `Subscription price updated to $${monthlyPrice}` };
+    } catch (error) {
+      console.error('Error in updateCreatorPricing:', error);
+      return { success: false, message: 'Failed to update pricing' };
+    }
   };
 
   // Real creator verification upload function
@@ -422,22 +445,73 @@ export const useAdminCheck = () => {
   };
 };
 
-// Mock function to simulate sending a creator mode approval request to admin
-export const requestCreatorModeApproval = (userId, username) => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      console.log(`Creator mode request sent to admin for user ${username} (ID: ${userId})`);
-      resolve({ success: true, message: "Request sent to admin for approval." });
-    }, 800);
-  });
+// Real function to request creator mode (submits verification)
+export const requestCreatorModeApproval = async (userId, username) => {
+  try {
+    const { error } = await supabase
+      .from('creator_verifications')
+      .insert([{
+        user_id: userId,
+        status: 'pending',
+        submitted_at: new Date().toISOString(),
+        verification_documents: [],
+        business_info: {},
+        personal_info: { username }
+      }]);
+
+    if (error) {
+      console.error('Error requesting creator mode:', error);
+      return { success: false, message: error.message };
+    }
+
+    // Update user's creator mode status to pending
+    await supabase
+      .from('profiles')
+      .update({ creator_mode_status: 'pending' })
+      .eq('id', userId);
+
+    return { success: true, message: "Request sent to admin for approval." };
+  } catch (error) {
+    console.error('Error in requestCreatorModeApproval:', error);
+    return { success: false, message: "Failed to submit request" };
+  }
 };
 
-// Mock function to simulate admin approval
-export const approveCreatorMode = (userId) => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      console.log(`Creator mode approved for user ID: ${userId}`);
-      resolve({ success: true, message: "Creator mode approved by admin." });
-    }, 800);
-  });
+// Real function for admin approval (updates verification status)
+export const approveCreatorMode = async (userId) => {
+  try {
+    // Update all pending verifications for this user to approved
+    const { error: verificationError } = await supabase
+      .from('creator_verifications')
+      .update({
+        status: 'approved',
+        reviewed_at: new Date().toISOString()
+      })
+      .eq('user_id', userId)
+      .eq('status', 'pending');
+
+    if (verificationError) {
+      console.error('Error approving verification:', verificationError);
+      return { success: false, message: verificationError.message };
+    }
+
+    // Update user's creator status
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({ 
+        creator_mode_status: 'approved',
+        is_creator: true
+      })
+      .eq('id', userId);
+
+    if (profileError) {
+      console.error('Error updating profile:', profileError);
+      return { success: false, message: profileError.message };
+    }
+
+    return { success: true, message: "Creator mode approved successfully." };
+  } catch (error) {
+    console.error('Error in approveCreatorMode:', error);
+    return { success: false, message: "Failed to approve creator mode" };
+  }
 };

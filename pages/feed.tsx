@@ -9,6 +9,8 @@ import { PostCard } from "../components/PostCard";
 import { Button } from "../components/Button";
 import { useAuth } from "../helpers/useAuth";
 import { FeedDataService, SupabasePost, SupabaseProfile } from "../helpers/supabaseDataServices";
+import { RealtimeService } from "../helpers/realtimeService";
+import { NotificationService } from "../helpers/notificationService";
 import { toast } from "sonner";
 import styles from "./feed.module.css";
 
@@ -26,6 +28,7 @@ export default function FeedPage() {
   const [isLoadingCreators, setIsLoadingCreators] = useState(true);
   const [hasMorePosts, setHasMorePosts] = useState(true);
   const [totalPosts, setTotalPosts] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   
   const postsPerPage = 6;
 
@@ -44,6 +47,54 @@ export default function FeedPage() {
       loadCreators();
     }
   }, [authLoading]);
+
+  // Set up real-time subscriptions
+  useEffect(() => {
+    if (!user?.id) return;
+
+    // Subscribe to notifications
+    const notificationSub = RealtimeService.subscribeToNotifications(
+      user.id,
+      (notification) => {
+        // Update unread count
+        loadUnreadNotificationsCount();
+      }
+    );
+
+    // Subscribe to feed updates
+    const feedSub = RealtimeService.subscribeToFeedUpdates((newPost) => {
+      // Refresh feed when new posts are added
+      if (filter === 'all' && currentPage === 1) {
+        loadFeedData();
+      }
+    });
+
+    // Subscribe to tips
+    const tipSub = RealtimeService.subscribeToTips(user.id, (tip) => {
+      // Tip notifications are handled in the RealtimeService
+      loadUnreadNotificationsCount();
+    });
+
+    // Load initial unread count
+    loadUnreadNotificationsCount();
+
+    // Cleanup subscriptions on unmount
+    return () => {
+      RealtimeService.unsubscribe(`notifications:${user.id}`);
+      RealtimeService.unsubscribe('feed-updates');
+      RealtimeService.unsubscribe(`tips:${user.id}`);
+    };
+  }, [user?.id, filter, currentPage]);
+
+  const loadUnreadNotificationsCount = async () => {
+    if (!user?.id) return;
+    try {
+      const count = await NotificationService.getUnreadCount(user.id);
+      setUnreadNotifications(count);
+    } catch (error) {
+      console.error('Error loading unread notifications:', error);
+    }
+  };
 
   const loadFeedData = async () => {
     setIsLoadingFeed(true);
