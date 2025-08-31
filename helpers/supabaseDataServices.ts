@@ -133,7 +133,11 @@ class FeedDataService {
       }
 
       return {
-        posts: posts || [],
+        posts: (posts || []).map(post => ({
+          ...post,
+          media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
+          media_types: Array.isArray(post.media_types) ? post.media_types : [],
+        })) as SupabasePost[],
         hasMore: (posts?.length || 0) === limit,
         total: count || 0
       };
@@ -161,7 +165,7 @@ class FeedDataService {
         return [];
       }
 
-      return creators || [];
+      return (creators || []) as SupabaseProfile[];
     } catch (error) {
       console.error('Error in getTrendingCreators:', error);
       return [];
@@ -270,7 +274,7 @@ class FeedDataService {
       }
 
       return {
-        creators: creators || [],
+        creators: (creators || []) as SupabaseProfile[],
         hasMore: (creators?.length || 0) === limit,
         total: count || 0
       };
@@ -314,7 +318,11 @@ class FeedDataService {
       }
 
       return {
-        posts: posts || [],
+        posts: (posts || []).map(post => ({
+          ...post,
+          media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
+          media_types: Array.isArray(post.media_types) ? post.media_types : [],
+        })) as SupabasePost[],
         hasMore: (posts?.length || 0) === limit
       };
     } catch (error) {
@@ -345,7 +353,7 @@ class ProfileDataService {
         return null;
       }
 
-      return profile;
+      return profile as SupabaseProfile;
     } catch (error) {
       console.error('Error in getProfileByUsername:', error);
       return null;
@@ -368,7 +376,7 @@ class ProfileDataService {
         return null;
       }
 
-      return profile;
+      return profile as SupabaseProfile;
     } catch (error) {
       console.error('Error in getProfileById:', error);
       return null;
@@ -495,7 +503,7 @@ class ProfileDataService {
       try {
         // Get follower's name for the notification
         const { data: followerData } = await supabase
-          .from('users')
+          .from('profiles')
           .select('display_name, username')
           .eq('id', followerId)
           .single();
@@ -831,6 +839,49 @@ class PostInteractionService {
       return [];
     }
   }
+
+  /**
+   * Delete a post (only by the post owner)
+   */
+  static async deletePost(
+    postId: string,
+    userId: string
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      // First verify the user owns this post
+      const { data: post, error: fetchError } = await supabase
+        .from('posts')
+        .select('user_id')
+        .eq('id', postId)
+        .single();
+
+      if (fetchError) {
+        console.error('Error fetching post:', fetchError);
+        return { success: false, message: 'Post not found' };
+      }
+
+      if (post.user_id !== userId) {
+        return { success: false, message: 'You can only delete your own posts' };
+      }
+
+      // Delete the post (CASCADE will handle related records like likes, comments)
+      const { error } = await supabase
+        .from('posts')
+        .delete()
+        .eq('id', postId)
+        .eq('user_id', userId); // Double check ownership
+
+      if (error) {
+        console.error('Error deleting post:', error);
+        return { success: false, message: error.message };
+      }
+
+      return { success: true, message: 'Post deleted successfully' };
+    } catch (error) {
+      console.error('Error in deletePost:', error);
+      return { success: false, message: 'Failed to delete post' };
+    }
+  }
 }
 
 // =============================================
@@ -1139,7 +1190,7 @@ class LocationService {
         return [];
       }
 
-      return users || [];
+      return (users || []) as SupabaseProfile[];
     } catch (error) {
       console.error('Error in searchUsersByLocation:', error);
       return [];

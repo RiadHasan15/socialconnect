@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TipModal } from "./TipModal";
 import { SubscriptionModal } from "./SubscriptionModal";
 import Link from "next/link";
-import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star } from "lucide-react";
+import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
 import { useAuth } from "../helpers/useAuth";
+import { PostInteractionService } from "../helpers/supabaseDataServices";
 import { toast } from "sonner";
 import styles from "./PostCard.module.css";
 
@@ -26,7 +27,7 @@ interface PostCardProps {
     comments: number;
   };
   creator: {
-    id: number;
+    id: string; // Changed from number to string
     username: string;
     displayName: string;
     plan: UserPlan;
@@ -34,15 +35,20 @@ interface PostCardProps {
     monthlySubscriptionPrice?: number; // For subscription content
   };
   className?: string;
+  canDelete?: boolean; // Whether the current user can delete this post
+  onDelete?: (postId: string) => void; // Callback when post is deleted
 }
 
-export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
+export const PostCard = ({ post, creator, className = "", canDelete = false, onDelete }: PostCardProps) => {
   const { user, checkSubscription, spendCoins } = useAuth();
   const [liked, setLiked] = useState(false);
+  const [currentLikesCount, setCurrentLikesCount] = useState(post.likes);
+  const [isLiking, setIsLiking] = useState(false);
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [hasPurchasedPost, setHasPurchasedPost] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Check subscription status for subscription content
   const subscriptionStatus = post.contentType === "subscription" 
@@ -55,9 +61,55 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
     (post.contentType === "pay-per-post" && hasPurchasedPost);
 
   const planBadge = getUserPlanBadge(creator.plan);
+
+  // Check if user has liked this post on component mount
+  useEffect(() => {
+    const checkLikeStatus = async () => {
+      if (!user?.id) return;
+      
+      try {
+        const isLiked = await PostInteractionService.checkIfLiked(post.id, user.id);
+        setLiked(isLiked);
+      } catch (error) {
+        console.error('Error checking like status:', error);
+      }
+    };
+
+    checkLikeStatus();
+  }, [post.id, user?.id]);
   
-  const handleLike = () => {
-    setLiked(!liked);
+  const handleLike = async () => {
+    if (!user?.id || isLiking) return;
+
+    setIsLiking(true);
+    try {
+      if (liked) {
+        // Unlike the post
+        const result = await PostInteractionService.unlikePost(post.id, user.id);
+        if (result.success) {
+          setLiked(false);
+          setCurrentLikesCount(prev => Math.max(0, prev - 1));
+          toast.success("Post unliked");
+        } else {
+          toast.error(result.message);
+        }
+      } else {
+        // Like the post
+        const result = await PostInteractionService.likePost(post.id, user.id);
+        if (result.success) {
+          setLiked(true);
+          setCurrentLikesCount(prev => prev + 1);
+          toast.success("Post liked!");
+        } else {
+          toast.error(result.message);
+        }
+      }
+    } catch (error) {
+      console.error('Error handling like:', error);
+      toast.error('Failed to update like status');
+    } finally {
+      setIsLiking(false);
+    }
   };
 
   const handleTipClick = () => {
@@ -74,6 +126,35 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
 
   const handleCloseSubscriptionModal = () => {
     setIsSubscriptionModalOpen(false);
+  };
+
+  const handleDeletePost = async () => {
+    if (!user || !canDelete) return;
+    
+    // Show confirmation dialog
+    if (!window.confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const result = await PostInteractionService.deletePost(post.id, user.id);
+      
+      if (result.success) {
+        toast.success('Post deleted successfully');
+        // Call the onDelete callback to remove the post from the UI
+        if (onDelete) {
+          onDelete(post.id);
+        }
+      } else {
+        toast.error(result.message);
+      }
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      toast.error('Failed to delete post');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleSubscriptionSuccess = () => {
@@ -179,6 +260,18 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
   return (
     <div className={`${styles.card} ${className}`}>
       <div className={styles.header}>
+        {canDelete && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className={styles.deleteButton}
+            onClick={handleDeletePost}
+            disabled={isDeleting}
+            title="Delete post"
+          >
+            <X size={16} />
+          </Button>
+        )}
         <Link href={`/profile/${creator.username}`} className={styles.creatorLink}>
           <Avatar className={styles.avatar}>
             <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
@@ -234,10 +327,11 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
             size="icon-md" 
             className={`${styles.actionButton} ${liked ? styles.liked : ""}`}
             onClick={handleLike}
+            disabled={isLiking || !user}
           >
             <Heart size={20} fill={liked ? "currentColor" : "none"} />
-            {(liked ? post.likes + 1 : post.likes) > 0 && (
-              <span className={styles.actionCount}>{liked ? post.likes + 1 : post.likes}</span>
+            {currentLikesCount > 0 && (
+              <span className={styles.actionCount}>{currentLikesCount}</span>
             )}
           </Button>
           <Button variant="ghost" size="icon-md" className={styles.actionButton}>

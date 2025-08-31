@@ -59,5 +59,5 @@ export default function ProfilePage() {
     );
   }
 
-  return <UserProfile user={user} />;
+  return <UserProfile user={user as any} />;
 } 

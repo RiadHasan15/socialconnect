@@ -264,13 +264,54 @@
   background-color: color-mix(in srgb, var(--accent) 90%, black);
 }
 
+.carouselWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0 50px; /* Add margin to prevent arrow cutoff */
+}
+
+.carouselButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.carouselButton:hover {
+  background: rgba(0, 0, 0, 0.9);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.carouselButtonPrev {
+  left: -45px; /* Move further out */
+}
+
+.carouselButtonNext {
+  right: -45px; /* Move further out */
+}
+
 .imagesContainer {
   display: flex;
   gap: var(--spacing-4);
-  overflow-x: auto;
-  padding: 0 var(--spacing-4);
+  overflow: hidden; /* Changed from overflow-x: auto */
+  padding: 0; /* Remove padding since wrapper handles spacing */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
+  flex: 1;
 }
 
 .imagesContainer::-webkit-scrollbar {
@@ -292,29 +333,33 @@
 }
 
 .imageWrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  padding: 3px;
+  width: 120px;
+  height: 120px;
+  border-radius: 16px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  border: 3px solid var(--border);
+  border: 2px solid var(--border);
   background-color: var(--background);
+  overflow: hidden;
 }
 
 .profileImage {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 14px;
+  display: block;
+  background-color: var(--muted);
 }
 
 .featuredBadge {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: 4px;
+  right: 4px;
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: white;
   border-radius: 50%;
@@ -324,7 +369,38 @@
   align-items: center;
   justify-content: center;
   font-size: 10px;
-  border: 2px solid var(--background);
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+}
+
+.deletePhotoButton {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: rgba(239, 68, 68, 0.9);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 2;
+  backdrop-filter: blur(4px);
+}
+
+.deletePhotoButton:hover {
+  background: rgba(239, 68, 68, 1);
+  transform: scale(1.1);
+}
+
+.imageWrapper:hover .deletePhotoButton {
+  opacity: 1;
 }
 
 .imageOverlay {
@@ -339,7 +415,7 @@
   text-align: center;
   opacity: 0;
   transition: opacity var(--animation-duration-fast) ease;
-  border-radius: 0 0 50% 50%;
+  border-radius: 0 0 10px 10px;
 }
 
 .imageItem:hover .imageOverlay {
@@ -352,10 +428,10 @@
 
 .addPhotoPlaceholder, .upgradePrompt {
   flex-shrink: 0;
-  width: 80px;
-  height: 80px;
+  width: 120px;
+  height: 120px;
   border: 2px dashed var(--border);
-  border-radius: 50%;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -372,6 +448,24 @@
   border-color: var(--primary);
   color: var(--primary);
   background-color: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top: 2px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.addPhotoPlaceholder.uploading {
+  pointer-events: none;
 }
 
 .upgradePrompt {
@@ -872,8 +966,25 @@
   }
 
   .imagesContainer {
-    padding: 0 var(--spacing-3);
+    padding: 0; /* Remove padding since wrapper handles spacing */
     gap: var(--spacing-3);
+  }
+
+  .carouselWrapper {
+    margin: 0 40px; /* Adjust for mobile */
+  }
+
+  .carouselButton {
+    width: 32px;
+    height: 32px;
+  }
+
+  .carouselButtonPrev {
+    left: -36px; /* Adjust for mobile */
+  }
+
+  .carouselButtonNext {
+    right: -36px; /* Adjust for mobile */
   }
 
   .imageWrapper {
@@ -1006,5 +1117,193 @@
 
   .tipHighlightModalActions {
     gap: var(--spacing-2);
+  }
+}
+
+/* Enhanced Photo Upload Modal Styles */
+.uploadModal {
+  max-width: 600px;
+  width: 90vw;
+}
+
+.uploadModalTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.uploadModalDescription {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-top: var(--spacing-2);
+}
+
+.uploadContainer {
+  padding: var(--spacing-6) 0;
+}
+
+.dropZone {
+  position: relative;
+  width: 100%;
+  min-height: 300px;
+  border: 3px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--muted/5);
+  transition: all var(--animation-duration-normal) ease;
+  overflow: hidden;
+}
+
+.dropZone:hover {
+  border-color: var(--primary);
+  background: var(--primary/5);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px var(--primary/10);
+}
+
+.dropZone.uploading {
+  border-color: var(--primary);
+  background: var(--primary/10);
+  animation: pulse 2s infinite;
+}
+
+.fileInput {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.dropZoneContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--spacing-8);
+  cursor: pointer;
+  text-align: center;
+  gap: var(--spacing-4);
+}
+
+.uploadIcon {
+  color: var(--primary);
+  opacity: 0.8;
+  margin-bottom: var(--spacing-2);
+}
+
+.uploadText {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-1);
+}
+
+.uploadSubtext {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-4);
+}
+
+.supportedFormats {
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--muted);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.uploadSpinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--muted);
+  border-top: 4px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: var(--spacing-4);
+}
+
+.uploadingText {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: var(--spacing-1);
+}
+
+.uploadingSubtext {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.uploadTips {
+  margin-top: var(--spacing-6);
+  padding: var(--spacing-4);
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.tipItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) 0;
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+
+.tipItem:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+.tipIcon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .uploadModal {
+    width: 95vw;
+    max-width: none;
+    margin: var(--spacing-4);
+  }
+  
+  .dropZone {
+    min-height: 250px;
+  }
+  
+  .dropZoneContent {
+    padding: var(--spacing-6);
+  }
+  
+  .uploadText {
+    font-size: 1.1rem;
+  }
+  
+  .uploadIcon svg {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .uploadTips {
+    margin-top: var(--spacing-4);
   }
 }

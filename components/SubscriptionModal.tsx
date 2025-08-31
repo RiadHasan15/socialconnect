@@ -15,7 +15,7 @@ import { CreditCard, Coins, Loader2 } from 'lucide-react';
 import styles from './SubscriptionModal.module.css';
 
 interface CreatorInfo {
-  id: number;
+  id: string;
   username: string;
   avatarUrl: string;
   monthlyPrice: number;

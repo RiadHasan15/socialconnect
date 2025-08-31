@@ -19,7 +19,7 @@ import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
 import styles from "./TipModal.module.css";
 
 interface Creator {
-  id: number;
+  id: string; // Changed from number to string
   username: string;
   display_name: string;
   avatar_url: string;

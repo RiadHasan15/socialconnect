@@ -13,7 +13,6 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { DraftManager } from "../../components/DraftManager";
 import { MediaUploader } from "../../components/MediaUploader";
 import { SocialMediaEmbed } from "../../components/SocialMediaEmbed";
-import { ProfileImageSelector } from "../../components/ProfileImageSelector";
 import { 
   Form, 
   FormItem, 
@@ -50,7 +49,6 @@ const postSchema = z.object({
   caption: z.string().min(1, "Caption is required").max(2200, "Caption is too long"),
   mediaFiles: z.array(z.any()).optional(),
   embedUrl: z.string().optional(),
-  profileImages: z.array(z.any()).optional(),
   pricingType: z.enum(["free", "subscription", "payPerPost"]),
   payPerPostPrice: z.number().min(0.01, "Price must be at least $0.01").max(99.99, "Price cannot exceed $99.99").optional(),
   hashtags: z.array(z.string()).optional(),
@@ -62,11 +60,10 @@ const postSchema = z.object({
     return true;
   }
   
-  // If no caption, require media/embed/profile images
+  // If no caption, require media/embed
   const hasMediaFiles = data.mediaFiles && data.mediaFiles.length > 0;
   const hasValidEmbedUrl = data.embedUrl && data.embedUrl.trim() !== "";
-  const hasProfileImages = data.profileImages && data.profileImages.length > 0;
-  return hasMediaFiles || hasValidEmbedUrl || hasProfileImages;
+  return hasMediaFiles || hasValidEmbedUrl;
 }, {
   message: "Please provide a caption or upload media/embeds.",
   path: ["caption"],
@@ -85,9 +82,8 @@ type PostFormData = z.infer<typeof postSchema>;
 const NewPostPage = () => {
   const router = useRouter();
   const { user } = useAuth();
-  console.log("NewPostPage: Current user:", user);
   const canCreatePremium = user ? getFeatureAvailability(user.plan, "create_premium") : false;
-  const [uploadTab, setUploadTab] = useState<"upload" | "embed" | "profile">("upload");
+  const [uploadTab, setUploadTab] = useState<"upload" | "embed">("upload");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
@@ -96,14 +92,12 @@ const NewPostPage = () => {
   const [scheduledFor, setScheduledFor] = useState<Date | undefined>();
   const [isEmbedValid, setIsEmbedValid] = useState(false);
   const [embedPlatform, setEmbedPlatform] = useState<string>("");
-  const [selectedProfileImages, setSelectedProfileImages] = useState<any[]>([]);
 
   const form = useForm({
     defaultValues: {
       caption: "",
       mediaFiles: [],
       embedUrl: "",
-      profileImages: [],
       pricingType: "free" as const,
       payPerPostPrice: undefined,
       hashtags: [],
@@ -117,10 +111,7 @@ const NewPostPage = () => {
   const watchCaption = form.values.caption;
 
   const onSubmit = async (data: PostFormData) => {
-    console.log("onSubmit called with data:", data);
-    
     if (!user) {
-      console.error("User not authenticated");
       toast.error("Authentication required", {
         description: "Please log in to create a post.",
         duration: 3000,
@@ -128,7 +119,6 @@ const NewPostPage = () => {
       return;
     }
 
-    console.log("User authenticated:", user.id, user.username);
     setIsSubmitting(true);
     
     try {
@@ -138,17 +128,13 @@ const NewPostPage = () => {
       
       // Handle uploaded media files
       if (mediaFiles && mediaFiles.length > 0) {
-        console.log("Processing", mediaFiles.length, "media files");
         for (const mediaFile of mediaFiles) {
           if (mediaFile.file) {
-            console.log("Uploading media file:", mediaFile.name);
             const uploadResult = await PostCreationService.uploadMedia(mediaFile.file, user.id);
             if (uploadResult.success && uploadResult.url) {
               mediaUrls.push(uploadResult.url);
               mediaTypes.push(mediaFile.type);
-              console.log("Media uploaded successfully:", uploadResult.url);
             } else {
-              console.error("Failed to upload media:", uploadResult.message);
               toast.error(`Failed to upload ${mediaFile.name}`, {
                 description: uploadResult.message,
                 duration: 5000,
@@ -163,18 +149,8 @@ const NewPostPage = () => {
         }
       }
 
-      // Handle profile images
-      if (selectedProfileImages && selectedProfileImages.length > 0) {
-        console.log("Adding", selectedProfileImages.length, "profile images");
-        selectedProfileImages.forEach(img => {
-          mediaUrls.push(img.url);
-          mediaTypes.push('image');
-        });
-      }
-
       // Handle embed URL
       if (data.embedUrl && data.embedUrl.trim() !== "" && isEmbedValid) {
-        console.log("Adding embed URL:", data.embedUrl);
         // For embeds, we'll store the URL in a special way
         mediaUrls.push(data.embedUrl);
         mediaTypes.push('embed');
@@ -197,19 +173,14 @@ const NewPostPage = () => {
         embedPlatform: embedPlatform || undefined
       };
 
-      console.log("Creating post with enhanced data:", postData);
       const result = await PostCreationService.createPost(postData, user.id);
-      console.log("Post creation result:", result);
       
       if (result.success) {
-        console.log("Post created successfully:", result.post);
-        
         // Clear form data manually
         form.setValues({
           caption: "",
           mediaFiles: [],
           embedUrl: "",
-          profileImages: [],
           pricingType: "free",
           payPerPostPrice: undefined,
           hashtags: [],
@@ -222,7 +193,6 @@ const NewPostPage = () => {
         setHashtags([]);
         setLocation('');
         setScheduledFor(undefined);
-        setSelectedProfileImages([]);
         setIsEmbedValid(false);
         setEmbedPlatform('');
         
@@ -295,7 +265,6 @@ const NewPostPage = () => {
     form.setValues({
       caption: draftContent.caption || "",
       embedUrl: draftContent.embedUrl || "",
-      profileImages: draftContent.profileImages || [],
       pricingType: draftContent.pricingType || "free",
       payPerPostPrice: draftContent.payPerPostPrice,
       mediaFiles: draftContent.mediaFiles || [],
@@ -306,9 +275,6 @@ const NewPostPage = () => {
     
     if (draftContent.mediaFiles) {
       setMediaFiles(draftContent.mediaFiles);
-    }
-    if (draftContent.profileImages) {
-      setSelectedProfileImages(draftContent.profileImages);
     }
     if (draftContent.hashtags) {
       setHashtags(draftContent.hashtags);
@@ -323,22 +289,18 @@ const NewPostPage = () => {
     // Set the appropriate tab based on content
     if (draftContent.embedUrl && draftContent.embedUrl.trim() !== "") {
       setUploadTab("embed");
-    } else if (draftContent.profileImages && draftContent.profileImages.length > 0) {
-      setUploadTab("profile");
     } else if (draftContent.mediaFiles && draftContent.mediaFiles.length > 0) {
       setUploadTab("upload");
     }
   };
 
   const handleSaveDraft = () => {
-    console.log("Draft saved!");
     // The DraftManager component handles the actual saving
   };
 
   const getCurrentDraft = () => ({
     caption: form.values.caption,
     embedUrl: form.values.embedUrl,
-    profileImages: selectedProfileImages,
     pricingType: form.values.pricingType,
     payPerPostPrice: form.values.payPerPostPrice,
     mediaFiles,
@@ -401,11 +363,6 @@ const NewPostPage = () => {
                           <Link2 size={24} />
                           <span>{embedPlatform.charAt(0).toUpperCase() + embedPlatform.slice(1)} Embed</span>
                         </>
-                      ) : selectedProfileImages.length > 0 ? (
-                        <>
-                          <ImageIcon size={24} />
-                          <span>Profile Images ({selectedProfileImages.length} selected)</span>
-                        </>
                       ) : mediaFiles.length > 0 ? (
                         <>
                           <ImageIcon size={24} />
@@ -446,11 +403,6 @@ const NewPostPage = () => {
                         <Link2 size={24} />
                         <span>Full {embedPlatform} Embed</span>
                       </>
-                    ) : selectedProfileImages.length > 0 ? (
-                      <>
-                        <ImageIcon size={24} />
-                        <span>Full Profile Images ({selectedProfileImages.length} images)</span>
-                      </>
                     ) : mediaFiles.length > 0 ? (
                       <>
                         <ImageIcon size={24} />
@@ -483,20 +435,9 @@ const NewPostPage = () => {
       </Helmet>
       <div className={styles.container}>
         <h1 className={styles.title}>Create a New Post</h1>
-        
-        {/* Debug/Test Section */}
-        <div style={{ marginBottom: "20px", padding: "10px", border: "1px solid #ccc", borderRadius: "5px" }}>
-          <h3>Debug Tools</h3>
-          <p>User: {user ? `${user.username} (${user.id})` : "Not logged in"}</p>
-          <Button 
-            type="button" 
-            onClick={handleTestPost} 
-            disabled={isSubmitting || !user}
-            style={{ marginRight: "10px" }}
-          >
-            {isSubmitting ? "Creating..." : "Create Test Post"}
-          </Button>
-        </div>
+        <p className={styles.subtitle}>
+          Share your content, connect with your audience, and grow your community with engaging posts
+        </p>
         
         {user?.isCreator && (
           <div className={styles.creatorInfo}>
@@ -527,17 +468,32 @@ const NewPostPage = () => {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className={styles.form}>
-            <div className={styles.mediaSection}>
-              <div className={styles.tabs}>
-                <button type="button" onClick={() => setUploadTab("upload")} className={`${styles.tab} ${uploadTab === 'upload' ? styles.activeTab : ''}`}>
-                  <UploadCloud size={16} /> Upload Media
-                </button>
-                <button type="button" onClick={() => setUploadTab("profile")} className={`${styles.tab} ${uploadTab === 'profile' ? styles.activeTab : ''}`}>
-                  <ImageIcon size={16} /> Profile Images
-                </button>
-                <button type="button" onClick={() => setUploadTab("embed")} className={`${styles.tab} ${uploadTab === 'embed' ? styles.activeTab : ''}`}>
-                  <Link2 size={16} /> Social Media Embed
-                </button>
+            <div className={`${styles.formSection} ${styles.mediaSection}`}>
+              <h2 className={styles.sectionTitle}>
+                <ImageIcon size={24} />
+                Add Your Content
+              </h2>
+              <p className={styles.sectionDescription}>
+                Upload images, videos, or embed content from social media platforms to make your post engaging
+              </p>
+              
+              <div className={styles.tabsContainer}>
+                <div className={styles.tabs}>
+                  <button type="button" onClick={() => setUploadTab("upload")} className={`${styles.tab} ${uploadTab === 'upload' ? styles.active : ''}`}>
+                    <UploadCloud size={16} />
+                    <div className={styles.tabContent}>
+                      <span className={styles.tabTitle}>Upload New Media</span>
+                      <span className={styles.tabDescription}>Add fresh images/videos from your device</span>
+                    </div>
+                  </button>
+                  <button type="button" onClick={() => setUploadTab("embed")} className={`${styles.tab} ${uploadTab === 'embed' ? styles.active : ''}`}>
+                    <Link2 size={16} />
+                    <div className={styles.tabContent}>
+                      <span className={styles.tabTitle}>Social Embed</span>
+                      <span className={styles.tabDescription}>Share from TikTok, Instagram, Facebook</span>
+                    </div>
+                  </button>
+                </div>
               </div>
 
               {uploadTab === 'upload' ? (
@@ -548,29 +504,13 @@ const NewPostPage = () => {
                     form.setValues(prev => ({ ...prev, mediaFiles: files }));
                     // Clear other media types when uploading files
                     if (files.length > 0) {
-                      form.setValues(prev => ({ ...prev, embedUrl: "", profileImages: [] }));
-                      setSelectedProfileImages([]);
+                      form.setValues(prev => ({ ...prev, embedUrl: "" }));
                     }
                   }}
                   maxFiles={10}
                   maxFileSize={100}
                   showArrangement={true}
                   showEditingTools={true}
-                />
-              ) : uploadTab === 'profile' ? (
-                <ProfileImageSelector
-                  selectedImages={selectedProfileImages}
-                  onImagesSelected={(images) => {
-                    setSelectedProfileImages(images);
-                    form.setValues(prev => ({ ...prev, profileImages: images }));
-                    // Clear other media types when selecting profile images
-                    if (images.length > 0) {
-                      setMediaFiles([]);
-                      form.setValues(prev => ({ ...prev, mediaFiles: [], embedUrl: "" }));
-                    }
-                  }}
-                  maxSelection={5}
-                  className={styles.profileImageSelector}
                 />
               ) : (
                 <FormItem name="embedUrl">
@@ -584,10 +524,9 @@ const NewPostPage = () => {
                           const newUrl = e.target.value;
                           form.setValues(prev => ({ ...prev, embedUrl: newUrl }));
                           // Clear other media types when entering embed URL
-                          if (newUrl.trim() !== "" && (mediaFiles.length > 0 || selectedProfileImages.length > 0)) {
+                          if (newUrl.trim() !== "" && mediaFiles.length > 0) {
                             setMediaFiles([]);
-                            setSelectedProfileImages([]);
-                            form.setValues(prev => ({ ...prev, mediaFiles: [], profileImages: [] }));
+                            form.setValues(prev => ({ ...prev, mediaFiles: [] }));
                           }
                         }}
                       />
@@ -608,13 +547,26 @@ const NewPostPage = () => {
               )}
             </div>
 
-            <FormItem name="caption">
-              <FormLabel>Caption</FormLabel>
-              <FormControl>
-                <RichTextEditor
-                  value={form.values.caption}
-                  onChange={(value) => form.setValues(prev => ({ ...prev, caption: value }))}
-                  placeholder="Write something about your post..."
+            <div className={styles.formSection}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>
+                  <Hash size={24} />
+                  Write Your Caption
+                </h2>
+                <div className={styles.captionTips}>
+                  <span className={styles.tip}>💡 Pro tip: Use hashtags to reach more people</span>
+                </div>
+              </div>
+              <p className={styles.sectionDescription}>
+                Share your thoughts, tell a story, or add context to your content. Make it engaging and authentic!
+              </p>
+              
+              <FormItem name="caption">
+                <FormControl>
+                  <RichTextEditor
+                    value={form.values.caption}
+                    onChange={(value) => form.setValues(prev => ({ ...prev, caption: value }))}
+                    placeholder="Write something about your post..."
                   maxLength={2200}
                   showHashtagSuggestions={true}
                   showLocationTags={true}
@@ -624,9 +576,17 @@ const NewPostPage = () => {
               </FormControl>
               <FormMessage />
             </FormItem>
+            </div>
 
             {canCreatePremium && (
-              <div className={styles.pricingSection}>
+              <div className={`${styles.formSection} ${styles.pricingSection}`}>
+                <h2 className={styles.sectionTitle}>
+                  <DollarSign size={24} />
+                  Monetization Settings
+                </h2>
+                <p className={styles.sectionDescription}>
+                  Choose how you want to monetize this content and set pricing options
+                </p>
                 <FormItem name="pricingType">
                   <FormLabel>Post Visibility & Pricing</FormLabel>
                   <FormControl>
@@ -722,78 +682,36 @@ const NewPostPage = () => {
               </div>
             )}
 
-            <div className={styles.previewToggle}>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => setShowPreview(!showPreview)}
-              >
-                {showPreview ? <EyeOff size={16} /> : <Eye size={16} />}
-                {showPreview ? "Hide Preview" : "Show Preview"}
-              </Button>
+            <div className={styles.formSection}>
+              <div className={styles.previewToggle}>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowPreview(!showPreview)}
+                >
+                  {showPreview ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPreview ? "Hide Preview" : "Show Preview"}
+                </Button>
+              </div>
+
+              {renderPreview()}
             </div>
 
-            {renderPreview()}
-
             <div className={styles.actions}>
-              <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
-                Cancel
-              </Button>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={async () => {
-                  // Direct database test
-                  console.log("Testing database connection...");
-                  try {
-                    const { supabase } = await import('../../supabase/client');
-                    console.log("Supabase client imported successfully");
-                    
-                    // Test if user is authenticated
-                    const { data: { user }, error: authError } = await supabase.auth.getUser();
-                    console.log("Current user:", user, "Auth error:", authError);
-                    
-                    if (user) {
-                      // Try to create a test post directly
-                      const testPost = {
-                        user_id: user.id,
-                        caption: 'Test post from button',
-                        media_urls: [],
-                        media_types: [],
-                        is_premium: false,
-                        location: null,
-                        hashtags: [],
-                        scheduled_at: null
-                      };
-                      
-                      console.log("Attempting to insert test post:", testPost);
-                      const { data, error } = await supabase
-                        .from('posts')
-                        .insert([testPost])
-                        .select()
-                        .single();
-                      
-                      console.log("Insert result:", { data, error });
-                      if (error) {
-                        alert("Database error: " + error.message);
-                      } else {
-                        alert("Test post created successfully!");
-                      }
-                    } else {
-                      alert("User not authenticated");
-                    }
-                  } catch (err) {
-                    console.error("Error in test:", err);
-                    alert("Error: " + err.message);
-                  }
-                }} 
-                disabled={isSubmitting}
-              >
-                Direct DB Test
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Posting..." : "Create Post"}
-              </Button>
+              <div className={styles.actionsLeft}>
+                <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
+                  Cancel
+                </Button>
+              </div>
+              <div className={styles.actionsRight}>
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className={styles.createButton}
+                >
+                  {isSubmitting ? "Creating..." : "🚀 Create Post"}
+                </Button>
+              </div>
             </div>
           </form>
         </Form>

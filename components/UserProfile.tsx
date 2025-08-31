@@ -10,11 +10,13 @@ import { Badge } from "./Badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Skeleton } from "./Skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./Dialog";
-import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera } from "lucide-react";
+import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUtils";
 import { Profile } from "../supabase/client";
 import { FeedDataService, SupabasePost } from "../helpers/supabaseDataServices";
+import { supabase } from "../supabase/client";
+import { toast } from "sonner";
 import styles from "./UserProfile.module.css";
 
 interface UserProfileProps {
@@ -95,53 +97,6 @@ const mockTipHighlights = [
   },
 ];
 
-// Mock Profile Images data - tier-based limits
-const mockProfileImages = [
-  {
-    id: "pi1",
-    imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-    uploadedAt: "2025-01-20T10:00:00Z",
-    views: 234,
-    isFeatured: true,
-  },
-  {
-    id: "pi2",
-    imageUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-    uploadedAt: "2025-01-19T15:30:00Z",
-    views: 189,
-    isFeatured: false,
-  },
-  {
-    id: "pi3",
-    imageUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-    uploadedAt: "2025-01-18T12:15:00Z",
-    views: 156,
-    isFeatured: false,
-  },
-  {
-    id: "pi4",
-    imageUrl: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-    uploadedAt: "2025-01-17T09:45:00Z",
-    views: 145,
-    isFeatured: false,
-  },
-  {
-    id: "pi5",
-    imageUrl: "https://images.unsplash.com/photo-1566753323558-f4e0952af115?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-    uploadedAt: "2025-01-16T14:20:00Z",
-    views: 123,
-    isFeatured: false,
-  },
-  // Additional images for Pro/Elite users
-  {
-    id: "pi6",
-    imageUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-    uploadedAt: "2025-01-15T11:30:00Z",
-    views: 98,
-    isFeatured: false,
-  },
-];
-
 // Helper function to format last seen time
 const formatLastSeen = (lastSeenDate: Date): string => {
   const now = new Date();
@@ -163,13 +118,78 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const [selectedHighlight, setSelectedHighlight] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [profilePhotos, setProfilePhotos] = useState<string[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  
+  // Carousel state for photo gallery
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
+  
+  // Responsive photos per view - show more photos but allow scrolling when needed
+  const photosPerView = windowWidth < 768 ? 4 : 8; // 4 on mobile, 8 on desktop
+
+  // Update window width on resize
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', handleResize);
+      return () => window.removeEventListener('resize', handleResize);
+    }
+  }, []);
+
+  // Load user's uploaded photos on component mount
+  useEffect(() => {
+    const loadUserPhotos = async () => {
+      try {
+        // Get user's uploaded photos from storage
+        const { data: files, error } = await supabase.storage
+          .from('posts')
+          .list(`${user.id}/profile_photos`, {
+            limit: 100,
+            sortBy: { column: 'created_at', order: 'desc' }
+          });
+
+        if (error) {
+          console.error('Error loading photos:', error);
+          return;
+        }
+
+        if (files && files.length > 0) {
+          // Filter out any system files (folders, etc)
+          const imageFiles = files.filter(file => 
+            file.name && 
+            !file.name.includes('.emptyFolderPlaceholder') &&
+            (file.name.endsWith('.jpg') || file.name.endsWith('.jpeg') || 
+             file.name.endsWith('.png') || file.name.endsWith('.webp'))
+          );
+
+          const photoUrls = imageFiles.map(file => {
+            const { data: { publicUrl } } = supabase.storage
+              .from('posts')
+              .getPublicUrl(`${user.id}/profile_photos/${file.name}`);
+            return publicUrl;
+          });
+          setProfilePhotos(photoUrls);
+        }
+      } catch (error) {
+        console.error('Error loading user photos:', error);
+      }
+    };
+
+    if (user?.id) {
+      loadUserPhotos();
+    }
+  }, [user?.id]);
   
   // Posts state
   const [userPosts, setUserPosts] = useState<SupabasePost[]>([]);
   const [isLoadingPosts, setIsLoadingPosts] = useState(false);
   const [hasMorePosts, setHasMorePosts] = useState(true);
   
-  const isOwnProfile = currentUser?.id === user.id;
+  const isOwnProfile = currentUser?.id === user.id; // Compare as strings since user.id is still a string here
   const { isSubscribed, subscription } = checkSubscription(user.id);
   const planBadge = getUserPlanBadge(user.plan as any);
 
@@ -207,9 +227,109 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     setShowUploadModal(true);
   };
 
+  // Handle post deletion
+  const handleDeletePost = (postId: string) => {
+    // Remove the post from the local state immediately for better UX
+    setUserPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
+  };
+
+  // Handle photo deletion
+  const handleDeletePhoto = async (photoUrl: string, imageId: string) => {
+    try {
+      const confirmDelete = window.confirm('Are you sure you want to delete this photo?');
+      if (!confirmDelete) return;
+
+      // Extract filename from URL for uploaded photos
+      const urlParts = photoUrl.split('/');
+      const fileName = urlParts[urlParts.length - 1];
+      const filePath = `${user.id}/profile_photos/${fileName}`;
+
+      // Delete from Supabase Storage
+      const { error } = await supabase.storage
+        .from('posts')
+        .remove([filePath]);
+
+      if (error) {
+        console.error('Delete error:', error);
+        toast.error('Failed to delete photo. Please try again.');
+        return;
+      }
+
+      // Remove from local state
+      setProfilePhotos(prev => prev.filter(url => url !== photoUrl));
+      toast.success('Photo deleted successfully! 🗑️');
+
+    } catch (error) {
+      console.error('Error deleting photo:', error);
+      toast.error('Failed to delete photo. Please try again.');
+    }
+  };
+  const handlePhotoUpload = async (file: File) => {
+    try {
+      setIsUploading(true);
+      
+      // Validate file type and size
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      
+      if (!allowedTypes.includes(file.type)) {
+        toast.error('Please select a valid image file (JPEG, PNG, or WebP)');
+        return;
+      }
+      
+      if (file.size > maxSize) {
+        toast.error('File size must be less than 5MB');
+        return;
+      }
+
+      // Show uploading toast
+      const uploadingToast = toast.loading('Uploading photo...');
+
+      // Generate unique filename
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}/profile_photos/${Date.now()}.${fileExt}`;
+
+      // Upload to Supabase Storage (posts bucket for now)
+      const { data, error } = await supabase.storage
+        .from('posts')
+        .upload(fileName, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (error) {
+        console.error('Upload error:', error);
+        toast.dismiss(uploadingToast);
+        toast.error('Failed to upload photo. Please try again.');
+        return;
+      }
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('posts')
+        .getPublicUrl(fileName);
+
+      // Add to local state to show immediately
+      setProfilePhotos(prev => [publicUrl, ...prev]);
+
+      setShowUploadModal(false);
+      toast.dismiss(uploadingToast);
+      toast.success('Photo uploaded successfully! 📸');
+      
+    } catch (error) {
+      console.error('Error uploading photo:', error);
+      toast.error('Failed to upload photo. Please try again.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   // Convert Profile to User format for compatibility
   const userForComponents = {
     ...user,
+    id: user.id, // Keep as string for consistent comparison
+    plan: user.plan as "free" | "pro" | "elite", // Type cast the plan
+    social_links: user.social_links as { instagram?: string; tiktok?: string; youtube?: string; twitter?: string; }, // Type cast social_links
     interests: user.interests || [],
     bannerUrl: user.banner_url || "https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
   };
@@ -240,9 +360,19 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     return 0;
   });
 
-  // Profile Images - tier-based limits
-  const imageLimit = user.plan === "free" ? 5 : mockProfileImages.length;
-  const allowedImages = mockProfileImages.slice(0, imageLimit);
+  // Profile Images - only use uploaded photos (no mock images)
+  const uploadedPhotoObjects = profilePhotos.map((url, index) => ({
+    id: `uploaded-${index}`,
+    imageUrl: url,
+    uploadedAt: new Date().toISOString(),
+    views: 0, // New uploads start with 0 views
+    isFeatured: index === 0, // First uploaded photo is featured
+    caption: 'Recently uploaded'
+  }));
+  
+  const allImages = uploadedPhotoObjects; // Only real uploaded photos
+  const imageLimit = user.plan === "free" ? 5 : allImages.length;
+  const allowedImages = allImages.slice(0, imageLimit);
   const canAddMoreImages = user.plan !== "free" || allowedImages.length < 5;
 
   // Mock last seen - in real app this would come from API
@@ -255,7 +385,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     
     setIsSubscribing(true);
     try {
-      await subscribeToCreator(user.id, user.username, user.monthlySubscriptionPrice);
+      await subscribeToCreator(user.id, user.username, user.monthly_subscription_price);
       // In a real app, this would trigger a refetch of subscription status
     } catch (error) {
       console.error("Subscription failed:", error);
@@ -308,8 +438,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
   return (
     <div className={styles.container}>
-      <ProfileHeader 
-        user={userForComponents} 
+      <ProfileHeader
+        user={userForComponents as any}
         currentUser={currentUser}
         lastSeen={lastSeenText}
         isOnline={isOnline}
@@ -339,49 +469,104 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           </div>
         </div>
         
-        <div className={styles.imagesContainer}>
-          {allowedImages.map((image) => (
-            <div 
-              key={image.id} 
-              className={styles.imageItem}
-              onClick={() => openImageModal(image)}
+        <div className={styles.carouselWrapper}>
+          {/* Previous button */}
+          {allowedImages.length > photosPerView && carouselIndex > 0 && (
+            <button 
+              className={`${styles.carouselButton} ${styles.carouselButtonPrev}`}
+              onClick={() => setCarouselIndex(prev => Math.max(prev - 1, 0))}
+              aria-label="Previous photos"
             >
-              <div className={styles.imageWrapper}>
-                <img 
-                  src={image.imageUrl} 
-                  alt="Profile photo"
-                  className={styles.profileImage}
-                />
-                {image.isFeatured && (
-                  <div className={styles.featuredBadge}>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
-                    </svg>
+              <ChevronLeft size={20} />
+            </button>
+          )}
+
+          <div className={styles.imagesContainer}>
+            {allowedImages
+              .slice(carouselIndex, carouselIndex + photosPerView)
+              .map((image) => (
+              <div 
+                key={image.id} 
+                className={styles.imageItem}
+                onClick={() => openImageModal(image)}
+              >
+                <div className={styles.imageWrapper}>
+                  <img 
+                    src={image.imageUrl} 
+                    alt="Profile photo"
+                    className={styles.profileImage}
+                  />
+                  {image.isFeatured && (
+                    <div className={styles.featuredBadge}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
+                      </svg>
+                    </div>
+                  )}
+                  {/* Delete button for photos on own profile */}
+                  {isOwnProfile && (
+                    <button
+                      className={styles.deletePhotoButton}
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent opening modal
+                        handleDeletePhoto(image.imageUrl, image.id);
+                      }}
+                      title="Delete photo"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                  <div className={styles.imageOverlay}>
+                    <span className={styles.viewCount}>{image.views}</span>
                   </div>
-                )}
-                <div className={styles.imageOverlay}>
-                  <span className={styles.viewCount}>{image.views}</span>
                 </div>
               </div>
-            </div>
-          ))}
-          
-          {/* Add photo placeholder for free users */}
-          {isOwnProfile && user.plan === "free" && allowedImages.length < 5 && (
-            <div className={styles.addPhotoPlaceholder} onClick={handleAddPhoto}>
-              <Plus size={24} />
-              <span>Add Photo</span>
-            </div>
-          )}
-          
-          {/* Upgrade prompt for free users at limit */}
-          {isOwnProfile && user.plan === "free" && allowedImages.length >= 5 && (
-            <div className={styles.upgradePrompt}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
-              </svg>
-              <span>Upgrade for unlimited photos</span>
-            </div>
+            ))}
+            
+            {/* Add photo placeholder for free users - only show in first view */}
+            {isOwnProfile && user.plan === "free" && allowedImages.length < 5 && carouselIndex === 0 && (
+              <div 
+                className={`${styles.addPhotoPlaceholder} ${isUploading ? styles.uploading : ''}`} 
+                onClick={isUploading ? undefined : handleAddPhoto}
+                style={{ opacity: isUploading ? 0.6 : 1, cursor: isUploading ? 'not-allowed' : 'pointer' }}
+              >
+                {isUploading ? (
+                  <>
+                    <div className={styles.spinner}></div>
+                    <span>Uploading...</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus size={24} />
+                    <span>Add Photo</span>
+                  </>
+                )}
+              </div>
+            )}
+            
+            {/* Upgrade prompt for free users at limit - only show in first view */}
+            {isOwnProfile && user.plan === "free" && allowedImages.length >= 5 && carouselIndex === 0 && (
+              <div className={styles.upgradePrompt}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
+                </svg>
+                <span>Upgrade for unlimited photos</span>
+              </div>
+            )}
+          </div>
+
+          {/* Next button */}
+          {allowedImages.length > photosPerView && carouselIndex < Math.max(0, allowedImages.length - photosPerView) && (
+            <button 
+              className={`${styles.carouselButton} ${styles.carouselButtonNext}`}
+              onClick={() => setCarouselIndex(prev => {
+                const maxIndex = Math.max(0, allowedImages.length - photosPerView);
+                return Math.min(prev + 1, maxIndex);
+              })}
+              aria-label="Next photos"
+            >
+              <ChevronRight size={20} />
+            </button>
           )}
         </div>
       </div>
@@ -422,7 +607,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
       )}
       
       {/* Subscription Status Section */}
-      {!isOwnProfile && user.monthlySubscriptionPrice && (
+      {!isOwnProfile && user.monthly_subscription_price && (
         <div className={styles.subscriptionSection}>
           <div className={styles.subscriptionHeader}>
             <div className={styles.subscriptionInfo}>
@@ -430,7 +615,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div>
                 <h3 className={styles.subscriptionTitle}>Premium Content Available</h3>
                 <p className={styles.subscriptionPrice}>
-                  ${user.monthlySubscriptionPrice}/month for exclusive content
+                  ${user.monthly_subscription_price}/month for exclusive content
                 </p>
               </div>
             </div>
@@ -457,7 +642,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                 disabled={isSubscribing}
               >
                 <CreditCard size={16} />
-                Subscribe for ${user.monthlySubscriptionPrice}/mo
+                Subscribe for ${user.monthly_subscription_price}/mo
               </Button>
             )}
           </div>
@@ -491,13 +676,15 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                     key={post.id}
                     post={convertPostFormat(post)}
                     creator={{
-                      id: parseInt(user.id) || 0,
+                      id: user.id, // Keep as string
                       username: user.username,
                       displayName: user.display_name,
                       plan: user.plan as any,
                       avatarUrl: user.avatar_url || '',
                       monthlySubscriptionPrice: user.monthly_subscription_price || undefined
                     }}
+                    canDelete={isOwnProfile}
+                    onDelete={handleDeletePost}
                   />
                 ))
               ) : (
@@ -513,14 +700,14 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div className={styles.premiumLocked}>
                 <Lock size={48} className={styles.lockIcon} />
                 <h3>Premium Content Locked</h3>
-                <p>Subscribe to access {user.displayName}'s premium content</p>
-                {user.monthlySubscriptionPrice && (
+                <p>Subscribe to access {user.display_name}'s premium content</p>
+                {user.monthly_subscription_price && (
                   <Button 
                     className={styles.unlockButton}
                     onClick={handleSubscribe}
                     disabled={isSubscribing}
                   >
-                    Unlock for ${user.monthlySubscriptionPrice}/month
+                    Unlock for ${user.monthly_subscription_price}/month
                   </Button>
                 )}
               </div>
@@ -532,13 +719,15 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                       key={post.id}
                       post={convertPostFormat(post)}
                       creator={{
-                        id: parseInt(user.id) || 0,
+                        id: user.id, // Keep as string
                         username: user.username,
                         displayName: user.display_name,
                         plan: user.plan as any,
                         avatarUrl: user.avatar_url || '',
                         monthlySubscriptionPrice: user.monthly_subscription_price || undefined
                       }}
+                      canDelete={isOwnProfile}
+                      onDelete={handleDeletePost}
                     />
                   ))
                 ) : (
@@ -559,14 +748,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                 </div>
                 <div className={styles.aboutItem}>
                   <h4>Joined</h4>
-                  <p>{new Date(user.joinedDate).toLocaleDateString()}</p>
+                  <p>{new Date(user.joined_date).toLocaleDateString()}</p>
                 </div>
-                {user.pronouns && (
-                  <div className={styles.aboutItem}>
-                    <h4>Pronouns</h4>
-                    <p>{user.pronouns}</p>
-                  </div>
-                )}
                 {user.interests && user.interests.length > 0 && (
                   <div className={styles.aboutItem}>
                     <h4>Interests</h4>
@@ -577,12 +760,6 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                         </Badge>
                       ))}
                     </div>
-                  </div>
-                )}
-                {user.lastSeen && (
-                  <div className={styles.aboutItem}>
-                    <h4>Last Seen</h4>
-                    <p>{new Date(user.lastSeen).toLocaleDateString()}</p>
                   </div>
                 )}
               </div>
@@ -618,13 +795,13 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div className={styles.tipHighlightModalHeader}>
                 <div className={styles.tipHighlightModalCreator}>
                   <img 
-                    src={user.avatarUrl}
-                    alt={user.displayName}
+                    src={user.avatar_url}
+                    alt={user.display_name}
                     className={styles.tipHighlightModalCreatorAvatar}
                   />
                   <div>
                     <h3 className={styles.tipHighlightModalCreatorName}>
-                      {user.displayName}
+                      {user.display_name}
                     </h3>
                     <p className={styles.tipHighlightModalCategory}>
                       {selectedHighlight.category}
@@ -691,13 +868,13 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div className={styles.imageModalHeader}>
                 <div className={styles.imageModalCreator}>
                   <img 
-                    src={user.avatarUrl}
-                    alt={user.displayName}
+                    src={user.avatar_url}
+                    alt={user.display_name}
                     className={styles.imageModalCreatorAvatar}
                   />
                   <div className={styles.imageModalCreatorInfo}>
                     <h3 className={styles.imageModalCreatorName}>
-                      {user.displayName}
+                      {user.display_name}
                     </h3>
                     <p className={styles.imageModalDate}>
                       {new Date(selectedImage.uploadedAt).toLocaleDateString()}
@@ -717,20 +894,6 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div className={styles.imageModalStats}>
                 <span>{selectedImage.views.toLocaleString()} views</span>
               </div>
-              
-              {isOwnProfile && (
-                <div className={styles.imageModalActions}>
-                  <Button variant="outline" size="sm">
-                    ✏️ Edit
-                  </Button>
-                  <Button variant="outline" size="sm">
-                    🗑️ Delete
-                  </Button>
-                  <Button variant="primary" size="sm">
-                    📝 Create Post
-                  </Button>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -738,38 +901,84 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
       {/* Photo Upload Modal */}
       <Dialog open={showUploadModal} onOpenChange={setShowUploadModal}>
-        <DialogContent>
+        <DialogContent className={styles.uploadModal}>
           <DialogHeader>
-            <DialogTitle>Add Photo to Profile</DialogTitle>
-            <DialogDescription>
-              Upload a new photo to your profile gallery
+            <DialogTitle className={styles.uploadModalTitle}>
+              <Camera size={24} />
+              Add Photo to Profile
+            </DialogTitle>
+            <DialogDescription className={styles.uploadModalDescription}>
+              Upload a new photo to showcase your content and connect with your audience
             </DialogDescription>
           </DialogHeader>
-          <div style={{ padding: '20px 0' }}>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  // For now, just redirect to post creation with image focus
-                  if (typeof window !== 'undefined') {
-                    window.location.href = '/post/new?focus=image';
-                  }
+          
+          <div className={styles.uploadContainer}>
+            <div 
+              className={`${styles.dropZone} ${isUploading ? styles.uploading : ''}`}
+              onDrop={(e) => {
+                e.preventDefault();
+                const file = e.dataTransfer.files?.[0];
+                if (file && file.type.startsWith('image/')) {
+                  handlePhotoUpload(file);
                 }
               }}
-              style={{
-                width: '100%',
-                padding: '20px',
-                border: '2px dashed #ccc',
-                borderRadius: '8px',
-                textAlign: 'center',
-                cursor: 'pointer'
-              }}
-            />
-            <p style={{ textAlign: 'center', marginTop: '10px', color: '#666' }}>
-              Click to select an image file
-            </p>
+              onDragOver={(e) => e.preventDefault()}
+              onDragEnter={(e) => e.preventDefault()}
+            >
+              <input
+                type="file"
+                accept="image/*"
+                disabled={isUploading}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    handlePhotoUpload(file);
+                  }
+                }}
+                className={styles.fileInput}
+                id="photo-upload"
+              />
+              
+              <label htmlFor="photo-upload" className={styles.dropZoneContent}>
+                {isUploading ? (
+                  <>
+                    <div className={styles.uploadSpinner}></div>
+                    <span className={styles.uploadingText}>Uploading your photo...</span>
+                    <span className={styles.uploadingSubtext}>Please wait while we process your image</span>
+                  </>
+                ) : (
+                  <>
+                    <div className={styles.uploadIcon}>
+                      <Camera size={48} />
+                    </div>
+                    <span className={styles.uploadText}>
+                      Drag & drop your photo here
+                    </span>
+                    <span className={styles.uploadSubtext}>
+                      or click to browse files
+                    </span>
+                    <div className={styles.supportedFormats}>
+                      <span>Supports: JPG, PNG, GIF up to 10MB</span>
+                    </div>
+                  </>
+                )}
+              </label>
+            </div>
+            
+            <div className={styles.uploadTips}>
+              <div className={styles.tipItem}>
+                <span className={styles.tipIcon}>📸</span>
+                <span>High-quality images get more engagement</span>
+              </div>
+              <div className={styles.tipItem}>
+                <span className={styles.tipIcon}>✨</span>
+                <span>Your first photo becomes your featured image</span>
+              </div>
+              <div className={styles.tipItem}>
+                <span className={styles.tipIcon}>🎯</span>
+                <span>Photos help build your personal brand</span>
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

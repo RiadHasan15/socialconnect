@@ -159,7 +159,7 @@ export default function FeedPage() {
         location: post.location,
       },
       creator: {
-        id: parseInt(profile?.id || "0"),
+        id: profile?.id || "0",
         username: profile?.username || "",
         displayName: profile?.display_name || "",
         avatarUrl: profile?.avatar_url || "",

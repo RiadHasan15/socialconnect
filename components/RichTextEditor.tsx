@@ -269,18 +269,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               <Clock size={16} />
             </Button>
           )}
-          
-          {onSaveDraft && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onSaveDraft}
-              className={styles.toolbarButton}
-            >
-              <Save size={16} />
-            </Button>
-          )}
         </div>
       </div>
 

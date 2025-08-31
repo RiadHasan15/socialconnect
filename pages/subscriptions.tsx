@@ -11,7 +11,7 @@ const SubscriptionsPage = () => {
 
   // Demo creator data for PremiumContentLock demonstration
   const demoCreator = {
-    id: 1,
+    id: "1",
     username: 'demo_creator',
     displayName: 'Demo Creator',
     avatarUrl: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
@@ -71,7 +71,7 @@ const SubscriptionsPage = () => {
               >
                 <PostCard
                   creator={{
-                    id: 1,
+                    id: "1",
                     username: 'demo_creator',
                     displayName: 'Demo Creator',
                     plan: 'pro',

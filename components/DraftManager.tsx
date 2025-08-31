@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, FileText, Trash2, Clock, X } from 'lucide-react';
+import { Save, FileText, Trash2, Clock } from 'lucide-react';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
 import styles from './DraftManager.module.css';
@@ -181,31 +181,29 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
   return (
     <>
       <div className={styles.draftControls}>
-        <div className={styles.saveButton}>
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          onClick={() => saveDraftInternal(false)}
+          disabled={!currentDraft?.caption?.trim()}
+          className={styles.saveButton}
+        >
+          <Save size={16} />
+          Save Draft
+        </Button>
+        
+        {drafts.length > 0 && (
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => saveDraftInternal(false)}
-            disabled={!currentDraft?.caption?.trim()}
+            onClick={() => setShowDraftModal(true)}
+            className={styles.loadButton}
           >
-            <Save size={16} />
-            Save Draft
+            <FileText size={16} />
+            Drafts ({drafts.length})
           </Button>
-        </div>
-        
-        {drafts.length > 0 && (
-          <div className={styles.loadButton}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowDraftModal(true)}
-            >
-              <FileText size={16} />
-              Drafts ({drafts.length})
-            </Button>
-          </div>
         )}
         
         {autoSave && (
@@ -221,13 +219,6 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
         <div className={styles.draftModal}>
           <div className={styles.modalHeader}>
             <h3>Your Drafts</h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowDraftModal(false)}
-            >
-              <X size={16} />
-            </Button>
           </div>
           
           <div className={styles.draftsList}>

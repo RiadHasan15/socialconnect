@@ -183,7 +183,7 @@ export const ChatWindow = ({ conversationId, onBack, className }: ChatWindowProp
       {isCreator && otherUser.monthlySubscriptionPrice && (
         <SubscriptionModal
           creator={{
-            id: parseInt(otherUser.id),
+            id: otherUser.id,
             username: otherUser.username,
             avatarUrl: otherUser.avatarUrl || '',
             monthlyPrice: otherUser.monthlySubscriptionPrice,

@@ -28,6 +28,12 @@ const socialLinksSchema = z.object({
   tiktok: z.string().url().or(z.literal("")).optional(),
   youtube: z.string().url().or(z.literal("")).optional(),
   twitter: z.string().url().or(z.literal("")).optional(),
+  linkedin: z.string().url().or(z.literal("")).optional(),
+  facebook: z.string().url().or(z.literal("")).optional(),
+  twitch: z.string().url().or(z.literal("")).optional(),
+  snapchat: z.string().url().or(z.literal("")).optional(),
+  pinterest: z.string().url().or(z.literal("")).optional(),
+  discord: z.string().url().or(z.literal("")).optional(),
 });
 
 const creatorSettingsSchema = z.object({
@@ -42,7 +48,7 @@ type SocialLinksFormValues = z.infer<typeof socialLinksSchema>;
 type CreatorSettingsFormValues = z.infer<typeof creatorSettingsSchema>;
 
 export default function SettingsPage() {
-  const { user, updateCreatorPricing } = useAuth();
+  const { user, updateCreatorPricing, updateSocialLinks } = useAuth();
   const [isCreatorMode, setIsCreatorMode] = useState(user?.isCreator || false);
   const [isUpdatingPricing, setIsUpdatingPricing] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'verified'>(user?.verificationStatus || 'none');
@@ -63,10 +69,16 @@ export default function SettingsPage() {
   const socialLinksForm = useForm<SocialLinksFormValues>({
     resolver: zodResolver(socialLinksSchema),
     defaultValues: {
-      instagram: user?.socialLinks?.instagram || "",
-      tiktok: user?.socialLinks?.tiktok || "",
-      youtube: user?.socialLinks?.youtube || "",
-      twitter: user?.socialLinks?.twitter || "",
+      instagram: user?.social_links?.instagram || "",
+      tiktok: user?.social_links?.tiktok || "",
+      youtube: user?.social_links?.youtube || "",
+      twitter: user?.social_links?.twitter || "",
+      linkedin: user?.social_links?.linkedin || "",
+      facebook: user?.social_links?.facebook || "",
+      twitch: user?.social_links?.twitch || "",
+      snapchat: user?.social_links?.snapchat || "",
+      pinterest: user?.social_links?.pinterest || "",
+      discord: user?.social_links?.discord || "",
     },
   });
 
@@ -85,9 +97,18 @@ export default function SettingsPage() {
     toast.success("Profile updated successfully!");
   };
 
-  const onSocialLinksSubmit = (data: SocialLinksFormValues) => {
-    console.log("Social links updated:", data);
-    toast.success("Social links updated successfully!");
+  const onSocialLinksSubmit = async (data: SocialLinksFormValues) => {
+    try {
+      const result = await updateSocialLinks(data);
+      if (result.success) {
+        toast.success("Social links updated successfully!");
+      } else {
+        toast.error(result.message || "Failed to update social links");
+      }
+    } catch (error) {
+      console.error("Error updating social links:", error);
+      toast.error("Failed to update social links");
+    }
   };
 
   const onCreatorSettingsSubmit = async (data: CreatorSettingsFormValues) => {
@@ -247,6 +268,36 @@ export default function SettingsPage() {
               <label htmlFor="twitter">Twitter / X</label>
               <Input id="twitter" placeholder="https://twitter.com/username" {...socialLinksForm.register("twitter")} />
               {socialLinksForm.formState.errors.twitter && <p className={styles.error}>{socialLinksForm.formState.errors.twitter.message}</p>}
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="linkedin">LinkedIn</label>
+              <Input id="linkedin" placeholder="https://linkedin.com/in/username" {...socialLinksForm.register("linkedin")} />
+              {socialLinksForm.formState.errors.linkedin && <p className={styles.error}>{socialLinksForm.formState.errors.linkedin.message}</p>}
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="facebook">Facebook</label>
+              <Input id="facebook" placeholder="https://facebook.com/username" {...socialLinksForm.register("facebook")} />
+              {socialLinksForm.formState.errors.facebook && <p className={styles.error}>{socialLinksForm.formState.errors.facebook.message}</p>}
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="twitch">Twitch</label>
+              <Input id="twitch" placeholder="https://twitch.tv/username" {...socialLinksForm.register("twitch")} />
+              {socialLinksForm.formState.errors.twitch && <p className={styles.error}>{socialLinksForm.formState.errors.twitch.message}</p>}
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="snapchat">Snapchat</label>
+              <Input id="snapchat" placeholder="https://snapchat.com/add/username" {...socialLinksForm.register("snapchat")} />
+              {socialLinksForm.formState.errors.snapchat && <p className={styles.error}>{socialLinksForm.formState.errors.snapchat.message}</p>}
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="pinterest">Pinterest</label>
+              <Input id="pinterest" placeholder="https://pinterest.com/username" {...socialLinksForm.register("pinterest")} />
+              {socialLinksForm.formState.errors.pinterest && <p className={styles.error}>{socialLinksForm.formState.errors.pinterest.message}</p>}
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="discord">Discord</label>
+              <Input id="discord" placeholder="https://discord.gg/serverid" {...socialLinksForm.register("discord")} />
+              {socialLinksForm.formState.errors.discord && <p className={styles.error}>{socialLinksForm.formState.errors.discord.message}</p>}
             </div>
             <div className={styles.formActions}>
               <Button type="submit" disabled={socialLinksForm.formState.isSubmitting}>

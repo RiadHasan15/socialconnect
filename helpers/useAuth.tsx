@@ -353,6 +353,40 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Update user's social links
+  const updateSocialLinks = async (socialLinks) => {
+    try {
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      setIsLoading(true);
+      
+      // Update social links in the database with explicit updated_at
+      const { error } = await supabase
+        .from('profiles')
+        .update({ 
+          social_links: socialLinks,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (error) {
+        throw error;
+      }
+
+      // Update local state
+      setUserProfile(prev => prev ? { ...prev, social_links: socialLinks } : prev);
+      
+      setIsLoading(false);
+      return { success: true, message: 'Social links updated successfully!' };
+    } catch (error) {
+      setIsLoading(false);
+      console.error('Error updating social links:', error);
+      return { success: false, message: error.message || 'Failed to update social links' };
+    }
+  };
+
   return (
     <AuthContext.Provider value={{ 
       user, 
@@ -372,6 +406,7 @@ export function AuthProvider({ children }) {
       submitCreatorVerification,
       getVerificationStatus,
       reviewCreatorVerification,
+      updateSocialLinks,
       fetchUserProfile,
       isAuthenticated: !!user
     }}>

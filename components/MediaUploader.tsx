@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { Upload, X, Image as ImageIcon, Video, Move, Edit2, Crop, Filter, RotateCw } from 'lucide-react';
+import { Upload, X, Image as ImageIcon, Video, Move, Edit2, Crop, Filter, RotateCw, Zap } from 'lucide-react';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
+import { compressImages, getOptimalCompressionSettings } from '../helpers/imageCompression';
 import styles from './MediaUploader.module.css';
 
 interface MediaFile {
@@ -38,54 +39,110 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingFile, setEditingFile] = useState<MediaFile | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
+  const [compressionProgress, setCompressionProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = (selectedFiles: FileList | File[]) => {
+  const handleFileSelect = async (selectedFiles: FileList | File[]) => {
     const fileArray = Array.from(selectedFiles);
     const validFiles: MediaFile[] = [];
+    
+    setIsCompressing(true);
+    setCompressionProgress(0);
 
-    fileArray.forEach((file, index) => {
-      // Check file type
-      if (!allowedTypes.includes(file.type)) {
-        console.warn(`File type ${file.type} not allowed`);
-        return;
-      }
+    try {
+      // Separate images and videos
+      const imageFiles: File[] = [];
+      const videoFiles: File[] = [];
+      
+      fileArray.forEach(file => {
+        // Check file type
+        if (!allowedTypes.includes(file.type)) {
+          console.warn(`File type ${file.type} not allowed`);
+          return;
+        }
 
-      // Check file size
-      if (file.size > maxFileSize * 1024 * 1024) {
-        console.warn(`File ${file.name} exceeds size limit`);
-        return;
-      }
+        // Check max files limit
+        if (files.length + validFiles.length >= maxFiles) {
+          console.warn(`Maximum ${maxFiles} files allowed`);
+          return;
+        }
 
-      // Check max files limit
-      if (files.length + validFiles.length >= maxFiles) {
-        console.warn(`Maximum ${maxFiles} files allowed`);
-        return;
-      }
+        if (file.type.startsWith('image/')) {
+          imageFiles.push(file);
+        } else if (file.type.startsWith('video/')) {
+          // Check video file size
+          if (file.size > maxFileSize * 1024 * 1024) {
+            console.warn(`Video file ${file.name} exceeds size limit`);
+            return;
+          }
+          videoFiles.push(file);
+        }
+      });
 
-      const mediaFile: MediaFile = {
-        id: `file_${Date.now()}_${index}`,
-        file,
-        url: URL.createObjectURL(file),
-        type: file.type.startsWith('video/') ? 'video' : 'image',
-        name: file.name,
-        size: file.size,
-        order: files.length + validFiles.length
-      };
+      let processedFiles: File[] = [];
 
-      // Generate thumbnail for videos
-      if (mediaFile.type === 'video') {
-        generateVideoThumbnail(file).then(thumbnail => {
-          mediaFile.thumbnail = thumbnail;
-          onFilesChange([...files, ...validFiles, mediaFile]);
+      // Compress images
+      if (imageFiles.length > 0) {
+        setCompressionProgress(25);
+        
+        const compressionPromises = imageFiles.map(async (file, index) => {
+          const fileSizeMB = file.size / (1024 * 1024);
+          const compressionSettings = getOptimalCompressionSettings(fileSizeMB);
+          
+          try {
+            const compressedFile = await compressImages([file], compressionSettings);
+            setCompressionProgress(25 + (index + 1) / imageFiles.length * 50);
+            return compressedFile[0];
+          } catch (error) {
+            console.warn(`Failed to compress ${file.name}, using original`);
+            return file;
+          }
         });
-      } else {
-        validFiles.push(mediaFile);
-      }
-    });
 
-    if (validFiles.length > 0) {
-      onFilesChange([...files, ...validFiles]);
+        const compressedImages = await Promise.all(compressionPromises);
+        processedFiles = [...compressedImages, ...videoFiles];
+      } else {
+        processedFiles = videoFiles;
+      }
+
+      setCompressionProgress(75);
+
+      // Create MediaFile objects
+      processedFiles.forEach((file, index) => {
+        const mediaFile: MediaFile = {
+          id: `file_${Date.now()}_${index}`,
+          file,
+          url: URL.createObjectURL(file),
+          type: file.type.startsWith('video/') ? 'video' : 'image',
+          name: file.name,
+          size: file.size,
+          order: files.length + validFiles.length
+        };
+
+        // Generate thumbnail for videos
+        if (mediaFile.type === 'video') {
+          generateVideoThumbnail(file).then(thumbnail => {
+            mediaFile.thumbnail = thumbnail;
+            onFilesChange([...files, ...validFiles, mediaFile]);
+          });
+        } else {
+          validFiles.push(mediaFile);
+        }
+      });
+
+      setCompressionProgress(100);
+
+      if (validFiles.length > 0) {
+        onFilesChange([...files, ...validFiles]);
+      }
+    } catch (error) {
+      console.error('Error processing files:', error);
+    } finally {
+      setTimeout(() => {
+        setIsCompressing(false);
+        setCompressionProgress(0);
+      }, 500);
     }
   };
 
@@ -186,23 +243,54 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
     <div className={styles.mediaUploader}>
       {/* Upload Area */}
       <div 
-        className={`${styles.uploadArea} ${dragOver ? styles.dragOver : ''}`}
+        className={`${styles.uploadArea} ${dragOver ? styles.dragOver : ''} ${isCompressing ? styles.compressing : ''}`}
         onDragOver={handleFileDragOver}
         onDragLeave={handleFileDragLeave}
         onDrop={handleFileDrop}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={() => !isCompressing && fileInputRef.current?.click()}
       >
         <div className={styles.uploadContent}>
-          <div className={styles.uploadIcons}>
-            <ImageIcon size={32} />
-            <Video size={32} />
-          </div>
-          <h3>Drag & drop media files</h3>
-          <p>or click to browse</p>
-          <div className={styles.uploadLimits}>
-            <span>Max {maxFiles} files • {maxFileSize}MB each</span>
-            <span>JPG, PNG, WebP, GIF, MP4, MOV, AVI</span>
-          </div>
+          {isCompressing ? (
+            <div className={styles.compressionProgress}>
+              <div className={styles.compressionIcon}>
+                <Zap size={48} className={styles.lightning} />
+              </div>
+              <h3>Optimizing your photos...</h3>
+              <p>Making them faster to upload and share</p>
+              <div className={styles.progressBar}>
+                <div 
+                  className={styles.progressFill}
+                  style={{ width: `${compressionProgress}%` }}
+                />
+              </div>
+              <span className={styles.progressText}>{compressionProgress}%</span>
+            </div>
+          ) : (
+            <>
+              <div className={styles.uploadIcon}>
+                <Upload size={48} />
+              </div>
+              <h3>Drop your media files here</h3>
+              <p>or click to browse and select files</p>
+              
+              <div className={styles.uploadTips}>
+                <div className={styles.compressionNotice}>
+                  <Zap size={16} />
+                  <span>Photos are automatically optimized for faster uploads</span>
+                </div>
+                <div className={styles.formatInfo}>
+                  <h4>Supported formats:</h4>
+                  <p>Images: JPG, PNG, WebP, GIF</p>
+                  <p>Videos: MP4, MOV, AVI</p>
+                </div>
+                <div className={styles.sizeInfo}>
+                  <h4>File requirements:</h4>
+                  <p>Maximum {maxFiles} files total</p>
+                  <p>Up to {maxFileSize}MB per file</p>
+                </div>
+              </div>
+            </>
+          )}
         </div>
         
         <input

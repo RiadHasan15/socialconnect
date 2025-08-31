@@ -19,6 +19,20 @@
   align-items: center;
   padding: var(--spacing-3) var(--spacing-4);
   border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.deleteButton {
+  position: absolute;
+  top: var(--spacing-2);
+  right: var(--spacing-2);
+  color: var(--muted-foreground);
+  transition: color var(--animation-duration-fast) ease;
+  z-index: 1;
+}
+
+.deleteButton:hover {
+  color: var(--destructive);
 }
 
 .creatorLink {
@@ -96,12 +110,16 @@
   width: 100%;
   overflow: hidden;
   background-color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .media {
   width: 100%;
+  height: auto;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   max-height: 600px;
 }
 
@@ -265,6 +283,16 @@
 .actionButton:hover {
   color: var(--foreground);
   background-color: var(--muted);
+}
+
+.actionButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.actionButton:disabled:hover {
+  color: var(--muted-foreground);
+  background-color: transparent;
 }
 
 .liked {

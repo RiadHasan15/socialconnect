@@ -339,7 +339,8 @@
 
 .socials {
   display: flex;
-  gap: var(--spacing-4);
+  gap: 16px;
+  align-items: center;
 }
 
 .socialLink {

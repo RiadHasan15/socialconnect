@@ -560,6 +560,7 @@ export default function FeedPage() {
                       post={post} 
                       creator={{
                         ...creator,
+                        id: String(creator.id),
                         monthlySubscriptionPrice: creator.plan === "pro" ? 9.99 : creator.plan === "elite" ? 19.99 : undefined
                       }}
                     />

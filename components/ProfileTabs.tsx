@@ -81,7 +81,7 @@ export const ProfileTabs = ({ user, currentUser, className }: ProfileTabsProps) 
   const canAccess = canAccessPremiumContent(currentUser.plan, user.plan);
 
   const creatorForPost = {
-    id: user.id,
+    id: String(user.id),
     username: user.username,
     displayName: user.displayName,
     plan: user.plan,

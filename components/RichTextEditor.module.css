@@ -1,58 +1,84 @@
 /* Rich Text Editor Styles */
 .editorContainer {
-  border: 2px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--card-background);
-  transition: all 0.2s ease;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--card) 0%, rgba(255, 255, 255, 0.98) 100%);
+  transition: all 0.3s ease;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.editorContainer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #8b5cf6, #a855f7, #3b82f6);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .editorContainer:focus-within {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--accent-primary-alpha);
+  border-color: #8b5cf6;
+  box-shadow: 0 8px 32px rgba(139, 92, 246, 0.25);
+  transform: translateY(-1px);
+}
+
+.editorContainer:focus-within::before {
+  opacity: 1;
 }
 
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border-color);
-  background: var(--background-subtle);
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--muted/30) 0%, var(--muted/10) 100%);
+  backdrop-filter: blur(8px);
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
 }
 
 .formatButtons {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .utilityButtons {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .toolbarButton {
-  padding: 6px 8px;
+  padding: 8px 10px;
   min-width: auto;
-  height: 32px;
-  border-radius: 6px;
-  color: var(--text-secondary);
+  height: 36px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
   transition: all 0.2s ease;
+  border: 1px solid transparent;
+  font-weight: 500;
 }
 
 .toolbarButton:hover {
-  background: var(--background-hover);
-  color: var(--text-primary);
+  background: linear-gradient(135deg, #8b5cf6/10 0%, #a855f7/10 100%);
+  color: #8b5cf6;
+  border-color: #8b5cf6/20;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.15);
 }
 
 .separator {
   width: 1px;
-  height: 20px;
-  background: var(--border-color);
-  margin: 0 8px;
+  height: 24px;
+  background: linear-gradient(180deg, transparent 0%, var(--border) 50%, transparent 100%);
+  margin: 0 12px;
 }
 
 .scheduler {
@@ -92,38 +118,49 @@
 
 .textareaContainer {
   position: relative;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
 }
 
 .textarea {
   width: 100%;
-  min-height: 120px;
-  padding: 16px;
+  min-height: 160px;
+  padding: 20px;
   border: none;
   outline: none;
   resize: vertical;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--foreground);
   font-family: inherit;
   font-size: 16px;
-  line-height: 1.5;
-  border-bottom-left-radius: 10px;
-  border-bottom-right-radius: 10px;
+  line-height: 1.6;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  transition: all 0.2s ease;
 }
 
 .textarea::placeholder {
-  color: var(--text-muted);
+  color: var(--muted-foreground);
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.textarea:focus {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.02) 0%, rgba(168, 85, 247, 0.02) 100%);
 }
 
 .characterCount {
   position: absolute;
-  bottom: 8px;
-  right: 12px;
-  font-size: 12px;
-  color: var(--text-muted);
-  background: var(--background);
-  padding: 4px 8px;
-  border-radius: 12px;
-  border: 1px solid var(--border-color);
+  bottom: 12px;
+  right: 16px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .characterCount .warning {
