@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { UserPlan } from "./UserPlanUtils";
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 import { SubscriptionDataService, TransactionService } from './supabaseDataServices';
 
 const AuthContext = createContext(null);

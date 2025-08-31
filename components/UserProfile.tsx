@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import { ProfileHeader } from "./ProfileHeader";
 import { PostCard } from "./PostCard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./Tabs";
@@ -8,10 +9,12 @@ import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Skeleton } from "./Skeleton";
-import { Lock, Crown, Calendar, CreditCard, Play, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./Dialog";
+import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUtils";
-import { Profile } from "../helpers/profileApi";
+import { Profile } from "../supabase/client";
+import { FeedDataService, SupabasePost } from "../helpers/supabaseDataServices";
 import styles from "./UserProfile.module.css";
 
 interface UserProfileProps {
@@ -153,25 +156,79 @@ const formatLastSeen = (lastSeenDate: Date): string => {
 };
 
 export const UserProfile = ({ user }: UserProfileProps) => {
+  const router = useRouter();
   const { user: currentUser, checkSubscription, subscribeToCreator, unsubscribeFromCreator } = useAuth();
   const [activeTab, setActiveTab] = useState("free");
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [selectedHighlight, setSelectedHighlight] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  
+  // Posts state
+  const [userPosts, setUserPosts] = useState<SupabasePost[]>([]);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(false);
+  const [hasMorePosts, setHasMorePosts] = useState(true);
   
   const isOwnProfile = currentUser?.id === user.id;
   const { isSubscribed, subscription } = checkSubscription(user.id);
-  const planBadge = getUserPlanBadge(user.plan);
+  const planBadge = getUserPlanBadge(user.plan as any);
+
+  // Fetch user posts
+  const fetchUserPosts = async () => {
+    setIsLoadingPosts(true);
+    try {
+      const result = await FeedDataService.getUserPosts(user.id, 'all', 0, 20);
+      setUserPosts(result.posts);
+      setHasMorePosts(result.hasMore);
+    } catch (error) {
+      console.error('Error fetching user posts:', error);
+    } finally {
+      setIsLoadingPosts(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserPosts();
+  }, [user.id]);
+
+  // Refresh posts function
+  const refreshPosts = () => {
+    fetchUserPosts();
+  };
+
+  // Click handlers for profile actions
+  const handleCreatePost = () => {
+    if (typeof window !== 'undefined') {
+      window.location.href = '/post/new';
+    }
+  };
+
+  const handleAddPhoto = () => {
+    setShowUploadModal(true);
+  };
 
   // Convert Profile to User format for compatibility
   const userForComponents = {
     ...user,
     interests: user.interests || [],
-    bannerUrl: user.bannerUrl || "https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    bannerUrl: user.banner_url || "https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
   };
 
-  const freePosts = mockPosts.filter(post => post.contentType === "free");
-  const premiumPosts = mockPosts.filter(post => post.contentType !== "free");
+  // Filter posts by type
+  const freePosts = userPosts.filter(post => !post.is_premium);
+  const premiumPosts = userPosts.filter(post => post.is_premium);
+
+  // Convert SupabasePost to PostCard format
+  const convertPostFormat = (post: SupabasePost) => ({
+    id: post.id,
+    caption: post.caption || '',
+    mediaUrl: post.media_urls[0] || '', // Use first media URL
+    contentType: (post.is_premium ? "subscription" : "free") as "free" | "subscription" | "pay-per-post",
+    location: post.location || undefined,
+    timestamp: post.created_at,
+    likes: post.likes_count,
+    comments: post.comments_count,
+  });
 
   const canAccessPremium = isOwnProfile || isSubscribed || canAccessPremiumContent(currentUser?.plan || "free", "pro");
   
@@ -194,7 +251,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const isOnline = Date.now() - mockLastSeen.getTime() < 300000; // Online if active within 5 minutes
 
   const handleSubscribe = async () => {
-    if (!user.monthlySubscriptionPrice) return;
+    if (!user.monthly_subscription_price) return;
     
     setIsSubscribing(true);
     try {
@@ -269,15 +326,13 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                 : `${allowedImages.length} photos`}
             </span>
             {isOwnProfile && canAddMoreImages && (
-              <button className={styles.addButton}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 5v14m-7-7h14"/>
-                </svg>
+              <button className={styles.addButton} onClick={handleAddPhoto}>
+                <Plus size={16} />
                 Add Photo
               </button>
             )}
             {isOwnProfile && (
-              <button className={styles.createPostButton}>
+              <button className={styles.createPostButton} onClick={handleCreatePost}>
                 Create Post
               </button>
             )}
@@ -313,10 +368,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           
           {/* Add photo placeholder for free users */}
           {isOwnProfile && user.plan === "free" && allowedImages.length < 5 && (
-            <div className={styles.addPhotoPlaceholder}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 5v14m-7-7h14"/>
-              </svg>
+            <div className={styles.addPhotoPlaceholder} onClick={handleAddPhoto}>
+              <Plus size={24} />
               <span>Add Photo</span>
             </div>
           )}
@@ -428,14 +481,22 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
           <TabsContent value="free" className={styles.tabContent}>
             <div className={styles.postsGrid}>
-              {freePosts.length > 0 ? (
+              {isLoadingPosts ? (
+                <div className={styles.emptyState}>
+                  <p>Loading posts...</p>
+                </div>
+              ) : freePosts.length > 0 ? (
                 freePosts.map(post => (
                   <PostCard 
                     key={post.id}
-                    post={post}
+                    post={convertPostFormat(post)}
                     creator={{
-                      ...userForComponents,
-                      monthlySubscriptionPrice: user.monthlySubscriptionPrice
+                      id: parseInt(user.id) || 0,
+                      username: user.username,
+                      displayName: user.display_name,
+                      plan: user.plan as any,
+                      avatarUrl: user.avatar_url || '',
+                      monthlySubscriptionPrice: user.monthly_subscription_price || undefined
                     }}
                   />
                 ))
@@ -469,10 +530,14 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                   premiumPosts.map(post => (
                     <PostCard 
                       key={post.id}
-                      post={post}
+                      post={convertPostFormat(post)}
                       creator={{
-                        ...userForComponents,
-                        monthlySubscriptionPrice: user.monthlySubscriptionPrice
+                        id: parseInt(user.id) || 0,
+                        username: user.username,
+                        displayName: user.display_name,
+                        plan: user.plan as any,
+                        avatarUrl: user.avatar_url || '',
+                        monthlySubscriptionPrice: user.monthly_subscription_price || undefined
                       }}
                     />
                   ))
@@ -670,6 +735,44 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           </div>
         </div>
       )}
+
+      {/* Photo Upload Modal */}
+      <Dialog open={showUploadModal} onOpenChange={setShowUploadModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Photo to Profile</DialogTitle>
+            <DialogDescription>
+              Upload a new photo to your profile gallery
+            </DialogDescription>
+          </DialogHeader>
+          <div style={{ padding: '20px 0' }}>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  // For now, just redirect to post creation with image focus
+                  if (typeof window !== 'undefined') {
+                    window.location.href = '/post/new?focus=image';
+                  }
+                }
+              }}
+              style={{
+                width: '100%',
+                padding: '20px',
+                border: '2px dashed #ccc',
+                borderRadius: '8px',
+                textAlign: 'center',
+                cursor: 'pointer'
+              }}
+            />
+            <p style={{ textAlign: 'center', marginTop: '10px', color: '#666' }}>
+              Click to select an image file
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

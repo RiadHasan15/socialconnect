@@ -155,8 +155,8 @@ export default function FeedPage() {
         mediaUrl: post.media_urls?.[0] || "",
         contentType: (post.is_premium ? "subscription" : "free") as "free" | "subscription" | "pay-per-post",
         timestamp: post.created_at,
-        likes: post.likes_count,
-        comments: post.comments_count,
+        likes: post.likes_count || 0,
+        comments: post.comments_count || 0,
         location: post.location,
       },
       creator: {

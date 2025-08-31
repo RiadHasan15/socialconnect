@@ -248,6 +248,7 @@
 .actionButton {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--spacing-2);
   color: var(--muted-foreground);
   transition: color var(--animation-duration-fast) ease;
@@ -258,6 +259,7 @@
   background: none;
   min-width: unset;
   width: auto;
+  white-space: nowrap;
 }
 
 .actionButton:hover {
@@ -277,7 +279,8 @@
 .actionCount {
   font-size: 0.9rem;
   font-weight: 500;
-  margin-left: var(--spacing-1);
+  margin-left: 0;
+  display: inline-block;
 }
 
 .spacer {

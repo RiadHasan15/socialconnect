@@ -5,14 +5,15 @@ import { Helmet } from "react-helmet";
 import { useRouter } from "next/router";
 import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Eye, EyeOff, Hash, MapPin, Clock } from "lucide-react";
 import * as z from "zod";
-import { Button } from "../components/Button";
-import { Input } from "../components/Input";
-import { Badge } from "../components/Badge";
-import { RichTextEditor } from "../components/RichTextEditor";
-import { DraftManager } from "../components/DraftManager";
-import { MediaUploader } from "../components/MediaUploader";
-import { SocialMediaEmbed } from "../components/SocialMediaEmbed";
-import { ProfileImageSelector } from "../components/ProfileImageSelector";
+import { toast } from "sonner";
+import { Button } from "../../components/Button";
+import { Input } from "../../components/Input";
+import { Badge } from "../../components/Badge";
+import { RichTextEditor } from "../../components/RichTextEditor";
+import { DraftManager } from "../../components/DraftManager";
+import { MediaUploader } from "../../components/MediaUploader";
+import { SocialMediaEmbed } from "../../components/SocialMediaEmbed";
+import { ProfileImageSelector } from "../../components/ProfileImageSelector";
 import { 
   Form, 
   FormItem, 
@@ -21,17 +22,18 @@ import {
   FormDescription, 
   FormMessage, 
   useForm 
-} from "../components/Form";
+} from "../../components/Form";
 import { 
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../components/Select";
-import { useAuth } from "../helpers/useAuth";
-import { getFeatureAvailability } from "../helpers/UserPlanUtils";
-import styles from "./post.new.module.css";
+} from "../../components/Select";
+import { useAuth } from "../../helpers/useAuth";
+import { getFeatureAvailability } from "../../helpers/UserPlanUtils";
+import { PostCreationService } from "../../helpers/supabaseDataServices";
+import styles from "./new.module.css";
 
 interface MediaFile {
   id: string;
@@ -55,13 +57,19 @@ const postSchema = z.object({
   location: z.string().optional(),
   scheduledFor: z.date().optional(),
 }).refine(data => {
+  // Allow text-only posts with just a caption
+  if (data.caption && data.caption.trim().length > 0) {
+    return true;
+  }
+  
+  // If no caption, require media/embed/profile images
   const hasMediaFiles = data.mediaFiles && data.mediaFiles.length > 0;
   const hasValidEmbedUrl = data.embedUrl && data.embedUrl.trim() !== "";
   const hasProfileImages = data.profileImages && data.profileImages.length > 0;
   return hasMediaFiles || hasValidEmbedUrl || hasProfileImages;
 }, {
-  message: "Please upload media files, provide a social media embed link, or select profile images.",
-  path: ["mediaFiles"],
+  message: "Please provide a caption or upload media/embeds.",
+  path: ["caption"],
 }).refine(data => {
   if (data.pricingType === "payPerPost" && !data.payPerPostPrice) {
     return false;
@@ -77,6 +85,7 @@ type PostFormData = z.infer<typeof postSchema>;
 const NewPostPage = () => {
   const router = useRouter();
   const { user } = useAuth();
+  console.log("NewPostPage: Current user:", user);
   const canCreatePremium = user ? getFeatureAvailability(user.plan, "create_premium") : false;
   const [uploadTab, setUploadTab] = useState<"upload" | "embed" | "profile">("upload");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -107,29 +116,179 @@ const NewPostPage = () => {
   const watchPricingType = form.values.pricingType;
   const watchCaption = form.values.caption;
 
-  const onSubmit = (data: PostFormData) => {
+  const onSubmit = async (data: PostFormData) => {
+    console.log("onSubmit called with data:", data);
+    
+    if (!user) {
+      console.error("User not authenticated");
+      toast.error("Authentication required", {
+        description: "Please log in to create a post.",
+        duration: 3000,
+      });
+      return;
+    }
+
+    console.log("User authenticated:", user.id, user.username);
     setIsSubmitting(true);
-    console.log("Submitting post:", data);
     
-    // Include enhanced data
-    const enhancedData = {
-      ...data,
-      mediaFiles,
-      profileImages: selectedProfileImages,
-      hashtags,
-      location,
-      scheduledFor
-    };
-    
-    console.log("Enhanced post data:", enhancedData);
-    
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      // Process media files and uploads
+      const mediaUrls: string[] = [];
+      const mediaTypes: string[] = [];
+      
+      // Handle uploaded media files
+      if (mediaFiles && mediaFiles.length > 0) {
+        console.log("Processing", mediaFiles.length, "media files");
+        for (const mediaFile of mediaFiles) {
+          if (mediaFile.file) {
+            console.log("Uploading media file:", mediaFile.name);
+            const uploadResult = await PostCreationService.uploadMedia(mediaFile.file, user.id);
+            if (uploadResult.success && uploadResult.url) {
+              mediaUrls.push(uploadResult.url);
+              mediaTypes.push(mediaFile.type);
+              console.log("Media uploaded successfully:", uploadResult.url);
+            } else {
+              console.error("Failed to upload media:", uploadResult.message);
+              toast.error(`Failed to upload ${mediaFile.name}`, {
+                description: uploadResult.message,
+                duration: 5000,
+              });
+              return;
+            }
+          } else if (mediaFile.url) {
+            // Already uploaded or profile image
+            mediaUrls.push(mediaFile.url);
+            mediaTypes.push(mediaFile.type);
+          }
+        }
+      }
+
+      // Handle profile images
+      if (selectedProfileImages && selectedProfileImages.length > 0) {
+        console.log("Adding", selectedProfileImages.length, "profile images");
+        selectedProfileImages.forEach(img => {
+          mediaUrls.push(img.url);
+          mediaTypes.push('image');
+        });
+      }
+
+      // Handle embed URL
+      if (data.embedUrl && data.embedUrl.trim() !== "" && isEmbedValid) {
+        console.log("Adding embed URL:", data.embedUrl);
+        // For embeds, we'll store the URL in a special way
+        mediaUrls.push(data.embedUrl);
+        mediaTypes.push('embed');
+      }
+
+      // Determine if post is premium
+      const isPremium = data.pricingType === "subscription" || data.pricingType === "payPerPost";
+      
+      // Create the post data
+      const postData = {
+        caption: data.caption || '',
+        mediaUrls,
+        mediaTypes,
+        isPremium,
+        location: location || data.location || null,
+        hashtags: hashtags.length > 0 ? hashtags : (data.hashtags || []),
+        scheduledAt: scheduledFor ? scheduledFor.toISOString() : (data.scheduledFor ? data.scheduledFor.toISOString() : undefined),
+        payPerPostPrice: data.pricingType === "payPerPost" ? data.payPerPostPrice : undefined,
+        embedUrl: data.embedUrl && isEmbedValid ? data.embedUrl : undefined,
+        embedPlatform: embedPlatform || undefined
+      };
+
+      console.log("Creating post with enhanced data:", postData);
+      const result = await PostCreationService.createPost(postData, user.id);
+      console.log("Post creation result:", result);
+      
+      if (result.success) {
+        console.log("Post created successfully:", result.post);
+        
+        // Clear form data manually
+        form.setValues({
+          caption: "",
+          mediaFiles: [],
+          embedUrl: "",
+          profileImages: [],
+          pricingType: "free",
+          payPerPostPrice: undefined,
+          hashtags: [],
+          location: "",
+          scheduledFor: undefined,
+        });
+        
+        // Clear component state
+        setMediaFiles([]);
+        setHashtags([]);
+        setLocation('');
+        setScheduledFor(undefined);
+        setSelectedProfileImages([]);
+        setIsEmbedValid(false);
+        setEmbedPlatform('');
+        
+        // Show success message
+        toast.success("Post created successfully! 🎉", {
+          description: "Your post has been published and is now visible to your followers.",
+          duration: 4000,
+        });
+        
+        // Navigate to the main feed to see the new post
+        router.push("/feed");
+      } else {
+        console.error("Failed to create post:", result.message);
+        toast.error("Failed to create post", {
+          description: result.message,
+          duration: 5000,
+        });
+      }
+    } catch (error) {
+      console.error("Error creating post:", error);
+      toast.error("Error creating post", {
+        description: "An unexpected error occurred. Please try again.",
+        duration: 5000,
+      });
+    } finally {
       setIsSubmitting(false);
-      // In a real app, you would invalidate queries and navigate
-      // to the new post or the user's profile.
-      router.push("/");
-    }, 1500);
+    }
+  };
+
+  // Test function to create a simple post
+  const handleTestPost = async () => {
+    if (!user) {
+      alert("Please log in first");
+      return;
+    }
+
+    console.log("Creating test post...");
+    setIsSubmitting(true);
+    
+    try {
+      const testPostData = {
+        caption: "Test post created at " + new Date().toLocaleString(),
+        mediaUrls: [],
+        mediaTypes: [],
+        isPremium: false,
+        location: "",
+        hashtags: ["test"],
+        scheduledAt: undefined
+      };
+
+      console.log("Test post data:", testPostData);
+      const result = await PostCreationService.createPost(testPostData, user.id);
+      console.log("Test post result:", result);
+      
+      if (result.success) {
+        alert("Test post created successfully!");
+        router.push(`/profile/${user.username}`);
+      } else {
+        alert("Test post failed: " + result.message);
+      }
+    } catch (error) {
+      console.error("Test post error:", error);
+      alert("Test post error: " + error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleLoadDraft = (draftContent: any) => {
@@ -324,6 +483,20 @@ const NewPostPage = () => {
       </Helmet>
       <div className={styles.container}>
         <h1 className={styles.title}>Create a New Post</h1>
+        
+        {/* Debug/Test Section */}
+        <div style={{ marginBottom: "20px", padding: "10px", border: "1px solid #ccc", borderRadius: "5px" }}>
+          <h3>Debug Tools</h3>
+          <p>User: {user ? `${user.username} (${user.id})` : "Not logged in"}</p>
+          <Button 
+            type="button" 
+            onClick={handleTestPost} 
+            disabled={isSubmitting || !user}
+            style={{ marginRight: "10px" }}
+          >
+            {isSubmitting ? "Creating..." : "Create Test Post"}
+          </Button>
+        </div>
         
         {user?.isCreator && (
           <div className={styles.creatorInfo}>
@@ -565,6 +738,58 @@ const NewPostPage = () => {
             <div className={styles.actions}>
               <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
                 Cancel
+              </Button>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={async () => {
+                  // Direct database test
+                  console.log("Testing database connection...");
+                  try {
+                    const { supabase } = await import('../../supabase/client');
+                    console.log("Supabase client imported successfully");
+                    
+                    // Test if user is authenticated
+                    const { data: { user }, error: authError } = await supabase.auth.getUser();
+                    console.log("Current user:", user, "Auth error:", authError);
+                    
+                    if (user) {
+                      // Try to create a test post directly
+                      const testPost = {
+                        user_id: user.id,
+                        caption: 'Test post from button',
+                        media_urls: [],
+                        media_types: [],
+                        is_premium: false,
+                        location: null,
+                        hashtags: [],
+                        scheduled_at: null
+                      };
+                      
+                      console.log("Attempting to insert test post:", testPost);
+                      const { data, error } = await supabase
+                        .from('posts')
+                        .insert([testPost])
+                        .select()
+                        .single();
+                      
+                      console.log("Insert result:", { data, error });
+                      if (error) {
+                        alert("Database error: " + error.message);
+                      } else {
+                        alert("Test post created successfully!");
+                      }
+                    } else {
+                      alert("User not authenticated");
+                    }
+                  } catch (err) {
+                    console.error("Error in test:", err);
+                    alert("Error: " + err.message);
+                  }
+                }} 
+                disabled={isSubmitting}
+              >
+                Direct DB Test
               </Button>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Posting..." : "Create Post"}

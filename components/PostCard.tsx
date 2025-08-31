@@ -235,12 +235,16 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
             className={`${styles.actionButton} ${liked ? styles.liked : ""}`}
             onClick={handleLike}
           >
-            <Heart size={20} />
-            <span className={styles.actionCount}>{liked ? post.likes + 1 : post.likes}</span>
+            <Heart size={20} fill={liked ? "currentColor" : "none"} />
+            {(liked ? post.likes + 1 : post.likes) > 0 && (
+              <span className={styles.actionCount}>{liked ? post.likes + 1 : post.likes}</span>
+            )}
           </Button>
           <Button variant="ghost" size="icon-md" className={styles.actionButton}>
             <MessageCircle size={20} />
-            <span className={styles.actionCount}>{post.comments}</span>
+            {post.comments > 0 && (
+              <span className={styles.actionCount}>{post.comments}</span>
+            )}
           </Button>
           <Button variant="ghost" size="icon-md" className={styles.actionButton}>
             <Share2 size={20} />
@@ -269,7 +273,7 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
         }}
       />
 
-      {creator.monthlySubscriptionPrice && (
+      {creator.monthlySubscriptionPrice > 0 && (
         <SubscriptionModal
           creator={{
             id: creator.id,

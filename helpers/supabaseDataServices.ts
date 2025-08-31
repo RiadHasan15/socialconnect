@@ -4,7 +4,7 @@
  * Created: August 29, 2025
  */
 
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 import { Profile } from './profileApi';
 
 // =============================================
@@ -1208,6 +1208,167 @@ class LocationService {
 }
 
 // =============================================
+// POST CREATION SERVICE
+// =============================================
+
+class PostCreationService {
+  /**
+   * Create a new post
+   */
+  static async createPost(postData: {
+    caption: string;
+    mediaFiles?: any[];
+    mediaUrls?: string[];
+    mediaTypes?: string[];
+    isPrivate?: boolean;
+    isPremium?: boolean;
+    location?: string;
+    hashtags?: string[];
+    scheduledAt?: string;
+    payPerPostPrice?: number;
+    embedUrl?: string;
+    embedPlatform?: string;
+  }, userId: string): Promise<{ success: boolean; message: string; post?: SupabasePost }> {
+    try {
+      console.log("PostCreationService.createPost called with:", postData, "userId:", userId);
+      
+      // Prepare the post data for insertion
+      const insertData: any = {
+        user_id: userId,
+        caption: postData.caption || '',
+        media_urls: postData.mediaUrls || [],
+        media_types: postData.mediaTypes || [],
+        is_premium: postData.isPremium || false,
+        location: postData.location || null,
+        hashtags: postData.hashtags || [],
+        scheduled_at: postData.scheduledAt || null
+      };
+
+      // Add content_text field for better search and display
+      if (postData.caption) {
+        insertData.content_text = postData.caption;
+      }
+
+      // Add embed data if present
+      if (postData.embedUrl) {
+        // Store embed URL in media_urls with special type
+        insertData.media_urls = [...(insertData.media_urls || []), postData.embedUrl];
+        insertData.media_types = [...(insertData.media_types || []), 'embed'];
+        
+        // Also store in a dedicated field if the column exists
+        // This will fail silently if the column doesn't exist yet
+        insertData.embed_url = postData.embedUrl;
+      }
+
+      // Add pay-per-post price if specified
+      if (postData.payPerPostPrice && postData.payPerPostPrice > 0) {
+        insertData.pay_per_post_price = postData.payPerPostPrice;
+      }
+
+      console.log("Inserting post data:", insertData);
+
+      const { data: post, error } = await supabase
+        .from('posts')
+        .insert([insertData])
+        .select(`
+          id,
+          user_id,
+          caption,
+          content_text,
+          media_urls,
+          media_types,
+          is_premium,
+          location,
+          hashtags,
+          scheduled_at,
+          created_at,
+          updated_at,
+          likes_count,
+          comments_count,
+          tips_count,
+          tips_amount
+        `)
+        .single();
+
+      if (error) {
+        console.error('Error creating post:', error);
+        return { success: false, message: error.message };
+      }
+
+      console.log("Post created successfully in database:", post);
+      return { 
+        success: true, 
+        message: 'Post created successfully!', 
+        post: post as SupabasePost 
+      };
+    } catch (error) {
+      console.error('Error in createPost:', error);
+      return { success: false, message: 'Failed to create post' };
+    }
+  }
+
+  /**
+   * Upload media file to Supabase storage
+   */
+  static async uploadMedia(file: File, userId: string): Promise<{ success: boolean; url?: string; message: string }> {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${userId}/${Date.now()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      // Try to upload to the posts bucket
+      const { error: uploadError } = await supabase.storage
+        .from('posts')
+        .upload(filePath, file);
+
+      if (uploadError) {
+        console.error('Error uploading file:', uploadError);
+        
+        // If bucket doesn't exist, try to create it
+        if (uploadError.message.includes('Bucket not found')) {
+          console.log('Posts bucket not found, creating it...');
+          const { error: bucketError } = await supabase.storage.createBucket('posts', {
+            public: true,
+            allowedMimeTypes: ['image/*', 'video/*'],
+            fileSizeLimit: 50 * 1024 * 1024 // 50MB
+          });
+          
+          if (bucketError) {
+            console.error('Error creating bucket:', bucketError);
+            return { success: false, message: `Failed to create storage bucket: ${bucketError.message}` };
+          }
+          
+          // Try upload again after creating bucket
+          const { error: retryUploadError } = await supabase.storage
+            .from('posts')
+            .upload(filePath, file);
+            
+          if (retryUploadError) {
+            console.error('Error uploading file after bucket creation:', retryUploadError);
+            return { success: false, message: retryUploadError.message };
+          }
+        } else {
+          return { success: false, message: uploadError.message };
+        }
+      }
+
+      const { data } = supabase.storage
+        .from('posts')
+        .getPublicUrl(filePath);
+
+      return { 
+        success: true, 
+        url: data.publicUrl, 
+        message: 'File uploaded successfully' 
+      };
+    } catch (error) {
+      console.error('Error in uploadMedia:', error);
+      return { success: false, message: 'Failed to upload media' };
+    }
+  }
+}
+
+// =============================================
 // EXPORT ALL SERVICES
 // =============================================
 
@@ -1216,6 +1377,7 @@ export {
   ProfileDataService,
   SubscriptionDataService,
   PostInteractionService,
+  PostCreationService,
   TransactionService,
   LocationService
 };
