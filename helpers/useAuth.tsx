@@ -442,8 +442,13 @@ const getInitialCoinBalance = (plan: UserPlan): number => {
 
 // Admin access control helper
 export const useAdminCheck = () => {
-  const { user } = useAuth();
-  const isAdmin = user?.isAdmin || false;
+  const { user, userProfile } = useAuth();
+  
+  // Hardcoded admin emails as temporary workaround until database updated_at issue is resolved
+  const ADMIN_EMAILS = ['innocentcity@gmail.com'];
+  const isHardcodedAdmin = user?.email && ADMIN_EMAILS.includes(user.email);
+  
+  const isAdmin = userProfile?.is_admin || isHardcodedAdmin || false;
   
   const requireAdmin = () => {
     if (!isAdmin) {

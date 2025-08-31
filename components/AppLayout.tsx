@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useAuth } from "../helpers/useAuth";
+import { useAuth, useAdminCheck } from "../helpers/useAuth";
 import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
@@ -26,6 +26,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, userProfile, logout } = useAuth();
+  const { isAdmin } = useAdminCheck();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -50,7 +51,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
     { icon: <Trophy size={20} />, label: "Leaderboard", path: "/leaderboard" },
   ];
 
-  const adminNavItems = user?.isAdmin ? [
+  const adminNavItems = isAdmin ? [
     { icon: <Shield size={20} />, label: "Admin", path: "/admin" },
   ] : [];
 
@@ -98,7 +99,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
           <div className={styles.actions}>
             {mounted && user ? (
               <>
-                {user?.isAdmin && (
+                {isAdmin && (
                   <Badge variant="secondary" className={styles.adminBadge}>
                     <Shield size={14} />
                     Admin
@@ -139,7 +140,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                         Settings
                       </Link>
                     </DropdownMenuItem>
-                    {user?.isAdmin && (
+                    {isAdmin && (
                       <DropdownMenuItem asChild>
                         <Link href="/admin" className={styles.menuLink}>
                           <Shield size={16} className={styles.menuIcon} />
