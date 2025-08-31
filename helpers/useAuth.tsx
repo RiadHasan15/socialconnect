@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { UserPlan } from "./UserPlanUtils";
 import { supabase } from './_publicConfigs';
 import { SubscriptionDataService, TransactionService } from './supabaseDataServices';
@@ -8,6 +9,7 @@ import { SubscriptionDataService, TransactionService } from './supabaseDataServi
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const router = useRouter();
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -16,6 +18,7 @@ export function AuthProvider({ children }) {
   // Fetch user profile data from Supabase
   const fetchUserProfile = async (userId) => {
     try {
+      console.log('🔍 useAuth: Fetching profile for user:', userId);
       const { data: profile, error } = await supabase
         .from('profiles')
         .select('*')
@@ -23,13 +26,14 @@ export function AuthProvider({ children }) {
         .single();
       
       if (error) {
-        console.error('Error fetching user profile:', error);
+        console.error('❌ useAuth: Error fetching user profile:', error);
         return null;
       }
       
+      console.log('✅ useAuth: Profile fetched successfully:', profile?.username);
       return profile;
     } catch (err) {
-      console.error('Error in fetchUserProfile:', err);
+      console.error('❌ useAuth: Error in fetchUserProfile:', err);
       return null;
     }
   };
@@ -37,12 +41,15 @@ export function AuthProvider({ children }) {
   // Supabase session management
   useEffect(() => {
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('🔄 useAuth: Auth state change:', event, session?.user?.email);
       if (session?.user) {
         setUser(session.user);
         // Fetch full user profile
+        console.log('👤 useAuth: Fetching profile for authenticated user...');
         const profile = await fetchUserProfile(session.user.id);
         setUserProfile(profile);
       } else {
+        console.log('❌ useAuth: No session - clearing user state');
         setUser(null);
         setUserProfile(null);
       }
@@ -50,11 +57,15 @@ export function AuthProvider({ children }) {
     });
     
     // Initial check
+    console.log('🔍 useAuth: Initial auth check...');
     supabase.auth.getUser().then(async ({ data, error }) => {
       if (data?.user) {
+        console.log('👤 useAuth: Initial user found:', data.user.email);
         setUser(data.user);
         const profile = await fetchUserProfile(data.user.id);
         setUserProfile(profile);
+      } else {
+        console.log('❌ useAuth: No initial user found');
       }
       setIsLoading(false);
     });
@@ -104,8 +115,7 @@ export function AuthProvider({ children }) {
               coin_balance: 0, // Start with 0 coins
               is_admin: false,
               creator_mode_status: 'off',
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString()
+              created_at: new Date().toISOString()
             },
           ]);
           // Ignore duplicate key error (409)
@@ -162,6 +172,8 @@ export function AuthProvider({ children }) {
     await supabase.auth.signOut();
     setUser(null);
     setIsLoading(false);
+    // Redirect to homepage after logout
+    router.push('/');
   };
 
   // Real checkSubscription using Supabase

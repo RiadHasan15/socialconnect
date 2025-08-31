@@ -421,7 +421,7 @@ export default function FeedPage() {
           <div key={creator.id} className={styles.suggestedCreator}>
             <Avatar className={styles.suggestedAvatar}>
               <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-              <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+              <AvatarFallback>{creator.displayName?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
             </Avatar>
             
             <div className={styles.suggestedCreatorInfo}>

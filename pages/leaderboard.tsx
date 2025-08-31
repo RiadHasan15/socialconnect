@@ -83,7 +83,7 @@ const LeaderboardPage = () => {
                 {renderRankBadge(entry.rank)}
                 <Avatar className={styles.avatar}>
                   <AvatarImage src={entry.user.avatarUrl} alt={entry.user.displayName} />
-                  <AvatarFallback>{entry.user.displayName.charAt(0)}</AvatarFallback>
+                  <AvatarFallback>{entry.user.displayName?.charAt(0) || entry.user.username?.charAt(0) || '?'}</AvatarFallback>
                 </Avatar>
                 <div className={styles.userInfo}>
                   <span className={styles.displayName}>{entry.user.displayName}</span>

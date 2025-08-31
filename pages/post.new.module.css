@@ -144,6 +144,14 @@
   gap: var(--spacing-2);
 }
 
+.embedPreview {
+  margin-top: var(--spacing-3);
+}
+
+.profileImageSelector {
+  margin-top: var(--spacing-2);
+}
+
 .pricingSection {
   display: flex;
   flex-direction: column;

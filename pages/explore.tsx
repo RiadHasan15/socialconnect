@@ -229,7 +229,7 @@ const ExplorePage = () => {
         <div className={styles.creatorHeader}>
           <Avatar className={styles.creatorAvatar}>
             <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-            <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+            <AvatarFallback>{creator.displayName?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
           </Avatar>
           
           <div className={styles.creatorInfo}>
@@ -423,8 +423,8 @@ const ExplorePage = () => {
               creator={{
                 id: selectedCreator.id,
                 username: selectedCreator.username,
-                displayName: selectedCreator.displayName,
-                avatarUrl: selectedCreator.avatarUrl,
+                display_name: selectedCreator.displayName,
+                avatar_url: selectedCreator.avatarUrl,
                 plan: selectedCreator.plan
               }}
             />

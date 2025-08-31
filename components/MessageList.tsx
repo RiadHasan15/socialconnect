@@ -41,7 +41,7 @@ export const MessageList = ({
               >
                 <Avatar className={styles.avatar}>
                   <AvatarImage src={otherUser.avatarUrl} alt={otherUser.displayName} />
-                  <AvatarFallback>{otherUser.displayName.charAt(0)}</AvatarFallback>
+                  <AvatarFallback>{otherUser.displayName?.charAt(0) || otherUser.username?.charAt(0) || '?'}</AvatarFallback>
                 </Avatar>
                 <div className={styles.conversationDetails}>
                   <div className={styles.detailsHeader}>

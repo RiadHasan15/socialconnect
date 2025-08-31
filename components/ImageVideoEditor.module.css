@@ -1,0 +1,565 @@
+.editorDialog {
+  max-width: 90vw;
+  max-height: 90vh;
+  width: 1200px;
+  height: 800px;
+  padding: 0;
+}
+
+.editorTitle {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  margin: 0;
+}
+
+.editorContainer {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  height: calc(800px - 120px); /* Subtract header and footer */
+  overflow: hidden;
+}
+
+/* Preview Area */
+.previewArea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-muted);
+  border-right: 1px solid var(--border-color);
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.mediaWrapper {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.previewMedia {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.videoEditPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.videoEditNotice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* Controls Area */
+.controlsArea {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--card-background);
+}
+
+.editorTabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--background-subtle);
+}
+
+.editorTab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.editorTab:hover {
+  background: var(--background-hover);
+  color: var(--text-primary);
+}
+
+.editorTab.activeTab {
+  background: var(--card-background);
+  color: var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+}
+
+.tabContent {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+/* Adjust Controls */
+.adjustControls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sliderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sliderLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.slider {
+  width: 100%;
+}
+
+/* Crop Controls */
+.cropControls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.transformButtons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.transformButtons button {
+  flex: 1;
+}
+
+.cropNotice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--background-subtle);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cropNotice p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Filter Controls */
+.filterControls {
+  height: 100%;
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.filterOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--background-subtle);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.filterOption:hover {
+  border-color: var(--border-color);
+  background: var(--background-hover);
+}
+
+.filterOption.activeFilter {
+  border-color: var(--primary-color);
+  background: var(--primary-color-alpha);
+}
+
+.filterPreview {
+  width: 60px;
+  height: 60px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.filterName {
+  color: var(--text-primary);
+}
+
+/* Footer */
+.editorFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-color);
+  background: var(--background-subtle);
+}
+
+.footerActions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .editorDialog {
+    width: 95vw;
+    height: 85vh;
+  }
+
+  .editorContainer {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    height: calc(85vh - 120px);
+  }
+
+  .controlsArea {
+    max-height: 300px;
+    border-top: 1px solid var(--border-color);
+    border-right: none;
+  }
+
+  .previewArea {
+    border-right: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .editorDialog {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .editorTabs {
+    flex-direction: row;
+  }
+
+  .editorTab {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .tabContent {
+    padding: 1rem;
+  }
+
+  .filterGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .filterPreview {
+    width: 50px;
+    height: 50px;
+  }
+
+  .transformButtons {
+    flex-direction: column;
+  }
+
+  .editorFooter {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .footerActions {
+    justify-content: center;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .editorTitle {
+    border-bottom-color: var(--border-dark);
+  }
+
+  .previewArea {
+    background: var(--background-muted-dark);
+    border-right-color: var(--border-dark);
+  }
+
+  .controlsArea {
+    background: var(--card-background-dark);
+  }
+
+  .editorTabs {
+    background: var(--background-subtle-dark);
+    border-bottom-color: var(--border-dark);
+  }
+
+  .editorTab {
+    color: var(--text-muted-dark);
+  }
+
+  .editorTab:hover {
+    background: var(--background-hover-dark);
+    color: var(--text-primary-dark);
+  }
+
+  .editorTab.activeTab {
+    background: var(--card-background-dark);
+    color: var(--primary-color-dark);
+    border-bottom-color: var(--primary-color-dark);
+  }
+
+  .sliderLabel {
+    color: var(--text-primary-dark);
+  }
+
+  .cropNotice {
+    background: var(--background-subtle-dark);
+  }
+
+  .cropNotice p {
+    color: var(--text-muted-dark);
+  }
+
+  .filterOption {
+    background: var(--background-subtle-dark);
+  }
+
+  .filterOption:hover {
+    background: var(--background-hover-dark);
+  }
+
+  .filterOption.activeFilter {
+    background: var(--primary-color-alpha-dark);
+  }
+
+  .filterPreview {
+    border-color: var(--border-dark);
+  }
+
+  .filterName {
+    color: var(--text-primary-dark);
+  }
+
+  .editorFooter {
+    border-top-color: var(--border-dark);
+    background: var(--background-subtle-dark);
+  }
+
+  .videoEditNotice {
+    color: var(--text-muted-dark);
+  }
+}
+
+/* High-contrast mode support */
+@media (prefers-contrast: high) {
+  .editorTab.activeTab {
+    border-bottom-width: 3px;
+  }
+
+  .filterOption.activeFilter {
+    border-width: 3px;
+  }
+
+  .previewMedia {
+    box-shadow: 0 0 0 2px var(--border-color);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .previewMedia,
+  .editorTab,
+  .filterOption,
+  .transformButtons button {
+    transition: none;
+  }
+}
+
+/* Enhanced Crop Controls */
+.aspectRatioGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cropLabel {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.aspectRatioButtons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.aspectRatioButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  background: var(--background-subtle);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.aspectRatioButton:hover {
+  border-color: var(--border-color);
+  background: var(--background-hover);
+}
+
+.aspectRatioButton.activeAspectRatio {
+  border-color: var(--primary-color);
+  background: var(--primary-color-alpha);
+  color: var(--primary-color);
+}
+
+.cropDimensions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dimensionInputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.dimensionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dimensionGroup label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.dimensionInput {
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--input-background);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  width: 100%;
+}
+
+.dimensionInput:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--primary-color-alpha);
+}
+
+.cropActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cropActions button {
+  flex: 1;
+}
+
+/* Resize Controls */
+.resizeControls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.presetSizes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.presetButtons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+
+.presetButtons button {
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Dark mode adjustments for new controls */
+@media (prefers-color-scheme: dark) {
+  .cropLabel {
+    color: var(--text-primary-dark);
+  }
+
+  .aspectRatioButton {
+    background: var(--background-subtle-dark);
+    color: var(--text-secondary-dark);
+  }
+
+  .aspectRatioButton:hover {
+    background: var(--background-hover-dark);
+    border-color: var(--border-dark);
+  }
+
+  .aspectRatioButton.activeAspectRatio {
+    background: var(--primary-color-alpha-dark);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+  }
+
+  .dimensionGroup label {
+    color: var(--text-secondary-dark);
+  }
+
+  .dimensionInput {
+    background: var(--input-background-dark);
+    border-color: var(--border-dark);
+    color: var(--text-primary-dark);
+  }
+
+  .dimensionInput:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-color-alpha-dark);
+  }
+}

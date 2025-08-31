@@ -8,24 +8,100 @@ export default function AuthCallback() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
+        console.log('🔄 Auth callback started');
         const { data, error } = await supabase.auth.getSession();
         
         if (error) {
-          console.error('Auth callback error:', error);
+          console.error('❌ Auth callback error:', error);
           router.push('/login?error=auth_failed');
           return;
         }
 
-        if (data?.session) {
+        if (data?.session?.user) {
+          const user = data.session.user;
+          console.log('✅ User session found:', {
+            id: user.id,
+            email: user.email,
+            provider: user.app_metadata?.provider,
+            full_name: user.user_metadata?.full_name
+          });
+          
+          // Check if profile exists and create if needed (for OAuth users)
+          try {
+            console.log('🔍 Checking for existing profile...');
+            const { data: profileData, error: profileError } = await supabase
+              .from('profiles')
+              .select('id')
+              .eq('id', user.id)
+              .single();
+
+            console.log('📊 Profile check result:', { profileData, profileError });
+
+            const profileNotFound = profileError && (
+              profileError.code === 'PGRST116' || 
+              profileError.message?.toLowerCase().includes('row not found')
+            );
+
+            if (!profileData && profileNotFound) {
+              console.log('🆕 Creating profile for OAuth user:', user.id);
+              
+              // Generate username from email or full name
+              let username = user.email?.split('@')[0] || 'user';
+              if (user.user_metadata?.full_name) {
+                username = user.user_metadata.full_name.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '');
+              }
+              
+              console.log('📝 Generated username:', username);
+              
+              // Create profile for new OAuth user
+              const { error: insertError } = await supabase.from('profiles').insert([
+                {
+                  id: user.id,
+                  email: user.email,
+                  username: username,
+                  display_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
+                  plan: 'free',
+                  avatar_url: user.user_metadata?.avatar_url || null,
+                  bio: null,
+                  location: null,
+                  social_links: {},
+                  is_creator: false,
+                  monthly_subscription_price: null,
+                  subscription_revenue: 0,
+                  coin_balance: 0,
+                  is_admin: false,
+                  creator_mode_status: 'off',
+                  profession: [],
+                  is_18_content_creator: null,
+                  created_at: new Date().toISOString()
+                },
+              ]);
+
+              if (insertError) {
+                console.error('❌ Error creating profile:', insertError);
+                // Continue anyway, the profile might already exist due to race condition
+              } else {
+                console.log('✅ Profile created successfully for user:', user.id);
+              }
+            } else {
+              console.log('👤 Profile already exists for user:', user.id);
+            }
+          } catch (profileCheckError) {
+            console.error('❌ Error checking/creating profile:', profileCheckError);
+            // Continue anyway
+          }
+
           // Successful authentication - redirect to feed or intended page
+          console.log('🚀 Redirecting authenticated user...');
           const redirectTo = router.query.redirectTo as string || '/feed';
           router.push(redirectTo);
         } else {
+          console.log('❌ No session found - redirecting to login');
           // No session found - redirect to login
           router.push('/login');
         }
       } catch (err) {
-        console.error('Auth callback exception:', err);
+        console.error('❌ Auth callback exception:', err);
         router.push('/login?error=auth_failed');
       }
     };

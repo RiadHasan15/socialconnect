@@ -192,7 +192,7 @@ export const AdminCreatorTable = () => {
                   <Link href={`/profile/${creator.username}`} className={styles.creatorCell}>
                     <Avatar>
                       <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-                      <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+                      <AvatarFallback>{creator.displayName?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
                     </Avatar>
                     <div className={styles.creatorInfo}>
                       <span className={styles.displayName}>{creator.displayName}</span>

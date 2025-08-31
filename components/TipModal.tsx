@@ -21,8 +21,8 @@ import styles from "./TipModal.module.css";
 interface Creator {
   id: number;
   username: string;
-  displayName: string;
-  avatarUrl: string;
+  display_name: string;
+  avatar_url: string;
   plan: UserPlan;
 }
 
@@ -74,7 +74,7 @@ export const TipModal = ({ isOpen, onClose, creator, className }: TipModalProps)
     
     try {
       // Send tip using coin system and create transaction record
-      const result = await spendCoins(amount, `Tip to ${creator.displayName}`, String(creator.id));
+      const result = await spendCoins(amount, `Tip to ${creator.display_name}`, String(creator.id));
       
       if (result.success) {
         setIsProcessing(false);
@@ -132,14 +132,14 @@ export const TipModal = ({ isOpen, onClose, creator, className }: TipModalProps)
             </div>
             <h2 className={styles.successTitle}>Tip Sent!</h2>
             <p className={styles.successMessage}>
-              You tipped {tipAmount} coins to {creator.displayName}
+              You tipped {tipAmount} coins to {creator.display_name}
             </p>
             <div className={styles.successCreator}>
               <Avatar className={styles.successAvatar}>
-                <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-                <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+                <AvatarImage src={creator.avatar_url} alt={creator.display_name} />
+                <AvatarFallback>{creator.display_name?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
               </Avatar>
-              <span className={styles.successCreatorName}>{creator.displayName}</span>
+              <span className={styles.successCreatorName}>{creator.display_name}</span>
             </div>
           </div>
         </DialogContent>
@@ -153,19 +153,19 @@ export const TipModal = ({ isOpen, onClose, creator, className }: TipModalProps)
         <DialogHeader>
           <DialogTitle className={styles.title}>Send Coins</DialogTitle>
           <DialogDescription className={styles.description}>
-            Show your appreciation for {creator.displayName}'s content
+            Show your appreciation for {creator.display_name}'s content
           </DialogDescription>
         </DialogHeader>
 
         <div className={styles.content}>
           <div className={styles.creatorInfo}>
             <Avatar className={styles.avatar}>
-              <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-              <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+              <AvatarImage src={creator.avatar_url} alt={creator.display_name} />
+              <AvatarFallback>{creator.display_name?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
             </Avatar>
             <div className={styles.creatorDetails}>
               <div className={styles.nameContainer}>
-                <h3 className={styles.creatorName}>{creator.displayName}</h3>
+                <h3 className={styles.creatorName}>{creator.display_name}</h3>
                 {planBadge.label && (
                   <Badge 
                     variant={planBadge.variant}

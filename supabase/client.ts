@@ -21,16 +21,20 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
 })
 
 // Service role client for admin operations (server-side only)
-export const supabaseAdmin = createClient<Database>(
-  supabaseUrl,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false
-    }
-  }
-)
+// Only create this client when we're on the server and have the service role key
+export const supabaseAdmin: ReturnType<typeof createClient<Database>> | null = 
+  typeof window === 'undefined' && process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? createClient<Database>(
+        supabaseUrl,
+        process.env.SUPABASE_SERVICE_ROLE_KEY,
+        {
+          auth: {
+            autoRefreshToken: false,
+            persistSession: false
+          }
+        }
+      )
+    : null;
 
 // Helper functions for common operations
 export const supabaseHelpers = {

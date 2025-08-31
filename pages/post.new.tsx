@@ -3,12 +3,16 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
 import { useRouter } from "next/router";
-import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Eye, EyeOff } from "lucide-react";
+import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Eye, EyeOff, Hash, MapPin, Clock } from "lucide-react";
 import * as z from "zod";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
-import { Textarea } from "../components/Textarea";
 import { Badge } from "../components/Badge";
+import { RichTextEditor } from "../components/RichTextEditor";
+import { DraftManager } from "../components/DraftManager";
+import { MediaUploader } from "../components/MediaUploader";
+import { SocialMediaEmbed } from "../components/SocialMediaEmbed";
+import { ProfileImageSelector } from "../components/ProfileImageSelector";
 import { 
   Form, 
   FormItem, 
@@ -29,15 +33,35 @@ import { useAuth } from "../helpers/useAuth";
 import { getFeatureAvailability } from "../helpers/UserPlanUtils";
 import styles from "./post.new.module.css";
 
+interface MediaFile {
+  id: string;
+  file?: File;
+  url: string;
+  type: 'image' | 'video';
+  name: string;
+  size: number;
+  thumbnail?: string;
+  order: number;
+}
+
 const postSchema = z.object({
   caption: z.string().min(1, "Caption is required").max(2200, "Caption is too long"),
-  mediaUrl: z.string().optional(),
-  embedUrl: z.string().url("Please enter a valid URL").optional(),
+  mediaFiles: z.array(z.any()).optional(),
+  embedUrl: z.string().optional(),
+  profileImages: z.array(z.any()).optional(),
   pricingType: z.enum(["free", "subscription", "payPerPost"]),
   payPerPostPrice: z.number().min(0.01, "Price must be at least $0.01").max(99.99, "Price cannot exceed $99.99").optional(),
-}).refine(data => data.mediaUrl || data.embedUrl, {
-  message: "Please upload a file or provide an embed link.",
-  path: ["mediaUrl"],
+  hashtags: z.array(z.string()).optional(),
+  location: z.string().optional(),
+  scheduledFor: z.date().optional(),
+}).refine(data => {
+  const hasMediaFiles = data.mediaFiles && data.mediaFiles.length > 0;
+  const hasValidEmbedUrl = data.embedUrl && data.embedUrl.trim() !== "";
+  const hasProfileImages = data.profileImages && data.profileImages.length > 0;
+  return hasMediaFiles || hasValidEmbedUrl || hasProfileImages;
+}, {
+  message: "Please upload media files, provide a social media embed link, or select profile images.",
+  path: ["mediaFiles"],
 }).refine(data => {
   if (data.pricingType === "payPerPost" && !data.payPerPostPrice) {
     return false;
@@ -54,17 +78,28 @@ const NewPostPage = () => {
   const router = useRouter();
   const { user } = useAuth();
   const canCreatePremium = user ? getFeatureAvailability(user.plan, "create_premium") : false;
-  const [uploadTab, setUploadTab] = useState<"upload" | "embed">("upload");
+  const [uploadTab, setUploadTab] = useState<"upload" | "embed" | "profile">("upload");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
+  const [hashtags, setHashtags] = useState<string[]>([]);
+  const [location, setLocation] = useState<string>('');
+  const [scheduledFor, setScheduledFor] = useState<Date | undefined>();
+  const [isEmbedValid, setIsEmbedValid] = useState(false);
+  const [embedPlatform, setEmbedPlatform] = useState<string>("");
+  const [selectedProfileImages, setSelectedProfileImages] = useState<any[]>([]);
 
   const form = useForm({
     defaultValues: {
       caption: "",
-      mediaUrl: "",
+      mediaFiles: [],
       embedUrl: "",
+      profileImages: [],
       pricingType: "free" as const,
       payPerPostPrice: undefined,
+      hashtags: [],
+      location: "",
+      scheduledFor: undefined,
     },
     schema: postSchema,
   });
@@ -75,6 +110,19 @@ const NewPostPage = () => {
   const onSubmit = (data: PostFormData) => {
     setIsSubmitting(true);
     console.log("Submitting post:", data);
+    
+    // Include enhanced data
+    const enhancedData = {
+      ...data,
+      mediaFiles,
+      profileImages: selectedProfileImages,
+      hashtags,
+      location,
+      scheduledFor
+    };
+    
+    console.log("Enhanced post data:", enhancedData);
+    
     // Simulate API call
     setTimeout(() => {
       setIsSubmitting(false);
@@ -83,6 +131,64 @@ const NewPostPage = () => {
       router.push("/");
     }, 1500);
   };
+
+  const handleLoadDraft = (draftContent: any) => {
+    form.setValues({
+      caption: draftContent.caption || "",
+      embedUrl: draftContent.embedUrl || "",
+      profileImages: draftContent.profileImages || [],
+      pricingType: draftContent.pricingType || "free",
+      payPerPostPrice: draftContent.payPerPostPrice,
+      mediaFiles: draftContent.mediaFiles || [],
+      hashtags: draftContent.hashtags || [],
+      location: draftContent.location || "",
+      scheduledFor: draftContent.scheduledFor
+    });
+    
+    if (draftContent.mediaFiles) {
+      setMediaFiles(draftContent.mediaFiles);
+    }
+    if (draftContent.profileImages) {
+      setSelectedProfileImages(draftContent.profileImages);
+    }
+    if (draftContent.hashtags) {
+      setHashtags(draftContent.hashtags);
+    }
+    if (draftContent.location) {
+      setLocation(draftContent.location);
+    }
+    if (draftContent.scheduledFor) {
+      setScheduledFor(new Date(draftContent.scheduledFor));
+    }
+    
+    // Set the appropriate tab based on content
+    if (draftContent.embedUrl && draftContent.embedUrl.trim() !== "") {
+      setUploadTab("embed");
+    } else if (draftContent.profileImages && draftContent.profileImages.length > 0) {
+      setUploadTab("profile");
+    } else if (draftContent.mediaFiles && draftContent.mediaFiles.length > 0) {
+      setUploadTab("upload");
+    }
+  };
+
+  const handleSaveDraft = () => {
+    console.log("Draft saved!");
+    // The DraftManager component handles the actual saving
+  };
+
+  const getCurrentDraft = () => ({
+    caption: form.values.caption,
+    embedUrl: form.values.embedUrl,
+    profileImages: selectedProfileImages,
+    pricingType: form.values.pricingType,
+    payPerPostPrice: form.values.payPerPostPrice,
+    mediaFiles,
+    hashtags,
+    location,
+    scheduledFor,
+    embedPlatform,
+    isEmbedValid
+  });
 
   const getPricingIcon = (type: string) => {
     switch (type) {
@@ -131,8 +237,27 @@ const NewPostPage = () => {
                     </div>
                   ) : (
                     <div className={styles.previewMediaPlaceholder}>
-                      <ImageIcon size={24} />
-                      <span>Media content</span>
+                      {form.values.embedUrl && isEmbedValid ? (
+                        <>
+                          <Link2 size={24} />
+                          <span>{embedPlatform.charAt(0).toUpperCase() + embedPlatform.slice(1)} Embed</span>
+                        </>
+                      ) : selectedProfileImages.length > 0 ? (
+                        <>
+                          <ImageIcon size={24} />
+                          <span>Profile Images ({selectedProfileImages.length} selected)</span>
+                        </>
+                      ) : mediaFiles.length > 0 ? (
+                        <>
+                          <ImageIcon size={24} />
+                          <span>Media content ({mediaFiles.length} files)</span>
+                        </>
+                      ) : (
+                        <>
+                          <ImageIcon size={24} />
+                          <span>Media content</span>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
@@ -157,8 +282,27 @@ const NewPostPage = () => {
               <div className={styles.previewPost}>
                 <div className={styles.previewMedia}>
                   <div className={styles.previewMediaPlaceholder}>
-                    <ImageIcon size={24} />
-                    <span>Full media content</span>
+                    {form.values.embedUrl && isEmbedValid ? (
+                      <>
+                        <Link2 size={24} />
+                        <span>Full {embedPlatform} Embed</span>
+                      </>
+                    ) : selectedProfileImages.length > 0 ? (
+                      <>
+                        <ImageIcon size={24} />
+                        <span>Full Profile Images ({selectedProfileImages.length} images)</span>
+                      </>
+                    ) : mediaFiles.length > 0 ? (
+                      <>
+                        <ImageIcon size={24} />
+                        <span>Full media content ({mediaFiles.length} files)</span>
+                      </>
+                    ) : (
+                      <>
+                        <ImageIcon size={24} />
+                        <span>Full media content</span>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className={styles.previewCaption}>
@@ -200,6 +344,14 @@ const NewPostPage = () => {
           </div>
         )}
 
+        <DraftManager
+          currentDraft={getCurrentDraft()}
+          onLoadDraft={handleLoadDraft}
+          onSaveDraft={handleSaveDraft}
+          autoSave={true}
+          autoSaveInterval={30000}
+        />
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className={styles.form}>
             <div className={styles.mediaSection}>
@@ -207,40 +359,77 @@ const NewPostPage = () => {
                 <button type="button" onClick={() => setUploadTab("upload")} className={`${styles.tab} ${uploadTab === 'upload' ? styles.activeTab : ''}`}>
                   <UploadCloud size={16} /> Upload Media
                 </button>
+                <button type="button" onClick={() => setUploadTab("profile")} className={`${styles.tab} ${uploadTab === 'profile' ? styles.activeTab : ''}`}>
+                  <ImageIcon size={16} /> Profile Images
+                </button>
                 <button type="button" onClick={() => setUploadTab("embed")} className={`${styles.tab} ${uploadTab === 'embed' ? styles.activeTab : ''}`}>
-                  <Link2 size={16} /> Embed from URL
+                  <Link2 size={16} /> Social Media Embed
                 </button>
               </div>
 
               {uploadTab === 'upload' ? (
-                <div className={styles.uploadBox}>
-                  <ImageIcon size={48} className={styles.uploadIcon} />
-                  <Video size={48} className={styles.uploadIcon} />
-                  <p className={styles.uploadText}>Drag & drop or click to upload</p>
-                  <p className={styles.uploadSubtext}>Image or Video</p>
-                  <Input 
-                    type="file" 
-                    className={styles.fileInput}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        form.setValues(prev => ({ ...prev, mediaUrl: URL.createObjectURL(file) }));
-                      }
-                    }}
-                  />
-                </div>
+                <MediaUploader
+                  files={mediaFiles}
+                  onFilesChange={(files) => {
+                    setMediaFiles(files);
+                    form.setValues(prev => ({ ...prev, mediaFiles: files }));
+                    // Clear other media types when uploading files
+                    if (files.length > 0) {
+                      form.setValues(prev => ({ ...prev, embedUrl: "", profileImages: [] }));
+                      setSelectedProfileImages([]);
+                    }
+                  }}
+                  maxFiles={10}
+                  maxFileSize={100}
+                  showArrangement={true}
+                  showEditingTools={true}
+                />
+              ) : uploadTab === 'profile' ? (
+                <ProfileImageSelector
+                  selectedImages={selectedProfileImages}
+                  onImagesSelected={(images) => {
+                    setSelectedProfileImages(images);
+                    form.setValues(prev => ({ ...prev, profileImages: images }));
+                    // Clear other media types when selecting profile images
+                    if (images.length > 0) {
+                      setMediaFiles([]);
+                      form.setValues(prev => ({ ...prev, mediaFiles: [], embedUrl: "" }));
+                    }
+                  }}
+                  maxSelection={5}
+                  className={styles.profileImageSelector}
+                />
               ) : (
                 <FormItem name="embedUrl">
                   <div className={styles.embedBox}>
-                    <FormLabel>Paste URL (TikTok, YouTube, etc.)</FormLabel>
+                    <FormLabel>Social Media Embed</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder="https://..." 
+                        placeholder="Paste TikTok, Instagram, or Facebook link..." 
                         value={form.values.embedUrl}
-                        onChange={(e) => form.setValues(prev => ({ ...prev, embedUrl: e.target.value }))}
+                        onChange={(e) => {
+                          const newUrl = e.target.value;
+                          form.setValues(prev => ({ ...prev, embedUrl: newUrl }));
+                          // Clear other media types when entering embed URL
+                          if (newUrl.trim() !== "" && (mediaFiles.length > 0 || selectedProfileImages.length > 0)) {
+                            setMediaFiles([]);
+                            setSelectedProfileImages([]);
+                            form.setValues(prev => ({ ...prev, mediaFiles: [], profileImages: [] }));
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
+                    
+                    <SocialMediaEmbed
+                      url={form.values.embedUrl}
+                      onValidUrl={(isValid, platform) => {
+                        setIsEmbedValid(isValid);
+                        setEmbedPlatform(platform || "");
+                      }}
+                      showPreview={true}
+                      className={styles.embedPreview}
+                    />
                   </div>
                 </FormItem>
               )}
@@ -249,10 +438,15 @@ const NewPostPage = () => {
             <FormItem name="caption">
               <FormLabel>Caption</FormLabel>
               <FormControl>
-                <Textarea 
-                  placeholder="Write something about your post..."
+                <RichTextEditor
                   value={form.values.caption}
-                  onChange={(e) => form.setValues(prev => ({ ...prev, caption: e.target.value }))}
+                  onChange={(value) => form.setValues(prev => ({ ...prev, caption: value }))}
+                  placeholder="Write something about your post..."
+                  maxLength={2200}
+                  showHashtagSuggestions={true}
+                  showLocationTags={true}
+                  showScheduling={canCreatePremium}
+                  onSaveDraft={handleSaveDraft}
                 />
               </FormControl>
               <FormMessage />

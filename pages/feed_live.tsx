@@ -462,7 +462,7 @@ export default function FeedPage() {
                   <div className={styles.tipSnapModalCreator}>
                     <Avatar>
                       <AvatarImage src={selectedTipSnapCreator.avatar_url} alt={selectedTipSnapCreator.display_name} />
-                      <AvatarFallback>{selectedTipSnapCreator.display_name.charAt(0)}</AvatarFallback>
+                      <AvatarFallback>{selectedTipSnapCreator.display_name?.charAt(0) || selectedTipSnapCreator.username?.charAt(0) || '?'}</AvatarFallback>
                     </Avatar>
                     <div>
                       <span className={styles.tipSnapModalCreatorName}>{selectedTipSnapCreator.display_name}</span>

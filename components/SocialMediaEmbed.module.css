@@ -1,0 +1,359 @@
+.embedContainer {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-background);
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.embedContainer:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Placeholder State */
+.placeholderState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--background-muted);
+  border: 2px dashed var(--border-color);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.placeholderState:hover {
+  border-color: var(--primary-color);
+  background: var(--background-hover);
+}
+
+.placeholderState svg {
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.placeholderState p {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  max-width: 300px;
+}
+
+/* Loading State */
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-color);
+  border-top: 2px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loadingState p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* Error State */
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  color: var(--error-color);
+}
+
+.errorState svg {
+  color: var(--error-color);
+  margin-bottom: 1rem;
+}
+
+.errorState p {
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  max-width: 300px;
+}
+
+/* Supported Platforms */
+.supportedPlatforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.supportedText {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-right: 0.5rem;
+}
+
+.platformBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Embed Header */
+.embedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--background-subtle);
+}
+
+.platformInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.platformIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.embedMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.embedTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.embedAuthor {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.viewOriginalBtn {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  gap: 0.25rem;
+}
+
+/* Embed Preview */
+.embedPreview {
+  padding: 1rem;
+}
+
+.embedFrame {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--background-muted);
+  margin-bottom: 1rem;
+}
+
+.embedContent {
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Social Media Embed Specific Styles */
+.embedContent iframe {
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  border-radius: 8px;
+}
+
+.embedContent blockquote {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* TikTok specific */
+.embedContent .tiktok-embed {
+  max-width: 100% !important;
+  min-width: auto !important;
+  margin: 0 auto;
+}
+
+/* Instagram specific */
+.embedContent .instagram-media {
+  max-width: 100% !important;
+  min-width: auto !important;
+  margin: 0 auto !important;
+}
+
+/* Facebook specific */
+.embedContent .fb-post {
+  width: 100% !important;
+}
+
+/* Embed Footer */
+.embedFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.embedBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .embedContainer {
+    border-radius: 8px;
+  }
+  
+  .placeholderState {
+    padding: 2rem 1rem;
+  }
+  
+  .placeholderState p {
+    font-size: 0.875rem;
+  }
+  
+  .embedHeader {
+    padding: 0.75rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  
+  .platformInfo {
+    width: 100%;
+  }
+  
+  .viewOriginalBtn {
+    align-self: flex-end;
+  }
+  
+  .embedPreview {
+    padding: 0.75rem;
+  }
+  
+  .supportedPlatforms {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .supportedText {
+    margin-bottom: 0.25rem;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .embedContainer {
+    border-color: var(--border-dark);
+    background: var(--card-background-dark);
+  }
+  
+  .embedContainer:hover {
+    border-color: var(--primary-color-dark);
+  }
+  
+  .placeholderState {
+    background: var(--background-muted-dark);
+    border-color: var(--border-dark);
+    color: var(--text-muted-dark);
+  }
+  
+  .placeholderState:hover {
+    border-color: var(--primary-color-dark);
+    background: var(--background-hover-dark);
+  }
+  
+  .embedHeader {
+    border-bottom-color: var(--border-dark);
+    background: var(--background-subtle-dark);
+  }
+  
+  .embedTitle {
+    color: var(--text-primary-dark);
+  }
+  
+  .embedAuthor {
+    color: var(--text-muted-dark);
+  }
+  
+  .embedFooter {
+    border-top-color: var(--border-dark);
+  }
+  
+  .embedFrame {
+    background: var(--background-muted-dark);
+  }
+}
+
+/* High-contrast mode support */
+@media (prefers-contrast: high) {
+  .embedContainer {
+    border-width: 2px;
+  }
+  
+  .platformBadge {
+    border-width: 2px;
+  }
+  
+  .embedBadge {
+    border-width: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .embedContainer,
+  .placeholderState,
+  .spinner {
+    transition: none;
+    animation: none;
+  }
+}

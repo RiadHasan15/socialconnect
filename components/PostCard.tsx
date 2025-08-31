@@ -182,7 +182,7 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
         <Link href={`/profile/${creator.username}`} className={styles.creatorLink}>
           <Avatar className={styles.avatar}>
             <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-            <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+            <AvatarFallback>{creator.displayName?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
           </Avatar>
           
           <div className={styles.creatorInfo}>
@@ -260,7 +260,13 @@ export const PostCard = ({ post, creator, className = "" }: PostCardProps) => {
       <TipModal
         isOpen={isTipModalOpen}
         onClose={handleCloseTipModal}
-        creator={creator}
+        creator={{
+          id: creator.id,
+          username: creator.username,
+          display_name: creator.displayName,
+          avatar_url: creator.avatarUrl,
+          plan: creator.plan
+        }}
       />
 
       {creator.monthlySubscriptionPrice && (

@@ -44,7 +44,7 @@ export const CreatorCarousel = ({ creators, className = "" }: CreatorCarouselPro
                   <div className={styles.creatorImageWrapper}>
                     <Avatar className={styles.creatorAvatar}>
                       <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-                      <AvatarFallback>{creator.displayName.charAt(0)}</AvatarFallback>
+                      <AvatarFallback>{creator.displayName?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
                     </Avatar>
                     <Badge 
                       variant={planBadge.variant} 

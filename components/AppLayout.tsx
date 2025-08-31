@@ -25,7 +25,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const isMobile = useIsMobile();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, userProfile, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -122,13 +122,13 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                 <DropdownMenu>
                   <DropdownMenuTrigger className={styles.avatarTrigger}>
                     <Avatar>
-                      <AvatarImage src={user?.avatarUrl} alt="User" />
-                      <AvatarFallback>{user?.displayName?.slice(0, 2)?.toUpperCase() || "U"}</AvatarFallback>
+                      <AvatarImage src={userProfile?.avatar_url} alt="User" />
+                      <AvatarFallback>{userProfile?.display_name?.slice(0, 2)?.toUpperCase() || "U"}</AvatarFallback>
                     </Avatar>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem asChild>
-                      <Link href={`/profile/${user?.username}`} className={styles.menuLink}>
+                      <Link href={`/profile/${userProfile?.username}`} className={styles.menuLink}>
                         <User size={16} className={styles.menuIcon} />
                         Profile
                       </Link>
@@ -148,7 +148,13 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={logout}>
+                    <DropdownMenuItem 
+                      onClick={async (e) => {
+                        e.preventDefault();
+                        console.log('Logout button clicked');
+                        await logout();
+                      }}
+                    >
                       <LogOut size={16} className={styles.menuIcon} />
                       Logout
                     </DropdownMenuItem>
