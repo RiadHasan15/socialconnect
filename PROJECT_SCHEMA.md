@@ -1,53 +1,103 @@
-# Supabase SQL Schema (Sectioned by Feature)
+# Supabase SQL Schema (Actual Database Structure)
 
 ---
 
 ## 1. User Accounts & Profiles
 
-Handles registration, login, profile info, creator status, and social links.
+Based on the actual `profiles` table in the database with real column names.
 
 ```sql
--- USERS TABLE
-create table users (
-  id bigserial primary key,
-  username text unique not null,
-  email text unique not null,
-  password_hash text not null,
-  display_name text not null,
+-- PROFILES TABLE (actual structure from database)
+create table profiles (
+  id uuid primary key references auth.users on delete cascade,
+  email text,
+  username text,
+  display_name text,
   avatar_url text,
-  banner_url text,
+  date_of_birth date,
+  profession text,
+  is_18_content_creator boolean default false,
+  created_at timestamptz default now(),
+  plan text default 'free', -- 'free', 'pro', 'elite'
   bio text,
   location text,
-  pronouns text,
-  plan text not null default 'free', -- 'free', 'pro', 'elite'
-  is_creator boolean not null default false,
-  is_admin boolean not null default false,
+  banner_url text,
+  is_creator boolean default false,
+  is_admin boolean default false,
   monthly_subscription_price numeric,
   subscription_revenue numeric default 0,
-  coin_balance integer not null default 0,
-  joined_at timestamptz not null default now(),
-  last_seen timestamptz
+  coin_balance integer default 0,
+  creator_mode_status text default 'off',
+  social_links jsonb, -- stores Instagram, TikTok, etc. as JSON object
+  interests text[], -- array of user interests
+  joined_date timestamptz default now()
+);
+```
+
+---
+
+## 2. Posts & Content
+
+The `posts` table exists but is currently empty. Structure needs to be determined when posts are created.
+
+```sql
+-- POSTS TABLE (exists, structure to be confirmed)
+create table posts (
+  id bigserial primary key
+  -- Additional columns structure TBD based on actual usage
+);
+```
+
+---
+
+## 3. Messaging System
+
+The `messages` and `conversations` tables exist but are currently empty.
+
+```sql
+-- CONVERSATIONS TABLE (exists, structure to be confirmed)
+create table conversations (
+  id bigserial primary key
+  -- Additional columns structure TBD
 );
 
--- SOCIAL LINKS (as a separate table for normalization)
-create table user_social_links (
-  id bigserial primary key,
-  user_id bigint references users(id) on delete cascade,
-  instagram text,
-  tiktok text,
-  youtube text,
-  twitter text
+-- MESSAGES TABLE (exists, structure to be confirmed)  
+create table messages (
+  id bigserial primary key
+  -- Additional columns structure TBD
+);
+```
+
+---
+
+## 4. Financial System
+
+The `transactions` and `subscriptions` tables exist but are currently empty.
+
+```sql
+-- TRANSACTIONS TABLE (exists, structure to be confirmed)
+create table transactions (
+  id bigserial primary key
+  -- Additional columns structure TBD
 );
 
--- USER INTERESTS (many-to-many)
-create table user_interests (
-  user_id bigint references users(id) on delete cascade,
-  interest text,
-  primary key (user_id, interest)
+-- SUBSCRIPTIONS TABLE (exists, structure to be confirmed)
+create table subscriptions (
+  id bigserial primary key
+  -- Additional columns structure TBD  
 );
+```
 
--- FOLLOWS TABLE (for follow/unfollow functionality)
-create table follows (
+---
+
+## Notes
+
+- The main table is `profiles` (not `users` as originally documented)
+- User ID is `uuid` type that references Supabase auth.users
+- Social links are stored as JSONB instead of separate table
+- Interests are stored as text array instead of separate table
+- Other tables exist but are empty, so their exact structure is TBD
+- This reflects the ACTUAL database schema as of the current inspection
   id bigserial primary key,
   follower_id bigint references users(id) on delete cascade,
   following_id bigint references users(id) on delete cascade,

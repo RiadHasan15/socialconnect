@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../helpers/useAuth';
 import { SubscriptionDataService } from '../helpers/supabaseDataServices';
+import { SubscriberManagement } from './SubscriberManagement';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Button } from './Button';
@@ -24,6 +25,7 @@ import {
   Crown,
   Eye,
   EyeOff,
+  Settings,
 } from 'lucide-react';
 import styles from './SubscriptionManager.module.css';
 
@@ -311,6 +313,7 @@ export const SubscriptionManager = () => {
         <TabsList>
           <TabsTrigger value="subscriptions">My Subscriptions</TabsTrigger>
           {user?.isCreator && <TabsTrigger value="dashboard">Creator Dashboard</TabsTrigger>}
+          {user?.isCreator && <TabsTrigger value="subscribers">Subscriber Management</TabsTrigger>}
         </TabsList>
         <TabsContent value="subscriptions" className={styles.tabContent}>
           <UserSubscriptions />
@@ -318,6 +321,11 @@ export const SubscriptionManager = () => {
         {user?.isCreator && (
           <TabsContent value="dashboard" className={styles.tabContent}>
             <CreatorDashboard />
+          </TabsContent>
+        )}
+        {user?.isCreator && (
+          <TabsContent value="subscribers" className={styles.tabContent}>
+            <SubscriberManagement />
           </TabsContent>
         )}
       </Tabs>
