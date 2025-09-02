@@ -80,6 +80,35 @@
   font-size: 0.875rem;
 }
 
+/* Username validation styles */
+.usernameChecking {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.usernameAvailable {
+  color: var(--success);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.usernameTaken {
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.usernameHint {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.usernameTaken input {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+}
+
 .formActions {
   display: flex;
   justify-content: flex-end;
@@ -102,39 +131,33 @@
 
 .planName {
   color: var(--primary);
+  font-weight: 700;
 }
 
 .separator {
   margin: var(--spacing-6) 0;
 }
 
-.comingSoon {
-  text-align: center;
-  padding: var(--spacing-8);
-  color: var(--muted-foreground);
-}
-
-/* Creator Settings Styles */
+/* Creator Mode Toggle */
 .creatorToggle {
-  padding: var(--spacing-4);
-  background-color: var(--surface);
-  border-radius: var(--radius);
   margin-bottom: var(--spacing-6);
 }
 
 .toggleField {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-4);
+  align-items: center;
+  padding: var(--spacing-4);
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  margin-bottom: var(--spacing-4);
 }
 
-.toggleInfo h3,
-.toggleInfo h4 {
+.toggleInfo h3 {
   font-size: 1.1rem;
   font-weight: 600;
+  margin-bottom: var(--spacing-2);
   color: var(--foreground);
-  margin: 0 0 var(--spacing-1) 0;
 }
 
 .toggleInfo p {
@@ -143,6 +166,7 @@
   margin: 0;
 }
 
+/* Earnings Overview */
 .earningsOverview {
   margin-bottom: var(--spacing-6);
 }
@@ -174,56 +198,91 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 40px;
+  height: 40px;
   background-color: var(--primary);
   color: var(--primary-foreground);
   border-radius: var(--radius);
 }
 
 .statContent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
+  flex: 1;
 }
 
 .statLabel {
   font-size: 0.875rem;
   color: var(--muted-foreground);
-  margin: 0;
+  margin-bottom: var(--spacing-1);
 }
 
 .statValue {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: var(--foreground);
-  margin: 0;
 }
 
 .fieldHint {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--muted-foreground);
-  margin: var(--spacing-1) 0 0 0;
+  margin-top: var(--spacing-1);
 }
 
+/* Verification Section */
+.verifiedBadge {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+  background-color: var(--success);
+  color: var(--success-foreground);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pendingBadge {
+  padding: var(--spacing-3);
+  background-color: var(--warning);
+  color: var(--warning-foreground);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.uploadButton {
+  margin-bottom: var(--spacing-3);
+}
+
+.fileName {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-3);
+}
+
+.submitButton {
+  margin-top: var(--spacing-2);
+}
+
+/* Verification Card */
 .verificationCard {
   display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
   padding: var(--spacing-4);
   background-color: var(--surface);
   border-radius: var(--radius);
   border: 1px solid var(--border);
+  margin-bottom: var(--spacing-6);
 }
 
 .verificationIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  background-color: var(--accent);
-  color: var(--accent-foreground);
+  width: 48px;
+  height: 48px;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
   border-radius: var(--radius);
   flex-shrink: 0;
 }
@@ -231,75 +290,42 @@
 .verificationContent h4 {
   font-size: 1.1rem;
   font-weight: 600;
+  margin-bottom: var(--spacing-2);
   color: var(--foreground);
-  margin: 0 0 var(--spacing-2) 0;
 }
 
 .verificationContent p {
   font-size: 0.9rem;
   color: var(--muted-foreground);
-  margin: 0 0 var(--spacing-3) 0;
+  margin-bottom: var(--spacing-3);
   line-height: 1.5;
 }
 
+.comingSoon {
+  text-align: center;
+  padding: var(--spacing-8);
+  color: var(--muted-foreground);
+  font-size: 1.1rem;
+}
+
 .creatorStatusPending {
-  margin-top: 0.5rem;
-  color: #b88600;
-  background: #fffbe6;
-  border: 1px solid #ffe58f;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 500;
-  display: inline-block;
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--warning);
+  color: var(--warning-foreground);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  text-align: center;
+  margin-top: var(--spacing-3);
 }
 
 .creatorStatusApproved {
-  margin-top: 0.5rem;
-  color: #237804;
-  background: #f6ffed;
-  border: 1px solid #b7eb8f;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 500;
-  display: inline-block;
-}
-
-.verifiedBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: linear-gradient(90deg, #2196f3 0%, #21cbf3 100%);
-  color: #fff;
-  border-radius: 999px;
-  padding: 0.4rem 1.2rem;
-  font-weight: 700;
-  font-size: 1rem;
-  box-shadow: 0 2px 8px 0 rgba(33,150,243,0.10);
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.verifiedBadge svg {
-  color: #fff;
-  width: 1.2em;
-  height: 1.2em;
-}
-
-.pendingBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: linear-gradient(90deg, #ffe082 0%, #ffb300 100%);
-  color: #7c5a00;
-  border-radius: 999px;
-  padding: 0.4rem 1.2rem;
-  font-weight: 600;
-  font-size: 1rem;
-  box-shadow: 0 2px 8px 0 rgba(255,193,7,0.10);
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--success);
+  color: var(--success-foreground);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  text-align: center;
+  margin-top: var(--spacing-3);
 }
 
 @media (max-width: 768px) {

@@ -127,18 +127,39 @@ class FeedDataService {
 
       const { data: posts, error, count } = await query;
 
+      // Type assertion to help TypeScript understand the structure
+      const typedPosts = posts as Array<{
+        id: string;
+        caption: string | null;
+        media_urls: any;
+        media_types: any;
+        is_premium: boolean;
+        created_at: string;
+        likes_count: number;
+        comments_count: number;
+        location: string | null;
+        user_id: string;
+        profiles: {
+          id: string;
+          username: string;
+          display_name: string;
+          avatar_url: string | null;
+          plan: string;
+        };
+      }> | null;
+
       if (error) {
         console.error('Error fetching feed:', error);
         return { posts: [], hasMore: false, total: 0 };
       }
 
       return {
-        posts: (posts || []).map(post => ({
+        posts: (typedPosts || []).map(post => ({
           ...post,
           media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
           media_types: Array.isArray(post.media_types) ? post.media_types : [],
         })) as SupabasePost[],
-        hasMore: (posts?.length || 0) === limit,
+        hasMore: (typedPosts?.length || 0) === limit,
         total: count || 0
       };
     } catch (error) {
@@ -191,13 +212,23 @@ class FeedDataService {
         .order('subscription_revenue', { ascending: false })
         .limit(limit);
 
+      // Type assertion to help TypeScript understand the structure
+      const typedLeaderboard = leaderboard as Array<{
+        id: string;
+        username: string;
+        display_name: string;
+        avatar_url: string | null;
+        plan: string;
+        subscription_revenue: number;
+      }> | null;
+
       if (error) {
         console.error('Error fetching leaderboard:', error);
         return [];
       }
 
       // Transform to match expected format
-      return (leaderboard || []).map((creator, index) => ({
+      return (typedLeaderboard || []).map((creator, index) => ({
         rank: index + 1,
         user: {
           id: creator.id,
@@ -312,18 +343,32 @@ class FeedDataService {
 
       const { data: posts, error } = await query;
 
+      // Type assertion to help TypeScript understand the structure
+      const typedPosts = posts as Array<{
+        id: string;
+        caption: string | null;
+        media_urls: any;
+        media_types: any;
+        is_premium: boolean;
+        created_at: string;
+        likes_count: number;
+        comments_count: number;
+        location: string | null;
+        user_id: string;
+      }> | null;
+
       if (error) {
         console.error('Error fetching user posts:', error);
         return { posts: [], hasMore: false };
       }
 
       return {
-        posts: (posts || []).map(post => ({
+        posts: (typedPosts || []).map(post => ({
           ...post,
           media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
           media_types: Array.isArray(post.media_types) ? post.media_types : [],
         })) as SupabasePost[],
-        hasMore: (posts?.length || 0) === limit
+        hasMore: (typedPosts?.length || 0) === limit
       };
     } catch (error) {
       console.error('Error in getUserPosts:', error);
@@ -391,7 +436,7 @@ class ProfileDataService {
     updates: Partial<SupabaseProfile>
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('profiles')
         .update(updates)
         .eq('id', userId);
@@ -413,7 +458,7 @@ class ProfileDataService {
    */
   static async getFollowerCount(userId: string): Promise<number> {
     try {
-      const { count, error } = await supabase
+      const { count, error } = await (supabase as any)
         .from('follows')
         .select('*', { count: 'exact', head: true })
         .eq('following_id', userId);
@@ -435,7 +480,7 @@ class ProfileDataService {
    */
   static async getFollowingCount(userId: string): Promise<number> {
     try {
-      const { count, error } = await supabase
+      const { count, error } = await (supabase as any)
         .from('follows')
         .select('*', { count: 'exact', head: true })
         .eq('follower_id', userId);
@@ -460,7 +505,7 @@ class ProfileDataService {
     followingId: string
   ): Promise<boolean> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('follows')
         .select('id')
         .eq('follower_id', followerId)
@@ -487,7 +532,7 @@ class ProfileDataService {
     followingId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('follows')
         .insert([{
           follower_id: followerId,
@@ -502,14 +547,20 @@ class ProfileDataService {
       // Create follow notification for the user being followed
       try {
         // Get follower's name for the notification
-        const { data: followerData } = await supabase
+        const { data: followerData } = await (supabase as any)
           .from('profiles')
           .select('display_name, username')
           .eq('id', followerId)
           .single();
 
-        if (followerData) {
-          const followerName = followerData.display_name || followerData.username;
+        // Type assertion to help TypeScript understand the structure
+        const typedFollowerData = followerData as {
+          display_name: string | null;
+          username: string;
+        } | null;
+
+        if (typedFollowerData) {
+          const followerName = typedFollowerData.display_name || typedFollowerData.username;
           
           // Import NotificationService dynamically to avoid circular imports
           const { NotificationService } = await import('./notificationService');
@@ -539,7 +590,7 @@ class ProfileDataService {
     followingId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('follows')
         .delete()
         .eq('follower_id', followerId)
@@ -603,7 +654,7 @@ class SubscriptionDataService {
     price: number
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('subscriptions')
         .insert([{
           subscriber_id: subscriberId,
@@ -633,7 +684,7 @@ class SubscriptionDataService {
     creatorId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('subscriptions')
         .update({ status: 'cancelled' })
         .eq('subscriber_id', subscriberId)
@@ -657,7 +708,7 @@ class SubscriptionDataService {
    */
   static async getUserSubscriptions(userId: string): Promise<any[]> {
     try {
-      const { data: subscriptions, error } = await supabase
+      const { data: subscriptions, error } = await (supabase as any)
         .from('subscriptions')
         .select(`
           *,
@@ -698,7 +749,7 @@ class PostInteractionService {
     userId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('post_likes')
         .insert([{
           post_id: postId,
@@ -725,7 +776,7 @@ class PostInteractionService {
     userId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('post_likes')
         .delete()
         .eq('post_id', postId)
@@ -748,7 +799,7 @@ class PostInteractionService {
    */
   static async checkIfLiked(postId: string, userId: string): Promise<boolean> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('post_likes')
         .select('id')
         .eq('post_id', postId)
@@ -777,7 +828,7 @@ class PostInteractionService {
     parentCommentId?: string
   ): Promise<{ success: boolean; message: string; comment?: any }> {
     try {
-      const { data: comment, error } = await supabase
+      const { data: comment, error } = await (supabase as any)
         .from('post_comments')
         .insert([{
           post_id: postId,
@@ -813,7 +864,7 @@ class PostInteractionService {
    */
   static async getPostComments(postId: string): Promise<any[]> {
     try {
-      const { data: comments, error } = await supabase
+      const { data: comments, error } = await (supabase as any)
         .from('post_comments')
         .select(`
           *,
@@ -849,18 +900,25 @@ class PostInteractionService {
   ): Promise<{ success: boolean; message: string }> {
     try {
       // First verify the user owns this post
-      const { data: post, error: fetchError } = await supabase
+      const { data: post, error: fetchError } = await (supabase as any)
         .from('posts')
         .select('user_id')
         .eq('id', postId)
         .single();
+
+      // Type assertion to help TypeScript understand the structure
+      const typedPost = post as { user_id: string } | null;
 
       if (fetchError) {
         console.error('Error fetching post:', fetchError);
         return { success: false, message: 'Post not found' };
       }
 
-      if (post.user_id !== userId) {
+      if (!typedPost) {
+        return { success: false, message: 'Post not found' };
+      }
+
+      if (typedPost.user_id !== userId) {
         return { success: false, message: 'You can only delete your own posts' };
       }
 
@@ -899,21 +957,28 @@ class TransactionService {
   ): Promise<{ success: boolean; message: string; newBalance?: number }> {
     try {
       // Start a transaction
-      const { data: userProfile, error: profileError } = await supabase
+      const { data: userProfile, error: profileError } = await (supabase as any)
         .from('profiles')
         .select('coin_balance')
         .eq('id', userId)
         .single();
+
+      // Type assertion to help TypeScript understand the structure
+      const typedUserProfile = userProfile as { coin_balance: number | null } | null;
 
       if (profileError) {
         console.error('Error fetching user profile:', profileError);
         return { success: false, message: 'Failed to fetch user balance' };
       }
 
-      const newBalance = (userProfile.coin_balance || 0) + amount;
+      if (!typedUserProfile) {
+        return { success: false, message: 'User profile not found' };
+      }
+
+      const newBalance = (typedUserProfile.coin_balance || 0) + amount;
 
       // Update balance
-      const { error: updateError } = await supabase
+      const { error: updateError } = await (supabase as any)
         .from('profiles')
         .update({ coin_balance: newBalance })
         .eq('id', userId);
@@ -924,7 +989,7 @@ class TransactionService {
       }
 
       // Record transaction
-      await supabase
+      await (supabase as any)
         .from('transactions')
         .insert([{
           sender_id: null, // System transaction
@@ -956,18 +1021,25 @@ class TransactionService {
   ): Promise<{ success: boolean; message: string; newBalance?: number }> {
     try {
       // Check current balance
-      const { data: userProfile, error: profileError } = await supabase
+      const { data: userProfile, error: profileError } = await (supabase as any)
         .from('profiles')
         .select('coin_balance')
         .eq('id', userId)
         .single();
+
+      // Type assertion to help TypeScript understand the structure
+      const typedUserProfile = userProfile as { coin_balance: number | null } | null;
 
       if (profileError) {
         console.error('Error fetching user profile:', profileError);
         return { success: false, message: 'Failed to fetch user balance' };
       }
 
-      const currentBalance = userProfile.coin_balance || 0;
+      if (!typedUserProfile) {
+        return { success: false, message: 'User profile not found' };
+      }
+
+      const currentBalance = typedUserProfile.coin_balance || 0;
       if (currentBalance < amount) {
         return { success: false, message: 'Insufficient coin balance' };
       }
@@ -975,7 +1047,7 @@ class TransactionService {
       const newBalance = currentBalance - amount;
 
       // Update sender's balance
-      const { error: updateError } = await supabase
+      const { error: updateError } = await (supabase as any)
         .from('profiles')
         .update({ coin_balance: newBalance })
         .eq('id', userId);
@@ -985,25 +1057,28 @@ class TransactionService {
         return { success: false, message: 'Failed to update balance' };
       }
 
-      // If this is a tip (has recipientId), add to recipient's balance
-      if (recipientId) {
-        const { data: recipientProfile, error: recipientError } = await supabase
-          .from('profiles')
-          .select('coin_balance')
-          .eq('id', recipientId)
-          .single();
-
-        if (!recipientError && recipientProfile) {
-          const recipientNewBalance = (recipientProfile.coin_balance || 0) + amount;
-          await supabase
+              // If this is a tip (has recipientId), add to recipient's balance
+        if (recipientId) {
+          const { data: recipientProfile, error: recipientError } = await (supabase as any)
             .from('profiles')
-            .update({ coin_balance: recipientNewBalance })
-            .eq('id', recipientId);
+            .select('coin_balance')
+            .eq('id', recipientId)
+            .single();
+
+          // Type assertion to help TypeScript understand the structure
+          const typedRecipientProfile = recipientProfile as { coin_balance: number | null } | null;
+
+          if (!recipientError && typedRecipientProfile) {
+            const recipientNewBalance = (typedRecipientProfile.coin_balance || 0) + amount;
+            await (supabase as any)
+              .from('profiles')
+              .update({ coin_balance: recipientNewBalance })
+              .eq('id', recipientId);
+          }
         }
-      }
 
       // Record transaction
-      await supabase
+      await (supabase as any)
         .from('transactions')
         .insert([{
           sender_id: userId,
@@ -1035,7 +1110,7 @@ class TransactionService {
     postId?: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('transactions')
         .insert([{
           sender_id: senderId,
@@ -1205,7 +1280,7 @@ class LocationService {
     location: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('profiles')
         .update({ location })
         .eq('id', userId);
@@ -1227,11 +1302,14 @@ class LocationService {
    */
   static async getPopularLocations(): Promise<any[]> {
     try {
-      const { data: locations, error } = await supabase
+      const { data: locations, error } = await (supabase as any)
         .from('profiles')
         .select('location')
         .eq('is_creator', true)
         .not('location', 'is', null);
+
+      // Type assertion to help TypeScript understand the structure
+      const typedLocations = locations as Array<{ location: string }> | null;
 
       if (error) {
         console.error('Error fetching locations:', error);
@@ -1240,7 +1318,7 @@ class LocationService {
 
       // Count occurrences of each location
       const locationCounts: { [key: string]: number } = {};
-      locations?.forEach(profile => {
+      typedLocations?.forEach(profile => {
         if (profile.location) {
           locationCounts[profile.location] = (locationCounts[profile.location] || 0) + 1;
         }
@@ -1318,7 +1396,7 @@ class PostCreationService {
 
       console.log("Inserting post data:", insertData);
 
-      const { data: post, error } = await supabase
+      const { data: post, error } = await (supabase as any)
         .from('posts')
         .insert([insertData])
         .select(`

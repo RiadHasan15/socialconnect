@@ -48,39 +48,57 @@ export async function getProfile(username: string): Promise<Profile | null> {
       .eq('username', username)
       .single();
 
+    // Type assertion to help TypeScript understand the structure
+    const typedData = data as {
+      id: string;
+      username: string;
+      display_name: string;
+      bio: string | null;
+      avatar_url: string | null;
+      banner_url: string | null;
+      is_creator: boolean;
+      plan: string;
+      created_at: string;
+      updated_at: string;
+      subscription_revenue: number;
+      monthly_subscription_price: number | null;
+      location: string | null;
+      social_links: any;
+    } | null;
+
     if (error) {
       console.error('Error fetching profile:', error);
       return null;
     }
 
-    if (!data) {
+    if (!typedData) {
       console.log('No profile found for username:', username);
       return null;
     }
 
     // Transform Supabase data to our Profile interface
     const profile: Profile = {
-      id: data.id,
-      username: data.username || '',
-      full_name: data.display_name || '',
-      bio: data.bio || '',
-      avatar_url: data.avatar_url || '',
-      banner_url: data.banner_url || '',
-      is_creator: data.is_creator || false,
+      id: typedData.id,
+      username: typedData.username || '',
+      full_name: typedData.display_name || '',
+      bio: typedData.bio || '',
+      avatar_url: typedData.avatar_url || '',
+      banner_url: typedData.banner_url || '',
+      is_creator: typedData.is_creator || false,
       is_verified: false, // Not in current schema
-      is_premium: data.plan !== 'free',
-      created_at: data.created_at,
-      updated_at: data.updated_at,
+      is_premium: typedData.plan !== 'free',
+      created_at: typedData.created_at,
+      updated_at: typedData.updated_at,
       follower_count: 0, // Will need to calculate from follows table
       following_count: 0, // Will need to calculate from follows table
       post_count: 0, // Will need to calculate from posts table
       subscriber_count: 0, // Will need to calculate from subscriptions table
-      total_earned: data.subscription_revenue || 0,
-      subscription_price: data.monthly_subscription_price || 0,
-      location: data.location || '',
-      user_plan: (data.plan || 'free') as UserPlan,
+      total_earned: typedData.subscription_revenue || 0,
+      subscription_price: typedData.monthly_subscription_price || 0,
+      location: typedData.location || '',
+      user_plan: (typedData.plan || 'free') as UserPlan,
       badges: [], // Not in current schema
-      social_links: (data.social_links as any) || {},
+      social_links: (typedData.social_links as any) || {},
     };
 
     console.log('Profile found:', profile.username);
@@ -110,39 +128,57 @@ export async function getProfileById(userId: string): Promise<Profile | null> {
       .eq('id', userId)
       .single();
 
+    // Type assertion to help TypeScript understand the structure
+    const typedData = data as {
+      id: string;
+      username: string;
+      display_name: string;
+      bio: string | null;
+      avatar_url: string | null;
+      banner_url: string | null;
+      is_creator: boolean;
+      plan: string;
+      created_at: string;
+      updated_at: string;
+      subscription_revenue: number;
+      monthly_subscription_price: number | null;
+      location: string | null;
+      social_links: any;
+    } | null;
+
     if (error) {
       console.error('Error fetching profile by ID:', error);
       return null;
     }
 
-    if (!data) {
+    if (!typedData) {
       console.log('No profile found for user ID:', userId);
       return null;
     }
 
     // Transform Supabase data to our Profile interface
     const profile: Profile = {
-      id: data.id,
-      username: data.username || '',
-      full_name: data.display_name || '',
-      bio: data.bio || '',
-      avatar_url: data.avatar_url || '',
-      banner_url: data.banner_url || '',
-      is_creator: data.is_creator || false,
+      id: typedData.id,
+      username: typedData.username || '',
+      full_name: typedData.display_name || '',
+      bio: typedData.bio || '',
+      avatar_url: typedData.avatar_url || '',
+      banner_url: typedData.banner_url || '',
+      is_creator: typedData.is_creator || false,
       is_verified: false, // Not in current schema
-      is_premium: data.plan !== 'free',
-      created_at: data.created_at,
-      updated_at: data.updated_at,
+      is_premium: typedData.plan !== 'free',
+      created_at: typedData.created_at,
+      updated_at: typedData.updated_at,
       follower_count: 0, // Will need to calculate from follows table
       following_count: 0, // Will need to calculate from follows table
       post_count: 0, // Will need to calculate from posts table
       subscriber_count: 0, // Will need to calculate from subscriptions table
-      total_earned: data.subscription_revenue || 0,
-      subscription_price: data.monthly_subscription_price || 0,
-      location: data.location || '',
-      user_plan: (data.plan || 'free') as UserPlan,
+      total_earned: typedData.subscription_revenue || 0,
+      subscription_price: typedData.monthly_subscription_price || 0,
+      location: typedData.location || '',
+      user_plan: (typedData.plan || 'free') as UserPlan,
       badges: [], // Not in current schema
-      social_links: (data.social_links as any) || {},
+      social_links: (typedData.social_links as any) || {},
     };
 
     console.log('Profile found by ID:', profile.username);
@@ -182,7 +218,7 @@ export async function updateProfile(userId: string, updates: Partial<Profile>): 
     // Always update the updated_at timestamp
     supabaseUpdates.updated_at = new Date().toISOString();
 
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('profiles')
       .update(supabaseUpdates)
       .eq('id', userId);
@@ -238,7 +274,7 @@ export async function createProfile(userData: {
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('profiles')
       .insert([profileData])
       .select()

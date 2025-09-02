@@ -112,14 +112,29 @@ const formatLastSeen = (lastSeenDate: Date): string => {
 
 export const UserProfile = ({ user }: UserProfileProps) => {
   const router = useRouter();
-  const { user: currentUser, checkSubscription, subscribeToCreator, unsubscribeFromCreator } = useAuth();
+  const { user: currentUser, checkSubscription, subscribeToCreator, unsubscribeFromCreator, fetchUserProfile } = useAuth();
   const [activeTab, setActiveTab] = useState("free");
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [selectedHighlight, setSelectedHighlight] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [profilePhotos, setProfilePhotos] = useState<string[]>([]);
+  const [photoViewCounts, setPhotoViewCounts] = useState<{[key: string]: number}>({});
   const [isUploading, setIsUploading] = useState(false);
+  const [currentProfilePictureUrl, setCurrentProfilePictureUrl] = useState<string | null>(user.avatar_url || null);
+  const [isSettingProfilePicture, setIsSettingProfilePicture] = useState(false);
+  
+  // Helper function to compare image URLs (handles trailing slashes and minor differences)
+  const isSameImageUrl = (url1: string | null, url2: string | null): boolean => {
+    if (!url1 || !url2) return false;
+    const normalize = (url: string) => url.replace(/\/$/, '').toLowerCase();
+    return normalize(url1) === normalize(url2);
+  };
+
+  // Sync currentProfilePictureUrl with user prop changes
+  useEffect(() => {
+    setCurrentProfilePictureUrl(user.avatar_url || null);
+  }, [user.avatar_url]);
   
   // Carousel state for photo gallery
   const [carouselIndex, setCarouselIndex] = useState(0);
@@ -127,6 +142,96 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   
   // Responsive photos per view - show more photos but allow scrolling when needed
   const photosPerView = windowWidth < 768 ? 4 : 8; // 4 on mobile, 8 on desktop
+
+  // Helper: Fetch view counts for profile photos
+  const fetchPhotoViewCounts = async (userId: string, photoUrls: string[]) => {
+    if (!userId || !photoUrls || photoUrls.length === 0) return {};
+    
+    try {
+      // Try using the SQL function first for better performance
+      const { data, error } = await (supabase.rpc as any)('get_photo_view_counts', {
+        p_user_id: userId,
+        p_photo_urls: photoUrls
+      });
+      
+      if (error) {
+        console.error('Error fetching photo view counts via RPC:', error);
+        // Fallback to direct table query
+        const response = await (supabase as any)
+          .from('profile_photo_views')
+          .select('photo_url, view_count')
+          .eq('user_id', userId);
+        
+        if (response.data) {
+          const viewMap: {[key: string]: number} = {};
+          response.data.forEach((row: any) => {
+            if (photoUrls.includes(row.photo_url)) {
+              viewMap[row.photo_url] = row.view_count || 0;
+            }
+          });
+          return viewMap;
+        }
+        return {};
+      }
+      
+      // Convert array result to map
+      const viewMap: {[key: string]: number} = {};
+      if (data) {
+        data.forEach((row: any) => {
+          viewMap[row.photo_url] = row.view_count || 0;
+        });
+      }
+      return viewMap;
+    } catch (error) {
+      console.error('Error in fetchPhotoViewCounts:', error);
+      return {};
+    }
+  };
+
+  // Helper: Increment view count for a photo
+  const incrementPhotoViewCount = async (userId: string, photoUrl: string) => {
+    if (!userId || !photoUrl) return;
+    
+    try {
+      // Try using the SQL function first for better performance
+      const { error } = await (supabase.rpc as any)('increment_photo_view_count', {
+        p_user_id: userId,
+        p_photo_url: photoUrl
+      });
+      
+      if (error) {
+        console.error('Error incrementing photo view count via RPC:', error);
+        // Fallback to manual upsert
+        const { data: existing } = await (supabase as any)
+          .from('profile_photo_views')
+          .select('id, view_count')
+          .eq('user_id', userId)
+          .eq('photo_url', photoUrl)
+          .single();
+          
+        if (existing) {
+          await (supabase as any)
+            .from('profile_photo_views')
+            .update({ 
+              view_count: (existing.view_count || 0) + 1, 
+              last_viewed_at: new Date().toISOString() 
+            })
+            .eq('id', existing.id);
+        } else {
+          await (supabase as any)
+            .from('profile_photo_views')
+            .insert({ 
+              user_id: userId, 
+              photo_url: photoUrl, 
+              view_count: 1, 
+              last_viewed_at: new Date().toISOString() 
+            });
+        }
+      }
+    } catch (error) {
+      console.error('Error in incrementPhotoViewCount:', error);
+    }
+  };
 
   // Update window width on resize
   useEffect(() => {
@@ -173,6 +278,10 @@ export const UserProfile = ({ user }: UserProfileProps) => {
             return publicUrl;
           });
           setProfilePhotos(photoUrls);
+
+          // Fetch view counts for these photos
+          const viewCounts = await fetchPhotoViewCounts(user.id, photoUrls);
+          setPhotoViewCounts(viewCounts);
         }
       } catch (error) {
         console.error('Error loading user photos:', error);
@@ -264,6 +373,61 @@ export const UserProfile = ({ user }: UserProfileProps) => {
       toast.error('Failed to delete photo. Please try again.');
     }
   };
+
+  // Handle setting profile picture
+  const handleSetProfilePicture = async (imageUrl: string) => {
+    try {
+      console.log('=== Setting Profile Picture ===');
+      console.log('New URL:', imageUrl);
+      console.log('Current URL:', currentProfilePictureUrl);
+      console.log('User ID:', user.id);
+      
+      setIsSettingProfilePicture(true);
+      
+      // Update avatar_url in Supabase profiles table
+      const { error } = await (supabase as any)
+        .from('profiles')
+        .update({ avatar_url: imageUrl })
+        .eq('id', user.id);
+
+      if (error) {
+        console.error('Supabase error:', error);
+        toast.error('Failed to set profile picture. Please try again.');
+        return;
+      }
+
+      // Update local state immediately for instant UI feedback
+      setCurrentProfilePictureUrl(imageUrl);
+      
+      // Also update the user object if it's mutable (this may help with parent components)
+      if (user && typeof user === 'object') {
+        user.avatar_url = imageUrl;
+      }
+      
+      // If this is the current user's profile, refresh the auth user data
+      if (isOwnProfile && fetchUserProfile && currentUser?.id) {
+        try {
+          await fetchUserProfile(currentUser.id);
+          console.log('✅ Auth user profile refreshed');
+        } catch (refreshError) {
+          console.log('⚠️ Could not refresh auth profile:', refreshError);
+          // Don't fail the whole operation if refresh fails
+        }
+      }
+      
+      console.log('✅ Profile picture updated successfully');
+      toast.success('Profile picture updated successfully! 🎉');
+      
+      // Close the modal after successful update
+      setSelectedImage(null);
+
+    } catch (error) {
+      console.error('Catch error:', error);
+      toast.error('Failed to set profile picture. Please try again.');
+    } finally {
+      setIsSettingProfilePicture(false);
+    }
+  };
   const handlePhotoUpload = async (file: File) => {
     try {
       setIsUploading(true);
@@ -332,6 +496,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     social_links: user.social_links as { instagram?: string; tiktok?: string; youtube?: string; twitter?: string; }, // Type cast social_links
     interests: user.interests || [],
     bannerUrl: user.banner_url || "https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+    avatar_url: currentProfilePictureUrl || user.avatar_url, // Use current profile picture URL if available
   };
 
   // Filter posts by type
@@ -365,7 +530,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     id: `uploaded-${index}`,
     imageUrl: url,
     uploadedAt: new Date().toISOString(),
-    views: 0, // New uploads start with 0 views
+    views: photoViewCounts[url] || 0, // Use real view count from backend
     isFeatured: index === 0, // First uploaded photo is featured
     caption: 'Recently uploaded'
   }));
@@ -488,7 +653,15 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div 
                 key={image.id} 
                 className={styles.imageItem}
-                onClick={() => openImageModal(image)}
+                style={{ position: 'relative' }}
+                onClick={async () => {
+                  openImageModal(image);
+                  // Increment view count when image is clicked (viewed)
+                  await incrementPhotoViewCount(user.id, image.imageUrl);
+                  // Refresh view counts after increment
+                  const viewCounts = await fetchPhotoViewCounts(user.id, profilePhotos);
+                  setPhotoViewCounts(viewCounts);
+                }}
               >
                 <div className={styles.imageWrapper}>
                   <img 
@@ -496,24 +669,18 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                     alt="Profile photo"
                     className={styles.profileImage}
                   />
-                  {image.isFeatured && (
-                    <div className={styles.featuredBadge}>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
-                      </svg>
-                    </div>
-                  )}
-                  {/* Delete button for photos on own profile */}
+                  {/* Delete button top right for own profile */}
                   {isOwnProfile && (
                     <button
                       className={styles.deletePhotoButton}
-                      onClick={(e) => {
-                        e.stopPropagation(); // Prevent opening modal
+                      style={{ position: 'absolute', top: 2, right: 0, zIndex: 2 }}
+                      onClick={e => {
+                        e.stopPropagation();
                         handleDeletePhoto(image.imageUrl, image.id);
                       }}
                       title="Delete photo"
                     >
-                      <X size={14} />
+                      <X size={16} />
                     </button>
                   )}
                   <div className={styles.imageOverlay}>
@@ -795,7 +962,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div className={styles.tipHighlightModalHeader}>
                 <div className={styles.tipHighlightModalCreator}>
                   <img 
-                    src={user.avatar_url}
+                    src={currentProfilePictureUrl || user.avatar_url}
                     alt={user.display_name}
                     className={styles.tipHighlightModalCreatorAvatar}
                   />
@@ -868,7 +1035,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <div className={styles.imageModalHeader}>
                 <div className={styles.imageModalCreator}>
                   <img 
-                    src={user.avatar_url}
+                    src={currentProfilePictureUrl || user.avatar_url}
                     alt={user.display_name}
                     className={styles.imageModalCreatorAvatar}
                   />
@@ -881,14 +1048,37 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                     </p>
                   </div>
                 </div>
-                {selectedImage.isFeatured && (
-                  <div className={styles.imageModalFeaturedBadge}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
-                    </svg>
-                    Featured
-                  </div>
-                )}
+                <div className={styles.imageModalBadges}>
+                  {selectedImage.isFeatured && (
+                    <div className={styles.imageModalFeaturedBadge}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/>
+                      </svg>
+                      Featured
+                    </div>
+                  )}
+                  {/* Set as Profile Picture button in modal */}
+                  {isOwnProfile && (
+                    <button
+                      className={styles.setProfileButton}
+                      onClick={async () => {
+                        if (isSameImageUrl(currentProfilePictureUrl, selectedImage.imageUrl)) {
+                          toast.info('This photo is already your profile picture');
+                          return;
+                        }
+                        await handleSetProfilePicture(selectedImage.imageUrl);
+                      }}
+                      disabled={isSettingProfilePicture || isSameImageUrl(currentProfilePictureUrl, selectedImage.imageUrl)}
+                      style={{
+                        opacity: isSameImageUrl(currentProfilePictureUrl, selectedImage.imageUrl) ? 0.6 : 1,
+                        cursor: isSameImageUrl(currentProfilePictureUrl, selectedImage.imageUrl) ? 'not-allowed' : 'pointer'
+                      }}
+                    >
+                      <Crown size={14} /> 
+                      {isSameImageUrl(currentProfilePictureUrl, selectedImage.imageUrl) ? 'Current Profile Picture' : 'Set as Profile Picture'}
+                    </button>
+                  )}
+                </div>
               </div>
               
               <div className={styles.imageModalStats}>

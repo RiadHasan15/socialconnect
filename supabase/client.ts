@@ -77,7 +77,7 @@ export const supabaseHelpers = {
     },
 
     async updateProfile(userId: string, updates: Partial<Database['public']['Tables']['profiles']['Update']>) {
-      return await supabase
+      return await (supabase as any)
         .from('profiles')
         .update(updates)
         .eq('id', userId)
@@ -86,7 +86,7 @@ export const supabaseHelpers = {
     },
 
     async createProfile(profile: Database['public']['Tables']['profiles']['Insert']) {
-      return await supabase
+      return await (supabase as any)
         .from('profiles')
         .insert(profile)
         .select()
@@ -107,7 +107,7 @@ export const supabaseHelpers = {
     async getFeed(userId?: string, offset: number = 0, limit: number = 10) {
       if (userId) {
         // Use the database function for authenticated users
-        return await supabase.rpc('get_user_feed', {
+        return await (supabase.rpc as any)('get_user_feed', {
           requesting_user_id: userId,
           page_offset: offset,
           page_limit: limit
@@ -139,7 +139,7 @@ export const supabaseHelpers = {
     },
 
     async createPost(post: Database['public']['Tables']['posts']['Insert']) {
-      return await supabase
+      return await (supabase as any)
         .from('posts')
         .insert(post)
         .select()
@@ -147,21 +147,21 @@ export const supabaseHelpers = {
     },
 
     async likePost(postId: string, userId: string) {
-      return await supabase
+      return await (supabase as any)
         .from('post_likes')
         .insert({ post_id: postId, user_id: userId })
     },
 
     async unlikePost(postId: string, userId: string) {
-      return await supabase
+      return await (supabase as any)
         .from('post_likes')
         .delete()
         .eq('post_id', postId)
         .eq('user_id', userId)
     },
 
-    async addComment(comment: Database['public']['Tables']['post_comments']['Insert']) {
-      return await supabase
+    async addComment(comment: any) {
+      return await (supabase as any)
         .from('post_comments')
         .insert(comment)
         .select()
@@ -205,7 +205,7 @@ export const supabaseHelpers = {
     },
 
     async sendMessage(message: Database['public']['Tables']['messages']['Insert']) {
-      return await supabase
+      return await (supabase as any)
         .from('messages')
         .insert(message)
         .select()
@@ -213,7 +213,7 @@ export const supabaseHelpers = {
     },
 
     async markAsRead(messageIds: string[]) {
-      return await supabase
+      return await (supabase as any)
         .from('messages')
         .update({ read_at: new Date().toISOString() })
         .in('id', messageIds)
@@ -255,7 +255,7 @@ export const supabaseHelpers = {
     },
 
     async createSubscription(subscription: Database['public']['Tables']['subscriptions']['Insert']) {
-      return await supabase
+      return await (supabase as any)
         .from('subscriptions')
         .insert(subscription)
         .select()
@@ -275,7 +275,7 @@ export const supabaseHelpers = {
     },
 
     async createTransaction(transaction: Database['public']['Tables']['transactions']['Insert']) {
-      return await supabase
+      return await (supabase as any)
         .from('transactions')
         .insert(transaction)
         .select()
@@ -283,7 +283,7 @@ export const supabaseHelpers = {
     },
 
     async getCreatorAnalytics(creatorId: string, requestingUserId: string) {
-      return await supabase.rpc('get_creator_analytics', {
+      return await (supabase.rpc as any)('get_creator_analytics', {
         creator_id: creatorId,
         requesting_user_id: requestingUserId
       })

@@ -50,9 +50,11 @@ interface ProfileHeaderProps {
   className?: string;
   lastSeen?: string;
   isOnline?: boolean;
+  onProfilePictureClick?: () => void;
+  currentAvatarUrl?: string;
 }
 
-export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline }: ProfileHeaderProps) => {
+export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline, onProfilePictureClick, currentAvatarUrl }: ProfileHeaderProps) => {
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
@@ -306,8 +308,12 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
       </div>
       <div className={styles.headerContent}>
         <div className={styles.avatarContainer}>
-          <Avatar className={styles.avatar}>
-            <AvatarImage src={user.avatar_url} alt={user.display_name} />
+          <Avatar 
+            className={styles.avatar} 
+            style={{ cursor: isOwnProfile && onProfilePictureClick ? 'pointer' : 'default' }}
+            onClick={isOwnProfile && onProfilePictureClick ? onProfilePictureClick : undefined}
+          >
+            <AvatarImage src={currentAvatarUrl || user.avatar_url} alt={user.display_name} />
             <AvatarFallback>{user.display_name?.charAt(0) || user.username?.charAt(0) || '?'}</AvatarFallback>
           </Avatar>
           <div className={styles.badgeContainer}>

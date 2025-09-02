@@ -19,19 +19,44 @@ export function AuthProvider({ children }) {
   const fetchUserProfile = async (userId) => {
     try {
       console.log('🔍 useAuth: Fetching profile for user:', userId);
-      const { data: profile, error } = await supabase
+      const { data: profile, error } = await (supabase as any)
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .single();
+
+      // Type assertion to help TypeScript understand the structure
+      const typedProfile = profile as {
+        id: string;
+        username: string;
+        display_name: string;
+        email: string;
+        bio: string | null;
+        avatar_url: string | null;
+        location: string | null;
+        is_creator: boolean;
+        plan: string;
+        monthly_subscription_price: number | null;
+        subscription_revenue: number;
+        coin_balance: number;
+        creator_mode_status: string;
+        social_links: any;
+        created_at: string;
+        updated_at: string;
+      } | null;
       
       if (error) {
         console.error('❌ useAuth: Error fetching user profile:', error);
         return null;
       }
       
-      console.log('✅ useAuth: Profile fetched successfully:', profile?.username);
-      return profile;
+      if (!typedProfile) {
+        console.log('❌ useAuth: No profile found for user');
+        return null;
+      }
+      
+      console.log('✅ useAuth: Profile fetched successfully:', typedProfile.username);
+      return typedProfile;
     } catch (err) {
       console.error('❌ useAuth: Error in fetchUserProfile:', err);
       return null;
@@ -96,7 +121,7 @@ export function AuthProvider({ children }) {
               localStorage.removeItem('pendingProfile');
             }
           } catch {}
-          const { error: profileError } = await supabase.from('profiles').insert([
+          const { error: profileError } = await (supabase as any).from('profiles').insert([
             {
               id: user.id,
               email: user.email,
@@ -239,7 +264,7 @@ export function AuthProvider({ children }) {
     }
     
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('profiles')
         .update({ monthly_subscription_price: monthlyPrice })
         .eq('id', user.id);
@@ -263,7 +288,7 @@ export function AuthProvider({ children }) {
   const submitCreatorVerification = async (verificationData) => {
     try {
       setIsLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('creator_verifications')
         .insert([{
           user_id: user?.id,
@@ -277,7 +302,7 @@ export function AuthProvider({ children }) {
       if (error) throw error;
 
       // Update user's creator mode status to pending
-      await supabase
+      await (supabase as any)
         .from('profiles')
         .update({ creator_mode_status: 'pending' })
         .eq('id', user?.id);
@@ -320,7 +345,7 @@ export function AuthProvider({ children }) {
       setIsLoading(true);
       
       // Update verification record
-      const { data: verification, error: verificationError } = await supabase
+      const { data: verification, error: verificationError } = await (supabase as any)
         .from('creator_verifications')
         .update({
           status,
@@ -336,7 +361,7 @@ export function AuthProvider({ children }) {
 
       // Update user's creator mode status
       const creatorStatus = status === 'approved' ? 'approved' : 'off';
-      await supabase
+      await (supabase as any)
         .from('profiles')
         .update({ 
           creator_mode_status: creatorStatus,
@@ -363,7 +388,7 @@ export function AuthProvider({ children }) {
       setIsLoading(true);
       
       // Update social links in the database with explicit updated_at
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('profiles')
         .update({ 
           social_links: socialLinks,
@@ -387,6 +412,103 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Update basic profile information
+  const updateProfile = async (profileData: {
+    displayName: string;
+    username: string;
+    bio?: string;
+    location?: string;
+  }) => {
+    try {
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      setIsLoading(true);
+      
+      // Check if username is already taken by another user
+      if (profileData.username !== userProfile?.username) {
+        const { data: existingUser, error: checkError } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('username', profileData.username)
+          .neq('id', user.id)
+          .single();
+
+        if (existingUser) {
+          throw new Error('Username is already taken by another user');
+        }
+      }
+      
+      // Update profile in the database with explicit updated_at
+      const { error } = await (supabase as any)
+        .from('profiles')
+        .update({ 
+          display_name: profileData.displayName,
+          username: profileData.username,
+          bio: profileData.bio || null,
+          location: profileData.location || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (error) {
+        throw error;
+      }
+
+      // Update local state
+      setUserProfile(prev => prev ? { 
+        ...prev, 
+        display_name: profileData.displayName,
+        username: profileData.username,
+        bio: profileData.bio || null,
+        location: profileData.location || null
+      } : prev);
+      
+      setIsLoading(false);
+      return { success: true, message: 'Profile updated successfully!' };
+    } catch (error) {
+      setIsLoading(false);
+      console.error('Error updating profile:', error);
+      return { success: false, message: error.message || 'Failed to update profile' };
+    }
+  };
+
+  // Check if username is available
+  const checkUsernameAvailability = async (username: string): Promise<{ available: boolean; message: string }> => {
+    try {
+      if (!user) {
+        return { available: false, message: 'User not authenticated' };
+      }
+
+      // Don't check if it's the same username
+      if (username === userProfile?.username) {
+        return { available: true, message: 'Username is available' };
+      }
+
+      const { data: existingUser, error } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('username', username)
+        .neq('id', user.id)
+        .single();
+
+      if (error && error.code === 'PGRST116') {
+        // No user found with this username
+        return { available: true, message: 'Username is available' };
+      }
+
+      if (existingUser) {
+        return { available: false, message: 'Username is already taken' };
+      }
+
+      return { available: true, message: 'Username is available' };
+    } catch (error) {
+      console.error('Error checking username availability:', error);
+      return { available: false, message: 'Error checking username availability' };
+    }
+  };
+
   return (
     <AuthContext.Provider value={{ 
       user, 
@@ -407,6 +529,8 @@ export function AuthProvider({ children }) {
       getVerificationStatus,
       reviewCreatorVerification,
       updateSocialLinks,
+      updateProfile,
+      checkUsernameAvailability,
       fetchUserProfile,
       isAuthenticated: !!user
     }}>
@@ -500,7 +624,7 @@ export const useAdminCheck = () => {
 // Real function to request creator mode (submits verification)
 export const requestCreatorModeApproval = async (userId, username) => {
   try {
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('creator_verifications')
       .insert([{
         user_id: userId,
@@ -517,7 +641,7 @@ export const requestCreatorModeApproval = async (userId, username) => {
     }
 
     // Update user's creator mode status to pending
-    await supabase
+    await (supabase as any)
       .from('profiles')
       .update({ creator_mode_status: 'pending' })
       .eq('id', userId);
@@ -533,7 +657,7 @@ export const requestCreatorModeApproval = async (userId, username) => {
 export const approveCreatorMode = async (userId) => {
   try {
     // Update all pending verifications for this user to approved
-    const { error: verificationError } = await supabase
+    const { error: verificationError } = await (supabase as any)
       .from('creator_verifications')
       .update({
         status: 'approved',
@@ -548,7 +672,7 @@ export const approveCreatorMode = async (userId) => {
     }
 
     // Update user's creator status
-    const { error: profileError } = await supabase
+    const { error: profileError } = await (supabase as any)
       .from('profiles')
       .update({ 
         creator_mode_status: 'approved',

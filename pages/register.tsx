@@ -11,6 +11,7 @@ import { AppLayout } from "../components/AppLayout";
 import styles from "./register.module.css";
 import { useAuth } from '../helpers/useAuth';
 import { supabase } from '../helpers/_publicConfigs';
+import { useEffect } from "react";
 
 const registerSchema = z.object({
   displayName: z.string().min(2, "Display name must be at least 2 characters"),
@@ -36,6 +37,11 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showEmailConfirmationNotice, setShowEmailConfirmationNotice] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState<{ checking: boolean; available: boolean | null; message: string }>({
+    checking: false,
+    available: null,
+    message: ''
+  });
 
   const form = useForm({
     schema: registerSchema,
@@ -54,8 +60,70 @@ export default function RegisterPage() {
 
   const { signUp, signInWithGoogle, error: authError, isLoading: authLoading } = useAuth();
 
+  // Username validation with debouncing
+  useEffect(() => {
+    const username = form.values.username;
+    
+    // Don't validate if username is empty or too short
+    if (!username || username.length < 3) {
+      setUsernameStatus({ checking: false, available: null, message: '' });
+      return;
+    }
+
+    // Set checking state
+    setUsernameStatus(prev => ({ ...prev, checking: true }));
+
+    // Debounce the API call
+    const timeoutId = setTimeout(async () => {
+      try {
+        // Check if username exists in profiles table
+        const { data: existingUser, error } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('username', username)
+          .single();
+
+        if (error && error.code === 'PGRST116') {
+          // No user found with this username
+          setUsernameStatus({
+            checking: false,
+            available: true,
+            message: 'Username is available'
+          });
+        } else if (existingUser) {
+          setUsernameStatus({
+            checking: false,
+            available: false,
+            message: 'Username is already taken'
+          });
+        } else {
+          setUsernameStatus({
+            checking: false,
+            available: true,
+            message: 'Username is available'
+          });
+        }
+      } catch (error) {
+        setUsernameStatus({
+          checking: false,
+          available: false,
+          message: 'Error checking username availability'
+        });
+      }
+    }, 500); // 500ms delay
+
+    return () => clearTimeout(timeoutId);
+  }, [form.values.username]);
+
   const handleSubmit = async (data: RegisterFormData) => {
     console.log('[REGISTER] Form submitted:', data);
+    
+    // Check if username is available before submitting
+    if (usernameStatus.available === false) {
+      form.setFieldError("username", "Username is already taken. Please choose a different username.");
+      return;
+    }
+    
     setIsLoading(true);
     try {
       const { data: signUpData, error: signUpError } = await signUp(data.email, data.password);
@@ -180,6 +248,15 @@ export default function RegisterPage() {
                         className={styles.input}
                       />
                     </div>
+                    {usernameStatus.checking && (
+                      <span className={styles.usernameChecking}>Checking username availability...</span>
+                    )}
+                    {usernameStatus.available === true && (
+                      <span className={styles.usernameAvailable}>✓ Username is available</span>
+                    )}
+                    {usernameStatus.available === false && (
+                      <span className={styles.usernameTaken}>✗ Username is already taken</span>
+                    )}
                     {form.errors.username && typeof form.errors.username === "string" && (
                       <span className={styles.error}>{form.errors.username}</span>
                     )}

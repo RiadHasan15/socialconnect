@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/Tabs";
 import { PricingTiers } from "../components/PricingTiers";
 import { Separator } from "../components/Separator";
 import { toast } from "sonner";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { DollarSign, Users, Eye, TrendingUp, Award, Settings } from "lucide-react";
 import styles from "./settings.module.css";
 
@@ -48,54 +48,154 @@ type SocialLinksFormValues = z.infer<typeof socialLinksSchema>;
 type CreatorSettingsFormValues = z.infer<typeof creatorSettingsSchema>;
 
 export default function SettingsPage() {
-  const { user, updateCreatorPricing, updateSocialLinks } = useAuth();
-  const [isCreatorMode, setIsCreatorMode] = useState(user?.isCreator || false);
+  const { user, userProfile, updateCreatorPricing, updateSocialLinks, updateProfile, checkUsernameAvailability } = useAuth();
+  const [isCreatorMode, setIsCreatorMode] = useState(userProfile?.is_creator || false);
   const [isUpdatingPricing, setIsUpdatingPricing] = useState(false);
-  const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'verified'>(user?.verificationStatus || 'none');
+  const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'verified'>(userProfile?.verificationStatus || 'none');
   const [verificationFile, setVerificationFile] = useState<File | null>(null);
   const [isSubmittingVerification, setIsSubmittingVerification] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState<{ checking: boolean; available: boolean | null; message: string }>({
+    checking: false,
+    available: null,
+    message: ''
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      displayName: user?.displayName || "",
-      username: user?.username || "",
-      bio: user?.bio || "",
-      location: user?.location || "",
+      displayName: userProfile?.display_name || "",
+      username: userProfile?.username || "",
+      bio: userProfile?.bio || "",
+      location: userProfile?.location || "",
     },
   });
 
   const socialLinksForm = useForm<SocialLinksFormValues>({
     resolver: zodResolver(socialLinksSchema),
     defaultValues: {
-      instagram: user?.social_links?.instagram || "",
-      tiktok: user?.social_links?.tiktok || "",
-      youtube: user?.social_links?.youtube || "",
-      twitter: user?.social_links?.twitter || "",
-      linkedin: user?.social_links?.linkedin || "",
-      facebook: user?.social_links?.facebook || "",
-      twitch: user?.social_links?.twitch || "",
-      snapchat: user?.social_links?.snapchat || "",
-      pinterest: user?.social_links?.pinterest || "",
-      discord: user?.social_links?.discord || "",
+      instagram: userProfile?.social_links?.instagram || "",
+      tiktok: userProfile?.social_links?.tiktok || "",
+      youtube: userProfile?.social_links?.youtube || "",
+      twitter: userProfile?.social_links?.twitter || "",
+      linkedin: userProfile?.social_links?.linkedin || "",
+      facebook: userProfile?.social_links?.facebook || "",
+      twitch: userProfile?.social_links?.twitch || "",
+      snapchat: userProfile?.social_links?.snapchat || "",
+      pinterest: userProfile?.social_links?.pinterest || "",
+      discord: userProfile?.social_links?.discord || "",
     },
   });
 
   const creatorSettingsForm = useForm<CreatorSettingsFormValues>({
     resolver: zodResolver(creatorSettingsSchema),
     defaultValues: {
-      monthlySubscriptionPrice: user?.monthlySubscriptionPrice || 9.99,
-      creatorBio: user?.bio || "",
+      monthlySubscriptionPrice: userProfile?.monthly_subscription_price || 9.99,
+      creatorBio: userProfile?.bio || "",
       isVerifiedCreator: false, // This would come from backend
-      enableSubscriptions: user?.isCreator || false,
+      enableSubscriptions: userProfile?.is_creator || false,
     },
   });
 
-  const onProfileSubmit = (data: ProfileFormValues) => {
-    console.log("Profile updated:", data);
-    toast.success("Profile updated successfully!");
+  const onProfileSubmit = async (data: ProfileFormValues) => {
+    try {
+      // Check if username is available before submitting
+      if (data.username !== userProfile?.username) {
+        const availabilityCheck = await checkUsernameAvailability(data.username);
+        if (!availabilityCheck.available) {
+          toast.error("Username is already taken. Please choose a different username.");
+          return;
+        }
+      }
+
+      const result = await updateProfile(data);
+      if (result.success) {
+        toast.success("Profile updated successfully!");
+        // Reset username status after successful update
+        setUsernameStatus({ checking: false, available: null, message: '' });
+      } else {
+        toast.error(result.message || "Failed to update profile");
+      }
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast.error("Failed to update profile");
+    }
   };
+
+  // Update form values when userProfile changes
+  useEffect(() => {
+    if (userProfile) {
+      profileForm.reset({
+        displayName: userProfile.display_name || "",
+        username: userProfile.username || "",
+        bio: userProfile.bio || "",
+        location: userProfile.location || "",
+      });
+      
+      socialLinksForm.reset({
+        instagram: userProfile.social_links?.instagram || "",
+        tiktok: userProfile.social_links?.tiktok || "",
+        youtube: userProfile.social_links?.youtube || "",
+        twitter: userProfile.social_links?.twitter || "",
+        linkedin: userProfile.social_links?.linkedin || "",
+        facebook: userProfile.social_links?.facebook || "",
+        twitch: userProfile.social_links?.twitch || "",
+        snapchat: userProfile.social_links?.snapchat || "",
+        pinterest: userProfile.social_links?.pinterest || "",
+        discord: userProfile.social_links?.discord || "",
+      });
+      
+      creatorSettingsForm.reset({
+        monthlySubscriptionPrice: userProfile.monthly_subscription_price || 9.99,
+        creatorBio: userProfile.bio || "",
+        isVerifiedCreator: false,
+        enableSubscriptions: userProfile.is_creator || false,
+      });
+      
+      setIsCreatorMode(userProfile.is_creator || false);
+    }
+  }, [userProfile, profileForm, socialLinksForm, creatorSettingsForm]);
+
+  // Username validation with debouncing
+  useEffect(() => {
+    const username = profileForm.watch('username');
+    const currentUsername = userProfile?.username;
+    
+    // Don't validate if username is empty or same as current
+    if (!username || username === currentUsername) {
+      setUsernameStatus({ checking: false, available: null, message: '' });
+      return;
+    }
+
+    // Don't validate if username is too short
+    if (username.length < 3) {
+      setUsernameStatus({ checking: false, available: null, message: 'Username must be at least 3 characters' });
+      return;
+    }
+
+    // Set checking state
+    setUsernameStatus(prev => ({ ...prev, checking: true }));
+
+    // Debounce the API call
+    const timeoutId = setTimeout(async () => {
+      try {
+        const result = await checkUsernameAvailability(username);
+        setUsernameStatus({
+          checking: false,
+          available: result.available,
+          message: result.message
+        });
+      } catch (error) {
+        setUsernameStatus({
+          checking: false,
+          available: false,
+          message: 'Error checking username availability'
+        });
+      }
+    }, 500); // 500ms delay
+
+    return () => clearTimeout(timeoutId);
+  }, [profileForm.watch('username'), userProfile?.username, checkUsernameAvailability]);
 
   const onSocialLinksSubmit = async (data: SocialLinksFormValues) => {
     try {
@@ -114,12 +214,28 @@ export default function SettingsPage() {
   const onCreatorSettingsSubmit = async (data: CreatorSettingsFormValues) => {
     setIsUpdatingPricing(true);
     try {
-      const result = await updateCreatorPricing(data.monthlySubscriptionPrice);
-      if (result.success) {
-        toast.success("Creator settings updated successfully!");
-      } else {
-        toast.error(result.message);
+      // Update subscription price
+      const pricingResult = await updateCreatorPricing(data.monthlySubscriptionPrice);
+      if (!pricingResult.success) {
+        toast.error(pricingResult.message);
+        return;
       }
+
+      // Update creator bio if it changed
+      if (data.creatorBio !== userProfile?.bio) {
+        const bioResult = await updateProfile({
+          displayName: userProfile?.display_name || "",
+          username: userProfile?.username || "",
+          bio: data.creatorBio || "",
+          location: userProfile?.location || "",
+        });
+        if (!bioResult.success) {
+          toast.error("Failed to update creator bio");
+          return;
+        }
+      }
+
+      toast.success("Creator settings updated successfully!");
     } catch (error) {
       toast.error("Failed to update creator settings");
     } finally {
@@ -130,8 +246,8 @@ export default function SettingsPage() {
   const handleCreatorModeToggle = async (enabled: boolean) => {
     setIsCreatorMode(enabled);
     if (enabled) {
-      if (user) {
-        const result = await requestCreatorModeApproval(user.id, user.username) as { success: boolean; message: string };
+      if (user && userProfile) {
+        const result = await requestCreatorModeApproval(user.id, userProfile.username) as { success: boolean; message: string };
         toast.info(result.message);
       }
       console.log("Creator mode: request sent for approval");
@@ -141,7 +257,7 @@ export default function SettingsPage() {
     }
   };
 
-  if (!user) {
+  if (!user || !userProfile) {
     return <div>Loading...</div>;
   }
 
@@ -174,7 +290,23 @@ export default function SettingsPage() {
             </div>
             <div className={styles.formField}>
               <label htmlFor="username">Username</label>
-              <Input id="username" {...profileForm.register("username")} />
+              <Input 
+                id="username" 
+                {...profileForm.register("username")} 
+                className={usernameStatus.available === false ? styles.usernameTaken : ''}
+              />
+              {usernameStatus.checking && (
+                <p className={styles.usernameChecking}>Checking username availability...</p>
+              )}
+              {usernameStatus.available === true && (
+                <p className={styles.usernameAvailable}>✓ Username is available</p>
+              )}
+              {usernameStatus.available === false && (
+                <p className={styles.usernameTaken}>✗ Username is already taken</p>
+              )}
+              {usernameStatus.message && !usernameStatus.checking && usernameStatus.available === null && (
+                <p className={styles.usernameHint}>{usernameStatus.message}</p>
+              )}
               {profileForm.formState.errors.username && <p className={styles.error}>{profileForm.formState.errors.username.message}</p>}
             </div>
             <div className={styles.formField}>
@@ -322,10 +454,10 @@ export default function SettingsPage() {
               </div>
               <Switch checked={isCreatorMode} onCheckedChange={handleCreatorModeToggle} />
             </div>
-            {user.creatorModeStatus === 'pending' && (
+            {userProfile?.creator_mode_status === 'pending' && (
               <div className={styles.creatorStatusPending}>Pending admin approval</div>
             )}
-            {user.creatorModeStatus === 'approved' && (
+            {userProfile?.creator_mode_status === 'approved' && (
               <div className={styles.creatorStatusApproved}>Creator mode approved</div>
             )}
           </div>
@@ -344,7 +476,7 @@ export default function SettingsPage() {
                     </div>
                     <div className={styles.statContent}>
                       <p className={styles.statLabel}>Total Revenue</p>
-                      <p className={styles.statValue}>${user.subscriptionRevenue?.toFixed(2) || "0.00"}</p>
+                      <p className={styles.statValue}>${userProfile?.subscription_revenue?.toFixed(2) || "0.00"}</p>
                     </div>
                   </div>
                   <div className={styles.statCard}>
@@ -459,7 +591,7 @@ export default function SettingsPage() {
               <p className={styles.sectionDescription}>Manage your current plan and billing details.</p>
             </div>
             <div className={styles.currentPlan}>
-              <h3>Your current plan is <span className={styles.planName}>{user.plan ? user.plan.toUpperCase() : "Unknown"}</span>.</h3>
+              <h3>Your current plan is <span className={styles.planName}>{userProfile?.plan ? userProfile.plan.toUpperCase() : "Unknown"}</span>.</h3>
               <p>You can upgrade your plan below to unlock more features.</p>
             </div>
             <Separator className={styles.separator} />

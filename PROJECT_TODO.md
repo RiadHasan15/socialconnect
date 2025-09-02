@@ -228,7 +228,6 @@
 - [ ] Video processing and format validation (vertical aspect ratio)
 - [ ] TipSnaps feed page with infinite scroll
 - [ ] Video player with touch controls (pause/play, swipe navigation)
-- [ ] Share TipSnaps to other platforms
 - [ ] Creator attribution and profile links on TipSnaps
 
 ### 3.8.1 TipSnaps Interaction Features

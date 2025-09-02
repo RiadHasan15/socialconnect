@@ -102,13 +102,3 @@ CREATE POLICY "Authenticated users can create subscriptions" ON subscriptions
 CREATE POLICY "Authenticated users can update subscriptions" ON subscriptions
   FOR UPDATE USING (auth.role() = 'authenticated');
 
--- ========================================
--- 🎉 RLS POLICIES APPLIED SUCCESSFULLY!
--- ========================================
--- Basic RLS is now enabled on all tables.
--- Since most tables are empty, policies are permissive for now.
--- They can be tightened once the table structures are populated.
--- 
--- The critical security issue is that RLS is now ENABLED,
--- which prevents anonymous access to any data.
--- ========================================

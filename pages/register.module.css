@@ -261,6 +261,25 @@
     gap: var(--spacing-1);
   }
 
+  /* Username validation styles */
+  .usernameChecking {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-style: italic;
+  }
+
+  .usernameAvailable {
+    color: var(--success);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .usernameTaken {
+    color: var(--error);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
   .minorNotice {
     padding: var(--spacing-3);
     background: color-mix(in srgb, var(--warning) 10%, transparent);

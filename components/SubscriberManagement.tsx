@@ -89,13 +89,30 @@ export const SubscriberManagement = () => {
         .eq('creator_id', user.id)
         .order('started_at', { ascending: false });
 
+      // Type assertion to help TypeScript understand the structure
+      const typedSubscriptions = subscriptions as Array<{
+        id: string;
+        subscriber_id: string;
+        price: number;
+        status: string;
+        started_at: string;
+        profiles: {
+          id: string;
+          username: string;
+          display_name: string;
+          email: string;
+          avatar_url: string | null;
+          plan: string;
+        } | null;
+      }> | null;
+
       if (error) {
         console.error('Error loading subscribers:', error);
         return;
       }
 
       // Transform data
-      const transformedSubscribers: Subscriber[] = subscriptions?.map(sub => ({
+      const transformedSubscribers: Subscriber[] = (typedSubscriptions || []).map(sub => ({
         id: sub.id,
         userId: sub.subscriber_id,
         username: sub.profiles?.username || 'Unknown',
@@ -109,7 +126,7 @@ export const SubscriberManagement = () => {
         status: sub.status as 'active' | 'paused' | 'cancelled',
         lastSeen: new Date().toISOString(), // Mock data
         isBlocked: false // Mock data
-      })) || [];
+      }));
 
       setSubscribers(transformedSubscribers);
     } catch (error) {
@@ -126,22 +143,29 @@ export const SubscriberManagement = () => {
         .select('price, status, started_at')
         .eq('creator_id', user.id);
 
+      // Type assertion for stats subscriptions
+      const typedStatsSubscriptions = subscriptions as Array<{
+        price: number;
+        status: string;
+        started_at: string;
+      }> | null;
+
       if (error) {
         console.error('Error loading stats:', error);
         return;
       }
 
-      const activeSubscriptions = subscriptions?.filter(sub => sub.status === 'active') || [];
+      const activeSubscriptions = (typedStatsSubscriptions || []).filter(sub => sub.status === 'active');
       const totalRevenue = activeSubscriptions.reduce((sum, sub) => sum + sub.price, 0);
       const thisMonth = new Date().getMonth();
       const thisYear = new Date().getFullYear();
-      const newThisMonth = subscriptions?.filter(sub => {
+      const newThisMonth = (typedStatsSubscriptions || []).filter(sub => {
         const subDate = new Date(sub.started_at);
         return subDate.getMonth() === thisMonth && subDate.getFullYear() === thisYear;
-      }).length || 0;
+      }).length;
 
       const statsData: SubscriberStats = {
-        totalSubscribers: subscriptions?.length || 0,
+        totalSubscribers: typedStatsSubscriptions?.length || 0,
         activeSubscribers: activeSubscriptions.length,
         monthlyRevenue: totalRevenue,
         avgSubscriptionValue: activeSubscriptions.length > 0 ? totalRevenue / activeSubscriptions.length : 0,
