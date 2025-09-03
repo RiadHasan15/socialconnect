@@ -156,7 +156,7 @@ export default function FeedPage() {
         contentType: (post.is_premium ? "subscription" : "free") as "free" | "subscription" | "pay-per-post",
         timestamp: post.created_at,
         likes: post.likes_count || 0,
-        comments: post.comments_count || 0,
+        comments: post.comments_count,
         location: post.location,
       },
       creator: {

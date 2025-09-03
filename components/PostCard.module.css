@@ -370,3 +370,191 @@
     padding: var(--spacing-1) var(--spacing-2);
   }
 }
+
+/* Modern Instagram/Facebook-style Comments Section */
+.commentsSection {
+  border-top: 1px solid var(--border);
+  background-color: var(--card);
+}
+
+.commentsList {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: var(--spacing-2) 0;
+}
+
+.loadingComments, .noComments {
+  text-align: center;
+  padding: var(--spacing-4);
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.commentItem {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--spacing-2) var(--spacing-4);
+  gap: var(--spacing-2);
+  transition: background-color var(--animation-duration-fast) ease;
+  position: relative;
+}
+
+.commentItem:hover {
+  background-color: var(--muted) / 0.3;
+}
+
+.commentAvatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.commentContentBox {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: var(--muted);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.commentUser {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--foreground);
+  margin-bottom: 2px;
+}
+
+.commentText {
+  font-size: 0.9rem;
+  color: var(--foreground);
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.commentTime {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+
+.commentForm {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-3) var(--spacing-4);
+  gap: var(--spacing-2);
+  border-top: 1px solid var(--border);
+  background-color: var(--card);
+}
+
+.commentInput {
+  flex: 1;
+  background-color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: var(--spacing-2) var(--spacing-4);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color var(--animation-duration-fast) ease, box-shadow var(--animation-duration-fast) ease;
+}
+
+.commentInput:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px var(--ring) / 0.2;
+}
+
+.commentInput::placeholder {
+  color: var(--muted-foreground);
+}
+
+.commentInput:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.commentSubmit {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border: none !important;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-2) var(--spacing-4);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--animation-duration-fast) ease;
+  min-width: 60px;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.commentSubmit:hover:not(:disabled) {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  opacity: 0.9;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.commentSubmit:focus:not(:disabled) {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: 0 0 0 2px var(--ring) !important;
+  border: none !important;
+}
+
+.commentSubmit:active:not(:disabled) {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  transform: scale(0.98);
+  border: none !important;
+}
+
+.commentSubmit:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed;
+  background-color: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border: none !important;
+}
+
+/* Delete comment button */
+.deleteCommentButton {
+  opacity: 0;
+  transition: opacity var(--animation-duration-fast) ease;
+  color: var(--muted-foreground);
+  margin-left: var(--spacing-2);
+  flex-shrink: 0;
+}
+
+.commentItem:hover .deleteCommentButton {
+  opacity: 1;
+}
+
+.deleteCommentButton:hover {
+  color: var(--destructive);
+  background-color: var(--destructive) / 0.1;
+}
+
+/* Mobile responsiveness for comments */
+@media (max-width: 768px) {
+  .commentItem {
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+  
+  .commentForm {
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+  
+  .commentInput {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  .commentContentBox {
+    padding: var(--spacing-2);
+  }
+  
+  .commentsList {
+    max-height: 300px;
+  }
+}

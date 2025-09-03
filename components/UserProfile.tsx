@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { ProfileHeader } from "./ProfileHeader";
+// ...existing code...
 import { PostCard } from "./PostCard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./Tabs";
 import { Button } from "./Button";
@@ -650,50 +651,47 @@ export const UserProfile = ({ user }: UserProfileProps) => {
             {allowedImages
               .slice(carouselIndex, carouselIndex + photosPerView)
               .map((image) => (
-              <div 
-                key={image.id} 
-                className={styles.imageItem}
-                style={{ position: 'relative' }}
-                onClick={async () => {
-                  openImageModal(image);
-                  // Increment view count when image is clicked (viewed)
-                  await incrementPhotoViewCount(user.id, image.imageUrl);
-                  // Refresh view counts after increment
-                  const viewCounts = await fetchPhotoViewCounts(user.id, profilePhotos);
-                  setPhotoViewCounts(viewCounts);
-                }}
-              >
-                <div className={styles.imageWrapper}>
-                  <img 
-                    src={image.imageUrl} 
-                    alt="Profile photo"
-                    className={styles.profileImage}
-                  />
-                  {/* Delete button top right for own profile */}
-                  {isOwnProfile && (
-                    <button
-                      className={styles.deletePhotoButton}
-                      style={{ position: 'absolute', top: 2, right: 0, zIndex: 2 }}
-                      onClick={e => {
-                        e.stopPropagation();
-                        handleDeletePhoto(image.imageUrl, image.id);
-                      }}
-                      title="Delete photo"
-                    >
-                      <X size={16} />
-                    </button>
-                  )}
-                  <div className={styles.imageOverlay}>
-                    <span className={styles.viewCount}>{image.views}</span>
+                <div 
+                  key={image.id} 
+                  className={styles.imageItem}
+                  style={{ position: 'relative' }}
+                  onClick={async () => {
+                    openImageModal(image);
+                    await incrementPhotoViewCount(user.id, image.imageUrl);
+                    const viewCounts = await fetchPhotoViewCounts(user.id, profilePhotos);
+                    setPhotoViewCounts(viewCounts);
+                  }}
+                >
+                  <div className={styles.imageWrapper}>
+                    <img 
+                      src={image.imageUrl} 
+                      alt="Profile photo"
+                      className={styles.profileImage}
+                    />
+                    {isOwnProfile && (
+                      <button
+                        className={styles.deletePhotoButton}
+                        style={{ position: 'absolute', top: 2, right: 0, zIndex: 2 }}
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleDeletePhoto(image.imageUrl, image.id);
+                        }}
+                        title="Delete photo"
+                      >
+                        <X size={16} />
+                      </button>
+                    )}
+                    <div className={styles.imageOverlay}>
+                      <span className={styles.viewCount}>{image.views}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-            
+              ))}
+
             {/* Add photo placeholder for free users - only show in first view */}
             {isOwnProfile && user.plan === "free" && allowedImages.length < 5 && carouselIndex === 0 && (
               <div 
-                className={`${styles.addPhotoPlaceholder} ${isUploading ? styles.uploading : ''}`} 
+                className={`${styles.addPhotoPlaceholder} ${isUploading ? styles.uploading : ''}`}
                 onClick={isUploading ? undefined : handleAddPhoto}
                 style={{ opacity: isUploading ? 0.6 : 1, cursor: isUploading ? 'not-allowed' : 'pointer' }}
               >
@@ -710,7 +708,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                 )}
               </div>
             )}
-            
+
             {/* Upgrade prompt for free users at limit - only show in first view */}
             {isOwnProfile && user.plan === "free" && allowedImages.length >= 5 && carouselIndex === 0 && (
               <div className={styles.upgradePrompt}>
@@ -720,58 +718,11 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                 <span>Upgrade for unlimited photos</span>
               </div>
             )}
-          </div>
+          </div> {/* End imagesContainer */}
+        </div> {/* End carouselWrapper */}
+      </div> {/* End profileImagesSection */}
 
-          {/* Next button */}
-          {allowedImages.length > photosPerView && carouselIndex < Math.max(0, allowedImages.length - photosPerView) && (
-            <button 
-              className={`${styles.carouselButton} ${styles.carouselButtonNext}`}
-              onClick={() => setCarouselIndex(prev => {
-                const maxIndex = Math.max(0, allowedImages.length - photosPerView);
-                return Math.min(prev + 1, maxIndex);
-              })}
-              aria-label="Next photos"
-            >
-              <ChevronRight size={20} />
-            </button>
-          )}
-        </div>
-      </div>
-      
-      {/* TipHighlights Section - Pro/Elite Only */}
-      {showTipHighlights && (
-        <div className={styles.tipHighlightsSection}>
-          <h3 className={styles.tipHighlightsTitle}>Highlights</h3>
-          <div className={styles.tipHighlightsScrollContainer}>
-            {sortedHighlights.map((highlight) => (
-              <div 
-                key={highlight.id} 
-                className={styles.tipHighlightStory}
-                onClick={() => openHighlightModal(highlight)}
-              >
-                <div className={`${styles.tipHighlightStoryRing} ${styles[highlight.tier]}`}>
-                  <div className={styles.tipHighlightStoryContent}>
-                    <img 
-                      src={highlight.thumbnailUrl}
-                      alt={highlight.title}
-                      className={styles.tipHighlightStoryImage}
-                    />
-                    <div className={styles.tipHighlightStoryOverlay}>
-                      <Play size={20} className={styles.tipHighlightStoryPlayIcon} />
-                    </div>
-                    {highlight.isPinned && (
-                      <div className={styles.pinnedBadge}>📌</div>
-                    )}
-                  </div>
-                </div>
-                <span className={styles.tipHighlightStoryTitle}>
-                  {highlight.category}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+  {/* Profile Comments Section removed */}
       
       {/* Subscription Status Section */}
       {!isOwnProfile && user.monthly_subscription_price && (
@@ -859,77 +810,6 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                   <p>No free posts yet</p>
                 </div>
               )}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="premium" className={styles.tabContent}>
-            {!canAccessPremium ? (
-              <div className={styles.premiumLocked}>
-                <Lock size={48} className={styles.lockIcon} />
-                <h3>Premium Content Locked</h3>
-                <p>Subscribe to access {user.display_name}'s premium content</p>
-                {user.monthly_subscription_price && (
-                  <Button 
-                    className={styles.unlockButton}
-                    onClick={handleSubscribe}
-                    disabled={isSubscribing}
-                  >
-                    Unlock for ${user.monthly_subscription_price}/month
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <div className={styles.postsGrid}>
-                {premiumPosts.length > 0 ? (
-                  premiumPosts.map(post => (
-                    <PostCard 
-                      key={post.id}
-                      post={convertPostFormat(post)}
-                      creator={{
-                        id: user.id, // Keep as string
-                        username: user.username,
-                        displayName: user.display_name,
-                        plan: user.plan as any,
-                        avatarUrl: user.avatar_url || '',
-                        monthlySubscriptionPrice: user.monthly_subscription_price || undefined
-                      }}
-                      canDelete={isOwnProfile}
-                      onDelete={handleDeletePost}
-                    />
-                  ))
-                ) : (
-                  <div className={styles.emptyState}>
-                    <p>No premium posts yet</p>
-                  </div>
-                )}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="about" className={styles.tabContent}>
-            <div className={styles.aboutSection}>
-              <div className={styles.aboutGrid}>
-                <div className={styles.aboutItem}>
-                  <h4>Location</h4>
-                  <p>{user.location || "Not specified"}</p>
-                </div>
-                <div className={styles.aboutItem}>
-                  <h4>Joined</h4>
-                  <p>{new Date(user.joined_date).toLocaleDateString()}</p>
-                </div>
-                {user.interests && user.interests.length > 0 && (
-                  <div className={styles.aboutItem}>
-                    <h4>Interests</h4>
-                    <div className={styles.interests}>
-                      {user.interests.map(interest => (
-                        <Badge key={interest} variant="outline">
-                          {interest}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
             </div>
           </TabsContent>
         </Tabs>
@@ -1174,4 +1054,6 @@ export const UserProfile = ({ user }: UserProfileProps) => {
       </Dialog>
     </div>
   );
-};
+}
+
+export default UserProfile;

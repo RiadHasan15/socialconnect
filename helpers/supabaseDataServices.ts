@@ -745,18 +745,31 @@ class PostInteractionService {
    * Like a post
    */
   static async likePost(
-    postId: string,
-    userId: string
+  postId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
+      // Always let Supabase set user_id to auth.uid() by default
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        return { success: false, message: 'User not authenticated' };
+      }
+
+      // Use upsert to avoid duplicate key error
       const { error } = await (supabase as any)
         .from('post_likes')
-        .insert([{
-          post_id: postId,
-          user_id: userId
-        }]);
+        .upsert([
+          {
+            post_id: postId
+            // user_id omitted: Supabase will set to auth.uid()
+          }
+        ], { onConflict: ['post_id', 'user_id'] });
 
       if (error) {
+        // If error is duplicate key, treat as success
+        if (error.code === '23505' && error.message.includes('duplicate key value')) {
+          console.warn('Duplicate like detected, treating as success');
+          return { success: true, message: 'Post already liked' };
+        }
         console.error('Error liking post:', error);
         return { success: false, message: error.message };
       }
@@ -776,11 +789,18 @@ class PostInteractionService {
     userId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
+      // Always use the ID from supabase.auth.getUser()
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        return { success: false, message: 'User not authenticated' };
+      }
+      const realUserId = user.id;
+
       const { error } = await (supabase as any)
         .from('post_likes')
         .delete()
         .eq('post_id', postId)
-        .eq('user_id', userId);
+        .eq('user_id', realUserId);
 
       if (error) {
         console.error('Error unliking post:', error);

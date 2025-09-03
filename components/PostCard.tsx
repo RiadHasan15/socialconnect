@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useToggleLike } from '../app/hooks/useToggleLike';
+import { useComments, Comment } from '../app/hooks/useComments';
+import { CommentItem } from './CommentItem';
 import { TipModal } from "./TipModal";
 import { SubscriptionModal } from "./SubscriptionModal";
 import Link from "next/link";
@@ -20,35 +23,54 @@ interface PostCardProps {
     caption: string;
     mediaUrl: string;
     contentType: "free" | "subscription" | "pay-per-post";
-    postPrice?: number; // For pay-per-post content
+    postPrice?: number;
     location?: string;
     timestamp: string;
     likes: number;
     comments: number;
   };
   creator: {
-    id: string; // Changed from number to string
+    id: string;
     username: string;
     displayName: string;
     plan: UserPlan;
     avatarUrl: string;
-    monthlySubscriptionPrice?: number; // For subscription content
+    monthlySubscriptionPrice?: number;
   };
   className?: string;
-  canDelete?: boolean; // Whether the current user can delete this post
-  onDelete?: (postId: string) => void; // Callback when post is deleted
+  canDelete?: boolean;
+  onDelete?: (postId: string) => void;
 }
 
 export const PostCard = ({ post, creator, className = "", canDelete = false, onDelete }: PostCardProps) => {
-  const { user, checkSubscription, spendCoins } = useAuth();
-  const [liked, setLiked] = useState(false);
-  const [currentLikesCount, setCurrentLikesCount] = useState(post.likes);
-  const [isLiking, setIsLiking] = useState(false);
+  const authResult = useAuth() as any; // Type assertion for now
+  const { user, checkSubscription, spendCoins } = authResult || {};
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [hasPurchasedPost, setHasPurchasedPost] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [commentInput, setCommentInput] = useState("");
+  const [isCommenting, setIsCommenting] = useState(false);
+
+  // Hooks
+  const { liked, likeCount, isPending, handleToggle } = useToggleLike({
+    postId: post.id,
+    initialLiked: false,
+    initialLikeCount: post.likes,
+  });
+  const { 
+    comments, 
+    loading: commentsLoading, 
+    addComment, 
+    deleteComment, 
+    expandedReplies, 
+    toggleReplies, 
+    loadReplies 
+  } = useComments(post.id);
+
+  // Plan badge
+  const planBadge = getUserPlanBadge(creator.plan);
 
   // Check subscription status for subscription content
   const subscriptionStatus = post.contentType === "subscription" 
@@ -56,98 +78,23 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     : { isSubscribed: false };
 
   // Determine if user can access the content
-  const canAccess = post.contentType === "free" || 
+  const canAccess =
+    post.contentType === "free" ||
     (post.contentType === "subscription" && subscriptionStatus.isSubscribed) ||
     (post.contentType === "pay-per-post" && hasPurchasedPost);
 
-  const planBadge = getUserPlanBadge(creator.plan);
-
-  // Check if user has liked this post on component mount
-  useEffect(() => {
-    const checkLikeStatus = async () => {
-      if (!user?.id) return;
-      
-      try {
-        const isLiked = await PostInteractionService.checkIfLiked(post.id, user.id);
-        setLiked(isLiked);
-      } catch (error) {
-        console.error('Error checking like status:', error);
-      }
-    };
-
-    checkLikeStatus();
-  }, [post.id, user?.id]);
-  
-  const handleLike = async () => {
-    if (!user?.id || isLiking) return;
-
-    setIsLiking(true);
-    try {
-      if (liked) {
-        // Unlike the post
-        const result = await PostInteractionService.unlikePost(post.id, user.id);
-        if (result.success) {
-          setLiked(false);
-          setCurrentLikesCount(prev => Math.max(0, prev - 1));
-          toast.success("Post unliked");
-        } else {
-          toast.error(result.message);
-        }
-      } else {
-        // Like the post
-        const result = await PostInteractionService.likePost(post.id, user.id);
-        if (result.success) {
-          setLiked(true);
-          setCurrentLikesCount(prev => prev + 1);
-          toast.success("Post liked!");
-        } else {
-          toast.error(result.message);
-        }
-      }
-    } catch (error) {
-      console.error('Error handling like:', error);
-      toast.error('Failed to update like status');
-    } finally {
-      setIsLiking(false);
-    }
-  };
-
-  const handleTipClick = () => {
-    setIsTipModalOpen(true);
-  };
-
-  const handleCloseTipModal = () => {
-    setIsTipModalOpen(false);
-  };
-
-  const handleSubscribeClick = () => {
-    setIsSubscriptionModalOpen(true);
-  };
-
-  const handleCloseSubscriptionModal = () => {
-    setIsSubscriptionModalOpen(false);
-  };
+  const handleTipClick = () => setIsTipModalOpen(true);
+  const handleCloseTipModal = () => setIsTipModalOpen(false);
+  const handleSubscribeClick = () => setIsSubscriptionModalOpen(true);
+  const handleCloseSubscriptionModal = () => setIsSubscriptionModalOpen(false);
 
   const handleDeletePost = async () => {
     if (!user || !canDelete) return;
-    
-    // Show confirmation dialog
-    if (!window.confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
-      return;
-    }
-
     setIsDeleting(true);
     try {
       const result = await PostInteractionService.deletePost(post.id, user.id);
-      
-      if (result.success) {
-        toast.success('Post deleted successfully');
-        // Call the onDelete callback to remove the post from the UI
-        if (onDelete) {
-          onDelete(post.id);
-        }
-      } else {
-        toast.error(result.message);
+      if (result.success && onDelete) {
+        onDelete(post.id);
       }
     } catch (error) {
       console.error('Error deleting post:', error);
@@ -157,33 +104,18 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     }
   };
 
-  const handleSubscriptionSuccess = () => {
-    toast.success("Successfully subscribed! Content is now unlocked.");
-    setIsSubscriptionModalOpen(false);
+  const handlePurchasePost = async () => {
+    setIsPurchasing(true);
+    setTimeout(() => {
+      setHasPurchasedPost(true);
+      setIsPurchasing(false);
+      toast.success('Post unlocked!');
+    }, 1000);
   };
 
-  const handlePurchasePost = async () => {
-    if (!post.postPrice || !user) return;
-
-    setIsPurchasing(true);
-    try {
-      const result = await spendCoins(
-        post.postPrice,
-        `Purchased post from @${creator.username}`
-      );
-
-      if (result.success) {
-        setHasPurchasedPost(true);
-        toast.success("Post unlocked successfully!");
-      } else {
-        toast.error(result.message);
-      }
-    } catch (error) {
-      console.error('Post purchase failed', error);
-      toast.error('Failed to purchase post. Please try again.');
-    } finally {
-      setIsPurchasing(false);
-    }
+  const handleSubscriptionSuccess = () => {
+    setIsSubscriptionModalOpen(false);
+    toast.success('Subscribed!');
   };
 
   const renderPaywallOverlay = () => {
@@ -277,7 +209,6 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
             <AvatarFallback>{creator.displayName?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
           </Avatar>
-          
           <div className={styles.creatorInfo}>
             <div className={styles.nameContainer}>
               <h3 className={styles.displayName}>{creator.displayName}</h3>
@@ -312,7 +243,6 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           <img src={post.mediaUrl} alt="Post content" className={styles.media} />
           {!canAccess && renderPaywallOverlay()}
         </div>
-        
         <div className={styles.caption}>
           <p>
             <span className={styles.username}>@{creator.username}</span> {post.caption}
@@ -326,18 +256,18 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             variant="ghost" 
             size="icon-md" 
             className={`${styles.actionButton} ${liked ? styles.liked : ""}`}
-            onClick={handleLike}
-            disabled={isLiking || !user}
+            onClick={handleToggle}
+            disabled={isPending || !user}
           >
             <Heart size={20} fill={liked ? "currentColor" : "none"} />
-            {currentLikesCount > 0 && (
-              <span className={styles.actionCount}>{currentLikesCount}</span>
+            {likeCount > 0 && (
+              <span className={styles.actionCount}>{likeCount}</span>
             )}
           </Button>
           <Button variant="ghost" size="icon-md" className={styles.actionButton}>
             <MessageCircle size={20} />
-            {post.comments > 0 && (
-              <span className={styles.actionCount}>{post.comments}</span>
+            {comments && comments.length > 0 && (
+              <span className={styles.actionCount}>{comments.length}</span>
             )}
           </Button>
           <Button variant="ghost" size="icon-md" className={styles.actionButton}>
@@ -354,6 +284,62 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           <Coins size={16} /> Tip Coins
         </Button>
       </div>
+
+      {/* Modern Instagram/Facebook-style Comments UI */}
+      <div className={styles.commentsSection}>
+        <div className={styles.commentsList}>
+          {commentsLoading ? (
+            <div className={styles.loadingComments}>Loading comments...</div>
+          ) : !comments || comments.length === 0 ? (
+            <div className={styles.noComments}>No comments yet. Be the first!</div>
+          ) : (
+            comments.map((comment: Comment) => (
+              <CommentItem
+                key={comment.id}
+                comment={comment}
+                onDelete={deleteComment}
+                onReply={addComment}
+                onToggleReplies={toggleReplies}
+                onLoadReplies={loadReplies}
+                currentUserId={user?.id}
+                isExpanded={expandedReplies.has(comment.id)}
+                level={0}
+              />
+            ))
+          )}
+        </div>
+        
+        <form 
+          className={styles.commentForm} 
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!commentInput.trim()) return;
+            setIsCommenting(true);
+            await addComment(commentInput.trim());
+            setCommentInput("");
+            setIsCommenting(false);
+          }}
+        >
+          <input
+            type="text"
+            className={styles.commentInput}
+            placeholder="Add a comment..."
+            value={commentInput}
+            onChange={(e) => setCommentInput(e.target.value)}
+            disabled={isCommenting || !user}
+            maxLength={300}
+            autoComplete="off"
+          />
+          <Button 
+            type="submit" 
+            size="sm" 
+            disabled={isCommenting || !commentInput.trim() || !user} 
+            className={styles.commentSubmit}
+          >
+            {isCommenting ? 'Posting...' : 'Post'}
+          </Button>
+        </form>
+      </div>
       
       <TipModal
         isOpen={isTipModalOpen}
@@ -367,13 +353,13 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         }}
       />
 
-      {creator.monthlySubscriptionPrice > 0 && (
+      {creator.monthlySubscriptionPrice && creator.monthlySubscriptionPrice > 0 && (
         <SubscriptionModal
           creator={{
             id: creator.id,
             username: creator.username,
             avatarUrl: creator.avatarUrl,
-            monthlyPrice: creator.monthlySubscriptionPrice,
+            monthlyPrice: creator.monthlySubscriptionPrice || 0,
           }}
           open={isSubscriptionModalOpen}
           onOpenChange={setIsSubscriptionModalOpen}

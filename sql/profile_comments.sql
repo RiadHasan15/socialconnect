@@ -1,0 +1,1 @@
+-- Profile comments feature removed
