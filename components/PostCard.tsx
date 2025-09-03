@@ -353,7 +353,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         }}
       />
 
-      {creator.monthlySubscriptionPrice && creator.monthlySubscriptionPrice > 0 && (
+      {creator.monthlySubscriptionPrice > 0 && (
         <SubscriptionModal
           creator={{
             id: creator.id,

@@ -116,7 +116,7 @@ export const CommentItem = ({
               </Button>
             )}
 
-            {hasReplies && !isReply && (
+            {!isReply && comment.reply_count && comment.reply_count > 0 && (
               <Button
                 variant="ghost"
                 size="sm"

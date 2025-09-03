@@ -340,19 +340,43 @@
 @media (max-width: 768px) {
   .card {
     border-radius: var(--radius);
+    margin-bottom: var(--spacing-4);
   }
   
   .header {
     padding: var(--spacing-3);
   }
   
+  .avatar {
+    width: 36px;
+    height: 36px;
+    margin-right: var(--spacing-2);
+  }
+  
+  .displayName {
+    font-size: 0.9rem;
+  }
+  
+  .badge {
+    font-size: 0.65rem;
+    padding: 0 var(--spacing-1);
+    height: 1.1rem;
+  }
+  
   .caption {
     padding: var(--spacing-3);
+    font-size: 0.9rem;
   }
   
   .actions {
     padding: var(--spacing-2) var(--spacing-3);
     gap: var(--spacing-1);
+    flex-wrap: wrap;
+  }
+  
+  .socialActions {
+    gap: var(--spacing-1);
+    margin-right: var(--spacing-1);
   }
   
   .actionButton {
@@ -368,6 +392,17 @@
   .tipButton {
     font-size: 0.85rem;
     padding: var(--spacing-1) var(--spacing-2);
+    min-width: auto;
+  }
+  
+  .subscribeButtonSmall {
+    font-size: 0.8rem;
+    padding: var(--spacing-1) var(--spacing-2);
+    margin-right: var(--spacing-1);
+  }
+  
+  .media {
+    max-height: 400px;
   }
 }
 
@@ -544,10 +579,19 @@
   
   .commentForm {
     padding: var(--spacing-2) var(--spacing-3);
+    flex-direction: column;
+    gap: var(--spacing-2);
   }
   
   .commentInput {
     font-size: 16px; /* Prevents zoom on iOS */
+    width: 100%;
+    margin-bottom: var(--spacing-1);
+  }
+  
+  .commentSubmit {
+    align-self: flex-end;
+    min-width: 80px;
   }
   
   .commentContentBox {
@@ -556,5 +600,22 @@
   
   .commentsList {
     max-height: 300px;
+  }
+  
+  .commentAvatar {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .commentUser {
+    font-size: 0.8rem;
+  }
+  
+  .commentText {
+    font-size: 0.85rem;
+  }
+  
+  .commentTime {
+    font-size: 0.7rem;
   }
 }
