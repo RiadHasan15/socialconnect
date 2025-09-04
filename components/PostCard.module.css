@@ -10,6 +10,90 @@
   transition: transform var(--animation-duration-normal) ease, box-shadow var(--animation-duration-normal) ease;
 }
 
+/* Profile page variant - optimized for 2-column desktop layout */
+.card.profileCard {
+  margin-bottom: var(--spacing-4);
+}
+
+.card.profileCard .header {
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+.card.profileCard .avatar {
+  width: 40px;
+  height: 40px;
+  margin-right: var(--spacing-3);
+}
+
+.card.profileCard .displayName {
+  font-size: 1rem;
+}
+
+.card.profileCard .badge {
+  font-size: 0.7rem;
+  padding: 0 var(--spacing-2);
+  height: 1.2rem;
+}
+
+.card.profileCard .contentTypeBadge {
+  font-size: 0.7rem;
+  padding: 0 var(--spacing-2);
+  height: 1.2rem;
+}
+
+.card.profileCard .media {
+  max-height: 500px;
+}
+
+.card.profileCard .mediaFrame {
+  max-height: 500px;
+}
+
+.card.profileCard .mediaForeground {
+  max-height: 500px;
+}
+
+/* Desktop: Make profile cards even bigger */
+@media (min-width: 1024px) {
+  .card.profileCard .header {
+    padding: var(--spacing-4) var(--spacing-5);
+  }
+
+  .card.profileCard .avatar {
+    width: 48px;
+    height: 48px;
+    margin-right: var(--spacing-3);
+  }
+
+  .card.profileCard .displayName {
+    font-size: 1.1rem;
+  }
+
+  .card.profileCard .badge {
+    font-size: 0.75rem;
+    padding: 0 var(--spacing-2);
+    height: 1.3rem;
+  }
+
+  .card.profileCard .contentTypeBadge {
+    font-size: 0.75rem;
+    padding: 0 var(--spacing-2);
+    height: 1.3rem;
+  }
+
+  .card.profileCard .media {
+    max-height: 600px;
+  }
+
+  .card.profileCard .mediaFrame {
+    max-height: 600px;
+  }
+
+  .card.profileCard .mediaForeground {
+    max-height: 600px;
+  }
+}
+
 .card:hover {
   box-shadow: var(--shadow-md);
 }
@@ -47,6 +131,20 @@
 
 .deleteButton:hover {
   color: var(--destructive);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .creatorLink {
@@ -173,11 +271,27 @@
 .embedContainer {
   width: 100%;
   position: relative;
+  /* Remove any scrollbars from embed container */
+  overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.embedContainer::-webkit-scrollbar {
+  display: none;
 }
 
 .postEmbed {
   width: 100%;
   max-width: 100%;
+  /* Remove scrollbars from embed itself */
+  overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.postEmbed::-webkit-scrollbar {
+  display: none;
 }
 
 .paywall {

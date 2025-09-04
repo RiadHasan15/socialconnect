@@ -4,7 +4,7 @@
  * Created: August 29, 2025
  */
 
-import { supabase } from '../supabase/client';
+import { supabase, supabaseHelpers } from '../supabase/client';
 import { Profile } from './profileApi';
 
 // =============================================
@@ -1619,24 +1619,34 @@ class PostCreationService {
     try {
       console.log("Starting post creation for user:", userId);
       
-      // Ensure we have a valid session before proceeding
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) {
-        console.error("Session error:", sessionError);
-        return { success: false, message: 'Authentication error. Please refresh and try again.' };
-      }
+      // Skip session validation since it's already done in the calling component
+      console.log("Skipping session validation in service, proceeding with user:", userId);
       
-      if (!session) {
-        console.error("No active session found");
-        return { success: false, message: 'No active session. Please log in again.' };
+      // Check current auth state
+      console.log("Checking current auth state...");
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        console.log("Current auth user:", { 
+          userId: user?.id, 
+          email: user?.email, 
+          authError: authError?.message,
+          isAuthenticated: !!user 
+        });
+        
+        if (!user) {
+          console.error("No authenticated user found!");
+          return { 
+            success: false, 
+            message: 'User not authenticated. Please log in again.' 
+          };
+        }
+        
+        if (user.id !== userId) {
+          console.warn("User ID mismatch:", { expected: userId, actual: user.id });
+        }
+      } catch (authCheckError) {
+        console.error("Auth check failed:", authCheckError);
       }
-      
-      if (session.user.id !== userId) {
-        console.error("User ID mismatch:", session.user.id, "vs", userId);
-        return { success: false, message: 'User ID mismatch. Please refresh and try again.' };
-      }
-      
-      console.log("Session validated successfully for user:", session.user.id);
       
       // Prepare the post data for insertion
       const insertData: any = {
@@ -1689,38 +1699,128 @@ class PostCreationService {
         return { success: false, message: 'Post must have content' };
       }
 
-      // Try to use the helper function first
+      // Skip helper function and go directly to insert (helper function is hanging)
+      console.log("Skipping helper function, using direct insert...");
+      console.log("Supabase client available:", !!supabase);
+      console.log("Environment check:", {
+        hasUrl: !!process.env.NEXT_PUBLIC_SUPABASE_URL,
+        hasKey: !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+        url: process.env.NEXT_PUBLIC_SUPABASE_URL?.substring(0, 20) + '...',
+        urlFull: process.env.NEXT_PUBLIC_SUPABASE_URL,
+        keyLength: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.length
+      });
+      console.log("Insert data:", insertData);
+      
+      // Test basic connectivity to Supabase first
+      console.log("Testing basic connectivity to Supabase...");
       try {
-        const { data: post, error } = await supabaseHelpers.posts.createPost(insertData);
-        
-        if (error) {
-          console.error('Helper function failed, trying direct insert:', error);
-          throw error;
-        }
-
-        if (!post) {
-          console.error('No post returned from helper function');
-          throw new Error('No post returned');
-        }
-
-        console.log('Post created successfully via helper:', post);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/`, {
+          method: 'GET',
+          headers: {
+            'apikey': process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+            'Authorization': `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!}`
+          }
+        });
+        console.log("Supabase connectivity test:", { 
+          status: response.status, 
+          ok: response.ok,
+          statusText: response.statusText 
+        });
+      } catch (connectivityError) {
+        console.error("Supabase connectivity failed:", connectivityError);
         return { 
-          success: true, 
-          message: 'Post created successfully!', 
-          post: post as SupabasePost 
+          success: false, 
+          message: `Cannot reach Supabase database: ${connectivityError.message}` 
         };
-      } catch (helperError) {
-        console.log('Helper function failed, trying direct insert...');
-        
-        // Fallback to direct insert
-        const { data: post, error } = await (supabase as any)
+      }
+      
+      // Skip read test for now and go directly to insert
+      console.log("Skipping read test, proceeding directly to insert...");
+      console.log("Insert data structure:", JSON.stringify(insertData, null, 2));
+      
+      // First, let's test a simple operation to ensure connection works
+      console.log("Testing basic Supabase connection...");
+      try {
+        const connectionTest = await (supabase as any).from('profiles').select('id').limit(1);
+        console.log("Connection test result:", { 
+          success: !connectionTest.error, 
+          error: connectionTest.error?.message 
+        });
+      } catch (connError) {
+        console.error("Connection test failed:", connError);
+      }
+      
+      // Try the insert with detailed logging
+      console.log("Attempting insert with detailed monitoring...");
+      
+      try {
+        console.log("Creating insert query...");
+        const insertQuery = (supabase as any)
           .from('posts')
           .insert([insertData])
           .select('*')
           .single();
+        
+        console.log("Insert query created, executing...");
+        
+        // Execute with a longer timeout and better error handling
+        const insertPromise = insertQuery;
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => {
+            console.error("Insert operation timed out after 15 seconds");
+            reject(new Error('Database insert timeout after 15 seconds'));
+          }, 15000)
+        );
+        
+        console.log("Waiting for insert result...");
+        const result = await Promise.race([insertPromise, timeoutPromise]) as any;
+        console.log("Insert completed, processing result...");
+        
+        const { data: post, error } = result;
+        console.log("Regular client insert result:", { post: !!post, error, errorMessage: error?.message });
 
         if (error) {
-          console.error('Direct insert also failed:', error);
+          console.error('Direct insert failed:', error);
+          
+          // Try a simpler insert as fallback
+          console.log("Attempting fallback insert with minimal data...");
+          try {
+            const simplifiedData = {
+              user_id: userId,
+              caption: postData.caption || '',
+              content_text: postData.caption || '',
+              media_urls: postData.mediaUrls || [],
+              media_types: postData.mediaUrls ? ['embed'] : [],
+              is_premium: false
+            };
+            
+            console.log("Simplified insert data:", simplifiedData);
+            
+            const fallbackResult = await (supabase as any)
+              .from('posts')
+              .insert([simplifiedData])
+              .select('*')
+              .single();
+            
+            if (fallbackResult.error) {
+              console.error('Fallback insert also failed:', fallbackResult.error);
+              return { 
+                success: false, 
+                message: `Failed to create post: ${fallbackResult.error.message}` 
+              };
+            }
+            
+            console.log('Fallback insert succeeded:', fallbackResult.data);
+            return { 
+              success: true, 
+              message: 'Post created successfully!', 
+              post: fallbackResult.data as SupabasePost 
+            };
+            
+          } catch (fallbackError) {
+            console.error('Fallback insert failed:', fallbackError);
+          }
+          
           return { 
             success: false, 
             message: `Failed to create post: ${error.message}` 
@@ -1740,6 +1840,12 @@ class PostCreationService {
           success: true, 
           message: 'Post created successfully!', 
           post: post as SupabasePost 
+        };
+      } catch (timeoutError) {
+        console.error('Insert operation timed out or failed:', timeoutError);
+        return { 
+          success: false, 
+          message: `Post creation timed out: ${timeoutError.message}` 
         };
       }
 

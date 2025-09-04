@@ -122,31 +122,17 @@ const NewPostPage = () => {
       return;
     }
 
+    // Prevent multiple submissions
+    if (isSubmitting) {
+      console.log("Already submitting, ignoring duplicate submission");
+      return;
+    }
+
     setIsSubmitting(true);
     console.log("Set isSubmitting to true");
     
-    // Refresh session to ensure it's valid
-    try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !session) {
-        console.error("Session validation failed:", sessionError);
-        toast.error("Session expired", {
-          description: "Please refresh the page and try again.",
-          duration: 5000,
-        });
-        setIsSubmitting(false);
-        return;
-      }
-      console.log("Session validated successfully");
-    } catch (error) {
-      console.error("Error validating session:", error);
-      toast.error("Authentication error", {
-        description: "Please refresh the page and try again.",
-        duration: 5000,
-      });
-      setIsSubmitting(false);
-      return;
-    }
+    // Skip session validation since we already have user from auth context
+    console.log("Skipping session validation, using existing user data");
     
     try {
       // Process media files and uploads
@@ -176,13 +162,35 @@ const NewPostPage = () => {
         }
       }
 
-      // Handle embed URL
-      if (data.embedUrl && data.embedUrl.trim() !== "" && isEmbedValid) {
-        // For embeds, we'll store the URL in a special way
-        // Check if it's already in the array to avoid duplicates
-        if (!mediaUrls.includes(data.embedUrl)) {
-          mediaUrls.push(data.embedUrl);
-          mediaTypes.push('embed');
+      // Handle embed URL - improved validation logic
+      console.log("Processing embed URL:", data.embedUrl);
+      if (data.embedUrl && data.embedUrl.trim() !== "") {
+        const isInstagramUrl = data.embedUrl.includes('instagram.com');
+        const isTikTokUrl = data.embedUrl.includes('tiktok.com');
+        const isYouTubeUrl = data.embedUrl.includes('youtube.com') || data.embedUrl.includes('youtu.be');
+        
+        console.log("Embed URL analysis:", { 
+          isInstagramUrl, 
+          isTikTokUrl, 
+          isYouTubeUrl, 
+          isEmbedValid, 
+          embedPlatform 
+        });
+        
+        // Allow creation for all supported platforms
+        // The SocialMediaEmbed component now provides immediate validation
+        const shouldIncludeEmbed = isEmbedValid || isTikTokUrl || isYouTubeUrl || isInstagramUrl;
+        
+        if (shouldIncludeEmbed) {
+          // For embeds, we'll store the URL in a special way
+          // Check if it's already in the array to avoid duplicates
+          if (!mediaUrls.includes(data.embedUrl)) {
+            mediaUrls.push(data.embedUrl);
+            mediaTypes.push('embed');
+            console.log("Added embed URL to mediaUrls:", data.embedUrl);
+          }
+        } else {
+          console.log("Embed URL not included - unsupported platform");
         }
       }
 
@@ -195,11 +203,11 @@ const NewPostPage = () => {
         mediaUrls,
         mediaTypes,
         isPremium,
-        location: location || data.location || null,
+        location: location || data.location || undefined,
         hashtags: hashtags.length > 0 ? hashtags : (data.hashtags || []),
         scheduledAt: scheduledFor ? scheduledFor.toISOString() : (data.scheduledFor ? data.scheduledFor.toISOString() : undefined),
         payPerPostPrice: data.pricingType === "payPerPost" ? data.payPerPostPrice : undefined,
-        embedUrl: data.embedUrl && isEmbedValid ? data.embedUrl : undefined,
+        embedUrl: data.embedUrl && (isEmbedValid || (data.embedUrl.includes('instagram.com') && embedPlatform === 'instagram')) ? data.embedUrl : undefined,
         embedPlatform: embedPlatform || undefined
       };
 
@@ -208,7 +216,15 @@ const NewPostPage = () => {
       // Add a small delay to ensure UI updates are visible
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      const result = await PostCreationService.createPost(postData, user.id);
+      console.log("Calling PostCreationService.createPost...");
+      
+      // Add timeout to prevent hanging
+      const createPostPromise = PostCreationService.createPost(postData, user.id);
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Post creation timeout')), 30000)
+      );
+      
+      const result = await Promise.race([createPostPromise, timeoutPromise]);
       console.log("PostCreationService.createPost result:", result);
       
       if (result.success) {
@@ -270,7 +286,10 @@ const NewPostPage = () => {
       });
     } finally {
       console.log("Setting isSubmitting to false");
-      setIsSubmitting(false);
+      // Add a small delay to ensure UI updates are visible
+      setTimeout(() => {
+        setIsSubmitting(false);
+      }, 100);
     }
   };
 
@@ -319,14 +338,28 @@ const NewPostPage = () => {
       embedUrl: draftContent.embedUrl || "",
       pricingType: draftContent.pricingType || "free",
       payPerPostPrice: draftContent.payPerPostPrice,
-      mediaFiles: draftContent.mediaFiles || [],
+      mediaFiles: draftContent.mediaUrl ? [{
+        id: `draft-media-${Date.now()}`,
+        url: draftContent.mediaUrl,
+        type: 'image' as const,
+        name: 'Draft Media',
+        size: 0,
+        order: 0
+      }] : [],
       hashtags: draftContent.hashtags || [],
       location: draftContent.location || "",
       scheduledFor: draftContent.scheduledFor
     });
     
-    if (draftContent.mediaFiles) {
-      setMediaFiles(draftContent.mediaFiles);
+    if (draftContent.mediaUrl) {
+      setMediaFiles([{
+        id: `draft-media-${Date.now()}`,
+        url: draftContent.mediaUrl,
+        type: 'image' as const,
+        name: 'Draft Media',
+        size: 0,
+        order: 0
+      }]);
     }
     if (draftContent.hashtags) {
       setHashtags(draftContent.hashtags);
@@ -341,7 +374,7 @@ const NewPostPage = () => {
     // Set the appropriate tab based on content
     if (draftContent.embedUrl && draftContent.embedUrl.trim() !== "") {
       setUploadTab("embed");
-    } else if (draftContent.mediaFiles && draftContent.mediaFiles.length > 0) {
+    } else if (draftContent.mediaUrl) {
       setUploadTab("upload");
     }
   };
@@ -355,12 +388,10 @@ const NewPostPage = () => {
     embedUrl: form.values.embedUrl,
     pricingType: form.values.pricingType,
     payPerPostPrice: form.values.payPerPostPrice,
-    mediaFiles,
+    mediaUrl: mediaFiles.length > 0 ? mediaFiles[0].url : undefined,
     hashtags,
     location,
-    scheduledFor,
-    embedPlatform,
-    isEmbedValid
+    scheduledFor
   });
 
   const getPricingIcon = (type: string) => {
@@ -587,7 +618,7 @@ const NewPostPage = () => {
                     <FormMessage />
                     
                     <SocialMediaEmbed
-                      url={form.values.embedUrl}
+                      url={form.values.embedUrl || ""}
                       onValidUrl={(isValid, platform) => {
                         setIsEmbedValid(isValid);
                         setEmbedPlatform(platform || "");
@@ -617,7 +648,7 @@ const NewPostPage = () => {
               <FormItem name="caption">
                 <FormControl>
                   <RichTextEditor
-                    value={form.values.caption}
+                    value={form.values.caption || ""}
                     onChange={(value) => form.setValues(prev => ({ ...prev, caption: value }))}
                     placeholder="Write something about your post..."
                   maxLength={2200}

@@ -284,6 +284,13 @@
   justify-content: center;
 }
 
+/* Desktop-only embed content improvements */
+@media (min-width: 769px) {
+  .embedContent {
+    min-height: 450px;
+  }
+}
+
 /* Social Media Embed Specific Styles */
 .embedContent iframe {
   width: 100%;
@@ -345,6 +352,340 @@
   border-radius: 12px;
   /* Ensure iframe is interactive */
   pointer-events: auto;
+}
+
+/* Instagram Embed Container */
+.instagramEmbedContainer {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  /* Ensure the embed is fully interactive */
+  pointer-events: auto;
+  /* Add some spacing around the embed */
+  margin-bottom: 16px;
+}
+
+/* Instagram Loading State */
+.instagramLoading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  border-radius: 12px;
+}
+
+.instagramLoading p {
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+/* Instagram Retry State */
+.instagramRetry {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 5;
+}
+
+.instagramRetry p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.retryButton {
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  height: auto;
+}
+
+/* YouTube Embed Container */
+.youtubeEmbedContainer {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  /* Ensure the embed is fully interactive */
+  pointer-events: auto;
+  /* Add some spacing around the embed */
+  margin-bottom: 16px;
+}
+
+/* Desktop-only YouTube embed improvements */
+@media (min-width: 769px) {
+  .youtubeEmbedContainer {
+    max-width: 800px;
+    margin: 0 auto 16px auto;
+  }
+  
+  .youtubeEmbedContainer iframe {
+    width: 100% !important;
+    height: 450px !important;
+    min-height: 450px !important;
+    border-radius: 12px;
+    /* Ensure iframe is interactive */
+    pointer-events: auto;
+  }
+}
+
+.instagramEmbedContainer .instagram-media {
+  width: 100% !important;
+  max-width: 400px !important;
+  min-width: auto !important;
+  margin: 0 auto;
+  /* Ensure the embed can receive clicks */
+  pointer-events: auto;
+}
+
+.instagramEmbedContainer blockquote {
+  width: 100% !important;
+  max-width: 400px !important;
+  margin: 0 auto;
+  border-radius: 12px;
+  /* Ensure blockquote is interactive */
+  pointer-events: auto;
+}
+
+.youtubeEmbedContainer iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: auto !important;
+  margin: 0 auto;
+  border-radius: 12px;
+  /* Ensure iframe is interactive */
+  pointer-events: auto;
+}
+
+/* TikTok Embed Container */
+.tiktokEmbedContainer {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden !important;
+  /* Ensure the embed is fully interactive */
+  pointer-events: auto;
+  /* Add some spacing around the embed */
+  margin-bottom: 16px;
+  /* Aggressive scrollbar removal */
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.tiktokEmbedContainer::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.tiktokEmbedContainer iframe,
+.tiktokEmbedContainer blockquote,
+.tiktokEmbedContainer * {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: auto !important;
+  margin: 0 auto;
+  border-radius: 12px;
+  /* Ensure iframe is interactive */
+  pointer-events: auto;
+  /* Remove scrollbars from all elements */
+  overflow: hidden !important;
+  border: none !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.tiktokEmbedContainer iframe::-webkit-scrollbar,
+.tiktokEmbedContainer blockquote::-webkit-scrollbar,
+.tiktokEmbedContainer *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+
+/* Mobile responsiveness for Instagram embeds */
+@media (max-width: 768px) {
+  .embedContainer {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .instagramEmbedContainer {
+    width: 100%;
+    max-width: 350px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  
+  .instagramEmbedContainer .instagram-media {
+    width: 100% !important;
+    max-width: 350px !important;
+    min-width: 280px !important;
+  }
+  
+  .instagramEmbedContainer blockquote {
+    width: 100% !important;
+    max-width: 350px !important;
+    min-width: 280px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+  
+  /* Ensure Instagram embeds are responsive on mobile */
+  .instagramEmbedContainer iframe {
+    width: 100% !important;
+    max-width: 350px !important;
+    min-width: 280px !important;
+    height: auto !important;
+    min-height: 350px !important;
+  }
+  
+  /* YouTube embeds mobile responsiveness */
+  .youtubeEmbedContainer {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+  }
+  
+  .youtubeEmbedContainer iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 280px !important;
+    height: auto !important;
+    min-height: 200px !important;
+  }
+  
+  /* TikTok embeds mobile responsiveness */
+  .tiktokEmbedContainer {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  
+  .tiktokEmbedContainer::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .tiktokEmbedContainer iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 280px !important;
+    height: 500px !important;
+    min-height: 500px !important;
+    overflow: hidden;
+    border: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .embedContainer {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .instagramEmbedContainer {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  
+  .instagramEmbedContainer .instagram-media {
+    width: 100% !important;
+    max-width: 320px !important;
+    min-width: 280px !important;
+  }
+  
+  .instagramEmbedContainer blockquote {
+    width: 100% !important;
+    max-width: 320px !important;
+    min-width: 280px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+  
+  .instagramEmbedContainer iframe {
+    width: 100% !important;
+    max-width: 320px !important;
+    min-width: 280px !important;
+    height: auto !important;
+    min-height: 320px !important;
+  }
+  
+  /* YouTube embeds mobile responsiveness for small screens */
+  .youtubeEmbedContainer {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+  }
+  
+  .youtubeEmbedContainer iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 280px !important;
+    height: auto !important;
+    min-height: 180px !important;
+  }
+  
+  /* TikTok embeds mobile responsiveness for small screens */
+  .tiktokEmbedContainer {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  
+  .tiktokEmbedContainer::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .tiktokEmbedContainer iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 280px !important;
+    height: 450px !important;
+    min-height: 450px !important;
+    overflow: hidden;
+    border: none;
+  }
 }
 
 /* Instagram Thumbnail Preview */

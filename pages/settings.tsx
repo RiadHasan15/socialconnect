@@ -66,6 +66,7 @@ export default function SettingsPage() {
   const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'verified'>(userProfile?.verificationStatus || 'none');
   const [verificationFile, setVerificationFile] = useState<File | null>(null);
   const [isSubmittingVerification, setIsSubmittingVerification] = useState(false);
+  const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<{ checking: boolean; available: boolean | null; message: string }>({
     checking: false,
     available: null,
@@ -116,7 +117,11 @@ export default function SettingsPage() {
   });
 
   const onProfileSubmit = async (data: ProfileFormValues) => {
+    if (isUpdatingProfile) return; // Prevent multiple submissions
+    
     try {
+      setIsUpdatingProfile(true);
+      
       // Check if username is available before submitting
       if (data.username !== userProfile?.username) {
         const availabilityCheck = await checkUsernameAvailability(data.username);
@@ -127,16 +132,21 @@ export default function SettingsPage() {
       }
 
       const result = await updateProfile(data);
+      
       if (result.success) {
         toast.success("Profile updated successfully!");
         // Reset username status after successful update
         setUsernameStatus({ checking: false, available: null, message: '' });
+        // Reset form to clear any pending state
+        profileForm.reset(data);
       } else {
         toast.error(result.message || "Failed to update profile");
       }
     } catch (error) {
       console.error("Error updating profile:", error);
       toast.error("Failed to update profile");
+    } finally {
+      setIsUpdatingProfile(false);
     }
   };
 
@@ -393,8 +403,8 @@ export default function SettingsPage() {
               )}
             </div>
             <div className={styles.formActions}>
-              <Button type="submit" disabled={profileForm.formState.isSubmitting}>
-                {profileForm.formState.isSubmitting ? "Saving..." : "Save Changes"}
+              <Button type="submit" disabled={isUpdatingProfile}>
+                {isUpdatingProfile ? "Saving..." : "Save Changes"}
               </Button>
             </div>
           </form>

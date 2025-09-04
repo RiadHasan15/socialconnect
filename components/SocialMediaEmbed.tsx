@@ -7,9 +7,14 @@ import { Badge } from "./Badge";
 import LinkPreview from "./LinkPreview";
 import styles from "./SocialMediaEmbed.module.css";
 
-// Extend window interface for TikTok embed
+// TypeScript declarations for social media embeds
 declare global {
   interface Window {
+    instgrm?: {
+      Embeds: {
+        process: () => void;
+      };
+    };
     tiktokEmbed?: {
       load: () => void;
     };
@@ -48,18 +53,31 @@ export const SocialMediaEmbed = ({
   const [embedData, setEmbedData] = useState<EmbedData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>("");
+  const [instagramLoading, setInstagramLoading] = useState(false);
+  const [instagramRetryCount, setInstagramRetryCount] = useState(0);
 
   // Debug logging for Instagram URLs
   if (url && url.includes('instagram.com')) {
     console.log('SocialMediaEmbed received Instagram URL:', url);
   }
 
-  // Platform detection patterns (only TikTok now)
+  // Platform detection patterns
   const platformPatterns = {
     tiktok: [
       /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)/,
       /(?:https?:\/\/)?(?:vm\.)?tiktok\.com\/[\w.-]+/,
       /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/t\/[\w.-]+/
+    ],
+    instagram: [
+      /(?:https?:\/\/)?(?:www\.)?instagram\.com\/p\/[\w.-]+/,
+      /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/[\w.-]+/,
+      /(?:https?:\/\/)?(?:www\.)?instagram\.com\/tv\/[\w.-]+/
+    ],
+    youtube: [
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtu\.be\/([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/v\/([\w-]+)/
     ]
   };
 
@@ -73,8 +91,41 @@ export const SocialMediaEmbed = ({
   };
 
   const extractTikTokVideoId = (url: string): string | null => {
-    const match = url.match(/(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)/);
-    return match ? match[1] : null;
+    // Try different TikTok URL patterns
+    const patterns = [
+      /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)/,
+      /(?:https?:\/\/)?(?:vm\.)?tiktok\.com\/(\w+)/,
+      /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/t\/(\w+)/
+    ];
+    
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) return match[1];
+    }
+    return null;
+  };
+
+  const extractYouTubeVideoId = (url: string): string | null => {
+    const patterns = [
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtu\.be\/([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/v\/([\w-]+)/
+    ];
+    
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) return match[1];
+    }
+    return null;
+  };
+
+  const retryInstagramEmbed = () => {
+    if (window.instgrm && embedData?.platform === 'instagram') {
+      console.log('Manual retry of Instagram embed...');
+      setInstagramRetryCount(prev => prev + 1);
+      window.instgrm.Embeds.process();
+    }
   };
 
   const fetchTikTokMetadata = async (url: string) => {
@@ -123,8 +174,36 @@ export const SocialMediaEmbed = ({
     
     switch (platform) {
       case 'tiktok':
-        // Return the actual TikTok embed HTML if available
-        return embedHtml || 'TIKTOK_THUMBNAIL_PLACEHOLDER';
+        // Generate TikTok iframe embed for direct playback
+        const tiktokVideoId = extractTikTokVideoId(cleanUrl);
+        if (tiktokVideoId) {
+          // Try different embed URL format that might not have scrollbars
+          const tiktokEmbed = `<iframe width="100%" height="700" src="https://www.tiktok.com/embed/${tiktokVideoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 12px; overflow: hidden !important; border: none !important; display: block !important; scrollbar-width: none !important; -ms-overflow-style: none !important;"></iframe>`;
+          console.log('Using TikTok embed:', tiktokEmbed);
+          return tiktokEmbed;
+        }
+        return '';
+        
+      case 'instagram':
+        // Generate Instagram embed code using their oEmbed API
+        if (embedHtml) {
+          console.log('Using Instagram oEmbed HTML:', embedHtml);
+          return embedHtml;
+        }
+        // Fallback: create a simple Instagram embed blockquote
+        const fallbackEmbed = `<blockquote class="instagram-media" data-instgrm-permalink="${cleanUrl}" data-instgrm-version="14"></blockquote>`;
+        console.log('Using Instagram fallback embed:', fallbackEmbed);
+        return fallbackEmbed;
+        
+      case 'youtube':
+        // Generate YouTube embed code
+        const videoId = extractYouTubeVideoId(cleanUrl);
+        if (videoId) {
+          const youtubeEmbed = `<iframe width="100%" height="315" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 12px;"></iframe>`;
+          console.log('Using YouTube embed:', youtubeEmbed);
+          return youtubeEmbed;
+        }
+        return '';
         
       default:
         return '';
@@ -166,7 +245,7 @@ export const SocialMediaEmbed = ({
       const platform = detectPlatform(normalizedUrl);
       
       if (!platform) {
-        throw new Error("Unsupported platform. Please use TikTok, Instagram, or Facebook links.");
+        throw new Error("Unsupported platform. Please use TikTok, Instagram, or YouTube links for embeds, or Twitch/Facebook for link previews.");
       }
 
       // Validate URL format more strictly
@@ -179,11 +258,33 @@ export const SocialMediaEmbed = ({
       let embedCode = '';
       let tiktokMetadata = null;
 
-      // Handle social media data fetching for TikTok only
-      if (platform === 'tiktok') {
-        tiktokMetadata = await fetchTikTokMetadata(normalizedUrl);
-        // If metadata fetch fails, still generate embed code with null metadata
-        embedCode = generateEmbedCode(normalizedUrl, platform, tiktokMetadata?.embed_html);
+      // Handle social media data fetching for Instagram and YouTube
+      // TikTok now uses direct iframe embeds, no metadata fetching needed
+      if (platform === 'instagram') {
+        // Try to fetch Instagram metadata for better embed
+        try {
+          console.log('Fetching Instagram metadata for:', normalizedUrl);
+          const instagramResponse = await fetch(`/api/link-preview?url=${encodeURIComponent(normalizedUrl)}`);
+          if (instagramResponse.ok) {
+            const instagramData = await instagramResponse.json();
+            console.log('Instagram metadata response:', instagramData);
+            embedCode = generateEmbedCode(normalizedUrl, platform, instagramData.embedHtml);
+          } else {
+            console.log('Instagram metadata fetch failed, using fallback embed');
+            embedCode = generateEmbedCode(normalizedUrl, platform);
+          }
+        } catch (error) {
+          console.log('Instagram metadata fetch failed, using fallback embed:', error);
+          embedCode = generateEmbedCode(normalizedUrl, platform);
+        }
+      } else if (platform === 'youtube') {
+        // YouTube doesn't need metadata fetching, just generate embed code
+        console.log('Generating YouTube embed for:', normalizedUrl);
+        embedCode = generateEmbedCode(normalizedUrl, platform);
+      } else if (platform === 'tiktok') {
+        // TikTok doesn't need metadata fetching, just generate embed code
+        console.log('Generating TikTok embed for:', normalizedUrl);
+        embedCode = generateEmbedCode(normalizedUrl, platform);
       } else {
         embedCode = generateEmbedCode(normalizedUrl, platform);
       }
@@ -209,12 +310,13 @@ export const SocialMediaEmbed = ({
         const videoId = extractTikTokVideoId(normalizedUrl);
         if (videoId) {
           newEmbedData.videoId = videoId;
-          // Use real thumbnail if available, otherwise fallback to generated one
-          newEmbedData.thumbnail = tiktokMetadata?.thumbnail_url || generateTikTokThumbnailUrl(videoId);
+          // Generate a simple thumbnail for TikTok
+          newEmbedData.thumbnail = generateTikTokThumbnailUrl(videoId);
         }
       }
 
       setEmbedData(newEmbedData);
+      // Call onValidUrl immediately for all platforms
       onValidUrl?.(true, platform);
 
     } catch (err) {
@@ -228,6 +330,16 @@ export const SocialMediaEmbed = ({
   };
 
   useEffect(() => {
+    // Immediate validation for known platforms
+    const candidate = extractValidUrl(url || '');
+    if (candidate) {
+      const platform = detectPlatform(candidate);
+      if (platform) {
+        // Immediately set valid for known platforms, then do full validation
+        onValidUrl?.(true, platform);
+      }
+    }
+
     const timeoutId = setTimeout(() => {
       validateAndProcessUrl(url);
     }, 500); // Debounce URL validation
@@ -235,58 +347,139 @@ export const SocialMediaEmbed = ({
     return () => clearTimeout(timeoutId);
   }, [url]);
 
-  // Load TikTok embed script when TikTok embed is present
+  // TikTok iframe scrollbar removal
   useEffect(() => {
-    if (embedData?.platform === 'tiktok' && embedData.isValid && embedData.embedHtml) {
-      console.log('Loading TikTok embed script...');
+    if (embedData?.platform === 'tiktok' && embedData.isValid) {
+      // Wait for iframe to load, then try to remove scrollbars
+      const timer = setTimeout(() => {
+        const tiktokIframes = document.querySelectorAll('iframe[src*="tiktok.com/embed"]');
+        tiktokIframes.forEach(iframe => {
+          // Try to access iframe content and remove scrollbars
+          try {
+            if (iframe.contentDocument) {
+              iframe.contentDocument.body.style.overflow = 'hidden';
+              if (iframe.contentDocument.documentElement) {
+                iframe.contentDocument.documentElement.style.overflow = 'hidden';
+              }
+            }
+          } catch (e) {
+            // Cross-origin restrictions, that's expected
+            console.log('Cannot access iframe content due to CORS');
+          }
+          
+          // Apply additional styles to the iframe itself
+          iframe.style.overflow = 'hidden';
+          iframe.style.scrollbarWidth = 'none';
+          iframe.style.msOverflowStyle = 'none';
+        });
+      }, 1000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [embedData]);
+
+  // Load Instagram embed script when Instagram embed is present
+  useEffect(() => {
+    if (embedData?.platform === 'instagram' && embedData.isValid) {
+      console.log('Loading Instagram embed script...');
+      setInstagramLoading(true);
+      
+      // Set a timeout to handle cases where Instagram takes too long to load
+      const timeoutId = setTimeout(() => {
+        console.log('Instagram embed loading timeout');
+        setInstagramLoading(false);
+      }, 10000); // 10 second timeout
       
       // Check if script is already loaded
-      const existingScript = document.querySelector('script[src="https://www.tiktok.com/embed.js"]');
+      const existingScript = document.querySelector('script[src="//www.instagram.com/embed.js"]');
       
       if (!existingScript) {
-        // Load TikTok embed script
         const script = document.createElement('script');
-        script.src = 'https://www.tiktok.com/embed.js';
+        script.src = '//www.instagram.com/embed.js';
         script.async = true;
         script.onload = () => {
-          console.log('TikTok embed script loaded successfully');
-          // Wait a bit for the DOM to be ready, then force re-initialization
+          console.log('Instagram embed script loaded');
+          clearTimeout(timeoutId);
+          // Process embeds after script loads with a small delay
           setTimeout(() => {
-            if (window.tiktokEmbed) {
-              window.tiktokEmbed.load();
+            if (window.instgrm) {
+              window.instgrm.Embeds.process();
+              setInstagramLoading(false);
             }
           }, 100);
         };
         script.onerror = () => {
-          console.error('Failed to load TikTok embed script');
+          console.error('Failed to load Instagram embed script');
+          clearTimeout(timeoutId);
+          setInstagramLoading(false);
         };
         document.head.appendChild(script);
       } else {
-        console.log('TikTok embed script already loaded');
-        // Wait a bit for the DOM to be ready, then force re-initialization
+        // Script already exists, just process embeds with a delay
         setTimeout(() => {
-          if (window.tiktokEmbed) {
-            window.tiktokEmbed.load();
+          clearTimeout(timeoutId);
+          if (window.instgrm) {
+            window.instgrm.Embeds.process();
+            setInstagramLoading(false);
           }
         }, 100);
       }
+      
+      return () => clearTimeout(timeoutId);
     }
   }, [embedData]);
 
-  // Handle validation for Instagram, YouTube, Twitch, and Facebook URLs
+  // Additional effect to reprocess Instagram embeds when component mounts
   useEffect(() => {
-    if (url && url.trim() && (url.includes('instagram.com') || url.includes('youtube.com') || url.includes('youtu.be') || url.includes('twitch.tv') || url.includes('facebook.com') || url.includes('fb.com'))) {
-      const platform = url.includes('instagram.com') ? 'instagram' : 
-                      url.includes('youtube.com') || url.includes('youtu.be') ? 'youtube' :
-                      url.includes('twitch.tv') ? 'twitch' :
+    if (embedData?.platform === 'instagram' && embedData.isValid) {
+      // Wait a bit longer for the DOM to be ready
+      const timer = setTimeout(() => {
+        if (window.instgrm) {
+          console.log('Reprocessing Instagram embeds...');
+          window.instgrm.Embeds.process();
+        }
+      }, 500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [embedData]);
+
+  // Retry mechanism for Instagram embeds
+  useEffect(() => {
+    if (embedData?.platform === 'instagram' && embedData.isValid) {
+      const retryTimer = setTimeout(() => {
+        // Check if Instagram embeds are still empty/not loaded
+        const instagramEmbeds = document.querySelectorAll('.instagram-media');
+        let needsRetry = false;
+        
+        instagramEmbeds.forEach(embed => {
+          if (embed.children.length === 0 || embed.innerHTML.trim() === '') {
+            needsRetry = true;
+          }
+        });
+        
+        if (needsRetry && window.instgrm) {
+          console.log('Retrying Instagram embed processing...');
+          window.instgrm.Embeds.process();
+        }
+      }, 2000);
+      
+      return () => clearTimeout(retryTimer);
+    }
+  }, [embedData]);
+
+  // Handle validation for Twitch and Facebook URLs (Instagram and YouTube now handled by embed)
+  useEffect(() => {
+    if (url && url.trim() && (url.includes('twitch.tv') || url.includes('facebook.com') || url.includes('fb.com'))) {
+      const platform = url.includes('twitch.tv') ? 'twitch' :
                       url.includes('facebook.com') || url.includes('fb.com') ? 'facebook' : 'unknown';
       onValidUrl?.(true, platform);
     }
   }, [url, onValidUrl]);
 
-  // For Instagram, YouTube, Twitch, and Facebook URLs, use the new generic LinkPreview component
+  // For Twitch and Facebook URLs, use the new generic LinkPreview component
   const cleanForPreview = extractValidUrl(url || '');
-  if (cleanForPreview && (cleanForPreview.includes('instagram.com') || cleanForPreview.includes('youtube.com') || cleanForPreview.includes('youtu.be') || cleanForPreview.includes('twitch.tv') || cleanForPreview.includes('facebook.com') || cleanForPreview.includes('fb.com'))) {
+  if (cleanForPreview && (cleanForPreview.includes('twitch.tv') || cleanForPreview.includes('facebook.com') || cleanForPreview.includes('fb.com'))) {
     return <LinkPreview url={cleanForPreview} showPreview={showPreview} className={className} />;
   }
 
@@ -408,8 +601,8 @@ export const SocialMediaEmbed = ({
       {showPreview && (
         <div className={styles.embedPreview}>
           <div className={styles.embedFrame}>
-            {embedData.platform === 'tiktok' && embedData.embedHtml ? (
-              // TikTok embed with real video - no overlay to allow direct interaction
+            {embedData.platform === 'tiktok' ? (
+              // TikTok embed with direct iframe playback
               <div className={styles.embedContent}>
                 <div className={styles.tiktokEmbedContainer}>
                   <div 
@@ -418,47 +611,40 @@ export const SocialMediaEmbed = ({
                 </div>
               </div>
             ) : embedData.platform === 'instagram' ? (
-              // Instagram thumbnail preview
-              <div className={styles.instagramThumbnailPreview}>
-                <div className={styles.instagramThumbnailContainer}>
-                  <img 
-                    src={embedData.thumbnail || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDQwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSJ1cmwoI2dyYWRpZW50KSIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CjxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmZjAwNTA7c3RvcC1vcGFjaXR5OjEiIC8+CjxzdG9wIG9mZnNldD0iNTAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZmY0MDAwO3N0b3Atb3BhY2l0eToxIiAvPgo8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmZmM5MDA7c3RvcC1vcGFjaXR5OjEiIC8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTgwIiByPSI0MCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjIpIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC41KSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0xODUgMTY1IEwxODUgMTk1IEwyMTUgMTgwIFoiIGZpbGw9IndoaXRlIi8+Cjx0ZXh0IHg9IjIwMCIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCI+SW5zdGFncmFtPC90ZXh0Pgo8dGV4dCB4PSIyMDAiIHk9IjMwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiPkltYWdlIFByZXZpZXc8L3RleHQ+Cjwvc3ZnPg=='} 
-                    alt="Instagram Post Thumbnail"
-                    className={styles.instagramThumbnailImage}
-                    onError={(e) => {
-                      // Fallback to placeholder if image fails to load
-                      e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDQwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSJ1cmwoI2dyYWRpZW50KSIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CjxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmZjAwNTA7c3RvcC1vcGFjaXR5OjEiIC8+CjxzdG9wIG9mZnNldD0iNTAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZmY0MDAwO3N0b3Atb3BhY2l0eToxIiAvPgo8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmZmM5MDA7c3RvcC1vcGFjaXR5OjEiIC8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTgwIiByPSI0MCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjIpIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC41KSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0xODUgMTY1IEwxODUgMTk1IEwyMTUgMTgwIFoiIGZpbGw9IndoaXRlIi8+Cjx0ZXh0IHg9IjIwMCIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCI+SW5zdGFncmFtPC90ZXh0Pgo8dGV4dCB4PSIyMDAiIHk9IjMwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiPkltYWdlIFByZXZpZXc8L3RleHQ+Cjwvc3ZnPg==';
-                    }}
-                  />
-                  <div className={styles.instagramPlayOverlay}>
-                    <div className={styles.instagramPlayButton}>
-                      <Instagram size={32} />
+              // Instagram embed with real content
+              <div className={styles.embedContent}>
+                <div className={styles.instagramEmbedContainer}>
+                  {instagramLoading && (
+                    <div className={styles.instagramLoading}>
+                      <div className={styles.spinner}></div>
+                      <p>Loading Instagram post...</p>
                     </div>
-                  </div>
-                </div>
-                <div className={styles.instagramInfo}>
-                  <p className={styles.instagramText}>Instagram Post</p>
-                  <p className={styles.instagramSubtext}>Click "View Original" to see on Instagram</p>
+                  )}
+                  <div 
+                    dangerouslySetInnerHTML={{ __html: embedData.embedCode }}
+                  />
+                  {instagramRetryCount > 0 && (
+                    <div className={styles.instagramRetry}>
+                      <p>Instagram embed failed to load</p>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={retryInstagramEmbed}
+                        className={styles.retryButton}
+                      >
+                        Retry
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
-            ) : embedData.platform === 'tiktok' ? (
-              // TikTok thumbnail preview (fallback when embed fails)
-              <div className={styles.tiktokThumbnailPreview}>
-                <div className={styles.tiktokThumbnailContainer}>
-                  <img 
-                    src={embedData.thumbnail || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjUzMyIgdmlld0JveD0iMCAwIDMwMCA1MzMiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iNTMzIiBmaWxsPSJ1cmwoI2dyYWRpZW50KSIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CjxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmZjAwNTA7c3RvcC1vcGFjaXR5OjEiIC8+CjxzdG9wIG9mZnNldD0iNTAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMDBmMmVhO3N0b3Atb3BhY2l0eToxIiAvPgo8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmZjAwNTA7c3RvcC1vcGFjaXR5OjEiIC8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGNpcmNsZSBjeD0iMTUwIiBjeT0iMjAwIiByPSI0MCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjIpIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC41KSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0xMzUgMTg1IEwxMzUgMjE1IEwxNjUgMjAwIFoiIGZpbGw9IndoaXRlIi8+Cjx0ZXh0IHg9IjE1MCIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCI+VGlrVG9rPC90ZXh0Pgo8dGV4dCB4PSIxNTAiIHk9IjMwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiPlZpZGVvIFByZXZpZXc8L3RleHQ+Cjwvc3ZnPg=='} 
-                    alt="TikTok Video Thumbnail"
-                    className={styles.tiktokThumbnailImage}
+            ) : embedData.platform === 'youtube' ? (
+              // YouTube embed with real content
+              <div className={styles.embedContent}>
+                <div className={styles.youtubeEmbedContainer}>
+                  <div 
+                    dangerouslySetInnerHTML={{ __html: embedData.embedCode }}
                   />
-                  <div className={styles.tiktokPlayOverlay}>
-                    <div className={styles.tiktokPlayButton}>
-                      <Music size={32} />
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.tiktokInfo}>
-                  <p className={styles.tiktokText}>TikTok Video</p>
-                  <p className={styles.tiktokSubtext}>Click "View Original" to watch on TikTok</p>
                 </div>
               </div>
             ) : (
@@ -480,7 +666,7 @@ export const SocialMediaEmbed = ({
               }}
             >
               {getPlatformIcon(embedData.platform)}
-              {embedData.platform === 'tiktok' ? (embedData.embedHtml ? 'Embedded from TikTok' : 'Preview from TikTok') : 
+              {embedData.platform === 'tiktok' ? 'Embedded from TikTok' : 
                embedData.platform === 'instagram' ? 'Preview from Instagram' : 
                `Embedded from ${embedData.platform.charAt(0).toUpperCase() + embedData.platform.slice(1)}`}
             </Badge>

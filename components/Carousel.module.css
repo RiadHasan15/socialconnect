@@ -124,4 +124,12 @@
     white-space: nowrap;
     border-width: 0;
   }
+
+  /* Hide navigation arrows on very small screens (320px and below) */
+  @media (max-width: 320px) {
+    .previousButtonContainer,
+    .nextButtonContainer {
+      display: none;
+    }
+  }
 }

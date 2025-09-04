@@ -142,3 +142,33 @@
     transform: translateY(0);
   }
 }
+
+@media (max-width: 320px) {
+  .carouselItem {
+    width: 160px;
+    padding-right: var(--spacing-2);
+  }
+  
+  .creatorCard {
+    padding: var(--spacing-3);
+  }
+  
+  .creatorAvatar {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .creatorName {
+    font-size: 0.9rem;
+  }
+  
+  .creatorUsername {
+    font-size: 0.8rem;
+  }
+  
+  .tipButton,
+  .profileButton {
+    font-size: 0.8rem;
+    padding: var(--spacing-1) var(--spacing-2);
+  }
+}

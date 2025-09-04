@@ -11,13 +11,14 @@ import { Badge } from "./Badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Skeleton } from "./Skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./Dialog";
-import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera, ChevronLeft, ChevronRight } from "lucide-react";
+import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera, ChevronLeft, ChevronRight, Home } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUtils";
 import { Profile } from "../supabase/client";
 import { FeedDataService, SupabasePost } from "../helpers/supabaseDataServices";
 import { supabase } from "../supabase/client";
 import { toast } from "sonner";
+import Link from "next/link";
 // Photo views are already implemented in the existing system
 import styles from "./UserProfile.module.css";
 
@@ -356,9 +357,16 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   };
 
   // Handle post deletion
-  const handleDeletePost = (postId: string) => {
+  const handleDeletePost = async (postId: string) => {
     // Remove the post from the local state immediately for better UX
     setUserPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
+    
+    // Also refresh the data to ensure consistency
+    try {
+      await fetchUserPosts();
+    } catch (error) {
+      console.error('Error refreshing posts after deletion:', error);
+    }
   };
 
   // Handle post editing
@@ -831,14 +839,98 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                     onDelete={handleDeletePost}
                     canEdit={isOwnProfile}
                     onEdit={handleEditPost}
+                    className="profileCard"
                   />
                 ))
               ) : (
                 <div className={styles.emptyState}>
-                  <p>No free posts yet</p>
+                  <div className={styles.emptyStateIcon}>
+                    <Home size={48} />
+                  </div>
+                  <h3>
+                    {isOwnProfile ? "No posts yet" : "No free posts yet"}
+                  </h3>
+                  <p>
+                    {isOwnProfile 
+                      ? "Share your first post with the community!" 
+                      : "This creator hasn't shared any free posts yet."
+                    }
+                  </p>
+                  {isOwnProfile && (
+                    <Link href="/post/new">
+                      <Button variant="primary">Create Post</Button>
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
+          </TabsContent>
+
+          <TabsContent value="premium" className={styles.tabContent}>
+            {!canAccessPremium ? (
+              <div className={styles.premiumLocked}>
+                <Lock size={48} className={styles.lockIcon} />
+                <h3>Premium Content Locked</h3>
+                <p>Subscribe to {user.display_name} to access their premium posts and exclusive content.</p>
+                {!isOwnProfile && user.monthly_subscription_price && (
+                  <Button 
+                    className={styles.unlockButton}
+                    onClick={handleSubscribe}
+                    disabled={isSubscribing}
+                  >
+                    {isSubscribing ? "Subscribing..." : `Subscribe for $${user.monthly_subscription_price}/month`}
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className={styles.postsGrid}>
+                {isLoadingPosts ? (
+                  <div className={styles.emptyState}>
+                    <p>Loading posts...</p>
+                  </div>
+                ) : premiumPosts.length > 0 ? (
+                  premiumPosts.map(post => (
+                    <PostCard 
+                      key={post.id}
+                      post={convertPostFormat(post)}
+                      creator={{
+                        id: user.id,
+                        username: user.username,
+                        displayName: user.display_name,
+                        plan: user.plan as any,
+                        avatarUrl: user.avatar_url || '',
+                        monthlySubscriptionPrice: user.monthly_subscription_price || undefined
+                      }}
+                      canDelete={isOwnProfile}
+                      onDelete={handleDeletePost}
+                      canEdit={isOwnProfile}
+                      onEdit={handleEditPost}
+                      className="profileCard"
+                    />
+                  ))
+                ) : (
+                  <div className={styles.emptyState}>
+                    <div className={styles.emptyStateIcon}>
+                      <Lock size={48} />
+                    </div>
+                    <h3>
+                      {isOwnProfile ? "No premium posts yet" : "No premium posts yet"}
+                    </h3>
+                    <p>
+                      {isOwnProfile 
+                        ? "Create premium content for your subscribers!" 
+                        : "This creator hasn't shared any premium posts yet."
+                      }
+                    </p>
+                    {isOwnProfile && (
+                      <Link href="/post/new">
+                        <Button variant="primary">Create Premium Post</Button>
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </div>

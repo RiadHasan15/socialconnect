@@ -221,6 +221,57 @@
 - [x] Integration with profile images (embed existing profile images) ✅ **Just implemented - ProfileImageSelector component**
 - [x] Cross-posting options to social media platforms ✅ **Skipped - Not needed for MVP**
 
+### 3.7 Premium Pay-Per-Post System
+- [ ] **Restrict feature access to Pro, Elite, and Creator users only**
+- [ ] Add tier verification middleware for premium post creation
+- [ ] Display upgrade prompts for free users attempting to create premium posts
+- [ ] Create premium post creation interface with tip unlock functionality
+- [ ] Add tip amount input field for premium posts (creator sets custom price)
+- [ ] Implement "Include in Subscription" checkbox option for subscribers
+- [ ] Create blurred content preview system for locked premium posts
+- [ ] Add premium post indicators (lock icon, tip amount display)
+- [ ] Implement tip-to-unlock payment flow with coin deduction
+- [ ] Create subscription access bypass for premium posts (when checkbox is enabled)
+- [ ] Add premium post analytics for creators (views, unlock rate, revenue)
+- [ ] Implement content protection for premium media (watermarks, download restrictions)
+- [ ] Create premium post management in creator dashboard
+- [ ] Add premium post filtering in feeds (show preview with unlock CTA)
+- [ ] Implement refund system for premium post purchases
+- [ ] Add premium post categories and tagging system
+- [ ] Create bulk premium post pricing tools for creators
+- [ ] Add premium post scheduling and time-limited offers
+- [ ] Implement premium post sharing restrictions and access tracking
+
+### 3.7.1 Premium Post UI Components
+- [ ] **Add tier validation UI for Pro/Elite/Creator access only**
+- [ ] Create upgrade modal for free users with premium post benefits
+- [ ] Add tier badges and indicators in premium post creation interface
+- [ ] Design PremiumPostLock component with blur overlay and unlock CTA
+- [ ] Create PremiumPostCreation modal with pricing and subscription options
+- [ ] Add premium post indicators in PostCard component
+- [ ] Design tip-to-unlock confirmation modal with preview
+- [ ] Create premium post revenue tracking dashboard
+- [ ] Add premium post settings in creator profile management
+- [ ] Design premium post analytics charts and metrics
+- [ ] Create premium post preview generation system
+- [ ] Add premium post notification system for purchases
+- [ ] Implement premium post comment restrictions (unlock required)
+
+### 3.7.2 Premium Post Backend & Security
+- [ ] **Implement tier-based access control (Pro/Elite/Creator verification)**
+- [ ] Add user tier validation middleware for premium post endpoints
+- [ ] Create RLS policies restricting premium post creation by user tier
+- [ ] Create premium_posts table with pricing and access control
+- [ ] Implement post_purchases table for tracking tip-to-unlock transactions
+- [ ] Add premium post access validation middleware
+- [ ] Create secure media serving for premium content with signed URLs
+- [ ] Implement subscription check for "Include in Subscription" posts
+- [ ] Add premium post revenue calculation and creator payouts
+- [ ] Create audit logging for premium post purchases and access
+- [ ] Implement content encryption for premium media files
+- [ ] Add premium post refund processing and dispute handling
+- [ ] Create premium post analytics data collection and reporting
+
 ### 3.8 TipSnaps (Vertical Video Feature)
 - [ ] Create TipSnaps upload page/modal for vertical videos
 - [ ] Restrict Tipsnaps to Pro and Elite members only
@@ -337,7 +388,7 @@
   - [ ] Separate workflows prevent user confusion
   - [ ] Different storage and display systems
 
-### 3.4 Subscription Sales & Discounts
+### 3.14 Subscription Sales & Discounts
 - [ ] Add subscription sale settings in creator settings page
 - [ ] Allow creators to set monthly discounts on their subscriptions
 - [ ] Display sale prices with original price crossed out
@@ -345,7 +396,7 @@
 - [ ] Show sale badges on creator profiles
 - [ ] Add sale notifications to subscribers/followers
 
-### 3.5 Profile Customization System
+### 3.15 Profile Customization System
 - [ ] Add banner upload functionality for creators
 - [ ] Create banner template gallery for free users
 - [ ] Add "Tip" watermark overlay for free user banners
@@ -354,14 +405,14 @@
 - [ ] Profile theme color customization
 - [ ] Custom bio formatting options
 
-### 3.5.1 Paywall System
+### 3.15.1 Paywall System
 - [ ] Implement paywall logic for premium/locked content
 - [ ] UI for locked content (blur, overlay, CTA)
 - [ ] Unlock flow for subscribers/tippers
 - [ ] Test paywall on posts, media, and profile sections
 - [ ] Analytics for paywall conversion
 
-### 3.6 Stripe Connect Payment Processing
+### 3.16 Stripe Connect Payment Processing
 - [ ] Set up Stripe Connect for creator payouts
 - [ ] Integrate Stripe Connect onboarding flow for creators
 - [ ] Add creator payout dashboard and settings
@@ -375,7 +426,7 @@
 - [ ] Payment dispute and refund handling
 - [ ] Multi-currency support for international creators
 
-### 3.7 Withdrawal Limitations by User Tier
+### 3.17 Withdrawal Limitations by User Tier
 - [ ] Implement withdrawal limits for free users (e.g., $50/month, weekly limits)
 - [ ] Add minimum withdrawal thresholds for free users
 - [ ] Pro tier gets unlimited withdrawals with lower fees

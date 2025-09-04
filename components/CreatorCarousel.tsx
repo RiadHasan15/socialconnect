@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/router";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "./Carousel";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Badge } from "./Badge";
@@ -24,6 +25,16 @@ interface CreatorCarouselProps {
 
 export const CreatorCarousel = ({ creators, className = "" }: CreatorCarouselProps) => {
   const [hoveredCreator, setHoveredCreator] = useState<number | null>(null);
+  const router = useRouter();
+
+  const handleViewProfile = (username: string) => {
+    router.push(`/profile/${username}`);
+  };
+
+  const handleTipCreator = (username: string) => {
+    // Navigate to profile page with tip modal or direct to tip functionality
+    router.push(`/profile/${username}?action=tip`);
+  };
 
   return (
     <div className={`${styles.container} ${className}`}>
@@ -63,6 +74,7 @@ export const CreatorCarousel = ({ creators, className = "" }: CreatorCarouselPro
                     <Button 
                       size="sm" 
                       className={styles.tipButton}
+                      onClick={() => handleTipCreator(creator.username)}
                     >
                       <Heart size={14} />
                       Tip Now
@@ -71,6 +83,7 @@ export const CreatorCarousel = ({ creators, className = "" }: CreatorCarouselPro
                       variant="outline" 
                       size="sm" 
                       className={styles.profileButton}
+                      onClick={() => handleViewProfile(creator.username)}
                     >
                       <User size={14} />
                       View Profile

@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { UserPlan } from "./UserPlanUtils";
-import { supabase } from '../supabase/client';
+import { supabase, supabaseHelpers } from '../supabase/client';
 import { SubscriptionDataService, TransactionService } from './supabaseDataServices';
 
 const AuthContext = createContext(null);
@@ -431,6 +431,26 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Helper function to retry operations with exponential backoff
+  const retryOperation = async (operation: () => Promise<any>, maxRetries = 3, baseDelay = 1000) => {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        return await operation();
+      } catch (error) {
+        console.log(`Attempt ${attempt} failed:`, error.message);
+        
+        if (attempt === maxRetries) {
+          throw error;
+        }
+        
+        // Exponential backoff: 1s, 2s, 4s
+        const delay = baseDelay * Math.pow(2, attempt - 1);
+        console.log(`Retrying in ${delay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+  };
+
   // Update basic profile information
   const updateProfile = async (profileData: {
     displayName: string;
@@ -445,6 +465,26 @@ export function AuthProvider({ children }) {
 
       setIsLoading(true);
       
+      // First, verify authentication status
+      const { data: { user: currentUser }, error: authError } = await supabase.auth.getUser();
+      if (authError || !currentUser) {
+        console.error('Authentication check failed:', authError);
+        setIsLoading(false);
+        return { 
+          success: false, 
+          message: 'Authentication expired. Please log in again.' 
+        };
+      }
+
+      if (currentUser.id !== user.id) {
+        console.error('User ID mismatch:', { expected: user.id, actual: currentUser.id });
+        setIsLoading(false);
+        return { 
+          success: false, 
+          message: 'Authentication error. Please refresh the page and try again.' 
+        };
+      }
+      
       // Check if username is already taken by another user
       if (profileData.username !== userProfile?.username) {
         const { data: existingUser, error: checkError } = await supabase
@@ -455,41 +495,96 @@ export function AuthProvider({ children }) {
           .single();
 
         if (existingUser) {
-          throw new Error('Username is already taken by another user');
+          setIsLoading(false);
+          return { success: false, message: 'Username is already taken by another user' };
         }
       }
       
-      // Update profile in the database with explicit updated_at
-      const { error } = await (supabase as any)
-        .from('profiles')
-        .update({ 
-          display_name: profileData.displayName,
-          username: profileData.username,
-          bio: profileData.bio || null,
-          location: profileData.location || null,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', user.id);
-
-      if (error) {
-        throw error;
+      const updateData = { 
+        display_name: profileData.displayName,
+        username: profileData.username,
+        bio: profileData.bio || null,
+        location: profileData.location || null,
+        updated_at: new Date().toISOString()
+      };
+      
+      console.log('Attempting profile update for user:', user.id, 'with data:', updateData);
+      
+      // Try the update with retry mechanism
+      const { data: updateResult, error: updateError } = await retryOperation(async () => {
+        const result = await supabase
+          .from('profiles')
+          .update(updateData)
+          .eq('id', user.id)
+          .select();
+        
+        if (result.error) {
+          throw result.error;
+        }
+        
+        return result;
+      });
+      
+      if (updateError) {
+        console.error('Profile update failed:', updateError);
+        
+        // Provide specific error messages based on error type
+        let errorMessage = 'Failed to update profile';
+        
+        if (updateError.code === '42501') {
+          errorMessage = 'Permission denied. You may not have permission to update your profile.';
+        } else if (updateError.code === 'PGRST301') {
+          errorMessage = 'Profile not found. Please refresh the page and try again.';
+        } else if (updateError.message?.includes('timeout')) {
+          errorMessage = 'Update timed out. Please check your internet connection and try again.';
+        } else if (updateError.message?.includes('network')) {
+          errorMessage = 'Network error. Please check your internet connection and try again.';
+        } else {
+          errorMessage = `Update failed: ${updateError.message}`;
+        }
+        
+        setIsLoading(false);
+        return { success: false, message: errorMessage };
       }
 
-      // Update local state
+      if (!updateResult || updateResult.length === 0) {
+        console.error('No data returned from profile update');
+        setIsLoading(false);
+        return { 
+          success: false, 
+          message: 'Profile update completed but no data was returned. Please refresh the page.' 
+        };
+      }
+
+      console.log('Profile update successful:', updateResult);
+
+      // Update local state with the returned data
       setUserProfile(prev => prev ? { 
         ...prev, 
         display_name: profileData.displayName,
         username: profileData.username,
         bio: profileData.bio || null,
-        location: profileData.location || null
+        location: profileData.location || null,
+        updated_at: new Date().toISOString()
       } : prev);
       
       setIsLoading(false);
       return { success: true, message: 'Profile updated successfully!' };
     } catch (error) {
+      console.error('Profile update exception:', error);
       setIsLoading(false);
-      console.error('Error updating profile:', error);
-      return { success: false, message: error.message || 'Failed to update profile' };
+      
+      // Provide user-friendly error messages
+      let errorMessage = 'Failed to update profile';
+      if (error.message?.includes('timeout')) {
+        errorMessage = 'Update timed out. Please try again.';
+      } else if (error.message?.includes('network')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      return { success: false, message: errorMessage };
     }
   };
 

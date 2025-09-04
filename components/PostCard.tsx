@@ -94,18 +94,27 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   const handleCloseSubscriptionModal = () => setIsSubscriptionModalOpen(false);
 
   const handleDeletePost = async () => {
-    if (!user || !canDelete) return;
+    if (!user || !canDelete || isDeleting) return;
+    
     setIsDeleting(true);
     try {
       const result = await PostInteractionService.deletePost(post.id, user.id);
-      if (result.success && onDelete) {
-        onDelete(post.id);
+      if (result.success) {
+        if (onDelete) {
+          onDelete(post.id);
+        }
+        toast.success('Post deleted successfully');
+      } else {
+        toast.error(result.message || 'Failed to delete post');
       }
     } catch (error) {
       console.error('Error deleting post:', error);
       toast.error('Failed to delete post');
     } finally {
-      setIsDeleting(false);
+      // Add a small delay to ensure UI updates are visible
+      setTimeout(() => {
+        setIsDeleting(false);
+      }, 100);
     }
   };
 
@@ -288,9 +297,13 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
               className={styles.deleteButton}
               onClick={handleDeletePost}
               disabled={isDeleting}
-              title="Delete post"
+              title={isDeleting ? "Deleting..." : "Delete post"}
             >
-              <X size={16} />
+              {isDeleting ? (
+                <div className={styles.spinner}></div>
+              ) : (
+                <X size={16} />
+              )}
             </Button>
           )}
         </div>
