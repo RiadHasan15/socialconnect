@@ -1,0 +1,297 @@
+.socialLinksGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.gridHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.gridHeader h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.gridHeader p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.platformsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-4);
+}
+
+.platformCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  transition: all var(--animation-duration-fast) ease;
+  position: relative;
+}
+
+.platformCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.platformCard.hasLink {
+  border-color: var(--platform-color);
+  background: color-mix(in srgb, var(--platform-color) 5%, var(--card));
+}
+
+.platformCard.noLink {
+  border-color: var(--border);
+  opacity: 0.7;
+}
+
+.platformHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.platformIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--platform-color);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.platformIcon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  max-width: 20px;
+  max-height: 20px;
+}
+
+.platformIcon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  max-width: 20px;
+  max-height: 20px;
+}
+
+.platformName {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  flex: 1;
+}
+
+.platformActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  opacity: 0;
+  transition: opacity var(--animation-duration-fast) ease;
+}
+
+.platformCard:hover .platformActions {
+  opacity: 1;
+}
+
+.actionButton {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border: none;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.actionButton:hover {
+  background: var(--platform-color);
+  color: white;
+  transform: scale(1.1);
+}
+
+.editSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.editInput {
+  width: 100%;
+  font-size: 0.9rem;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  transition: border-color var(--animation-duration-fast) ease;
+}
+
+.editInput:focus {
+  outline: none;
+  border-color: var(--platform-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--platform-color) 20%, transparent);
+}
+
+.linkSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.linkContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+
+.linkUrl {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  font-family: monospace;
+  background: var(--muted);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.externalLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--platform-color);
+  color: white;
+  text-decoration: none;
+  transition: all var(--animation-duration-fast) ease;
+  flex-shrink: 0;
+}
+
+.externalLink:hover {
+  transform: scale(1.1);
+  background: color-mix(in srgb, var(--platform-color) 80%, black);
+}
+
+.noLinkText {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+  text-align: center;
+  padding: var(--spacing-2);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .platformsGrid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-3);
+  }
+  
+  .platformCard {
+    padding: var(--spacing-3);
+  }
+  
+  .platformHeader {
+    gap: var(--spacing-2);
+  }
+  
+  .platformIcon {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+  
+  .platformIcon svg {
+    width: 18px;
+    height: 18px;
+    max-width: 18px;
+    max-height: 18px;
+  }
+  
+  .platformIcon img {
+    width: 18px;
+    height: 18px;
+    max-width: 18px;
+    max-height: 18px;
+  }
+  
+  .platformName {
+    font-size: 0.9rem;
+  }
+  
+  .platformActions {
+    opacity: 1; /* Always show on mobile */
+  }
+  
+  .actionButton {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .linkUrl {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .platformsGrid {
+    gap: var(--spacing-2);
+  }
+  
+  .platformCard {
+    padding: var(--spacing-2);
+  }
+  
+  .platformIcon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+  
+  .platformIcon svg {
+    width: 16px;
+    height: 16px;
+    max-width: 16px;
+    max-height: 16px;
+  }
+  
+  .platformIcon img {
+    width: 16px;
+    height: 16px;
+    max-width: 16px;
+    max-height: 16px;
+  }
+  
+  .platformName {
+    font-size: 0.85rem;
+  }
+}

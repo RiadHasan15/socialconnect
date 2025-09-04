@@ -21,6 +21,33 @@ export async function postProfileComment(profileId: string, userId: string, cont
       },
     ] as any)
     .select();
+
+  // Create notification for the profile owner (if not commenting on own profile)
+  if (!error && data && data.length > 0 && profileId !== userId) {
+    try {
+      // Get commenter's profile
+      const { data: commenterProfile } = await supabase
+        .from('profiles')
+        .select('username, display_name')
+        .eq('id', userId)
+        .single();
+
+      // Import NotificationService dynamically
+      const { NotificationService } = await import('./notificationService');
+      
+      await NotificationService.createNotification(
+        profileId,
+        'comment',
+        '💬 New Profile Comment',
+        `${commenterProfile?.display_name || commenterProfile?.username || 'Someone'} commented on your profile`,
+        { profileId, commentId: data[0].id, commenterName: commenterProfile?.display_name || commenterProfile?.username || 'Someone' }
+      );
+    } catch (notificationError) {
+      console.error('Error creating profile comment notification:', notificationError);
+      // Don't fail the comment creation if notification fails
+    }
+  }
+
   return { data, error };
 }
 

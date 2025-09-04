@@ -1,0 +1,80 @@
+/* Alert Component Styles */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-radius: var(--radius);
+  border: 1px solid;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.alertIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.alertContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.alertTitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  margin: 0;
+}
+
+.alertDescription {
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+/* Variant Styles */
+.default {
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.destructive {
+  background: var(--destructive/10);
+  border-color: var(--destructive/20);
+  color: var(--destructive);
+}
+
+.success {
+  background: var(--success/10);
+  border-color: var(--success/20);
+  color: var(--success);
+}
+
+.warning {
+  background: var(--warning/10);
+  border-color: var(--warning/20);
+  color: var(--warning);
+}
+
+.info {
+  background: var(--info/10);
+  border-color: var(--info/20);
+  color: var(--info);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .alert {
+    padding: var(--spacing-3);
+    gap: var(--spacing-2);
+  }
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .default {
+    background: var(--muted/50);
+  }
+}

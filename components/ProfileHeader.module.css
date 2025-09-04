@@ -24,6 +24,7 @@
   align-items: flex-end;
   padding: 0 var(--spacing-6);
   margin-top: -60px; /* Pulls avatar up into banner */
+  padding-bottom: var(--spacing-6);
 }
 
 .avatarContainer {
@@ -47,8 +48,9 @@
 }
 
 .badge {
-  font-size: 0.8rem;
-  padding: var(--spacing-1) var(--spacing-2);
+  font-size: 0.7rem;
+  padding: 2px var(--spacing-1);
+  min-height: 20px;
 }
 
 .eliteBadge {
@@ -63,17 +65,19 @@
   color: var(--primary-foreground);
   display: flex;
   align-items: center;
-  gap: var(--spacing-1);
-  font-size: 0.75rem;
-  padding: var(--spacing-1) var(--spacing-2);
+  gap: 2px;
+  font-size: 0.7rem;
+  padding: 2px var(--spacing-1);
+  min-height: 20px;
 }
 
 .actions {
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  margin-bottom: var(--spacing-4);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  margin: 0;
 }
 
 .tipButton {
@@ -167,13 +171,54 @@
   display: flex;
   gap: var(--spacing-3);
   align-items: center;
+  white-space: nowrap;
+}
+
+.earningsDisplay {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  background: linear-gradient(135deg, var(--success), color-mix(in srgb, var(--success) 80%, white));
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--success/20);
+  box-shadow: 0 2px 8px var(--success/10);
+  transition: all 0.2s ease;
+}
+
+.earningsDisplay:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--success/15);
+}
+
+.earningsIcon {
+  color: var(--success-foreground);
+  font-weight: 700;
+  font-size: 1.1rem;
+  animation: earningsGlow 3s ease-in-out infinite alternate;
+}
+
+.earningsText {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--success-foreground);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes earningsGlow {
+  0% {
+    filter: drop-shadow(0 0 2px var(--success/30));
+  }
+  100% {
+    filter: drop-shadow(0 0 4px var(--success/50));
+  }
 }
 
 .followStats {
   display: flex;
   gap: var(--spacing-4);
   align-items: center;
-  margin-right: var(--spacing-3);
+  white-space: nowrap;
 }
 
 .statItem {
@@ -181,7 +226,8 @@
   align-items: center;
   gap: var(--spacing-1);
   font-size: 0.875rem;
-  color: var(--muted-foreground);
+  color: var(--foreground);
+  font-weight: 700;
 }
 
 .followButton {
@@ -329,12 +375,73 @@
   color: var(--accent);
 }
 
-.subscriberCount {
+.subscriberStats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-1);
+}
+
+.subscriberButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  background: black;
+  color: white;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.2);
+  min-width: 120px;
+}
+
+.subscriberButtonTop {
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
-  font-size: 0.875rem;
+}
+
+.subscriberButtonBottom {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.subscriberCount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-left: var(--spacing-2);
+}
+
+.subscriberNumber {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--foreground);
+  line-height: 1;
+}
+
+.subscriberPercentage {
+  font-size: 0.75rem;
   color: var(--muted-foreground);
+  line-height: 1;
+  margin-left: 4px;
+}
+
+.subscriberNumberInButton {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: white;
+  line-height: 1;
+}
+
+.subscriberPercentageInButton {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1;
 }
 
 .socials {
@@ -377,6 +484,23 @@
   }
 
   .creatorStats {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: var(--spacing-2);
+  }
+
+  .subscriberStats {
+    align-items: center;
+    width: 100%;
+  }
+
+  .subscriberCount {
+    align-items: center;
+    margin-left: 0;
+    margin-top: var(--spacing-1);
+  }
+  
+  .earningsDisplay {
     width: 100%;
     justify-content: center;
     margin-bottom: var(--spacing-2);

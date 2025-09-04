@@ -6,10 +6,16 @@
 
 .tableHeader {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   gap: var(--spacing-4);
-  flex-wrap: wrap;
+}
+
+@media (min-width: 768px) {
+  .tableHeader {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
 }
 
 .searchWrapper {
@@ -17,7 +23,13 @@
   display: flex;
   align-items: center;
   flex-grow: 1;
-  min-width: 300px;
+  min-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .searchWrapper {
+    min-width: 300px;
+  }
 }
 
 .searchIcon {
@@ -34,9 +46,17 @@
 
 .headerStats {
   display: flex;
-  gap: var(--spacing-6);
+  flex-direction: column;
+  gap: var(--spacing-3);
   color: var(--muted-foreground);
   font-size: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .headerStats {
+    flex-direction: row;
+    gap: var(--spacing-6);
+  }
 }
 
 .statItem {
@@ -59,9 +79,16 @@
 
 .table th,
 .table td {
-  padding: var(--spacing-3) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-3);
   text-align: left;
   vertical-align: middle;
+}
+
+@media (min-width: 768px) {
+  .table th,
+  .table td {
+    padding: var(--spacing-3) var(--spacing-4);
+  }
 }
 
 .table th {
@@ -169,4 +196,63 @@
   text-align: center;
   padding: var(--spacing-12);
   color: var(--muted-foreground);
+}
+
+/* Mobile-specific table improvements */
+@media (max-width: 767px) {
+  .table {
+    font-size: 0.8rem;
+  }
+  
+  .table th {
+    font-size: 0.7rem;
+    padding: var(--spacing-2);
+  }
+  
+  .table td {
+    padding: var(--spacing-2);
+  }
+  
+  .creatorCell {
+    gap: var(--spacing-2);
+  }
+  
+  .displayName {
+    font-size: 0.9rem;
+  }
+  
+  .username {
+    font-size: 0.75rem;
+  }
+  
+  .subscriberCount,
+  .revenue {
+    gap: var(--spacing-1);
+  }
+  
+  .subscriberCount svg,
+  .revenue svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Hide less important columns on very small screens */
+@media (max-width: 480px) {
+  .table th:nth-child(6), /* Total Revenue */
+  .table td:nth-child(6),
+  .table th:nth-child(7), /* Churn Rate */
+  .table td:nth-child(7) {
+    display: none;
+  }
+}
+
+/* Destructive action styling */
+.destructiveAction {
+  color: var(--destructive) !important;
+}
+
+.destructiveAction:hover {
+  background-color: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
 }

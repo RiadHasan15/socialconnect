@@ -9,13 +9,45 @@ const Tabs = TabsPrimitive.Root;
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={`${styles.tabsList} ${className || ""}`}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const [scrollLeft, setScrollLeft] = React.useState(false);
+  const [scrollRight, setScrollRight] = React.useState(false);
+  const listRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const element = listRef.current;
+    if (!element) return;
+
+    const updateScrollIndicators = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = element;
+      setScrollLeft(scrollLeft > 0);
+      setScrollRight(scrollLeft < scrollWidth - clientWidth - 1);
+    };
+
+    updateScrollIndicators();
+    element.addEventListener('scroll', updateScrollIndicators);
+    window.addEventListener('resize', updateScrollIndicators);
+
+    return () => {
+      element.removeEventListener('scroll', updateScrollIndicators);
+      window.removeEventListener('resize', updateScrollIndicators);
+    };
+  }, []);
+
+  return (
+    <TabsPrimitive.List
+      ref={(node) => {
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+        listRef.current = node;
+      }}
+      className={`${styles.tabsList} ${className || ""}`}
+      data-scroll-left={scrollLeft}
+      data-scroll-right={scrollRight}
+      {...props}
+    />
+  );
+});
 TabsList.displayName = TabsPrimitive.List.displayName;
 
 const TabsTrigger = React.forwardRef<

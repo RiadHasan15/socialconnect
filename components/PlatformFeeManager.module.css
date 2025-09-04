@@ -1,0 +1,399 @@
+/* Platform Fee Manager Styles */
+.feeManagerContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding: var(--spacing-6);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.feeManagerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-6);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.headerInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.headerIcon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.headerTitle {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.headerDescription {
+  font-size: var(--font-size-sm);
+  color: var(--muted-foreground);
+  margin: var(--spacing-1) 0 0 0;
+}
+
+.currentFee {
+  display: flex;
+  align-items: center;
+}
+
+.feeBadge {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.feeManagerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.configCard,
+.previewCard,
+.impactCard,
+.historyCard {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.cardContent {
+  padding: var(--spacing-6);
+}
+
+.formGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.fieldLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--foreground);
+}
+
+.numberInput {
+  max-width: 200px;
+}
+
+.fieldHelp {
+  font-size: var(--font-size-xs);
+  color: var(--muted-foreground);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-4);
+}
+
+.saveButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.validationAlert {
+  margin-top: var(--spacing-4);
+}
+
+.errorList {
+  margin: 0;
+  padding-left: var(--spacing-4);
+}
+
+/* Fee Preview Styles */
+.feePreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.previewTitle {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--spacing-3);
+}
+
+.previewItem {
+  padding: var(--spacing-3);
+  background: var(--muted/30);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.amount {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+  margin-bottom: var(--spacing-1);
+}
+
+.fee {
+  font-size: var(--font-size-xs);
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-1);
+}
+
+.net {
+  font-size: var(--font-size-xs);
+  color: var(--success);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Impact Analysis Styles */
+.impactAnalysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.analysisTitle {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.analysisGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.analysisItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-3);
+  background: var(--muted/30);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.analysisLabel {
+  font-size: var(--font-size-sm);
+  color: var(--muted-foreground);
+}
+
+.analysisValue {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.percentage {
+  font-size: var(--font-size-xs);
+  color: var(--muted-foreground);
+}
+
+.increase {
+  color: var(--success);
+}
+
+.decrease {
+  color: var(--destructive);
+}
+
+.loadingAnalysis {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+}
+
+/* History Styles */
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.historyItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-3);
+  background: var(--muted/30);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.historyInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.historyFee {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+}
+
+.historyDate {
+  font-size: var(--font-size-xs);
+  color: var(--muted-foreground);
+}
+
+.loadingHistory {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+}
+
+/* Loading and Error States */
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-12);
+  text-align: center;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.alert {
+  border: 1px solid var(--destructive);
+  background: var(--destructive/10);
+  color: var(--destructive);
+}
+
+.successAlert {
+  border: 1px solid var(--success);
+  background: var(--success/10);
+  color: var(--success);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .feeManagerGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .feeManagerContainer {
+    padding: var(--spacing-4);
+  }
+  
+  .feeManagerHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+  }
+  
+  .currentFee {
+    align-self: flex-end;
+  }
+  
+  .cardContent {
+    padding: var(--spacing-4);
+  }
+  
+  .previewGrid {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  }
+  
+  .analysisItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+  }
+  
+  .historyItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+  }
+}
+
+@media (max-width: 480px) {
+  .feeManagerContainer {
+    padding: var(--spacing-2);
+  }
+  
+  .cardContent {
+    padding: var(--spacing-3);
+  }
+  
+  .previewGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .configCard,
+  .previewCard,
+  .impactCard,
+  .historyCard {
+    background: var(--muted/20);
+  }
+  
+  .previewItem,
+  .analysisItem,
+  .historyItem {
+    background: var(--muted/20);
+  }
+}

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth, requestCreatorModeApproval } from "../helpers/useAuth";
+import { useCreatorStats } from "../helpers/useCreatorAnalytics";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Textarea } from "../components/Textarea";
@@ -11,6 +12,8 @@ import { Switch } from "../components/Switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/Tabs";
 import { PricingTiers } from "../components/PricingTiers";
 import { Separator } from "../components/Separator";
+import { BannerSettings } from "../components/BannerSettings";
+import { SocialLinksGrid } from "../components/SocialLinksGrid";
 import { toast } from "sonner";
 import { useState, useRef, useEffect } from "react";
 import { DollarSign, Users, Eye, TrendingUp, Award, Settings } from "lucide-react";
@@ -34,10 +37,16 @@ const socialLinksSchema = z.object({
   snapchat: z.string().url().or(z.literal("")).optional(),
   pinterest: z.string().url().or(z.literal("")).optional(),
   discord: z.string().url().or(z.literal("")).optional(),
+  patreon: z.string().url().or(z.literal("")).optional(),
+  reddit: z.string().url().or(z.literal("")).optional(),
+  paypal: z.string().url().or(z.literal("")).optional(),
+
+  steam: z.string().url().or(z.literal("")).optional(),
+  spotify: z.string().url().or(z.literal("")).optional(),
 });
 
 const creatorSettingsSchema = z.object({
-  monthlySubscriptionPrice: z.number().min(0.99, "Minimum price is $0.99").max(99.99, "Maximum price is $99.99"),
+  monthlySubscriptionPrice: z.number().min(0.99, "Minimum price is £0.99").max(99.99, "Maximum price is £99.99"),
   creatorBio: z.string().max(300, "Creator bio cannot exceed 300 characters").optional(),
   isVerifiedCreator: z.boolean(),
   enableSubscriptions: z.boolean(),
@@ -50,6 +59,9 @@ type CreatorSettingsFormValues = z.infer<typeof creatorSettingsSchema>;
 export default function SettingsPage() {
   const { user, userProfile, updateCreatorPricing, updateSocialLinks, updateProfile, checkUsernameAvailability } = useAuth();
   const [isCreatorMode, setIsCreatorMode] = useState(userProfile?.is_creator || false);
+  
+  // Get real creator statistics
+  const { stats: creatorStats, loading: statsLoading } = useCreatorStats(user?.id || '');
   const [isUpdatingPricing, setIsUpdatingPricing] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'verified'>(userProfile?.verificationStatus || 'none');
   const [verificationFile, setVerificationFile] = useState<File | null>(null);
@@ -84,6 +96,12 @@ export default function SettingsPage() {
       snapchat: userProfile?.social_links?.snapchat || "",
       pinterest: userProfile?.social_links?.pinterest || "",
       discord: userProfile?.social_links?.discord || "",
+      patreon: userProfile?.social_links?.patreon || "",
+      reddit: userProfile?.social_links?.reddit || "",
+      paypal: userProfile?.social_links?.paypal || "",
+
+      steam: userProfile?.social_links?.steam || "",
+      spotify: userProfile?.social_links?.spotify || "",
     },
   });
 
@@ -143,6 +161,12 @@ export default function SettingsPage() {
         snapchat: userProfile.social_links?.snapchat || "",
         pinterest: userProfile.social_links?.pinterest || "",
         discord: userProfile.social_links?.discord || "",
+        patreon: userProfile.social_links?.patreon || "",
+        reddit: userProfile.social_links?.reddit || "",
+        paypal: userProfile.social_links?.paypal || "",
+
+        steam: userProfile.social_links?.steam || "",
+        spotify: userProfile.social_links?.spotify || "",
       });
       
       creatorSettingsForm.reset({
@@ -271,6 +295,7 @@ export default function SettingsPage() {
       <Tabs defaultValue="profile" className={styles.tabs}>
         <TabsList className={styles.tabsList}>
           <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="banner">Banner</TabsTrigger>
           <TabsTrigger value="socials">Social Links</TabsTrigger>
           <TabsTrigger value="creator">Creator</TabsTrigger>
           <TabsTrigger value="subscription">Subscription</TabsTrigger>
@@ -375,68 +400,41 @@ export default function SettingsPage() {
           </form>
         </TabsContent>
 
+        <TabsContent value="banner" className={styles.tabContent}>
+          <BannerSettings
+            currentBannerUrl={userProfile?.banner_url}
+            userPlan={userProfile?.plan || "free"}
+            userId={user?.id || ""}
+            onBannerUpdate={(bannerUrl) => {
+              // Update the userProfile state to reflect the new banner
+              if (userProfile) {
+                userProfile.banner_url = bannerUrl;
+              }
+            }}
+          />
+        </TabsContent>
+
         <TabsContent value="socials" className={styles.tabContent}>
-          <form onSubmit={socialLinksForm.handleSubmit(onSocialLinksSubmit)} className={styles.form}>
-            <div className={styles.formSection}>
-              <h2 className={styles.sectionTitle}>Social Media Links</h2>
-              <p className={styles.sectionDescription}>Add your social media profiles to your page.</p>
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="instagram">Instagram</label>
-              <Input id="instagram" placeholder="https://instagram.com/username" {...socialLinksForm.register("instagram")} />
-              {socialLinksForm.formState.errors.instagram && <p className={styles.error}>{socialLinksForm.formState.errors.instagram.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="tiktok">TikTok</label>
-              <Input id="tiktok" placeholder="https://tiktok.com/@username" {...socialLinksForm.register("tiktok")} />
-              {socialLinksForm.formState.errors.tiktok && <p className={styles.error}>{socialLinksForm.formState.errors.tiktok.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="youtube">YouTube</label>
-              <Input id="youtube" placeholder="https://youtube.com/c/channel" {...socialLinksForm.register("youtube")} />
-              {socialLinksForm.formState.errors.youtube && <p className={styles.error}>{socialLinksForm.formState.errors.youtube.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="twitter">Twitter / X</label>
-              <Input id="twitter" placeholder="https://twitter.com/username" {...socialLinksForm.register("twitter")} />
-              {socialLinksForm.formState.errors.twitter && <p className={styles.error}>{socialLinksForm.formState.errors.twitter.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="linkedin">LinkedIn</label>
-              <Input id="linkedin" placeholder="https://linkedin.com/in/username" {...socialLinksForm.register("linkedin")} />
-              {socialLinksForm.formState.errors.linkedin && <p className={styles.error}>{socialLinksForm.formState.errors.linkedin.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="facebook">Facebook</label>
-              <Input id="facebook" placeholder="https://facebook.com/username" {...socialLinksForm.register("facebook")} />
-              {socialLinksForm.formState.errors.facebook && <p className={styles.error}>{socialLinksForm.formState.errors.facebook.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="twitch">Twitch</label>
-              <Input id="twitch" placeholder="https://twitch.tv/username" {...socialLinksForm.register("twitch")} />
-              {socialLinksForm.formState.errors.twitch && <p className={styles.error}>{socialLinksForm.formState.errors.twitch.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="snapchat">Snapchat</label>
-              <Input id="snapchat" placeholder="https://snapchat.com/add/username" {...socialLinksForm.register("snapchat")} />
-              {socialLinksForm.formState.errors.snapchat && <p className={styles.error}>{socialLinksForm.formState.errors.snapchat.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="pinterest">Pinterest</label>
-              <Input id="pinterest" placeholder="https://pinterest.com/username" {...socialLinksForm.register("pinterest")} />
-              {socialLinksForm.formState.errors.pinterest && <p className={styles.error}>{socialLinksForm.formState.errors.pinterest.message}</p>}
-            </div>
-            <div className={styles.formField}>
-              <label htmlFor="discord">Discord</label>
-              <Input id="discord" placeholder="https://discord.gg/serverid" {...socialLinksForm.register("discord")} />
-              {socialLinksForm.formState.errors.discord && <p className={styles.error}>{socialLinksForm.formState.errors.discord.message}</p>}
-            </div>
-            <div className={styles.formActions}>
-              <Button type="submit" disabled={socialLinksForm.formState.isSubmitting}>
-                {socialLinksForm.formState.isSubmitting ? "Saving..." : "Save Links"}
-              </Button>
-            </div>
-          </form>
+          <SocialLinksGrid
+            socialLinks={userProfile?.social_links || {}}
+            onUpdate={async (updatedLinks) => {
+              try {
+                console.log('Settings: Updating social links with:', updatedLinks);
+                const result = await updateSocialLinks(updatedLinks);
+                console.log('Settings: Update result:', result);
+                
+                if (result.success) {
+                  toast.success("Social links updated successfully!");
+                } else {
+                  toast.error(result.message || "Failed to update social links");
+                }
+              } catch (error) {
+                console.error("Error updating social links:", error);
+                toast.error("Failed to update social links");
+              }
+            }}
+            isUpdating={socialLinksForm.formState.isSubmitting}
+          />
         </TabsContent>
 
         <TabsContent value="creator" className={styles.tabContent}>
@@ -476,7 +474,9 @@ export default function SettingsPage() {
                     </div>
                     <div className={styles.statContent}>
                       <p className={styles.statLabel}>Total Revenue</p>
-                      <p className={styles.statValue}>${userProfile?.subscription_revenue?.toFixed(2) || "0.00"}</p>
+                      <p className={styles.statValue}>
+                        {statsLoading ? '...' : `£${creatorStats?.totalRevenue?.toFixed(2) || "0.00"}`}
+                      </p>
                     </div>
                   </div>
                   <div className={styles.statCard}>
@@ -485,7 +485,9 @@ export default function SettingsPage() {
                     </div>
                     <div className={styles.statContent}>
                       <p className={styles.statLabel}>Active Subscribers</p>
-                      <p className={styles.statValue}>12</p>
+                      <p className={styles.statValue}>
+                        {statsLoading ? '...' : creatorStats?.activeSubscribers || 0}
+                      </p>
                     </div>
                   </div>
                   <div className={styles.statCard}>
@@ -494,7 +496,9 @@ export default function SettingsPage() {
                     </div>
                     <div className={styles.statContent}>
                       <p className={styles.statLabel}>Profile Views</p>
-                      <p className={styles.statValue}>1,234</p>
+                      <p className={styles.statValue}>
+                        {statsLoading ? '...' : creatorStats?.profileViews?.toLocaleString() || 0}
+                      </p>
                     </div>
                   </div>
                   <div className={styles.statCard}>
@@ -503,7 +507,9 @@ export default function SettingsPage() {
                     </div>
                     <div className={styles.statContent}>
                       <p className={styles.statLabel}>Growth Rate</p>
-                      <p className={styles.statValue}>+15%</p>
+                      <p className={styles.statValue}>
+                        {statsLoading ? '...' : `${creatorStats?.growthRate >= 0 ? '+' : ''}${creatorStats?.growthRate?.toFixed(1) || 0}%`}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -519,7 +525,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div className={styles.formField}>
-                  <label htmlFor="monthlySubscriptionPrice">Monthly Subscription Price (USD)</label>
+                  <label htmlFor="monthlySubscriptionPrice">Monthly Subscription Price (£)</label>
                   <Input 
                     id="monthlySubscriptionPrice" 
                     type="number" 
@@ -531,7 +537,7 @@ export default function SettingsPage() {
                   {creatorSettingsForm.formState.errors.monthlySubscriptionPrice && 
                     <p className={styles.error}>{creatorSettingsForm.formState.errors.monthlySubscriptionPrice.message}</p>
                   }
-                  <p className={styles.fieldHint}>Set your monthly subscription price. Minimum $0.99, maximum $99.99.</p>
+                  <p className={styles.fieldHint}>Set your monthly subscription price. Minimum £0.99, maximum £99.99.</p>
                 </div>
 
                 <div className={styles.formField}>

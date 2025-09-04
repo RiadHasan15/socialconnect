@@ -1,7 +1,7 @@
 import styles from './Badge.module.css';
 
 interface Props extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'destructive' | 'outline' | 'secondary';
+  variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'notification';
   profession?: 'influencer' | 'brand' | 'contentCreator' | 'artist' | 'musician' | 'none' | 'adult';
   icon?: React.ReactNode;
 }

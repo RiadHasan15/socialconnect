@@ -18,6 +18,7 @@ import { Profile } from "../supabase/client";
 import { FeedDataService, SupabasePost } from "../helpers/supabaseDataServices";
 import { supabase } from "../supabase/client";
 import { toast } from "sonner";
+// Photo views are already implemented in the existing system
 import styles from "./UserProfile.module.css";
 
 interface UserProfileProps {
@@ -143,6 +144,23 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   
   // Responsive photos per view - show more photos but allow scrolling when needed
   const photosPerView = windowWidth < 768 ? 4 : 8; // 4 on mobile, 8 on desktop
+
+  // Helper: Track photo view using existing system
+  const trackPhotoView = async (photoUrl: string, photoOwnerId: string) => {
+    try {
+      // Use the existing increment_photo_view_count function
+      const { error } = await supabase.rpc('increment_photo_view_count', {
+        p_user_id: photoOwnerId,
+        p_photo_url: photoUrl
+      });
+      
+      if (error) {
+        console.error('Error tracking photo view:', error);
+      }
+    } catch (error) {
+      console.error('Error tracking photo view:', error);
+    }
+  };
 
   // Helper: Fetch view counts for profile photos
   const fetchPhotoViewCounts = async (userId: string, photoUrls: string[]) => {
@@ -657,7 +675,9 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                   style={{ position: 'relative' }}
                   onClick={async () => {
                     openImageModal(image);
-                    await incrementPhotoViewCount(user.id, image.imageUrl);
+                    // Track photo view using the new system
+                    await trackPhotoView(image.imageUrl, user.id);
+                    // Refresh view counts
                     const viewCounts = await fetchPhotoViewCounts(user.id, profilePhotos);
                     setPhotoViewCounts(viewCounts);
                   }}

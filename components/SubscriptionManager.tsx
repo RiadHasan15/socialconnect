@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Button } from './Button';
 import { Badge } from './Badge';
+import { formatDisplayCurrency } from '../helpers/currencyUtils';
 import {
   Dialog,
   DialogContent,
@@ -181,7 +182,7 @@ const UserSubscriptions = () => {
                 <span className={styles.username}>@{sub.creatorUsername}</span>
               </div>
               <div className={styles.creatorMeta}>
-                <span className={styles.price}>${sub.monthlyPrice.toFixed(2)}/month</span>
+                <span className={styles.price}>£{sub.monthlyPrice.toFixed(2)}/month</span>
                 {getStatusBadge(sub.status)}
               </div>
             </div>
@@ -193,7 +194,7 @@ const UserSubscriptions = () => {
             </div>
             <div className={styles.infoRow}>
               <DollarSign size={16} />
-              <span>Total spent: ${sub.totalSpent.toFixed(2)}</span>
+              <span>Total spent: {formatDisplayCurrency(sub.totalSpent)}</span>
             </div>
             {sub.status === 'active' && (
               <div className={styles.infoRow}>
@@ -284,7 +285,7 @@ const CreatorDashboard = () => {
             <DollarSign className={styles.statIcon} />
             <h4 className={styles.statTitle}>Monthly Revenue</h4>
           </div>
-          <p className={styles.statValue}>${(user.subscriptionRevenue || 0).toFixed(2)}</p>
+          <p className={styles.statValue}>£{(user.subscriptionRevenue || 0).toFixed(2)}</p>
           <p className={styles.statChange}>from {totalSubscribers} subscribers</p>
         </div>
         <div className={styles.statCard}>
@@ -292,7 +293,7 @@ const CreatorDashboard = () => {
             <DollarSign className={styles.statIcon} />
             <h4 className={styles.statTitle}>Your Price</h4>
           </div>
-          <p className={styles.statValue}>${(user.monthlySubscriptionPrice || 0).toFixed(2)}</p>
+          <p className={styles.statValue}>£{(user.monthlySubscriptionPrice || 0).toFixed(2)}</p>
           <Button variant="outline" size="sm" className={styles.editButton}>Edit Price</Button>
         </div>
       </div>

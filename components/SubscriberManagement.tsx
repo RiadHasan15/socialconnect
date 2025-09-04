@@ -300,7 +300,7 @@ export const SubscriberManagement = () => {
               <DollarSign className={styles.statIcon} />
               <span>Monthly Revenue</span>
             </div>
-            <div className={styles.statValue}>${stats.monthlyRevenue.toFixed(2)}</div>
+            <div className={styles.statValue}>£{stats.monthlyRevenue.toFixed(2)}</div>
             <div className={styles.statChange}>{stats.activeSubscribers} active</div>
           </div>
           
@@ -309,7 +309,7 @@ export const SubscriberManagement = () => {
               <Star className={styles.statIcon} />
               <span>Avg. Value</span>
             </div>
-            <div className={styles.statValue}>${stats.avgSubscriptionValue.toFixed(2)}</div>
+            <div className={styles.statValue}>£{stats.avgSubscriptionValue.toFixed(2)}</div>
             <div className={styles.statChange}>per subscriber</div>
           </div>
           
@@ -427,11 +427,11 @@ export const SubscriberManagement = () => {
                 </div>
                 <div className={styles.detailItem}>
                   <DollarSign size={16} />
-                  <span>${subscriber.monthlyPrice}/month</span>
+                  <span>£{subscriber.monthlyPrice}/month</span>
                 </div>
                 <div className={styles.detailItem}>
                   <Star size={16} />
-                  <span>Total spent: ${subscriber.totalSpent.toFixed(2)}</span>
+                  <span>Total spent: £{subscriber.totalSpent.toFixed(2)}</span>
                 </div>
               </div>
             </div>

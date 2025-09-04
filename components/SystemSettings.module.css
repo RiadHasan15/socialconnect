@@ -1,0 +1,325 @@
+/* System Settings Styles */
+.settingsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding: var(--spacing-6);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.settingsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-6);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.headerInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.headerIcon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.headerTitle {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.headerDescription {
+  font-size: var(--font-size-sm);
+  color: var(--muted-foreground);
+  margin: var(--spacing-1) 0 0 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.saveButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.alert {
+  border: 1px solid var(--destructive);
+  background: var(--destructive/10);
+  color: var(--destructive);
+}
+
+.successAlert {
+  border: 1px solid var(--success);
+  background: var(--success/10);
+  color: var(--success);
+}
+
+.settingsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.settingsCard {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.fullWidthCard {
+  grid-column: 1 / -1;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-6);
+}
+
+.settingItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  background: var(--muted/30);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.settingInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.settingLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.settingDescription {
+  font-size: var(--font-size-xs);
+  color: var(--muted-foreground);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.numberInput,
+.urlInput,
+.textareaInput {
+  min-width: 120px;
+  max-width: 200px;
+}
+
+.textareaInput {
+  min-width: 200px;
+  max-width: 300px;
+  resize: vertical;
+}
+
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-12);
+  text-align: center;
+}
+
+.loadingSpinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-12);
+  text-align: center;
+}
+
+.errorIcon {
+  color: var(--destructive);
+}
+
+.errorContainer h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+  margin: 0;
+}
+
+.errorContainer p {
+  font-size: var(--font-size-sm);
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .settingsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .settingsContainer {
+    padding: var(--spacing-4);
+  }
+  
+  .settingsHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+  }
+  
+  .headerActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .headerActions button {
+    flex: 1;
+  }
+  
+  .settingItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+  }
+  
+  .numberInput,
+  .urlInput,
+  .textareaInput {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .settingsContainer {
+    padding: var(--spacing-2);
+  }
+  
+  .cardContent {
+    padding: var(--spacing-4);
+  }
+  
+  .settingItem {
+    padding: var(--spacing-3);
+  }
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .settingsCard {
+    background: var(--muted/20);
+  }
+  
+  .settingItem {
+    background: var(--muted/20);
+  }
+}
+
+/* Focus states */
+.settingItem:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+/* Switch component styling */
+.settingItem .switch {
+  flex-shrink: 0;
+}
+
+/* Input styling */
+.numberInput:focus,
+.urlInput:focus,
+.textareaInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+/* Card hover effects */
+.settingsCard:hover {
+  box-shadow: var(--shadow-md);
+  transition: box-shadow 0.2s ease;
+}
+
+/* Loading state for inputs */
+.numberInput:disabled,
+.urlInput:disabled,
+.textareaInput:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Success state styling */
+.successAlert {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

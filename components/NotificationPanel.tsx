@@ -15,14 +15,29 @@ export function NotificationPanel() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
 
-  // Load notifications when panel opens
+  // Pre-load notifications when user logs in (not when panel opens)
   useEffect(() => {
-    if (isOpen && user?.id) {
+    console.log('🔍 useEffect triggered:', { userId: user?.id, hasLoaded });
+    if (user?.id && !hasLoaded) {
+      console.log('🚀 Starting notification load process');
+      // Load unread count first for immediate badge display
+      loadUnreadCount();
+      // Then load full notifications
       loadNotifications();
     }
-  }, [isOpen, user?.id]);
+  }, [user?.id, hasLoaded]);
+
+  // Refresh notifications when panel opens (but show cached data immediately)
+  useEffect(() => {
+    if (isOpen && user?.id && hasLoaded) {
+      refreshNotifications();
+    }
+  }, [isOpen, user?.id, hasLoaded]);
 
   // Set up real-time subscription
   useEffect(() => {
@@ -36,8 +51,7 @@ export function NotificationPanel() {
       }
     );
 
-    // Load initial unread count
-    loadUnreadCount();
+    // Unread count is already loaded in the main effect
 
     return () => {
       RealtimeService.unsubscribe(`notifications:${user.id}`);
@@ -47,15 +61,42 @@ export function NotificationPanel() {
   const loadNotifications = async () => {
     if (!user?.id) return;
     
+    console.log('🔄 Loading notifications...');
     setIsLoading(true);
     try {
       const { notifications: userNotifications } = await NotificationService.getUserNotifications(user.id, 0, 20);
+      console.log('✅ Notifications loaded:', userNotifications.length);
       setNotifications(userNotifications);
+      
+      // Calculate unread count
+      const unreadNotifications = userNotifications.filter(n => !n.read_at);
+      setUnreadCount(unreadNotifications.length);
     } catch (error) {
-      console.error('Error loading notifications:', error);
+      console.error('❌ Error loading notifications:', error);
       toast.error('Failed to load notifications');
     } finally {
+      console.log('🏁 Loading complete, setting hasLoaded to true');
       setIsLoading(false);
+      setHasLoaded(true); // Mark as loaded regardless of success/failure
+    }
+  };
+
+  const refreshNotifications = async () => {
+    if (!user?.id) return;
+    
+    setIsRefreshing(true);
+    try {
+      const { notifications: userNotifications } = await NotificationService.getUserNotifications(user.id, 0, 20);
+      setNotifications(userNotifications);
+      
+      // Calculate unread count
+      const unreadNotifications = userNotifications.filter(n => !n.read_at);
+      setUnreadCount(unreadNotifications.length);
+    } catch (error) {
+      console.error('Error refreshing notifications:', error);
+      // Don't show error toast for background refresh
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -108,24 +149,55 @@ export function NotificationPanel() {
   };
 
   const deleteNotification = async (notificationId: string) => {
+    // Find the notification before deleting for unread count update
+    const notificationToDelete = notifications.find(n => n.id === notificationId);
+    
+    // Add to deleting state (for visual feedback)
+    setDeletingIds(prev => new Set(prev).add(notificationId));
+    
+    // Optimistically update UI immediately (instant feedback)
+    setNotifications(prev => prev.filter(n => n.id !== notificationId));
+    
+    // Update unread count if it was unread
+    if (notificationToDelete && !notificationToDelete.read_at) {
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    }
+    
+    // Show success toast immediately
+    toast.success('Notification deleted');
+    
+    // Delete from database in background (don't block UI)
     try {
       const success = await NotificationService.deleteNotification(notificationId);
-      if (success) {
-        setNotifications(prev => prev.filter(n => n.id !== notificationId));
-        // Update unread count if it was unread
-        const notification = notifications.find(n => n.id === notificationId);
-        if (notification && !notification.read_at) {
-          setUnreadCount(prev => Math.max(0, prev - 1));
+      if (!success) {
+        // If deletion failed, revert the UI changes
+        setNotifications(prev => [...prev, notificationToDelete!]);
+        if (notificationToDelete && !notificationToDelete.read_at) {
+          setUnreadCount(prev => prev + 1);
         }
-        toast.success('Notification deleted');
+        toast.error('Failed to delete notification');
       }
     } catch (error) {
       console.error('Error deleting notification:', error);
+      // Revert UI changes on error
+      setNotifications(prev => [...prev, notificationToDelete!]);
+      if (notificationToDelete && !notificationToDelete.read_at) {
+        setUnreadCount(prev => prev + 1);
+      }
       toast.error('Failed to delete notification');
+    } finally {
+      // Remove from deleting state
+      setDeletingIds(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(notificationId);
+        return newSet;
+      });
     }
   };
 
-  const getNotificationIcon = (type: string) => {
+  const getNotificationIcon = (type: string, data?: any) => {
+    // If we have user data, we could show profile pictures here
+    // For now, let's use better icons
     switch (type) {
       case 'tip': return '💰';
       case 'subscription': return '🎉';
@@ -155,7 +227,7 @@ export function NotificationPanel() {
           <div className={styles.bellContainer}>
             <Bell size={20} />
             {unreadCount > 0 && (
-              <Badge variant="destructive" className={styles.badge}>
+              <Badge variant="notification" className={styles.badge}>
                 {unreadCount > 99 ? '99+' : unreadCount}
               </Badge>
             )}
@@ -166,7 +238,12 @@ export function NotificationPanel() {
       <SheetContent side="right" className={styles.panel}>
         <SheetHeader>
           <div className={styles.header}>
-            <SheetTitle>Notifications</SheetTitle>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <SheetTitle>Notifications</SheetTitle>
+              {isRefreshing && (
+                <div className={styles.refreshSpinner}></div>
+              )}
+            </div>
             {unreadCount > 0 && (
               <Button variant="ghost" size="sm" onClick={markAllAsRead}>
                 <Check size={16} />
@@ -177,7 +254,7 @@ export function NotificationPanel() {
         </SheetHeader>
 
         <div className={styles.content}>
-          {isLoading ? (
+          {isLoading && !hasLoaded ? (
             <div className={styles.loading}>
               <div className={styles.spinner}></div>
               <p>Loading notifications...</p>
@@ -224,8 +301,13 @@ export function NotificationPanel() {
                       size="icon"
                       onClick={() => deleteNotification(notification.id)}
                       className={styles.actionButton}
+                      disabled={deletingIds.has(notification.id)}
                     >
-                      <Trash2 size={14} />
+                      {deletingIds.has(notification.id) ? (
+                        <div className={styles.deleteSpinner}></div>
+                      ) : (
+                        <Trash2 size={14} />
+                      )}
                     </Button>
                   </div>
                 </div>

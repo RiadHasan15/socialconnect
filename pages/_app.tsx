@@ -5,6 +5,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { AuthProvider } from '../helpers/useAuth';
 import { SonnerToaster } from '../components/SonnerToaster';
+import { useVisitorTracking } from '../helpers/useVisitorTracking';
+
+// Component to handle visitor tracking
+function VisitorTracker() {
+  useVisitorTracking();
+  return null;
+}
 
 export default function MyApp({ Component, pageProps }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -16,6 +23,7 @@ export default function MyApp({ Component, pageProps }) {
   return (
     <AuthProvider>
       <QueryClientProvider client={queryClient}>
+        <VisitorTracker />
         {isLanding ? (
           <Component {...pageProps} />
         ) : (

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, DollarSign, Award, UserX, UserPlus, UserCheck } from "lucide-react";
+import { Instagram, Youtube, Twitter, Globe, MessageSquare, Heart, Coins, Crown, Users, Award, UserX, UserPlus, UserCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
@@ -12,6 +12,7 @@ import { ProfileDataService } from "../helpers/supabaseDataServices";
 import { RealtimeService } from "../helpers/realtimeService";
 
 import { useAuth } from "../helpers/useAuth";
+import { useProfileViewTracker } from "../helpers/useProfileViewTracking";
 import styles from "./ProfileHeader.module.css";
 
 interface User {
@@ -56,6 +57,9 @@ interface ProfileHeaderProps {
 
 export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline, onProfilePictureClick, currentAvatarUrl }: ProfileHeaderProps) => {
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
+  
+  // Track profile views (only for other users' profiles)
+  const { trackView } = useProfileViewTracker(user.id);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
@@ -155,6 +159,14 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
       RealtimeService.unsubscribe(`follows-made:${user.id}`);
     };
   }, [user.id, currentUser]);
+
+  // Track profile view when component mounts (only for other users' profiles)
+  useEffect(() => {
+    if (currentUser && !isOwnProfile) {
+      // Track the profile view
+      trackView();
+    }
+  }, [currentUser, isOwnProfile, trackView]);
 
   const handleTipClick = () => {
     setIsTipModalOpen(true);
@@ -383,13 +395,23 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
               </div>
               {isCreator && (
                 <div className={styles.creatorStats}>
-                  <div className={styles.statItem}>
-                    <Users size={16} />
-                    <span>{user.subscriberCount || 0} subscribers</span>
+                  <div className={styles.subscriberStats}>
+                    <div className={styles.subscriberButton}>
+                      <div className={styles.subscriberButtonTop}>
+                        <Users size={16} />
+                        <span>Subscribers</span>
+                      </div>
+                      <div className={styles.subscriberButtonBottom}>
+                        <span className={styles.subscriberNumberInButton}>{user.subscriberCount || 0}</span>
+                        <span className={styles.subscriberPercentageInButton}>
+                          ({((user.subscriberCount || 0) / Math.max(1, (user.subscriberCount || 0) + 10) * 100).toFixed(1)}%)
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className={styles.statItem}>
-                    <DollarSign size={16} />
-                    <span>${(user.subscription_revenue || 0).toFixed(2)}</span>
+                  <div className={styles.earningsDisplay}>
+                    <span className={styles.earningsIcon}>£</span>
+                    <span className={styles.earningsText}>{(user.subscription_revenue || 0).toFixed(2)}</span>
                   </div>
                 </div>
               )}
@@ -454,7 +476,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                     disabled={isSubscribing}
                   >
                     <Crown size={16} />
-                    {isSubscribing ? 'Subscribing...' : `Subscribe $${user.monthly_subscription_price.toFixed(2)}/mo`}
+                    {isSubscribing ? 'Subscribing...' : `Subscribe £${user.monthly_subscription_price.toFixed(2)}/mo`}
                   </Button>
                 )
               )}

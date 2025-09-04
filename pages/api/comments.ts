@@ -135,6 +135,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         user_profile: profile || null,
         reply_count: 0,
       };
+
+      // Create notification for the post owner (if not commenting on own post)
+      try {
+        // Get the post owner
+        const { data: postData } = await supabase
+          .from('posts')
+          .select('user_id')
+          .eq('id', postId)
+          .single();
+
+        if (postData && postData.user_id !== data.user_id) {
+          // Import NotificationService dynamically to avoid circular imports
+          const { NotificationService } = await import('../../helpers/notificationService');
+          
+          await NotificationService.createCommentNotification(
+            postData.user_id,
+            profile?.display_name || profile?.username || 'Someone',
+            postId,
+            data.id
+          );
+        }
+      } catch (notificationError) {
+        console.error('Error creating comment notification:', notificationError);
+        // Don't fail the comment creation if notification fails
+      }
       
       return res.status(200).json({ comment: transformedComment });
     } catch (err) {

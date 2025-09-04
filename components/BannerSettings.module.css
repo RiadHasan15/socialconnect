@@ -1,0 +1,326 @@
+.bannerSettings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.sectionTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.sectionDescription {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+/* Current Banner Preview */
+.currentBanner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.currentBanner h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.bannerPreview {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 4/1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.bannerImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bannerOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--animation-duration-fast) ease;
+}
+
+.bannerPreview:hover .bannerOverlay {
+  opacity: 1;
+}
+
+/* Templates Section */
+.templatesSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.templatesHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.templatesHeader h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.templatesDescription {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.templatesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--spacing-3);
+}
+
+.templateCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  cursor: pointer;
+  transition: transform var(--animation-duration-fast) ease;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid transparent;
+}
+
+.templateCard:hover {
+  transform: translateY(-2px);
+}
+
+.templateCard.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.templatePreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/1;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.templateImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.selectedOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.templateInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+
+.templateName {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.premiumBadge {
+  font-size: 0.7rem;
+  padding: 0 var(--spacing-1);
+  height: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+/* Custom Upload Section */
+.customUploadSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.customUploadHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.customUploadHeader h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.proBadge {
+  font-size: 0.7rem;
+  padding: 0 var(--spacing-2);
+  height: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  background: var(--premium-gradient);
+  border: none;
+  color: white;
+}
+
+.customUploadDescription {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.uploadArea {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.uploadButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+/* Upgrade Prompt */
+.upgradePrompt {
+  padding: var(--spacing-4);
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.upgradeContent {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.upgradeIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--premium-gradient);
+  border-radius: var(--radius-full);
+  color: white;
+  flex-shrink: 0;
+}
+
+.upgradeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  flex: 1;
+}
+
+.upgradeText h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.upgradeText p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.upgradeButton {
+  background: var(--premium-gradient);
+  border: none;
+  color: white;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.upgradeButton:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .bannerSettings {
+    gap: var(--spacing-4);
+  }
+  
+  .templatesGrid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--spacing-2);
+  }
+  
+  .templatePreview {
+    aspect-ratio: 3/1;
+  }
+  
+  .upgradeContent {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--spacing-3);
+  }
+  
+  .upgradeText {
+    align-items: center;
+  }
+  
+  .customUploadSection {
+    padding: var(--spacing-3);
+  }
+  
+  .uploadArea {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .uploadButton {
+    justify-content: center;
+  }
+}

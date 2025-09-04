@@ -872,6 +872,38 @@ class PostInteractionService {
         return { success: false, message: error.message };
       }
 
+      // Create notification for the post owner (if not commenting on own post)
+      try {
+        // Get the post owner
+        const { data: postData } = await supabase
+          .from('posts')
+          .select('user_id')
+          .eq('id', postId)
+          .single();
+
+        if (postData && postData.user_id !== userId) {
+          // Get commenter's profile
+          const { data: commenterProfile } = await supabase
+            .from('profiles')
+            .select('username, display_name')
+            .eq('id', userId)
+            .single();
+
+          // Import NotificationService dynamically
+          const { NotificationService } = await import('./notificationService');
+          
+          await NotificationService.createCommentNotification(
+            postData.user_id,
+            commenterProfile?.display_name || commenterProfile?.username || 'Someone',
+            postId,
+            comment.id
+          );
+        }
+      } catch (notificationError) {
+        console.error('Error creating comment notification:', notificationError);
+        // Don't fail the comment creation if notification fails
+      }
+
       return { success: true, message: 'Comment added successfully', comment };
     } catch (error) {
       console.error('Error in addComment:', error);

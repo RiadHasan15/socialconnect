@@ -41,7 +41,7 @@ export const getUserPlanBadge = (userPlan: UserPlan): { label: string; variant: 
  */
 export const getFeatureAvailability = (
   userPlan: UserPlan,
-  feature: "premium_content" | "messaging" | "location_search" | "create_premium" | "homepage_carousel"
+  feature: "premium_content" | "messaging" | "location_search" | "create_premium" | "homepage_carousel" | "custom_banner"
 ): boolean => {
   const featureMatrix: Record<string, Record<UserPlan, boolean>> = {
     premium_content: { free: false, pro: true, elite: true },
@@ -49,6 +49,7 @@ export const getFeatureAvailability = (
     location_search: { free: false, pro: true, elite: true },
     create_premium: { free: false, pro: true, elite: true },
     homepage_carousel: { free: false, pro: false, elite: true },
+    custom_banner: { free: false, pro: true, elite: true },
   };
 
   return featureMatrix[feature][userPlan];

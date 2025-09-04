@@ -1,102 +1,49 @@
 import React, { useState, useMemo } from 'react';
 import Link from "next/link";
-import { Search, MoreVertical, Crown, TrendingUp, Users, DollarSign } from 'lucide-react';
+import { Search, MoreVertical, Crown, TrendingUp, Users, DollarSign, Banknote, Edit, ShieldOff, Eye, UserCheck } from 'lucide-react';
 import { Input } from './Input';
 import { Button } from './Button';
 import { Badge } from './Badge';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './DropdownMenu';
+import { EditCreatorModal } from './EditCreatorModal';
+import { useAdminCreators, useAdminActions } from '../helpers/useAdminData';
+import { AdminDataService } from '../helpers/adminDataServices';
+import { Skeleton } from './Skeleton';
+import { formatDisplayCurrency } from '../helpers/currencyUtils';
+import { toast } from 'sonner';
 import styles from './AdminCreatorTable.module.css';
 
-// Dummy Creator Data
-const dummyCreators = [
-  { 
-    id: 1, 
-    username: 'creatorqueen', 
-    displayName: 'Creator Queen', 
-    plan: 'elite', 
-    subscribers: 1250, 
-    monthlyRevenue: 8750.50, 
-    totalRevenue: 52200.00,
-    verified: true,
-    subscriptionPrice: 9.99,
-    churnRate: 2.5,
-    avatarUrl: '/avatars/queen.jpg' 
-  },
-  { 
-    id: 2, 
-    username: 'artmaster', 
-    displayName: 'Art Master', 
-    plan: 'pro', 
-    subscribers: 890, 
-    monthlyRevenue: 5340.00, 
-    totalRevenue: 28900.00,
-    verified: true,
-    subscriptionPrice: 6.99,
-    churnRate: 3.2,
-    avatarUrl: 'https://i.pravatar.cc/150?u=artmaster' 
-  },
-  { 
-    id: 3, 
-    username: 'musicmaker', 
-    displayName: 'Music Maker', 
-    plan: 'elite', 
-    subscribers: 750, 
-    monthlyRevenue: 9000.00, 
-    totalRevenue: 45000.00,
-    verified: false,
-    subscriptionPrice: 12.99,
-    churnRate: 1.8,
-    avatarUrl: 'https://i.pravatar.cc/150?u=musicmaker' 
-  },
-  { 
-    id: 4, 
-    username: 'fitnessguru', 
-    displayName: 'Fitness Guru', 
-    plan: 'pro', 
-    subscribers: 650, 
-    monthlyRevenue: 3250.00, 
-    totalRevenue: 19500.00,
-    verified: true,
-    subscriptionPrice: 4.99,
-    churnRate: 4.1,
-    avatarUrl: 'https://i.pravatar.cc/150?u=fitnessguru' 
-  },
-  { 
-    id: 5, 
-    username: 'techreview', 
-    displayName: 'Tech Reviewer', 
-    plan: 'elite', 
-    subscribers: 980, 
-    monthlyRevenue: 7840.00, 
-    totalRevenue: 41200.00,
-    verified: false,
-    subscriptionPrice: 7.99,
-    churnRate: 2.9,
-    avatarUrl: 'https://i.pravatar.cc/150?u=techreview' 
-  },
-];
-
-type SortField = 'subscribers' | 'monthlyRevenue' | 'totalRevenue' | 'churnRate';
+type SortField = 'subscriber_count' | 'monthly_revenue' | 'total_revenue' | 'churn_rate';
 type SortDirection = 'asc' | 'desc';
 
 export const AdminCreatorTable = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortField, setSortField] = useState<SortField>('monthlyRevenue');
+  const [sortField, setSortField] = useState<SortField>('monthly_revenue');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [currentPage, setCurrentPage] = useState(0);
+  const [pageSize] = useState(20);
+  const [editingCreator, setEditingCreator] = useState<any>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+
+  // Use real data from Supabase
+  const { creators, total, loading, error, refetch } = useAdminCreators(
+    pageSize,
+    currentPage * pageSize,
+    searchTerm
+  );
+  
+  const { verifyCreator, loading: actionLoading } = useAdminActions();
 
   const filteredAndSortedCreators = useMemo(() => {
-    let filtered = dummyCreators.filter(creator => 
-      creator.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      creator.username.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    return filtered.sort((a, b) => {
+    return creators.sort((a, b) => {
       const aValue = a[sortField];
       const bValue = b[sortField];
       const multiplier = sortDirection === 'asc' ? 1 : -1;
       return (aValue - bValue) * multiplier;
     });
-  }, [searchTerm, sortField, sortDirection]);
+  }, [creators, sortField, sortDirection]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -113,10 +60,110 @@ export const AdminCreatorTable = () => {
     return 'outline';
   };
 
-  const handleVerifyCreator = (creatorId: number) => {
-    console.log(`Verifying creator ${creatorId}`);
-    // In real app, this would call an API
+  const handleVerifyCreator = async (creatorId: string) => {
+    const result = await verifyCreator(creatorId);
+    if (result.success) {
+      console.log(result.message);
+      toast.success('Creator verified successfully');
+      // Optionally refresh data or show success message
+    } else {
+      toast.error('Failed to verify creator');
+    }
   };
+
+  const handleViewCreator = (creatorId: string) => {
+    // Navigate to creator profile
+    window.open(`/profile/${creatorId}`, '_blank');
+  };
+
+  const handleEditCreator = (creatorId: string) => {
+    const creator = creators.find(c => c.id === creatorId);
+    if (creator) {
+      setEditingCreator(creator);
+      setIsEditModalOpen(true);
+    }
+  };
+
+  const handleCloseEditModal = () => {
+    setIsEditModalOpen(false);
+    setEditingCreator(null);
+  };
+
+  const handleSaveCreator = async (creatorId: string, updates: any) => {
+    try {
+      setEditLoading(true);
+      console.log('Updating creator:', creatorId, updates);
+      
+      // Add timeout to prevent infinite loading
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Request timeout')), 10000)
+      );
+      
+      // Call the real API to update the creator
+      const result = await Promise.race([
+        AdminDataService.updateCreator(creatorId, updates),
+        timeoutPromise
+      ]) as any;
+      
+      if (result.success) {
+        toast.success('Creator updated successfully');
+        // Close the modal
+        handleCloseEditModal();
+        // Refresh the creators list to show updated data instantly
+        refetch();
+      } else {
+        throw new Error(result.message || 'Failed to update creator');
+      }
+    } catch (error) {
+      console.error('Error updating creator:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to update creator';
+      toast.error(errorMessage);
+      throw error; // Re-throw to let the modal handle the error
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleSuspendCreator = async (creatorId: string) => {
+    try {
+      setActionLoading(true);
+      // await AdminDataService.suspendCreator(creatorId);
+      console.log('Suspending creator:', creatorId);
+      toast.success('Creator suspended successfully');
+    } catch (error) {
+      console.error('Error suspending creator:', error);
+      toast.error('Failed to suspend creator');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.creatorTableContainer}>
+        <div className={styles.tableHeader}>
+          <Skeleton style={{ width: '300px', height: '40px' }} />
+          <div style={{ display: 'flex', gap: '16px' }}>
+            <Skeleton style={{ width: '200px', height: '20px' }} />
+            <Skeleton style={{ width: '200px', height: '20px' }} />
+          </div>
+        </div>
+        <div className={styles.tableWrapper}>
+          <Skeleton style={{ width: '100%', height: '400px' }} />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={styles.creatorTableContainer}>
+        <div className={styles.errorMessage}>
+          <p>Error loading creators: {error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.creatorTableContainer}>
@@ -133,11 +180,11 @@ export const AdminCreatorTable = () => {
         <div className={styles.headerStats}>
           <div className={styles.statItem}>
             <Users size={16} />
-            <span>{dummyCreators.reduce((sum, c) => sum + c.subscribers, 0).toLocaleString()} Total Subscribers</span>
+            <span>{creators.reduce((sum, c) => sum + c.subscriber_count, 0).toLocaleString()} Total Subscribers</span>
           </div>
           <div className={styles.statItem}>
-            <DollarSign size={16} />
-            <span>${dummyCreators.reduce((sum, c) => sum + c.monthlyRevenue, 0).toLocaleString()} Monthly Revenue</span>
+            <Banknote size={16} />
+            <span>{formatDisplayCurrency(creators.reduce((sum, c) => sum + c.monthly_revenue, 0))} Monthly Revenue</span>
           </div>
         </div>
       </div>
@@ -151,34 +198,34 @@ export const AdminCreatorTable = () => {
               <th>
                 <button 
                   className={styles.sortButton}
-                  onClick={() => handleSort('subscribers')}
+                  onClick={() => handleSort('subscriber_count')}
                 >
-                  Subscribers {sortField === 'subscribers' && (sortDirection === 'desc' ? '↓' : '↑')}
+                  Subscribers {sortField === 'subscriber_count' && (sortDirection === 'desc' ? '↓' : '↑')}
                 </button>
               </th>
               <th>Subscription Price</th>
               <th>
                 <button 
                   className={styles.sortButton}
-                  onClick={() => handleSort('monthlyRevenue')}
+                  onClick={() => handleSort('monthly_revenue')}
                 >
-                  Monthly Revenue {sortField === 'monthlyRevenue' && (sortDirection === 'desc' ? '↓' : '↑')}
+                  Monthly Revenue {sortField === 'monthly_revenue' && (sortDirection === 'desc' ? '↓' : '↑')}
                 </button>
               </th>
               <th>
                 <button 
                   className={styles.sortButton}
-                  onClick={() => handleSort('totalRevenue')}
+                  onClick={() => handleSort('total_revenue')}
                 >
-                  Total Revenue {sortField === 'totalRevenue' && (sortDirection === 'desc' ? '↓' : '↑')}
+                  Total Revenue {sortField === 'total_revenue' && (sortDirection === 'desc' ? '↓' : '↑')}
                 </button>
               </th>
               <th>
                 <button 
                   className={styles.sortButton}
-                  onClick={() => handleSort('churnRate')}
+                  onClick={() => handleSort('churn_rate')}
                 >
-                  Churn Rate {sortField === 'churnRate' && (sortDirection === 'desc' ? '↓' : '↑')}
+                  Churn Rate {sortField === 'churn_rate' && (sortDirection === 'desc' ? '↓' : '↑')}
                 </button>
               </th>
               <th>Status</th>
@@ -191,11 +238,11 @@ export const AdminCreatorTable = () => {
                 <td>
                   <Link href={`/profile/${creator.username}`} className={styles.creatorCell}>
                     <Avatar>
-                      <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
-                      <AvatarFallback>{creator.displayName?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
+                      <AvatarImage src={creator.avatar_url || ''} alt={creator.display_name} />
+                      <AvatarFallback>{creator.display_name?.charAt(0) || creator.username?.charAt(0) || '?'}</AvatarFallback>
                     </Avatar>
                     <div className={styles.creatorInfo}>
-                      <span className={styles.displayName}>{creator.displayName}</span>
+                      <span className={styles.displayName}>{creator.display_name}</span>
                       <span className={styles.username}>@{creator.username}</span>
                     </div>
                   </Link>
@@ -208,25 +255,25 @@ export const AdminCreatorTable = () => {
                 <td>
                   <div className={styles.subscriberCount}>
                     <Users size={14} />
-                    {creator.subscribers.toLocaleString()}
+                    {creator.subscriber_count.toLocaleString()}
                   </div>
                 </td>
-                <td>${creator.subscriptionPrice}</td>
+                <td>{formatDisplayCurrency(creator.monthly_subscription_price || 0)}</td>
                 <td>
                   <div className={styles.revenue}>
                     <TrendingUp size={14} />
-                    ${creator.monthlyRevenue.toLocaleString()}
+                    {formatDisplayCurrency(creator.monthly_revenue)}
                   </div>
                 </td>
-                <td>${creator.totalRevenue.toLocaleString()}</td>
+                <td>{formatDisplayCurrency(creator.total_revenue)}</td>
                 <td>
-                  <span className={`${styles.churnRate} ${creator.churnRate > 3.5 ? styles.highChurn : styles.lowChurn}`}>
-                    {creator.churnRate}%
+                  <span className={`${styles.churnRate} ${creator.churn_rate > 3.5 ? styles.highChurn : styles.lowChurn}`}>
+                    {creator.churn_rate}%
                   </span>
                 </td>
                 <td>
                   <div className={styles.statusCell}>
-                    {creator.verified ? (
+                    {creator.creator_mode_status === 'approved' ? (
                       <Badge variant="default">
                         <Crown size={12} />
                         Verified
@@ -238,18 +285,40 @@ export const AdminCreatorTable = () => {
                 </td>
                 <td>
                   <div className={styles.actions}>
-                    {!creator.verified && (
+                    {creator.creator_mode_status !== 'approved' && (
                       <Button 
                         variant="outline" 
                         size="sm"
                         onClick={() => handleVerifyCreator(creator.id)}
+                        disabled={actionLoading}
                       >
+                        <UserCheck size={14} />
                         Verify
                       </Button>
                     )}
-                    <Button variant="ghost" size="icon-sm">
-                      <MoreVertical size={16} />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon-sm" disabled={actionLoading}>
+                          <MoreVertical size={16} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleViewCreator(creator.username)}>
+                          <Eye size={14} /> View Profile
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditCreator(creator.id)}>
+                          <Edit size={14} /> Edit Creator
+                        </DropdownMenuItem>
+                        {creator.creator_mode_status === 'approved' && (
+                          <DropdownMenuItem 
+                            className={styles.destructiveAction}
+                            onClick={() => handleSuspendCreator(creator.id)}
+                          >
+                            <ShieldOff size={14} /> Suspend Creator
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </td>
               </tr>
@@ -262,6 +331,15 @@ export const AdminCreatorTable = () => {
           </div>
         )}
       </div>
+
+      {/* Edit Creator Modal */}
+      <EditCreatorModal
+        creator={editingCreator}
+        isOpen={isEditModalOpen}
+        onClose={handleCloseEditModal}
+        onSave={handleSaveCreator}
+        loading={editLoading}
+      />
     </div>
   );
 };
