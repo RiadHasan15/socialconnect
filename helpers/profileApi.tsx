@@ -57,6 +57,8 @@ export async function getProfile(username: string): Promise<Profile | null> {
       avatar_url: string | null;
       banner_url: string | null;
       is_creator: boolean;
+      is_admin: boolean;
+      creator_mode_status: string;
       plan: string;
       created_at: string;
       updated_at: string;
@@ -85,7 +87,7 @@ export async function getProfile(username: string): Promise<Profile | null> {
       avatar_url: typedData.avatar_url || '',
       banner_url: typedData.banner_url || '',
       is_creator: typedData.is_creator || false,
-      is_verified: false, // Not in current schema
+      is_verified: typedData.creator_mode_status === 'approved' || typedData.is_admin || false,
       is_premium: typedData.plan !== 'free',
       created_at: typedData.created_at,
       updated_at: typedData.updated_at,
@@ -137,6 +139,8 @@ export async function getProfileById(userId: string): Promise<Profile | null> {
       avatar_url: string | null;
       banner_url: string | null;
       is_creator: boolean;
+      is_admin: boolean;
+      creator_mode_status: string;
       plan: string;
       created_at: string;
       updated_at: string;
@@ -165,7 +169,7 @@ export async function getProfileById(userId: string): Promise<Profile | null> {
       avatar_url: typedData.avatar_url || '',
       banner_url: typedData.banner_url || '',
       is_creator: typedData.is_creator || false,
-      is_verified: false, // Not in current schema
+      is_verified: typedData.creator_mode_status === 'approved' || typedData.is_admin || false,
       is_premium: typedData.plan !== 'free',
       created_at: typedData.created_at,
       updated_at: typedData.updated_at,

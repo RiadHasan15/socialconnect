@@ -166,6 +166,17 @@ export default function FeedPage() {
   // Transform Supabase posts to component format
   const transformPostForCard = (post: SupabasePost) => {
     const profile = post.profiles;
+    
+    // Determine content type based on premium status and pay-per-post price
+    let contentType: "free" | "subscription" | "pay-per-post" = "free";
+    if (post.is_premium) {
+      if (post.pay_per_post_price && post.pay_per_post_price > 0) {
+        contentType = "pay-per-post";
+      } else {
+        contentType = "subscription";
+      }
+    }
+    
     return {
       post: {
         id: post.id,
@@ -173,7 +184,8 @@ export default function FeedPage() {
         mediaUrl: post.media_urls?.[0] || "",
         mediaUrls: post.media_urls || [],
         mediaTypes: post.media_types || [],
-        contentType: (post.is_premium ? "subscription" : "free") as "free" | "subscription" | "pay-per-post",
+        contentType,
+        postPrice: post.pay_per_post_price || undefined,
         timestamp: post.created_at,
         likes: post.likes_count || 0,
         comments: post.comments_count,

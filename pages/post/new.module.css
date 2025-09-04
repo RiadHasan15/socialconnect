@@ -465,6 +465,223 @@
   color: var(--muted-foreground);
 }
 
+/* Force clean dropdown styling - override all purple */
+.pricingSection [data-radix-select-item],
+.pricingSection .selectItem,
+.pricingSection [data-radix-select-content] [data-radix-select-item],
+.pricingSection [data-radix-select-viewport] [data-radix-select-item] {
+  background-color: white !important;
+  color: black !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  margin: 2px;
+  transition: all 0.2s ease;
+}
+
+.pricingSection [data-radix-select-item]:hover,
+.pricingSection .selectItem:hover,
+.pricingSection [data-radix-select-content] [data-radix-select-item]:hover,
+.pricingSection [data-radix-select-viewport] [data-radix-select-item]:hover {
+  background-color: white !important;
+  border-color: black !important;
+  box-shadow: 0 0 0 1px black !important;
+  color: black !important;
+}
+
+.pricingSection [data-radix-select-item][data-state="checked"],
+.pricingSection [data-radix-select-item][data-highlighted],
+.pricingSection .selectItem[data-state="checked"],
+.pricingSection .selectItem[data-highlighted] {
+  background-color: white !important;
+  border-color: black !important;
+  box-shadow: 0 0 0 1px black !important;
+  color: black !important;
+}
+
+.pricingSection [data-radix-select-item][data-state="checked"] .selectItemTitle,
+.pricingSection [data-radix-select-item][data-highlighted] .selectItemTitle,
+.pricingSection .selectItem[data-state="checked"] .selectItemTitle,
+.pricingSection .selectItem[data-highlighted] .selectItemTitle {
+  color: black !important;
+  font-weight: 600;
+}
+
+.pricingSection [data-radix-select-item][data-state="checked"] .selectItemDesc,
+.pricingSection [data-radix-select-item][data-highlighted] .selectItemDesc,
+.pricingSection .selectItem[data-state="checked"] .selectItemDesc,
+.pricingSection .selectItem[data-highlighted] .selectItemDesc {
+  color: #666 !important;
+}
+
+/* Force clean trigger styling */
+.pricingSection [data-radix-select-trigger],
+.pricingSection .selectTrigger {
+  background-color: white !important;
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 8px;
+  color: black !important;
+  transition: all 0.2s ease;
+}
+
+.pricingSection [data-radix-select-trigger]:hover,
+.pricingSection .selectTrigger:hover {
+  border-color: black !important;
+  background-color: white !important;
+}
+
+.pricingSection [data-radix-select-trigger]:focus,
+.pricingSection .selectTrigger:focus {
+  outline: none !important;
+  border-color: black !important;
+  box-shadow: 0 0 0 1px black !important;
+  background-color: white !important;
+}
+
+/* Force all text to be black */
+.pricingSection [data-radix-select-item] *,
+.pricingSection .selectItem * {
+  color: black !important;
+}
+
+.pricingSection [data-radix-select-item] .selectItemDesc,
+.pricingSection .selectItem .selectItemDesc {
+  color: #666 !important;
+}
+
+/* Override any purple/violet colors */
+.pricingSection [data-radix-select-item]:not(:hover):not([data-state="checked"]):not([data-highlighted]),
+.pricingSection .selectItem:not(:hover):not([data-state="checked"]):not([data-highlighted]) {
+  background-color: white !important;
+  color: black !important;
+}
+
+/* Remove any focus rings or highlights */
+.pricingSection [data-radix-select-trigger]:focus-visible,
+.pricingSection .selectTrigger:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+/* Nuclear option - override ALL purple/violet colors in the pricing section */
+.pricingSection * {
+  --primary: #000000 !important;
+  --primary-foreground: #ffffff !important;
+}
+
+/* TARGET THE EXACT DROPDOWN - Post Visibility & Pricing */
+.pricingSection [data-radix-select-item],
+.pricingSection .selectItem,
+.pricingSection [data-radix-select-content] [data-radix-select-item],
+.pricingSection [data-radix-select-viewport] [data-radix-select-item],
+.pricingSection [data-radix-select-item][data-state="checked"],
+.pricingSection [data-radix-select-item][data-highlighted],
+.pricingSection [data-radix-select-item][data-value="free"],
+.pricingSection [data-radix-select-item][data-value="subscription"],
+.pricingSection [data-radix-select-item][data-value="payPerPost"] {
+  background: white !important;
+  background-color: white !important;
+  color: black !important;
+}
+
+.pricingSection [data-radix-select-item]:hover,
+.pricingSection .selectItem:hover,
+.pricingSection [data-radix-select-content] [data-radix-select-item]:hover,
+.pricingSection [data-radix-select-viewport] [data-radix-select-item]:hover,
+.pricingSection [data-radix-select-item][data-state="checked"]:hover,
+.pricingSection [data-radix-select-item][data-highlighted]:hover {
+  background: white !important;
+  background-color: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+/* SPECIFICALLY TARGET THE SELECTED "FREE" OPTION */
+.pricingSection [data-radix-select-item][data-state="checked"],
+.pricingSection [data-radix-select-item][data-highlighted] {
+  background: white !important;
+  background-color: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+/* OVERRIDE THE PURPLE HOVER EFFECT FROM Select.module.css - MAXIMUM SPECIFICITY */
+.pricingSection .selectItem:hover,
+.pricingSection [data-radix-select-item].selectItem:hover,
+.pricingSection [data-radix-select-content] .selectItem:hover,
+.pricingSection [data-radix-select-viewport] .selectItem:hover {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+.pricingSection .selectItem:focus-visible,
+.pricingSection [data-radix-select-item].selectItem:focus-visible,
+.pricingSection [data-radix-select-content] .selectItem:focus-visible,
+.pricingSection [data-radix-select-viewport] .selectItem:focus-visible {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+/* NUCLEAR OPTION - Override ALL possible hover states */
+.pricingSection *:hover {
+  --primary: #000000 !important;
+  --primary-foreground: #ffffff !important;
+}
+
+/* Force override the specific CSS class */
+.pricingSection .selectItem {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+}
+
+.pricingSection .selectItem:hover {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+/* CUSTOM SELECT ITEM CLASSES - DIRECT OVERRIDE */
+.customSelectItem {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+}
+
+.customSelectItem:hover {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+.customSelectItem:focus-visible {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
+.customSelectItem[data-state="checked"],
+.customSelectItem[data-highlighted] {
+  background-color: white !important;
+  background: white !important;
+  color: black !important;
+  border: 1px solid black !important;
+  box-shadow: 0 0 0 1px black !important;
+}
+
 .priceInput {
   position: relative;
   display: flex;
@@ -749,5 +966,153 @@
   .createButton {
     width: 100%;
     padding: var(--spacing-3);
+  }
+}
+
+/* Premium Post Styles */
+.upgradePrompt {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+  border: 2px solid rgba(99, 102, 241, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 16px 0;
+  text-align: center;
+}
+
+.upgradeContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.upgradeIcon {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.upgradeText h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 8px 0;
+}
+
+.upgradeText p {
+  color: var(--muted-foreground);
+  margin: 0 0 16px 0;
+  line-height: 1.5;
+}
+
+.upgradeBenefits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+
+.benefitIcon {
+  font-size: 1.1rem;
+}
+
+.upgradeButton {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-foreground) 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.upgradeButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+}
+
+.tierBadge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.planBadge {
+  background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+  color: white;
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  border-radius: 6px;
+}
+
+.tierText {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.subscriptionInfo {
+  margin-top: 16px;
+}
+
+.infoBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(37, 99, 235, 0.05) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.infoBox svg {
+  color: #3b82f6;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.infoBox h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 4px 0;
+}
+
+.infoBox p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Mobile responsive for premium post styles */
+@media (max-width: 768px) {
+  .upgradeContent {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .upgradeBenefits {
+    text-align: center;
+  }
+  
+  .tierBadge {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
   }
 }

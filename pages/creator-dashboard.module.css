@@ -137,9 +137,9 @@
 
 /* Main Content Grid */
 .mainGrid {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: var(--spacing-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
 }
 
 .insightsSection,
@@ -151,10 +151,11 @@
 
 .insightsCard,
 .actionsCard {
-  background: var(--background);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--spacing-6);
+  height: fit-content;
 }
 
 .insightsTitle,
@@ -207,6 +208,11 @@
   justify-content: flex-start;
   gap: var(--spacing-2);
   padding: var(--spacing-3) var(--spacing-4);
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--background);
+  transition: all 0.2s ease;
 }
 
 .actionButton:hover {
@@ -281,12 +287,12 @@
 /* Responsive Design */
 @media (max-width: 1024px) {
   .mainGrid {
-    grid-template-columns: 1fr;
+    gap: var(--spacing-4);
   }
   
   .insightsSection,
   .actionsSection {
-    flex-direction: row;
+    flex-direction: column;
   }
 }
 
@@ -313,4 +319,10 @@
   .actionsSection {
     flex-direction: column;
   }
+}
+
+.analyticsSection {
+  max-width: 1200px;
+  margin: var(--spacing-8) auto 0 auto;
+  padding: 0 var(--spacing-6);
 }

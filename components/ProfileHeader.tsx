@@ -40,6 +40,8 @@ interface User {
   profession?: string[];
   is_18_content_creator?: string;
   verificationStatus?: string;
+  creator_mode_status?: string;
+  is_admin?: boolean;
   // Follow/Following counts
   followerCount?: number;
   followingCount?: number;
@@ -361,17 +363,17 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                 18+
               </Badge>
             )}
+            {(user.verificationStatus === 'verified' || user.creator_mode_status === 'approved' || user.is_admin) && (
+              <span className={styles.profileVerifiedBadge}>
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="10" fill="#21cbf3"/><path d="M6 10.5l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                Verified
+              </span>
+            )}
           </div>
         </div>
 
         <div className={styles.displayNameRow}>
           <span className={styles.displayName}>{user.display_name}</span>
-          {user.verificationStatus === 'verified' && (
-            <span className={styles.profileVerifiedBadge}>
-              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="10" fill="#21cbf3"/><path d="M6 10.5l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              Verified
-            </span>
-          )}
         </div>
 
         <div className={styles.actions}>

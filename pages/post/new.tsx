@@ -51,7 +51,7 @@ const postSchema = z.object({
   mediaFiles: z.array(z.any()).optional(),
   embedUrl: z.string().optional(),
   pricingType: z.enum(["free", "subscription", "payPerPost"]),
-  payPerPostPrice: z.number().min(0.01, "Price must be at least $0.01").max(99.99, "Price cannot exceed $99.99").optional(),
+  payPerPostPrice: z.number().min(0.01, "Price must be at least £0.01").max(99.99, "Price cannot exceed £99.99").optional(),
   hashtags: z.array(z.string()).optional(),
   location: z.string().optional(),
   scheduledFor: z.date().optional(),
@@ -83,7 +83,18 @@ type PostFormData = z.infer<typeof postSchema>;
 const NewPostPage = () => {
   const router = useRouter();
   const { user, userProfile } = useAuth();
-  const canCreatePremium = user ? getFeatureAvailability(user.plan, "create_premium") : false;
+  const canCreatePremium = userProfile ? getFeatureAvailability(userProfile.plan, "create_premium") : false;
+  
+  // Debug logging
+  console.log('🔍 Create Post Debug:', {
+    user: user?.email,
+    userProfile: userProfile ? {
+      username: userProfile.username,
+      plan: userProfile.plan,
+      is_creator: userProfile.is_creator
+    } : null,
+    canCreatePremium
+  });
   const [uploadTab, setUploadTab] = useState<"upload" | "embed">("upload");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -130,6 +141,17 @@ const NewPostPage = () => {
 
     setIsSubmitting(true);
     console.log("Set isSubmitting to true");
+    
+    // Client-side tier verification for premium posts
+    const isPremium = data.pricingType === "subscription" || data.pricingType === "payPerPost";
+    if (isPremium && !canCreatePremium) {
+      toast.error("Premium Post Access Required", {
+        description: "You need a Pro, Elite, or Creator plan to create premium posts. Please upgrade your account.",
+        duration: 5000,
+      });
+      setIsSubmitting(false);
+      return;
+    }
     
     // Skip session validation since we already have user from auth context
     console.log("Skipping session validation, using existing user data");
@@ -293,44 +315,6 @@ const NewPostPage = () => {
     }
   };
 
-  // Test function to create a simple post
-  const handleTestPost = async () => {
-    if (!user) {
-      alert("Please log in first");
-      return;
-    }
-
-    console.log("Creating test post...");
-    setIsSubmitting(true);
-    
-    try {
-      const testPostData = {
-        caption: "Test post created at " + new Date().toLocaleString(),
-        mediaUrls: [],
-        mediaTypes: [],
-        isPremium: false,
-        location: "",
-        hashtags: ["test"],
-        scheduledAt: undefined
-      };
-
-      console.log("Test post data:", testPostData);
-      const result = await PostCreationService.createPost(testPostData, user.id);
-      console.log("Test post result:", result);
-      
-      if (result.success) {
-        alert("Test post created successfully!");
-        router.push(`/profile/${user.username}`);
-      } else {
-        alert("Test post failed: " + result.message);
-      }
-    } catch (error) {
-      console.error("Test post error:", error);
-      alert("Test post error: " + error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const handleLoadDraft = (draftContent: any) => {
     form.setValues({
@@ -407,7 +391,7 @@ const NewPostPage = () => {
     switch (type) {
       case "free": return "Free for everyone";
       case "subscription": return "Subscription required";
-      case "payPerPost": return `Pay $${form.values.payPerPostPrice || "0.00"} to view`;
+      case "payPerPost": return `Pay £${form.values.payPerPostPrice || "0.00"} to view`;
       default: return "Free for everyone";
     }
   };
@@ -662,92 +646,153 @@ const NewPostPage = () => {
             </FormItem>
             </div>
 
-            {canCreatePremium && (
-              <div className={`${styles.formSection} ${styles.pricingSection}`}>
-                <h2 className={styles.sectionTitle}>
-                  <DollarSign size={24} />
-                  Monetization Settings
-                </h2>
-                <p className={styles.sectionDescription}>
-                  Choose how you want to monetize this content and set pricing options
-                </p>
-                <FormItem name="pricingType">
-                  <FormLabel>Post Visibility & Pricing</FormLabel>
-                  <FormControl>
-                    <Select 
-                      value={form.values.pricingType}
-                      onValueChange={(value) => form.setValues(prev => ({ 
-                        ...prev, 
-                        pricingType: value as "free" | "subscription" | "payPerPost"
-                      }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="free">
-                          <div className={styles.selectItemContent}>
-                            <Globe size={16} />
-                            <div>
-                              <div className={styles.selectItemTitle}>Free</div>
-                              <div className={styles.selectItemDesc}>Visible to everyone</div>
-                            </div>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="subscription">
-                          <div className={styles.selectItemContent}>
-                            <Users size={16} />
-                            <div>
-                              <div className={styles.selectItemTitle}>Subscription Only</div>
-                              <div className={styles.selectItemDesc}>Only your subscribers can view</div>
-                            </div>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="payPerPost">
-                          <div className={styles.selectItemContent}>
-                            <DollarSign size={16} />
-                            <div>
-                              <div className={styles.selectItemTitle}>Pay-per-Post</div>
-                              <div className={styles.selectItemDesc}>Users pay once to view this post</div>
-                            </div>
-                          </div>
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormDescription>
-                    Choose how users can access your content
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
+            {/* Premium Post Section */}
+            <div className={`${styles.formSection} ${styles.pricingSection}`}>
+              <h2 className={styles.sectionTitle}>
+                <DollarSign size={24} />
+                Monetization Settings
+              </h2>
+              <p className={styles.sectionDescription}>
+                Choose how you want to monetize this content and set pricing options
+              </p>
 
-                {watchPricingType === "payPerPost" && (
-                  <FormItem name="payPerPostPrice">
-                    <FormLabel>Pay-per-Post Price</FormLabel>
-                    <FormControl>
-                      <div className={styles.priceInput}>
-                        <span className={styles.pricePrefix}>$</span>
-                        <Input 
-                          type="number"
-                          min="0.01"
-                          max="99.99"
-                          step="0.01"
-                          placeholder="0.00"
-                          value={form.values.payPerPostPrice || ""}
-                          onChange={(e) => form.setValues(prev => ({ 
-                            ...prev, 
-                            payPerPostPrice: e.target.value ? parseFloat(e.target.value) : undefined
-                          }))}
-                        />
+              {!canCreatePremium ? (
+                <div className={styles.upgradePrompt}>
+                  <div className={styles.upgradeContent}>
+                    <Lock size={24} className={styles.upgradeIcon} />
+                    <div className={styles.upgradeText}>
+                      <h3>Premium Posts Available</h3>
+                      <p>Upgrade to Pro, Elite, or Creator plan to create premium content and monetize your posts.</p>
+                      <div className={styles.upgradeBenefits}>
+                        <div className={styles.benefit}>
+                          <span className={styles.benefitIcon}>💰</span>
+                          <span>Set pay-per-post pricing</span>
+                        </div>
+                        <div className={styles.benefit}>
+                          <span className={styles.benefitIcon}>👥</span>
+                          <span>Create subscription-only content</span>
+                        </div>
+                        <div className={styles.benefit}>
+                          <span className={styles.benefitIcon}>📊</span>
+                          <span>Access detailed analytics</span>
+                        </div>
                       </div>
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={() => router.push('/premium')}
+                    className={styles.upgradeButton}
+                  >
+                    Upgrade Now
+                  </Button>
+                </div>
+              ) : (
+                <div className={styles.tierBadge}>
+                  <Badge variant="secondary" className={styles.planBadge}>
+                    {userProfile?.plan === 'pro' && 'PRO'}
+                    {userProfile?.plan === 'elite' && 'ELITE'}
+                    {userProfile?.plan === 'creator' && 'CREATOR'}
+                  </Badge>
+                  <span className={styles.tierText}>
+                    You can create premium posts with your {userProfile?.plan?.toUpperCase()} plan
+                  </span>
+                </div>
+              )}
+
+              {canCreatePremium && (
+                <>
+                  <FormItem name="pricingType">
+                    <FormLabel>Post Visibility & Pricing</FormLabel>
+                    <FormControl>
+                      <Select 
+                        value={form.values.pricingType}
+                        onValueChange={(value) => form.setValues(prev => ({ 
+                          ...prev, 
+                          pricingType: value as "free" | "subscription" | "payPerPost"
+                        }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className={styles.customSelectContent}>
+                          <SelectItem value="free" className={styles.customSelectItem}>
+                            <div className={styles.selectItemContent}>
+                              <Globe size={16} />
+                              <div>
+                                <div className={styles.selectItemTitle}>Free</div>
+                                <div className={styles.selectItemDesc}>Visible to everyone</div>
+                              </div>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="subscription" className={styles.customSelectItem}>
+                            <div className={styles.selectItemContent}>
+                              <Users size={16} />
+                              <div>
+                                <div className={styles.selectItemTitle}>Subscription Only</div>
+                                <div className={styles.selectItemDesc}>Only your subscribers can view</div>
+                              </div>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="payPerPost" className={styles.customSelectItem}>
+                            <div className={styles.selectItemContent}>
+                              <DollarSign size={16} />
+                              <div>
+                                <div className={styles.selectItemTitle}>Pay-per-Post</div>
+                                <div className={styles.selectItemDesc}>Users pay once to view this post</div>
+                              </div>
+                            </div>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
                     </FormControl>
                     <FormDescription>
-                      Set a price between $0.01 and $99.99
+                      Choose how users can access your content
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
-                )}
 
+                  {watchPricingType === "payPerPost" && (
+                    <FormItem name="payPerPostPrice">
+                      <FormLabel>Pay-per-Post Price</FormLabel>
+                      <FormControl>
+                        <div className={styles.priceInput}>
+                          <span className={styles.pricePrefix}>£</span>
+                          <Input 
+                            type="number"
+                            min="0.01"
+                            max="99.99"
+                            step="0.01"
+                            placeholder="0.00"
+                            value={form.values.payPerPostPrice || ""}
+                            onChange={(e) => form.setValues(prev => ({ 
+                              ...prev, 
+                              payPerPostPrice: e.target.value ? parseFloat(e.target.value) : undefined
+                            }))}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormDescription>
+                        Set a price between £0.01 and £99.99
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+
+                  {watchPricingType === "subscription" && (
+                    <div className={styles.subscriptionInfo}>
+                      <div className={styles.infoBox}>
+                        <Users size={16} />
+                        <div>
+                          <h4>Subscription-Only Content</h4>
+                          <p>This post will only be visible to users who have an active subscription to your content.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {canCreatePremium && (
                 <div className={styles.pricingPreview}>
                   <div className={styles.pricingPreviewIcon}>
                     {getPricingIcon(watchPricingType)}
@@ -758,13 +803,13 @@ const NewPostPage = () => {
                     </div>
                     <div className={styles.pricingPreviewDesc}>
                       {watchPricingType === "free" && "Anyone can view this post for free"}
-                      {watchPricingType === "subscription" && `Only users subscribed to you ($${user?.monthlySubscriptionPrice?.toFixed(2) || "0.00"}/month) can view`}
+                      {watchPricingType === "subscription" && `Only users subscribed to you ($${userProfile?.monthly_subscription_price?.toFixed(2) || "0.00"}/month) can view`}
                       {watchPricingType === "payPerPost" && "Users pay once to permanently access this post"}
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
             <div className={styles.formSection}>
               <div className={styles.previewToggle}>
@@ -785,9 +830,6 @@ const NewPostPage = () => {
               <div className={styles.actionsLeft}>
                 <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
                   Cancel
-                </Button>
-                <Button type="button" variant="outline" onClick={handleTestPost} disabled={isSubmitting}>
-                  Test Post
                 </Button>
               </div>
               <div className={styles.actionsRight}>

@@ -30,6 +30,93 @@
   margin: 0 auto;
 }
 
+.savingsHighlight {
+  color: #ff4444;
+  font-weight: 600;
+}
+
+.infoIcon {
+  margin-left: 8px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.customInputContainer {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--card);
+  border: 2px solid #ff69b4;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  position: relative;
+  min-height: 200px;
+  justify-content: space-between;
+}
+
+.customInputContainer .coinInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  text-align: center;
+}
+
+.customInputContainer .coinIconWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.customInputContainer .coinIcon {
+  color: #ffd700;
+}
+
+.customInputContainer .coinAmount {
+  width: 100%;
+  max-width: 200px;
+}
+
+.customInputContainer .customInput {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--spacing-3);
+}
+
+.customInputContainer .customInput:focus {
+  border-color: #ff69b4;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 105, 180, 0.2);
+}
+
+.customInputContainer .coinLabel {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.customInputContainer .rangeText {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.customInputContainer .purchaseSection {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--spacing-4);
+}
+
+.customInputContainer .purchaseButton {
+  background: linear-gradient(135deg, #ff69b4, #ff1493);
+  border: none;
+  color: white;
+  font-weight: 600;
+  min-width: 120px;
+}
+
 .packagesGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

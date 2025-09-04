@@ -530,6 +530,10 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     interests: user.interests || [],
     bannerUrl: user.banner_url || "https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
     avatar_url: currentProfilePictureUrl || user.avatar_url, // Use current profile picture URL if available
+    // Add verification fields
+    verificationStatus: user.is_verified ? 'verified' : undefined,
+    creator_mode_status: user.is_verified ? 'approved' : undefined,
+    is_admin: user.is_verified || false,
   };
 
   // Filter posts by type
@@ -537,16 +541,29 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const premiumPosts = userPosts.filter(post => post.is_premium);
 
   // Convert SupabasePost to PostCard format
-  const convertPostFormat = (post: SupabasePost) => ({
-    id: post.id,
-    caption: post.caption || '',
-    mediaUrl: post.media_urls[0] || '', // Use first media URL
-    contentType: (post.is_premium ? "subscription" : "free") as "free" | "subscription" | "pay-per-post",
-    location: post.location || undefined,
-    timestamp: post.created_at,
-    likes: post.likes_count,
-    comments: post.comments_count,
-  });
+  const convertPostFormat = (post: SupabasePost) => {
+    // Determine content type based on premium status and pay-per-post price
+    let contentType: "free" | "subscription" | "pay-per-post" = "free";
+    if (post.is_premium) {
+      if (post.pay_per_post_price && post.pay_per_post_price > 0) {
+        contentType = "pay-per-post";
+      } else {
+        contentType = "subscription";
+      }
+    }
+    
+    return {
+      id: post.id,
+      caption: post.caption || '',
+      mediaUrl: post.media_urls[0] || '', // Use first media URL
+      contentType,
+      postPrice: post.pay_per_post_price || undefined,
+      location: post.location || undefined,
+      timestamp: post.created_at,
+      likes: post.likes_count,
+      comments: post.comments_count,
+    };
+  };
 
   const canAccessPremium = isOwnProfile || isSubscribed || canAccessPremiumContent(currentUser?.plan || "free", "pro");
   

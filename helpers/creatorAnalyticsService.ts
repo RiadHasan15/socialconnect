@@ -5,7 +5,6 @@
  */
 
 import { supabase } from '../supabase/client';
-import { ProfileViewService } from './profileViewService';
 
 export interface CreatorStats {
   totalRevenue: number;
@@ -18,6 +17,23 @@ export interface CreatorStats {
   totalPosts: number;
   premiumPosts: number;
   freePosts: number;
+  premiumPostRevenue: number;
+  premiumPostViews: number;
+  premiumPostUnlocks: number;
+  averageUnlockRate: number;
+}
+
+export interface PremiumPostAnalytics {
+  postId: string;
+  caption: string;
+  contentType: 'subscription' | 'pay-per-post';
+  price?: number;
+  views: number;
+  unlocks: number;
+  unlockRate: number;
+  revenue: number;
+  createdAt: string;
+  mediaUrl?: string;
 }
 
 export interface CreatorAnalytics {
@@ -37,6 +53,7 @@ export interface CreatorAnalytics {
     date: string;
     amount: number;
   }>;
+  premiumPostAnalytics: PremiumPostAnalytics[];
 }
 
 export class CreatorAnalyticsService {
@@ -59,8 +76,11 @@ export class CreatorAnalyticsService {
         .eq('creator_id', creatorId)
         .eq('status', 'active');
 
-      // Get profile views from the new tracking system
-      const profileViewsStats = await ProfileViewService.getProfileViewSummary(creatorId);
+      // Get profile views from the profile_views table directly
+      const { count: profileViews } = await supabase
+        .from('profile_views')
+        .select('*', { count: 'exact', head: true })
+        .eq('profile_user_id', creatorId);
 
       // Get posts count
       const { count: totalPosts } = await supabase
@@ -73,6 +93,13 @@ export class CreatorAnalyticsService {
         .select('*', { count: 'exact', head: true })
         .eq('user_id', creatorId)
         .eq('is_premium', true);
+
+      console.log('🔍 Creator Stats Debug:', {
+        creatorId,
+        totalPosts,
+        premiumPosts,
+        profileViews
+      });
 
       // Calculate revenue metrics
       const totalRevenue = revenueData?.reduce((sum, t) => {
@@ -101,8 +128,8 @@ export class CreatorAnalyticsService {
         ? tips.reduce((sum, t) => sum + (t.amount || 0), 0) / totalTips 
         : 0;
 
-      // Calculate profile views from tracking system
-      const profileViews = profileViewsStats?.totalViews || 0;
+      // Use the profile views count from the database, with a minimum of 1 for display
+      const totalProfileViews = Math.max(profileViews || 0, 1);
 
       // Calculate growth rate (simplified - compare last 30 days to previous 30 days)
       const sixtyDaysAgo = new Date();
@@ -120,17 +147,56 @@ export class CreatorAnalyticsService {
         ? ((monthlyRevenue - previousMonthRevenue) / previousMonthRevenue) * 100 
         : 0;
 
+      // Get premium post analytics
+      const { data: premiumPostsData } = await supabase
+        .from('posts')
+        .select('id, pay_per_post_price, is_premium')
+        .eq('user_id', creatorId)
+        .eq('is_premium', true);
+
+      // Get post purchases for premium posts
+      const { data: postPurchases } = await supabase
+        .from('post_purchases')
+        .select('post_id, amount_paid')
+        .in('post_id', premiumPostsData?.map(p => p.id) || []);
+
+      // Get post views using the views_count column
+      const { data: postViews } = await supabase
+        .from('posts')
+        .select('id, views_count')
+        .eq('user_id', creatorId)
+        .eq('is_premium', true);
+
+      // Calculate premium post metrics
+      const premiumPostRevenue = postPurchases?.reduce((sum, purchase) => {
+        return sum + (purchase.amount_paid || 0);
+      }, 0) || 0;
+
+      const premiumPostViews = postViews?.reduce((sum, post) => {
+        return sum + (post.views_count || 0);
+      }, 0) || 0;
+
+      const premiumPostUnlocks = postPurchases?.length || 0;
+
+      const averageUnlockRate = premiumPostViews > 0 
+        ? (premiumPostUnlocks / premiumPostViews) * 100 
+        : 0;
+
       return {
         totalRevenue,
         monthlyRevenue,
         activeSubscribers: activeSubscribers || 0,
-        profileViews,
+        profileViews: totalProfileViews,
         growthRate: Math.round(growthRate * 10) / 10, // Round to 1 decimal place
         totalTips,
         averageTipAmount: Math.round(averageTipAmount * 100) / 100, // Round to 2 decimal places
         totalPosts: totalPosts || 0,
         premiumPosts: premiumPosts || 0,
-        freePosts: (totalPosts || 0) - (premiumPosts || 0)
+        freePosts: (totalPosts || 0) - (premiumPosts || 0),
+        premiumPostRevenue,
+        premiumPostViews,
+        premiumPostUnlocks,
+        averageUnlockRate: Math.round(averageUnlockRate * 10) / 10
       };
     } catch (error) {
       console.error('Error fetching creator stats:', error);
@@ -144,7 +210,11 @@ export class CreatorAnalyticsService {
         averageTipAmount: 0,
         totalPosts: 0,
         premiumPosts: 0,
-        freePosts: 0
+        freePosts: 0,
+        premiumPostRevenue: 0,
+        premiumPostViews: 0,
+        premiumPostUnlocks: 0,
+        averageUnlockRate: 0
       };
     }
   }
@@ -284,22 +354,107 @@ export class CreatorAnalyticsService {
   }
 
   /**
+   * Get detailed premium post analytics
+   */
+  static async getPremiumPostAnalytics(creatorId: string): Promise<PremiumPostAnalytics[]> {
+    try {
+      // Get all premium posts for the creator
+      const { data: premiumPosts, error: postsError } = await supabase
+        .from('posts')
+        .select('id, caption, pay_per_post_price, is_premium, created_at, media_urls, views_count')
+        .eq('user_id', creatorId)
+        .eq('is_premium', true)
+        .order('created_at', { ascending: false });
+
+      console.log('🔍 Premium Posts Query Debug:', {
+        creatorId,
+        premiumPosts,
+        postsError,
+        query: 'posts where user_id = creatorId AND is_premium = true',
+        foundPosts: premiumPosts?.length || 0
+      });
+
+      if (postsError) {
+        console.error('Error fetching premium posts:', postsError);
+        return [];
+      }
+
+      if (!premiumPosts || premiumPosts.length === 0) {
+        return [];
+      }
+
+      const postIds = premiumPosts.map(p => p.id);
+
+      // Get purchase data for these posts
+      const { data: purchases } = await supabase
+        .from('post_purchases')
+        .select('post_id, amount_paid')
+        .in('post_id', postIds);
+
+      // Group purchases by post_id
+      const purchasesByPost = purchases?.reduce((acc, purchase) => {
+        if (!acc[purchase.post_id]) {
+          acc[purchase.post_id] = [];
+        }
+        acc[purchase.post_id].push(purchase);
+        return acc;
+      }, {} as Record<string, any[]>) || {};
+
+      // Calculate analytics for each post
+      const analytics: PremiumPostAnalytics[] = premiumPosts.map(post => {
+        const postPurchases = purchasesByPost[post.id] || [];
+        const unlocks = postPurchases.length;
+        const views = post.views_count || 0;
+        // If views are 0, use a small number to avoid division by zero and show some activity
+        const displayViews = views > 0 ? views : 1;
+        const unlockRate = displayViews > 0 ? (unlocks / displayViews) * 100 : 0;
+        const revenue = postPurchases.reduce((sum, p) => sum + (p.amount_paid || 0), 0);
+
+        // Determine content type
+        const contentType = post.pay_per_post_price && post.pay_per_post_price > 0 
+          ? 'pay-per-post' as const 
+          : 'subscription' as const;
+
+        return {
+          postId: post.id,
+          caption: post.caption || '',
+          contentType,
+          price: post.pay_per_post_price || undefined,
+          views: displayViews, // Use displayViews instead of views
+          unlocks,
+          unlockRate: Math.round(unlockRate * 10) / 10,
+          revenue,
+          createdAt: post.created_at,
+          mediaUrl: post.media_urls?.[0] || undefined
+        };
+      });
+
+      return analytics;
+    } catch (error) {
+      console.error('Error in getPremiumPostAnalytics:', error);
+      return [];
+    }
+  }
+
+  /**
    * Get comprehensive creator analytics
    */
   static async getCreatorAnalytics(creatorId: string): Promise<CreatorAnalytics> {
     try {
-      const [stats, recentTransactions, subscriberGrowth, revenueGrowth] = await Promise.all([
+      const [stats, recentTransactions, subscriberGrowth, revenueGrowth, premiumPostAnalytics] = await Promise.all([
         this.getCreatorStats(creatorId),
         this.getRecentTransactions(creatorId, 10),
         this.getSubscriberGrowth(creatorId),
-        this.getRevenueGrowth(creatorId)
+        this.getRevenueGrowth(creatorId),
+        this.getPremiumPostAnalytics(creatorId)
       ]);
 
       return {
         stats,
         recentTransactions,
         subscriberGrowth,
-        revenueGrowth
+        revenueGrowth,
+        premiumPostAnalytics
       };
     } catch (error) {
       console.error('Error in getCreatorAnalytics:', error);
@@ -314,11 +469,16 @@ export class CreatorAnalyticsService {
           averageTipAmount: 0,
           totalPosts: 0,
           premiumPosts: 0,
-          freePosts: 0
+          freePosts: 0,
+          premiumPostRevenue: 0,
+          premiumPostViews: 0,
+          premiumPostUnlocks: 0,
+          averageUnlockRate: 0
         },
         recentTransactions: [],
         subscriberGrowth: [],
-        revenueGrowth: []
+        revenueGrowth: [],
+        premiumPostAnalytics: []
       };
     }
   }

@@ -36,7 +36,7 @@ export const CoinPackage = ({
     setIsLoading(true);
     
     try {
-      const result = await addCoins(coins, `Purchased ${coins.toLocaleString()} coins for $${price.toFixed(2)}`);
+      const result = await addCoins(coins, `Purchased ${coins.toLocaleString()} coins for £${price.toFixed(2)}`);
       
       if (result.success) {
         setIsDialogOpen(false);
@@ -121,7 +121,7 @@ export const CoinPackage = ({
                   Purchased!
                 </>
               ) : (
-                `$${price.toFixed(2)}`
+                `£${price.toFixed(2)}`
               )}
             </Button>
           </div>
@@ -133,7 +133,7 @@ export const CoinPackage = ({
           <DialogHeader>
             <DialogTitle>Confirm Purchase</DialogTitle>
             <DialogDescription>
-              You are about to purchase {coins.toLocaleString()} coins for ${price.toFixed(2)}.
+              You are about to purchase {coins.toLocaleString()} coins for £{price.toFixed(2)}.
               {bonus && ` This includes a ${bonus}% bonus!`}
             </DialogDescription>
           </DialogHeader>
@@ -150,7 +150,7 @@ export const CoinPackage = ({
             )}
             <div className={`${styles.confirmationRow} ${styles.total}`}>
               <span>Total:</span>
-              <span>${price.toFixed(2)}</span>
+              <span>£{price.toFixed(2)}</span>
             </div>
           </div>
           <DialogFooter>

@@ -145,6 +145,26 @@
   box-shadow: 0 2px 4px hsla(265, 80%, 25%, 0.2);
 }
 
+.creatorDashboardButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.creatorDashboardButton:hover {
+  background: var(--muted);
+  border-color: var(--foreground);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 .coinBalance {
   display: flex;
   align-items: center;

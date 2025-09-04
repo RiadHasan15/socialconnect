@@ -39,6 +39,9 @@ interface PostCardProps {
     plan: UserPlan;
     avatarUrl: string;
     monthlySubscriptionPrice?: number;
+    creator_mode_status?: string;
+    is_admin?: boolean;
+    verificationStatus?: string;
   };
   className?: string;
   canDelete?: boolean;
@@ -55,6 +58,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   const [isDeleting, setIsDeleting] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [hasPurchasedPost, setHasPurchasedPost] = useState(false);
+  const [isCheckingPurchase, setIsCheckingPurchase] = useState(false);
   const [commentInput, setCommentInput] = useState("");
   const [isCommenting, setIsCommenting] = useState(false);
 
@@ -64,6 +68,35 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     initialLiked: false,
     initialLikeCount: post.likes,
   });
+
+  // Check if user has already purchased this post (only for non-subscribers)
+  useEffect(() => {
+    const checkPurchaseStatus = async () => {
+      if (!user || post.contentType !== "pay-per-post") return;
+      
+      // Check subscription status first
+      const subStatus = checkSubscription(creator.id);
+      if (subStatus.isSubscribed) {
+        // If subscribed, they have access without purchasing
+        setHasPurchasedPost(true);
+        return;
+      }
+      
+      setIsCheckingPurchase(true);
+      try {
+        const result = await PostInteractionService.hasPurchasedPost(post.id, user.id);
+        if (result.hasPurchased) {
+          setHasPurchasedPost(true);
+        }
+      } catch (error) {
+        console.error('Error checking purchase status:', error);
+      } finally {
+        setIsCheckingPurchase(false);
+      }
+    };
+
+    checkPurchaseStatus();
+  }, [user, post.id, post.contentType, creator.id, checkSubscription]);
   const { 
     comments, 
     loading: commentsLoading, 
@@ -77,8 +110,8 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   // Plan badge
   const planBadge = getUserPlanBadge(creator.plan);
 
-  // Check subscription status for subscription content
-  const subscriptionStatus = post.contentType === "subscription" 
+  // Check subscription status for premium content
+  const subscriptionStatus = (post.contentType === "subscription" || post.contentType === "pay-per-post")
     ? checkSubscription(creator.id)
     : { isSubscribed: false };
 
@@ -86,7 +119,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   const canAccess =
     post.contentType === "free" ||
     (post.contentType === "subscription" && subscriptionStatus.isSubscribed) ||
-    (post.contentType === "pay-per-post" && hasPurchasedPost);
+    (post.contentType === "pay-per-post" && (hasPurchasedPost || subscriptionStatus.isSubscribed));
 
   const handleTipClick = () => setIsTipModalOpen(true);
   const handleCloseTipModal = () => setIsTipModalOpen(false);
@@ -119,12 +152,40 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   };
 
   const handlePurchasePost = async () => {
+    if (!user) {
+      toast.error("Authentication required", {
+        description: "Please log in to purchase this post.",
+        duration: 3000,
+      });
+      return;
+    }
+
     setIsPurchasing(true);
-    setTimeout(() => {
-      setHasPurchasedPost(true);
+    
+    try {
+      const result = await PostInteractionService.purchasePremiumPost(post.id, user.id);
+      
+      if (result.success) {
+        setHasPurchasedPost(true);
+        toast.success('Post unlocked successfully! 🎉', {
+          description: result.newBalance ? `Your new balance: ${result.newBalance.toLocaleString()} coins` : undefined,
+          duration: 4000,
+        });
+      } else {
+        toast.error('Purchase failed', {
+          description: result.message,
+          duration: 5000,
+        });
+      }
+    } catch (error) {
+      console.error('Error purchasing post:', error);
+      toast.error('Purchase failed', {
+        description: 'An unexpected error occurred. Please try again.',
+        duration: 5000,
+      });
+    } finally {
       setIsPurchasing(false);
-      toast.success('Post unlocked!');
-    }, 1000);
+    }
   };
 
   const handleSubscriptionSuccess = () => {
@@ -160,7 +221,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       );
     }
 
-    if (post.contentType === "pay-per-post" && !hasPurchasedPost) {
+    if (post.contentType === "pay-per-post" && !hasPurchasedPost && !subscriptionStatus.isSubscribed) {
       return (
         <div className={styles.paywall}>
           <div className={styles.paywallContent}>
@@ -173,7 +234,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             </p>
             {post.postPrice && (
               <p className={styles.pricingText}>
-                {post.postPrice} coins
+                £{post.postPrice.toFixed(2)}
               </p>
             )}
             <Button 
@@ -186,7 +247,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
               ) : (
                 <>
                   <Coins size={16} /> 
-                  Unlock for {post.postPrice} coins
+                  Unlock for {Math.round((post.postPrice || 0) / 0.0095)} coins
                 </>
               )}
             </Button>
@@ -195,6 +256,18 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
                 Insufficient coins. <Link href="/shop" className={styles.shopLink}>Buy more</Link>
               </p>
             )}
+            {/* Show subscription option as alternative */}
+            <div className={styles.subscriptionAlternative}>
+              <p className={styles.alternativeText}>Or subscribe to @{creator.username} for unlimited access</p>
+              <Button 
+                variant="outline"
+                size="sm"
+                onClick={handleSubscribeClick}
+                className={styles.subscribeAlternativeButton}
+              >
+                <Crown size={14} /> Subscribe
+              </Button>
+            </div>
           </div>
         </div>
       );
@@ -314,7 +387,17 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           </Avatar>
           <div className={styles.creatorInfo}>
             <div className={styles.nameContainer}>
-              <h3 className={styles.displayName}>{creator.displayName}</h3>
+              <div className={styles.displayNameRow}>
+                <h3 className={styles.displayName}>{creator.displayName}</h3>
+                {(creator.verificationStatus === 'verified' || creator.creator_mode_status === 'approved' || creator.is_admin) && (
+                  <span className={styles.verifiedBadge}>
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="10" cy="10" r="10" fill="#21cbf3"/>
+                      <path d="M6 10.5l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </span>
+                )}
+              </div>
               {planBadge.label && (
                 <Badge 
                   variant={planBadge.variant} 
@@ -329,8 +412,19 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
                 </Badge>
               )}
               {post.contentType === "pay-per-post" && (
-                <Badge variant="outline" className={styles.contentTypeBadge}>
-                  <Star size={12} /> Premium
+                <Badge 
+                  variant={subscriptionStatus.isSubscribed ? "secondary" : "outline"} 
+                  className={styles.contentTypeBadge}
+                >
+                  {subscriptionStatus.isSubscribed ? (
+                    <>
+                      <Crown size={12} /> Subscriber Access
+                    </>
+                  ) : (
+                    <>
+                      <Star size={12} /> £{post.postPrice?.toFixed(2)}
+                    </>
+                  )}
                 </Badge>
               )}
             </div>
@@ -342,7 +436,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       </div>
       
       <div className={styles.content}>
-        <div className={styles.mediaContainer}>
+        <div className={`${styles.mediaContainer} ${post.contentType !== "free" ? styles.premiumPost : ''}`}>
           {renderMedia()}
           {!canAccess && renderPaywallOverlay()}
         </div>

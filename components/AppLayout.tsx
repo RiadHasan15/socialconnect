@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth, useAdminCheck } from "../helpers/useAuth";
-import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users } from "lucide-react";
+import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users, BarChart3 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -51,12 +51,34 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
     { icon: <Trophy size={20} />, label: "Leaderboard", path: "/leaderboard" },
   ];
 
+  // Creator dashboard item (only for creators)
+  const isCreator = user?.isCreator || 
+    (userProfile?.is_creator) || 
+    (userProfile?.plan && ['pro', 'elite', 'creator'].includes(userProfile.plan.toLowerCase()));
+
+  // Debug logging
+  console.log('🔍 AppLayout Creator Access Check:', {
+    userIsCreator: user?.isCreator,
+    userProfileIsCreator: userProfile?.is_creator,
+    userPlan: userProfile?.plan,
+    isCreator,
+    userProfile: userProfile ? {
+      username: userProfile.username,
+      plan: userProfile.plan,
+      is_creator: userProfile.is_creator
+    } : null
+  });
+  
+  const creatorNavItems = isCreator ? [
+    { icon: <BarChart3 size={20} />, label: "Creator Dashboard", path: "/creator-dashboard" },
+  ] : [];
+
   const adminNavItems = isAdmin ? [
     { icon: <Shield size={20} />, label: "Admin", path: "/admin" },
   ] : [];
 
   const desktopNavItems = [...baseNavItems, ...adminNavItems];
-  const mobileNavItems = [...baseNavItems, ...mobileOnlyItems, ...adminNavItems];
+  const mobileNavItems = [...baseNavItems, ...mobileOnlyItems, ...creatorNavItems, ...adminNavItems];
 
   const handleCreatePost = () => {
     router.push("/post/new");
@@ -106,6 +128,18 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                   </Badge>
                 )}
 
+                {isCreator && !isMobile && (
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => router.push("/creator-dashboard")}
+                    className={styles.creatorDashboardButton}
+                  >
+                    <BarChart3 size={16} />
+                    <span>Dashboard</span>
+                  </Button>
+                )}
+
                 <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
                   <Coins size={18} className={styles.coinIcon} />
                   <span className={styles.coinAmount}>{user?.coinBalance || 0}</span>
@@ -140,6 +174,14 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                         Settings
                       </Link>
                     </DropdownMenuItem>
+                    {isCreator && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/creator-dashboard" className={styles.menuLink}>
+                          <BarChart3 size={16} className={styles.menuIcon} />
+                          Creator Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                     {isAdmin && (
                       <DropdownMenuItem asChild>
                         <Link href="/admin" className={styles.menuLink}>

@@ -172,11 +172,23 @@
   gap: var(--spacing-2);
 }
 
+.displayNameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
 .displayName {
   font-size: 1rem;
   font-weight: 600;
   margin: 0;
   color: var(--foreground);
+}
+
+.verifiedBadge {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .badge {
@@ -227,6 +239,12 @@
   justify-content: center;
 }
 
+/* Premium post styling - larger content area */
+.mediaContainer.premiumPost {
+  min-height: 400px;
+  max-height: 800px;
+}
+
 .media {
   width: 100%;
   height: auto;
@@ -256,6 +274,13 @@
   opacity: 0.5;
 }
 
+/* Enhanced backdrop for premium posts - more visible but very blurry */
+.mediaContainer.premiumPost .mediaBackdrop {
+  filter: blur(20px);
+  opacity: 0.7;
+  transform: scale(1.05);
+}
+
 .mediaForeground {
   position: relative;
   z-index: 1;
@@ -263,6 +288,12 @@
   height: auto;
   max-height: 600px;
   object-fit: contain;
+}
+
+/* Enhanced foreground for premium posts - visible but very blurry */
+.mediaContainer.premiumPost .mediaForeground {
+  filter: blur(15px);
+  opacity: 0.6;
 }
 
 /* When we know orientation, fill the container to remove side gray bars */
@@ -306,6 +337,12 @@
   align-items: center;
   justify-content: center;
   z-index: 1;
+}
+
+/* Enhanced paywall for premium posts */
+.mediaContainer.premiumPost .paywall {
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
 }
 
 .paywallContent {
@@ -395,6 +432,37 @@
   color: var(--primary);
   text-decoration: underline;
   font-weight: 500;
+}
+
+.subscriptionAlternative {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.alternativeText {
+  font-size: 0.875rem;
+  color: white;
+  margin-bottom: var(--spacing-2);
+}
+
+.subscribeAlternativeButton {
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  padding: var(--spacing-2) var(--spacing-3);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.subscribeAlternativeButton:hover {
+  background-color: var(--muted);
+  border-color: var(--foreground);
 }
 
 .subscribeButtonSmall {

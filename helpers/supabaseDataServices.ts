@@ -168,6 +168,7 @@ class FeedDataService {
         media_urls: any;
         media_types: any;
         is_premium: boolean;
+        pay_per_post_price: number | null;
         created_at: string;
         likes_count: number;
         comments_count: number;
@@ -528,6 +529,33 @@ class FeedDataService {
   }): Promise<{ success: boolean; message: string; post?: SupabasePost }> {
     try {
       console.log("FeedDataService.updatePost called with:", { postId, updateData });
+
+      // Tier verification middleware for premium post updates
+      if (updateData.is_premium) {
+        console.log("Premium post update detected, verifying user tier...");
+        
+        // First get the post to find the user_id
+        const { data: existingPost, error: postError } = await supabase
+          .from('posts')
+          .select('user_id')
+          .eq('id', postId)
+          .single();
+
+        if (postError || !existingPost) {
+          console.error("Error fetching post for tier verification:", postError);
+          return { success: false, message: 'Post not found' };
+        }
+
+        const tierVerification = await PostCreationService.verifyUserTierForPremiumPosts(existingPost.user_id);
+        if (!tierVerification.success) {
+          console.error("Tier verification failed for post update:", tierVerification.message);
+          return {
+            success: false,
+            message: tierVerification.message
+          };
+        }
+        console.log("Tier verification passed for post update:", tierVerification.message);
+      }
 
       // Add updated_at timestamp
       const dataWithTimestamp = {
@@ -1138,6 +1166,134 @@ class PostInteractionService {
   }
 
   /**
+   * Purchase a premium post with coins
+   */
+  static async purchasePremiumPost(
+    postId: string,
+    userId: string
+  ): Promise<{ success: boolean; message: string; newBalance?: number }> {
+    try {
+      console.log("PostInteractionService.purchasePremiumPost called with:", { postId, userId });
+
+      // First, get the post details to check if it's premium and get the price
+      const { data: post, error: postError } = await supabase
+        .from('posts')
+        .select('id, user_id, pay_per_post_price, is_premium')
+        .eq('id', postId)
+        .single();
+
+      if (postError || !post) {
+        console.error("Error fetching post for purchase:", postError);
+        return { success: false, message: 'Post not found' };
+      }
+
+      if (!post.is_premium || !post.pay_per_post_price) {
+        return { success: false, message: 'This post is not available for purchase' };
+      }
+
+      // Check if user already purchased this post
+      const { data: existingPurchase, error: purchaseError } = await supabase
+        .from('post_purchases')
+        .select('id')
+        .eq('post_id', postId)
+        .eq('user_id', userId)
+        .single();
+
+      if (purchaseError && purchaseError.code !== 'PGRST116') { // PGRST116 = no rows returned
+        console.error("Error checking existing purchase:", purchaseError);
+        return { success: false, message: 'Error checking purchase status' };
+      }
+
+      if (existingPurchase) {
+        return { success: false, message: 'You have already purchased this post' };
+      }
+
+      // Calculate coin cost (convert £ to coins using TikTok pricing)
+      const coinCost = Math.round(post.pay_per_post_price / 0.0095);
+      
+      console.log("Post purchase details:", {
+        postId,
+        priceInPounds: post.pay_per_post_price,
+        coinCost,
+        userId
+      });
+
+      // Spend coins using TransactionService
+      const spendResult = await TransactionService.spendCoins(
+        userId,
+        coinCost,
+        `Purchased premium post for £${post.pay_per_post_price.toFixed(2)}`,
+        post.user_id // Creator receives the coins
+      );
+
+      if (!spendResult.success) {
+        console.error("Failed to spend coins for post purchase:", spendResult.message);
+        return { success: false, message: spendResult.message };
+      }
+
+      // Record the purchase
+      const { error: purchaseRecordError } = await supabase
+        .from('post_purchases')
+        .insert([{
+          post_id: postId,
+          user_id: userId,
+          amount_paid: coinCost,
+          currency: 'COINS',
+          created_at: new Date().toISOString()
+        }]);
+
+      if (purchaseRecordError) {
+        console.error("Error recording post purchase:", purchaseRecordError);
+        // Note: We don't refund here as the transaction was successful
+        // The purchase record is for analytics, not critical for functionality
+      }
+
+      console.log("Post purchase successful:", {
+        postId,
+        coinCost,
+        newBalance: spendResult.newBalance
+      });
+
+      return {
+        success: true,
+        message: 'Post unlocked successfully!',
+        newBalance: spendResult.newBalance
+      };
+
+    } catch (error) {
+      console.error("Error in purchasePremiumPost:", error);
+      return { success: false, message: 'Failed to purchase post. Please try again.' };
+    }
+  }
+
+  /**
+   * Check if user has purchased a specific post
+   */
+  static async hasPurchasedPost(
+    postId: string,
+    userId: string
+  ): Promise<{ hasPurchased: boolean; error?: string }> {
+    try {
+      const { data, error } = await supabase
+        .from('post_purchases')
+        .select('id')
+        .eq('post_id', postId)
+        .eq('user_id', userId)
+        .single();
+
+      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+        console.error("Error checking post purchase:", error);
+        return { hasPurchased: false, error: error.message };
+      }
+
+      return { hasPurchased: !!data };
+    } catch (error) {
+      console.error("Error in hasPurchasedPost:", error);
+      return { hasPurchased: false, error: error.message };
+    }
+  }
+
+  /**
    * Delete a post (only by the post owner)
    */
   static async deletePost(
@@ -1615,12 +1771,99 @@ class PostCreationService {
     }
   }
 
+  /**
+   * Verify user tier for premium post creation
+   */
+  static async verifyUserTierForPremiumPosts(userId: string): Promise<{ success: boolean; message: string }> {
+    try {
+      console.log("Verifying user tier for premium post creation:", userId);
+      
+      // Fetch user profile to check their plan
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, username, plan, is_creator')
+        .eq('id', userId)
+        .single();
+
+      if (profileError) {
+        console.error("Error fetching user profile for tier verification:", profileError);
+        return {
+          success: false,
+          message: 'Unable to verify your account tier. Please try again.'
+        };
+      }
+
+      if (!profile) {
+        console.error("No profile found for user:", userId);
+        return {
+          success: false,
+          message: 'User profile not found. Please complete your profile setup.'
+        };
+      }
+
+      console.log("User profile for tier verification:", {
+        id: profile.id,
+        username: profile.username,
+        plan: profile.plan,
+        is_creator: profile.is_creator
+      });
+
+      // Check if user has the required tier for premium posts
+      const allowedPlans = ['pro', 'elite', 'creator'];
+      const userPlan = profile.plan?.toLowerCase();
+      
+      if (!userPlan || !allowedPlans.includes(userPlan)) {
+        console.log("User tier verification failed:", {
+          userPlan,
+          allowedPlans,
+          isCreator: profile.is_creator
+        });
+        
+        return {
+          success: false,
+          message: 'Premium posts require Pro, Elite, or Creator plan. Please upgrade your account to create premium content.'
+        };
+      }
+
+      console.log("User tier verification successful:", {
+        userPlan,
+        isCreator: profile.is_creator
+      });
+
+      return {
+        success: true,
+        message: `Tier verification passed for ${userPlan.toUpperCase()} plan`
+      };
+
+    } catch (error) {
+      console.error("Error in tier verification:", error);
+      return {
+        success: false,
+        message: 'An error occurred while verifying your account tier. Please try again.'
+      };
+    }
+  }
+
   private static async performPostCreation(postData: any, userId: string): Promise<{ success: boolean; message: string; post?: SupabasePost }> {
     try {
       console.log("Starting post creation for user:", userId);
       
       // Skip session validation since it's already done in the calling component
       console.log("Skipping session validation in service, proceeding with user:", userId);
+      
+      // Tier verification middleware for premium posts
+      if (postData.isPremium) {
+        console.log("Premium post detected, verifying user tier...");
+        const tierVerification = await this.verifyUserTierForPremiumPosts(userId);
+        if (!tierVerification.success) {
+          console.error("Tier verification failed:", tierVerification.message);
+          return {
+            success: false,
+            message: tierVerification.message
+          };
+        }
+        console.log("Tier verification passed:", tierVerification.message);
+      }
       
       // Check current auth state
       console.log("Checking current auth state...");
