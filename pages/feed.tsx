@@ -18,7 +18,7 @@ export default function FeedPage() {
   const { user, isLoading: authLoading } = useAuth();
   
   // State management
-  const [filter, setFilter] = useState<"all" | "premium" | "pro" | "elite">("all");
+  const [filter, setFilter] = useState<"all" | "free" | "pro" | "elite">("all");
   const [currentPage, setCurrentPage] = useState(1);
   
   // Live data state
@@ -241,11 +241,11 @@ export default function FeedPage() {
                 <Home size={16} /> All
               </Button>
               <Button 
-                variant={filter === "premium" ? "primary" : "outline"}
-                onClick={() => handleFilterChange("premium")}
+                variant={filter === "free" ? "primary" : "outline"}
+                onClick={() => handleFilterChange("free")}
                 size="sm"
               >
-                <Lock size={16} /> Premium
+                <Home size={16} /> Free
               </Button>
               <Button 
                 variant={filter === "pro" ? "primary" : "outline"}
@@ -300,19 +300,50 @@ export default function FeedPage() {
               </Link>
             </div>
           ) : (
-            <div className={styles.feed}>
-              {posts.map((post) => {
-                const transformed = transformPostForCard(post);
+            (() => {
+              const filteredPosts = (posts || []).filter(p => {
+                const plan = (p as any)?.profiles?.plan;
+                if (filter === 'pro') return plan === 'pro';
+                if (filter === 'elite') return plan === 'elite';
+                if (filter === 'free') return plan === 'free';
+                return true;
+              });
+
+              if (filteredPosts.length === 0) {
                 return (
-                  <PostCard
-                    key={post.id}
-                    post={transformed.post}
-                    creator={transformed.creator}
-                    className={styles.postCard}
-                  />
+                  <div className={styles.emptyState}>
+                    <div className={styles.emptyStateIcon}>
+                      <Home size={48} />
+                    </div>
+                    <h3>No posts found</h3>
+                    <p>
+                      {filter === "all" 
+                        ? "Be the first to share something amazing!" 
+                        : `No ${filter} posts available right now.`}
+                    </p>
+                    <Link href="/post/new">
+                      <Button variant="primary">Create Post</Button>
+                    </Link>
+                  </div>
                 );
-              })}
-            </div>
+              }
+
+              return (
+                <div className={styles.feed}>
+                  {filteredPosts.map((post) => {
+                    const transformed = transformPostForCard(post);
+                    return (
+                      <PostCard
+                        key={post.id}
+                        post={transformed.post}
+                        creator={transformed.creator}
+                        className={styles.postCard}
+                      />
+                    );
+                  })}
+                </div>
+              );
+            })()
           )}
         </section>
       </div>

@@ -223,6 +223,7 @@
 
 ### 3.8 TipSnaps (Vertical Video Feature)
 - [ ] Create TipSnaps upload page/modal for vertical videos
+- [ ] Restrict Tipsnaps to Pro and Elite members only
 - [ ] Support direct video file uploads (MP4, MOV, etc.)
 - [ ] Add URL import from TikTok, Instagram Reels, YouTube Shorts
 - [ ] Video processing and format validation (vertical aspect ratio)

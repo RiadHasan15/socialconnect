@@ -117,7 +117,7 @@ class FeedDataService {
     userId?: string,
     page = 0,
     limit = 10,
-    filter: 'all' | 'premium' | 'pro' | 'elite' = 'all'
+    filter: 'all' | 'free' | 'pro' | 'elite' = 'all'
   ): Promise<{ posts: SupabasePost[]; hasMore: boolean; total: number }> {
     try {
       let query = supabase
@@ -136,9 +136,9 @@ class FeedDataService {
         `, { count: 'exact' })
         .order('created_at', { ascending: false });
 
-      // Apply filters
-      if (filter === 'premium') {
-        query = query.eq('is_premium', true);
+      // Apply filters strictly by creator plan
+      if (filter === 'free') {
+        query = query.eq('profiles.plan', 'free');
       } else if (filter === 'pro') {
         query = query.eq('profiles.plan', 'pro');
       } else if (filter === 'elite') {
