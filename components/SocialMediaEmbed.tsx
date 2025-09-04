@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AlertCircle, ExternalLink, Instagram, Music, Facebook } from "lucide-react";
+import { AlertCircle, ExternalLink, Instagram, Music, Youtube } from "lucide-react";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
 import LinkPreview from "./LinkPreview";
@@ -49,7 +49,10 @@ export const SocialMediaEmbed = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>("");
 
-  console.log('SocialMediaEmbed received URL:', url);
+  // Debug logging for Instagram URLs
+  if (url && url.includes('instagram.com')) {
+    console.log('SocialMediaEmbed received Instagram URL:', url);
+  }
 
   // Platform detection patterns (only TikTok now)
   const platformPatterns = {
@@ -130,10 +133,19 @@ export const SocialMediaEmbed = ({
     return '';
   };
 
+  // Extract the first valid URL from any string (defensive against accidental log strings)
+  const extractValidUrl = (input: string): string | null => {
+    if (!input) return null;
+    const urlRegex = /(https?:\/\/[^\s"'<>]+)/i;
+    const match = input.match(urlRegex);
+    return match ? match[1] : null;
+  };
+
   const validateAndProcessUrl = async (url: string) => {
     console.log('SocialMediaEmbed validateAndProcessUrl called with:', url);
     
-    if (!url.trim()) {
+    const candidate = extractValidUrl(url || '');
+    if (!candidate) {
       console.log('URL is empty, clearing embed data');
       setEmbedData(null);
       setError("");
@@ -146,7 +158,7 @@ export const SocialMediaEmbed = ({
 
     try {
       // Normalize URL
-      let normalizedUrl = url.trim();
+      let normalizedUrl = candidate.trim();
       if (!normalizedUrl.startsWith('http')) {
         normalizedUrl = 'https://' + normalizedUrl;
       }
@@ -261,9 +273,21 @@ export const SocialMediaEmbed = ({
     }
   }, [embedData]);
 
+  // Handle validation for Instagram, YouTube, Twitch, and Facebook URLs
+  useEffect(() => {
+    if (url && url.trim() && (url.includes('instagram.com') || url.includes('youtube.com') || url.includes('youtu.be') || url.includes('twitch.tv') || url.includes('facebook.com') || url.includes('fb.com'))) {
+      const platform = url.includes('instagram.com') ? 'instagram' : 
+                      url.includes('youtube.com') || url.includes('youtu.be') ? 'youtube' :
+                      url.includes('twitch.tv') ? 'twitch' :
+                      url.includes('facebook.com') || url.includes('fb.com') ? 'facebook' : 'unknown';
+      onValidUrl?.(true, platform);
+    }
+  }, [url, onValidUrl]);
+
   // For Instagram, YouTube, Twitch, and Facebook URLs, use the new generic LinkPreview component
-  if (url.includes('instagram.com') || url.includes('youtube.com') || url.includes('youtu.be') || url.includes('twitch.tv') || url.includes('facebook.com') || url.includes('fb.com')) {
-    return <LinkPreview url={url} showPreview={showPreview} className={className} />;
+  const cleanForPreview = extractValidUrl(url || '');
+  if (cleanForPreview && (cleanForPreview.includes('instagram.com') || cleanForPreview.includes('youtube.com') || cleanForPreview.includes('youtu.be') || cleanForPreview.includes('twitch.tv') || cleanForPreview.includes('facebook.com') || cleanForPreview.includes('fb.com'))) {
+    return <LinkPreview url={cleanForPreview} showPreview={showPreview} className={className} />;
   }
 
   const getPlatformIcon = (platform: string) => {
@@ -272,8 +296,8 @@ export const SocialMediaEmbed = ({
         return <Music size={16} />;
       case 'instagram':
         return <Instagram size={16} />;
-      case 'facebook':
-        return <Facebook size={16} />;
+      case 'youtube':
+        return <Youtube size={16} />;
       default:
         return <ExternalLink size={16} />;
     }
@@ -285,8 +309,8 @@ export const SocialMediaEmbed = ({
         return '#ff0050';
       case 'instagram':
         return '#e4405f';
-      case 'facebook':
-        return '#1877f2';
+      case 'youtube':
+        return '#FF0000';
       default:
         return '#6b7280';
     }
@@ -298,7 +322,7 @@ export const SocialMediaEmbed = ({
       <div className={`${styles.embedContainer} ${className || ''}`}>
         <div className={styles.placeholderState}>
           <ExternalLink size={32} />
-          <p>Paste a link from TikTok, Instagram, or Facebook to embed</p>
+          <p>Paste a link from TikTok, Instagram, or YouTube to embed</p>
           <div className={styles.supportedPlatforms}>
             <Badge variant="outline" className={styles.platformBadge}>
               <Music size={12} /> TikTok
@@ -307,7 +331,7 @@ export const SocialMediaEmbed = ({
               <Instagram size={12} /> Instagram
             </Badge>
             <Badge variant="outline" className={styles.platformBadge}>
-              <Facebook size={12} /> Facebook
+              <Youtube size={12} /> YouTube
             </Badge>
           </div>
         </div>
@@ -341,7 +365,7 @@ export const SocialMediaEmbed = ({
               <Instagram size={12} /> Instagram
             </Badge>
             <Badge variant="outline" className={styles.platformBadge}>
-              <Facebook size={12} /> Facebook
+              <Youtube size={12} /> YouTube
             </Badge>
           </div>
         </div>

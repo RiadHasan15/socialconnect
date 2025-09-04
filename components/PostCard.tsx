@@ -22,7 +22,7 @@ interface PostCardProps {
   post: {
     id: string;
     caption: string;
-    mediaUrl: string;
+    mediaUrl?: string;
     mediaUrls?: string[];
     mediaTypes?: string[];
     contentType: "free" | "subscription" | "pay-per-post";
@@ -195,6 +195,9 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   };
 
   const renderMedia = () => {
+    // Get the first media URL from either mediaUrls array or mediaUrl single value
+    const firstMediaUrl = post.mediaUrls?.[0] || post.mediaUrl;
+    
     // Check if there are embeds in the media
     const hasEmbeds = post.mediaTypes?.includes('embed') || false;
     const embedIndex = post.mediaTypes?.findIndex(type => type === 'embed') || -1;
@@ -207,9 +210,12 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)/,
         /(?:https?:\/\/)?(?:vm\.)?tiktok\.com\/[\w.-]+/,
         /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/t\/[\w.-]+/,
-        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/p\/[\w.-]+/,
-        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/[\w.-]+/,
-        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/tv\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=[\w-]+(?:\&.*)?/,
+        /(?:https?:\/\/)?(?:www\.)?youtu\.be\/[\w-]+(?:\?.*)?/,
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/[\w-]+(?:\?.*)?/,
+        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/p\/[\w.-]+(?:\?.*)?/,
+        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/[\w.-]+(?:\?.*)?/,
+        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/tv\/[\w.-]+(?:\?.*)?/,
         /(?:https?:\/\/)?(?:www\.)?facebook\.com\/[\w.-]+\/posts\/[\w.-]+/,
         /(?:https?:\/\/)?(?:www\.)?facebook\.com\/[\w.-]+\/videos\/[\w.-]+/,
         /(?:https?:\/\/)?(?:www\.)?fb\.watch\/[\w.-]+/
@@ -217,20 +223,18 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       return socialMediaPatterns.some(pattern => pattern.test(url));
     };
 
-    const shouldRenderAsEmbed = hasEmbeds && embedUrl || (post.mediaUrl && isSocialMediaUrl(post.mediaUrl));
-    const urlToEmbed = embedUrl || (isSocialMediaUrl(post.mediaUrl) ? post.mediaUrl : null);
+    const shouldRenderAsEmbed = hasEmbeds && embedUrl || (firstMediaUrl && isSocialMediaUrl(firstMediaUrl));
+    const urlToEmbed = embedUrl || (isSocialMediaUrl(firstMediaUrl) ? firstMediaUrl : null);
 
-    console.log('PostCard renderMedia debug:', {
-      hasEmbeds,
-      embedIndex,
-      embedUrl,
-      mediaTypes: post.mediaTypes,
-      mediaUrls: post.mediaUrls,
-      mediaUrl: post.mediaUrl,
-      isSocialMediaUrl: post.mediaUrl ? isSocialMediaUrl(post.mediaUrl) : false,
-      shouldRenderAsEmbed,
-      urlToEmbed
-    });
+    // Debug logging for Instagram embed detection
+    if (firstMediaUrl && firstMediaUrl.includes('instagram.com')) {
+      console.log('Instagram URL detected:', {
+        url: firstMediaUrl,
+        isSocialMediaUrl: isSocialMediaUrl(firstMediaUrl),
+        shouldRenderAsEmbed,
+        urlToEmbed
+      });
+    }
 
     if (shouldRenderAsEmbed && urlToEmbed) {
       // Render embed
@@ -244,11 +248,17 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           />
         </div>
       );
-    } else if (post.mediaUrl && !isSocialMediaUrl(post.mediaUrl)) {
-      // Render regular image/video (only if it's not a social media URL)
-      console.log('Rendering regular media:', post.mediaUrl);
+    } else if (firstMediaUrl && !isSocialMediaUrl(firstMediaUrl)) {
+      // Render image with letterbox-free layout: blurred backdrop + contained image
+      console.log('Rendering regular media:', firstMediaUrl);
       return (
-        <img src={post.mediaUrl} alt="Post content" className={styles.media} />
+        <div className={styles.mediaFrame}>
+          <div 
+            className={styles.mediaBackdrop}
+            style={{ backgroundImage: `url(${firstMediaUrl})` }}
+          />
+          <img src={firstMediaUrl} alt="Post content" className={styles.mediaForeground} />
+        </div>
       );
     }
 

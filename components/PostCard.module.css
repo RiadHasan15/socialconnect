@@ -137,6 +137,39 @@
   max-height: 600px;
 }
 
+/* Letterbox-free frame: blurred cover backdrop + contained foreground image */
+.mediaFrame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  max-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mediaBackdrop {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  filter: blur(24px);
+  transform: scale(1.08);
+  opacity: 0.5;
+}
+
+.mediaForeground {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  max-height: 600px;
+  object-fit: contain;
+}
+
+/* When we know orientation, fill the container to remove side gray bars */
+/* Removed experimental orientation classes to prevent distortion */
+
 .embedContainer {
   width: 100%;
   position: relative;
@@ -426,6 +459,9 @@
   }
   
   .media {
+    max-height: 400px;
+  }
+  .mediaFrame, .mediaForeground {
     max-height: 400px;
   }
 }

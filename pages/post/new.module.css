@@ -679,9 +679,30 @@
   .container {
     padding: var(--spacing-4);
   }
+  .title {
+    font-size: 1.75rem;
+    margin-bottom: var(--spacing-1);
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    margin-bottom: var(--spacing-4);
+  }
   
   .form {
     padding: var(--spacing-4);
+  }
+  .formSection {
+    padding: var(--spacing-4);
+  }
+  .pricingSection {
+    padding: var(--spacing-4);
+  }
+  .embedBox {
+    padding: var(--spacing-4);
+  }
+  .uploadBox {
+    padding: var(--spacing-4);
+    min-height: 180px;
   }
   
   .tabs {
@@ -716,5 +737,17 @@
   
   .actions {
     flex-direction: column-reverse;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+  }
+  .actionsLeft, .actionsRight {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: stretch;
+    gap: var(--spacing-2);
+  }
+  .createButton {
+    width: 100%;
+    padding: var(--spacing-3);
   }
 }

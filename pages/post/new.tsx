@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Eye, EyeOff, Hash, MapPin, Clock } from "lucide-react";
 import * as z from "zod";
 import { toast } from "sonner";
+import { supabase } from "../../helpers/_publicConfigs";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Badge } from "../../components/Badge";
@@ -124,6 +125,29 @@ const NewPostPage = () => {
     setIsSubmitting(true);
     console.log("Set isSubmitting to true");
     
+    // Refresh session to ensure it's valid
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        console.error("Session validation failed:", sessionError);
+        toast.error("Session expired", {
+          description: "Please refresh the page and try again.",
+          duration: 5000,
+        });
+        setIsSubmitting(false);
+        return;
+      }
+      console.log("Session validated successfully");
+    } catch (error) {
+      console.error("Error validating session:", error);
+      toast.error("Authentication error", {
+        description: "Please refresh the page and try again.",
+        duration: 5000,
+      });
+      setIsSubmitting(false);
+      return;
+    }
+    
     try {
       // Process media files and uploads
       const mediaUrls: string[] = [];
@@ -180,6 +204,10 @@ const NewPostPage = () => {
       };
 
       console.log("About to call PostCreationService.createPost with:", postData);
+      
+      // Add a small delay to ensure UI updates are visible
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       const result = await PostCreationService.createPost(postData, user.id);
       console.log("PostCreationService.createPost result:", result);
       
@@ -219,8 +247,17 @@ const NewPostPage = () => {
         }
       } else {
         console.error("Failed to create post:", result.message);
+        
+        // Provide more specific error messages
+        let errorMessage = result.message;
+        if (result.message.includes('session') || result.message.includes('authentication')) {
+          errorMessage = "Your session has expired. Please refresh the page and try again.";
+        } else if (result.message.includes('RLS') || result.message.includes('policy')) {
+          errorMessage = "Permission denied. Please refresh the page and try again.";
+        }
+        
         toast.error("Failed to create post", {
-          description: result.message,
+          description: errorMessage,
           duration: 5000,
         });
       }
@@ -479,6 +516,7 @@ const NewPostPage = () => {
           onSaveDraft={handleSaveDraft}
           autoSave={true}
           autoSaveInterval={30000}
+          userId={user?.id}
         />
 
         <Form {...form}>

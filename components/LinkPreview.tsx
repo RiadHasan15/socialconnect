@@ -30,8 +30,18 @@ const LinkPreview: React.FC<LinkPreviewProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Extract the first valid URL from any mixed string (defensive against accidental log strings)
+  const extractValidUrl = (input: string): string | null => {
+    if (!input) return null;
+    // Match http(s) URLs; allows query/fragment. Stops before spaces/newlines
+    const urlRegex = /(https?:\/\/[^\s"'<>]+)/i;
+    const match = input.match(urlRegex);
+    return match ? match[1] : null;
+  };
+
   useEffect(() => {
-    if (url && showPreview) {
+    const clean = extractValidUrl(url);
+    if (clean && showPreview) {
       fetchLinkPreview();
     }
   }, [url, showPreview]);
@@ -41,8 +51,12 @@ const LinkPreview: React.FC<LinkPreviewProps> = ({
     setError(null);
 
     try {
-      console.log('Fetching link preview for:', url);
-      const response = await fetch(`/api/link-preview?url=${encodeURIComponent(url)}`);
+      const cleanUrl = extractValidUrl(url);
+      if (!cleanUrl) {
+        throw new Error('No valid URL found');
+      }
+      console.log('Fetching link preview for:', cleanUrl);
+      const response = await fetch(`/api/link-preview?url=${encodeURIComponent(cleanUrl)}`);
       
       if (!response.ok) {
         throw new Error(`Failed to fetch link preview: ${response.statusText}`);
@@ -107,7 +121,8 @@ const LinkPreview: React.FC<LinkPreviewProps> = ({
   };
 
   const handlePreviewClick = () => {
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const cleanUrl = extractValidUrl(url) || url;
+    window.open(cleanUrl, '_blank', 'noopener,noreferrer');
   };
 
   if (!showPreview) {
@@ -166,8 +181,61 @@ const LinkPreview: React.FC<LinkPreviewProps> = ({
     <div className={`${styles.linkPreview} ${className}`}>
       <div className={styles.previewCard} onClick={handlePreviewClick}>
         {/* Image/Thumbnail */}
-        {previewData.image && (
-          <div className={styles.previewImage}>
+        <div className={styles.previewImage}>
+          {previewData.type === 'instagram' && previewData.image ? (
+            // For Instagram, try to use proxy first, then fallback
+            <img 
+              src={`/api/image-proxy?url=${encodeURIComponent(previewData.image)}`}
+              alt={previewData.title}
+              className={styles.image}
+              onError={(e) => {
+                // If proxy fails, show fallback
+                e.currentTarget.src = `data:image/svg+xml;base64,${btoa(`
+                  <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="400" fill="url(#instagramGradient)"/>
+                    <defs>
+                      <linearGradient id="instagramGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#f09433;stop-opacity:1" />
+                        <stop offset="25%" style="stop-color:#e6683c;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#dc2743;stop-opacity:1" />
+                        <stop offset="75%" style="stop-color:#cc2366;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#bc1888;stop-opacity:1" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="200" cy="180" r="40" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+                    <path d="M185 165 L185 195 L215 180 Z" fill="white"/>
+                    <text x="200" y="280" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="18" font-weight="bold">Instagram</text>
+                    <text x="200" y="300" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-family="Arial, sans-serif" font-size="12">Image Preview</text>
+                  </svg>
+                `)}`;
+              }}
+            />
+          ) : previewData.type === 'instagram' ? (
+            // No image available, show fallback
+            <img 
+              src={`data:image/svg+xml;base64,${btoa(`
+                <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="400" height="400" fill="url(#instagramGradient)"/>
+                  <defs>
+                    <linearGradient id="instagramGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" style="stop-color:#f09433;stop-opacity:1" />
+                      <stop offset="25%" style="stop-color:#e6683c;stop-opacity:1" />
+                      <stop offset="50%" style="stop-color:#dc2743;stop-opacity:1" />
+                      <stop offset="75%" style="stop-color:#cc2366;stop-opacity:1" />
+                      <stop offset="100%" style="stop-color:#bc1888;stop-opacity:1" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="200" cy="180" r="40" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+                  <path d="M185 165 L185 195 L215 180 Z" fill="white"/>
+                  <text x="200" y="280" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="18" font-weight="bold">Instagram</text>
+                  <text x="200" y="300" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-family="Arial, sans-serif" font-size="12">Image Preview</text>
+                </svg>
+              `)}`}
+              alt={previewData.title}
+              className={styles.image}
+            />
+          ) : previewData.image ? (
+            // For other platforms, try to load the actual image
             <img 
               src={previewData.image} 
               alt={previewData.title}
@@ -176,13 +244,14 @@ const LinkPreview: React.FC<LinkPreviewProps> = ({
                 e.currentTarget.style.display = 'none';
               }}
             />
-            {previewData.type === 'video' || previewData.type === 'youtube' && (
-              <div className={styles.playOverlay}>
-                <Play size={24} />
-              </div>
-            )}
-          </div>
-        )}
+          ) : null}
+          
+          {previewData.type === 'video' || previewData.type === 'youtube' && (
+            <div className={styles.playOverlay}>
+              <Play size={24} />
+            </div>
+          )}
+        </div>
 
         {/* Content */}
         <div className={styles.previewContent}>

@@ -218,16 +218,16 @@ class FeedDataService {
               
               return {
                 ...post,
-                media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
-                media_types: Array.isArray(post.media_types) ? post.media_types : [],
+                media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
+                media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
                 profiles: profile
               };
             } catch (profileError) {
               console.log('Could not fetch profile for user:', post.user_id);
               return {
                 ...post,
-                media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
-                media_types: Array.isArray(post.media_types) ? post.media_types : [],
+                media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
+                media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
                 profiles: null
               };
             }
@@ -244,8 +244,8 @@ class FeedDataService {
       return {
         posts: (typedPosts || []).map(post => ({
           ...post,
-          media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
-          media_types: Array.isArray(post.media_types) ? post.media_types : [],
+          media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
+          media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
         })) as SupabasePost[],
         hasMore: (typedPosts?.length || 0) === limit,
         total: count || 0
@@ -1607,14 +1607,8 @@ class PostCreationService {
     try {
       console.log("PostCreationService.createPost called with:", postData, "userId:", userId);
       
-      // Add timeout to prevent hanging
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Post creation timeout - check RLS policies')), 5000); // 5 second timeout
-      });
-      
-      const createPostPromise = this.performPostCreation(postData, userId);
-      
-      return await Promise.race([createPostPromise, timeoutPromise]) as any;
+      // Use direct post creation without timeout
+      return await this.performPostCreation(postData, userId);
     } catch (error) {
       console.error('Error in createPost:', error);
       return { success: false, message: error.message || 'Failed to create post' };
@@ -1623,6 +1617,26 @@ class PostCreationService {
 
   private static async performPostCreation(postData: any, userId: string): Promise<{ success: boolean; message: string; post?: SupabasePost }> {
     try {
+      console.log("Starting post creation for user:", userId);
+      
+      // Ensure we have a valid session before proceeding
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) {
+        console.error("Session error:", sessionError);
+        return { success: false, message: 'Authentication error. Please refresh and try again.' };
+      }
+      
+      if (!session) {
+        console.error("No active session found");
+        return { success: false, message: 'No active session. Please log in again.' };
+      }
+      
+      if (session.user.id !== userId) {
+        console.error("User ID mismatch:", session.user.id, "vs", userId);
+        return { success: false, message: 'User ID mismatch. Please refresh and try again.' };
+      }
+      
+      console.log("Session validated successfully for user:", session.user.id);
       
       // Prepare the post data for insertion
       const insertData: any = {
@@ -1651,15 +1665,10 @@ class PostCreationService {
 
       // Add embed data if present
       if (postData.embedUrl) {
-        // Store embed URL in media_urls with special type
-        // Check if it's already in the array to avoid duplicates
         if (!insertData.media_urls.includes(postData.embedUrl)) {
           insertData.media_urls = [...(insertData.media_urls || []), postData.embedUrl];
           insertData.media_types = [...(insertData.media_types || []), 'embed'];
         }
-        
-        // Note: We're not adding embed_url to insertData to avoid database errors
-        // The embed URL is stored in media_urls with type 'embed'
       }
 
       // Add pay-per-post price if specified
@@ -1668,9 +1677,6 @@ class PostCreationService {
       }
 
       console.log("Inserting post data:", insertData);
-      console.log("About to execute Supabase insert...");
-      console.log("Current user ID:", userId);
-      console.log("Auth user ID:", (await supabase.auth.getUser()).data.user?.id);
       
       // Validate the data before inserting
       if (!insertData.user_id) {
@@ -1683,88 +1689,66 @@ class PostCreationService {
         return { success: false, message: 'Post must have content' };
       }
 
-      // Check if user is authenticated
-      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
-      console.log('Auth check result:', { authUser: authUser?.id, authError, providedUserId: userId });
-      
-      if (authError) {
-        console.error('Authentication error:', authError);
-        return { success: false, message: `Authentication error: ${authError.message}` };
-      }
-
-      if (!authUser) {
-        console.error('No authenticated user found, trying to refresh session...');
+      // Try to use the helper function first
+      try {
+        const { data: post, error } = await supabaseHelpers.posts.createPost(insertData);
         
-        // Try to refresh the session
-        const { data: { session }, error: refreshError } = await supabase.auth.refreshSession();
-        if (refreshError || !session?.user) {
-          console.error('Session refresh failed:', refreshError);
-          return { success: false, message: 'User not authenticated - please log in again' };
+        if (error) {
+          console.error('Helper function failed, trying direct insert:', error);
+          throw error;
         }
+
+        if (!post) {
+          console.error('No post returned from helper function');
+          throw new Error('No post returned');
+        }
+
+        console.log('Post created successfully via helper:', post);
+        return { 
+          success: true, 
+          message: 'Post created successfully!', 
+          post: post as SupabasePost 
+        };
+      } catch (helperError) {
+        console.log('Helper function failed, trying direct insert...');
         
-        console.log('Session refreshed, user ID:', session.user.id);
-        if (session.user.id !== userId) {
-          console.error('User ID mismatch after refresh:', { sessionUserId: session.user.id, providedUserId: userId });
-          return { success: false, message: 'User ID mismatch - please refresh and try again' };
-        }
-      }
-
-      if (authUser.id !== userId) {
-        console.error('User ID mismatch:', { authUserId: authUser.id, providedUserId: userId });
-        return { success: false, message: 'User ID mismatch - please refresh and try again' };
-      }
-
-      console.log("Starting Supabase insert operation...");
-      
-      const insertStartTime = Date.now();
-      
-      // First, let's try a simple test insert to see if the table is accessible
-      console.log("Testing basic table access...");
-      const testQuery = await (supabase as any).from('posts').select('id').limit(1);
-      console.log("Test query result:", testQuery);
-      
-      // Try simple insert first without complex select
-      let { data: post, error } = await (supabase as any)
-        .from('posts')
-        .insert([insertData])
-        .select('*')
-        .single();
-
-      // If single() fails, try without it
-      if (error && error.code === 'PGRST116') {
-        console.log("Single() failed, trying without single()...");
-        const result = await (supabase as any)
+        // Fallback to direct insert
+        const { data: post, error } = await (supabase as any)
           .from('posts')
           .insert([insertData])
-          .select('*');
-        
-        post = result.data?.[0];
-        error = result.error;
+          .select('*')
+          .single();
+
+        if (error) {
+          console.error('Direct insert also failed:', error);
+          return { 
+            success: false, 
+            message: `Failed to create post: ${error.message}` 
+          };
+        }
+
+        if (!post) {
+          console.error('No post returned from direct insert');
+          return { 
+            success: false, 
+            message: 'Post creation failed - no data returned' 
+          };
+        }
+
+        console.log('Post created successfully via direct insert:', post);
+        return { 
+          success: true, 
+          message: 'Post created successfully!', 
+          post: post as SupabasePost 
+        };
       }
 
-      const insertEndTime = Date.now();
-      console.log(`Supabase insert completed in ${insertEndTime - insertStartTime}ms. Data:`, post, "Error:", error);
-
-      if (error) {
-        console.error('Error creating post:', error);
-        console.error('Error details:', {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint
-        });
-        return { success: false, message: `Database error: ${error.message}` };
-      }
-
-      console.log("Post created successfully in database:", post);
-      return { 
-        success: true, 
-        message: 'Post created successfully!', 
-        post: post as SupabasePost 
-      };
     } catch (error) {
       console.error('Error in performPostCreation:', error);
-      return { success: false, message: error.message || 'Failed to create post' };
+      return { 
+        success: false, 
+        message: `Post creation failed: ${error.message}` 
+      };
     }
   }
 

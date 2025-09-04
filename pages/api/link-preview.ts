@@ -44,7 +44,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     console.log('Link preview requested for:', url);
     
-    const previewData = await generateLinkPreview(url);
+    // Sanitize: extract first valid URL if the input contains extra text
+    const extractValidUrl = (input: string): string | null => {
+      const match = input.match(/(https?:\/\/[^\s"'<>]+)/i);
+      return match ? match[1] : null;
+    };
+
+    const cleanUrl = extractValidUrl(url);
+    if (!cleanUrl) {
+      return res.status(400).json({ success: false, error: 'Invalid URL' });
+    }
+    
+    const previewData = await generateLinkPreview(cleanUrl);
     
     res.status(200).json({
       success: true,
@@ -113,7 +124,7 @@ function detectLinkType(url: string): LinkPreviewData['type'] {
 
 async function generateInstagramPreview(url: string): Promise<LinkPreviewData> {
   try {
-    // Try Instagram oEmbed first
+    // Try Instagram oEmbed first (requires Facebook App ID, but let's try anyway)
     const oembedUrl = `https://graph.facebook.com/v18.0/instagram_oembed?url=${encodeURIComponent(url)}`;
     
     const response = await fetch(oembedUrl, {
@@ -140,11 +151,145 @@ async function generateInstagramPreview(url: string): Promise<LinkPreviewData> {
       };
     }
   } catch (error) {
-    console.log('Instagram oEmbed failed, falling back to page scraping:', error);
+    console.log('Instagram oEmbed failed, trying enhanced scraping:', error);
   }
 
-  // Fallback to page scraping
-  return await generateGenericPreview(url, 'instagram');
+  // Enhanced Instagram scraping with better headers and methods
+  try {
+    console.log('Attempting enhanced Instagram scraping for:', url);
+    
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Encoding': 'gzip, deflate, br',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'none',
+        'Upgrade-Insecure-Requests': '1'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Instagram page responded with status: ${response.status}`);
+    }
+
+    const html = await response.text();
+    console.log('Instagram page HTML length:', html.length);
+
+    // Extract Instagram-specific metadata
+    let thumbnailUrl = null;
+    let title = 'Instagram Post';
+    let authorName = 'Instagram User';
+    let description = '';
+
+    // Method 1: Look for Instagram's JSON-LD structured data
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+    if (jsonLdMatch) {
+      try {
+        const jsonLd = JSON.parse(jsonLdMatch[1]);
+        if (jsonLd.image && jsonLd.image.url) {
+          thumbnailUrl = jsonLd.image.url;
+          console.log('Found thumbnail via JSON-LD:', thumbnailUrl);
+        }
+        if (jsonLd.name) {
+          title = jsonLd.name;
+        }
+        if (jsonLd.author && jsonLd.author.name) {
+          authorName = jsonLd.author.name;
+        }
+        if (jsonLd.description) {
+          description = jsonLd.description;
+        }
+      } catch (e) {
+        console.log('Failed to parse JSON-LD:', e);
+      }
+    }
+
+    // Method 2: Look for Instagram's internal image URLs in script tags
+    if (!thumbnailUrl) {
+      const scriptMatches = html.match(/<script[^>]*>.*?https:\/\/[^"]*instagram[^"]*\.(?:jpg|jpeg|png|webp).*?<\/script>/gis);
+      if (scriptMatches) {
+        for (const script of scriptMatches) {
+          const imageMatch = script.match(/https:\/\/[^"]*instagram[^"]*\.(?:jpg|jpeg|png|webp)/i);
+          if (imageMatch) {
+            thumbnailUrl = imageMatch[0];
+            console.log('Found thumbnail via script tag:', thumbnailUrl);
+            break;
+          }
+        }
+      }
+    }
+
+    // Method 3: Look for Open Graph meta tags
+    if (!thumbnailUrl) {
+      const ogImageMatch = html.match(/<meta property="og:image" content="([^"]+)"/);
+      if (ogImageMatch) {
+        thumbnailUrl = ogImageMatch[1];
+        console.log('Found thumbnail via og:image:', thumbnailUrl);
+      }
+    }
+
+    // Method 4: Look for Twitter card meta tags
+    if (!thumbnailUrl) {
+      const twitterImageMatch = html.match(/<meta name="twitter:image" content="([^"]+)"/);
+      if (twitterImageMatch) {
+        thumbnailUrl = twitterImageMatch[1];
+        console.log('Found thumbnail via twitter:image:', thumbnailUrl);
+      }
+    }
+
+    // Extract title and author from meta tags if not found
+    if (title === 'Instagram Post') {
+      const ogTitleMatch = html.match(/<meta property="og:title" content="([^"]+)"/);
+      if (ogTitleMatch) {
+        title = ogTitleMatch[1];
+      }
+    }
+
+    if (authorName === 'Instagram User') {
+      const ogDescriptionMatch = html.match(/<meta property="og:description" content="([^"]+)"/);
+      if (ogDescriptionMatch) {
+        description = ogDescriptionMatch[1];
+        // Try to extract author from description
+        const authorMatch = description.match(/by (@\w+)/);
+        if (authorMatch) {
+          authorName = authorMatch[1];
+        }
+      }
+    }
+
+    console.log('Instagram scraping result:', { thumbnailUrl, title, authorName, description });
+
+    return {
+      url,
+      title,
+      description: description || `Posted by ${authorName}`,
+      image: thumbnailUrl,
+      siteName: 'Instagram',
+      author: authorName,
+      type: 'instagram',
+      embedHtml: null
+    };
+
+  } catch (error) {
+    console.error('Enhanced Instagram scraping failed:', error);
+    
+    // Final fallback - return basic Instagram preview
+    return {
+      url,
+      title: 'Instagram Post',
+      description: 'Unable to load Instagram preview',
+      image: null,
+      siteName: 'Instagram',
+      author: null,
+      type: 'instagram',
+      embedHtml: null
+    };
+  }
 }
 
 async function generateYouTubePreview(url: string): Promise<LinkPreviewData> {

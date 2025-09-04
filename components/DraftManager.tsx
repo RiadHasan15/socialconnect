@@ -27,6 +27,7 @@ interface DraftManagerProps {
   onSaveDraft: () => void;
   autoSave?: boolean;
   autoSaveInterval?: number; // in milliseconds
+  userId?: string; // User ID for user-specific draft storage
 }
 
 export const DraftManager: React.FC<DraftManagerProps> = ({
@@ -34,16 +35,55 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
   onLoadDraft,
   onSaveDraft,
   autoSave = true,
-  autoSaveInterval = 30000 // 30 seconds
+  autoSaveInterval = 30000, // 30 seconds
+  userId
 }) => {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [showDraftModal, setShowDraftModal] = useState(false);
   const [lastAutoSave, setLastAutoSave] = useState<Date | null>(null);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
+  // Get user-specific localStorage key
+  const getDraftStorageKey = () => {
+    if (!userId) {
+      console.warn('No userId provided to DraftManager - using global storage');
+      return 'socialconnect_post_drafts';
+    }
+    return `socialconnect_post_drafts_${userId}`;
+  };
+
   // Load drafts from localStorage on mount
   useEffect(() => {
-    const savedDrafts = localStorage.getItem('socialconnect_post_drafts');
+    const storageKey = getDraftStorageKey();
+    const savedDrafts = localStorage.getItem(storageKey);
+    
+    // If no user-specific drafts exist but user is logged in, try to migrate global drafts
+    if (!savedDrafts && userId) {
+      const globalDrafts = localStorage.getItem('socialconnect_post_drafts');
+      if (globalDrafts) {
+        try {
+          const parsed = JSON.parse(globalDrafts).map((d: any) => ({
+            ...d,
+            createdAt: new Date(d.createdAt),
+            updatedAt: new Date(d.updatedAt),
+            content: {
+              ...d.content,
+              scheduledFor: d.content.scheduledFor ? new Date(d.content.scheduledFor) : undefined
+            }
+          }));
+          setDrafts(parsed);
+          // Save to user-specific storage
+          localStorage.setItem(storageKey, JSON.stringify(parsed));
+          // Remove global drafts to prevent confusion
+          localStorage.removeItem('socialconnect_post_drafts');
+          console.log('Migrated global drafts to user-specific storage');
+          return;
+        } catch (error) {
+          console.error('Error migrating drafts:', error);
+        }
+      }
+    }
+    
     if (savedDrafts) {
       try {
         const parsed = JSON.parse(savedDrafts).map((d: any) => ({
@@ -60,7 +100,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
         console.error('Error loading drafts:', error);
       }
     }
-  }, []);
+  }, [userId]); // Re-run when userId changes
 
   // Auto-save functionality
   useEffect(() => {
@@ -117,7 +157,8 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
       const updatedDrafts = [newDraft, ...filteredDrafts].slice(0, 10); // Keep max 10 drafts
       setDrafts(updatedDrafts);
       
-      localStorage.setItem('socialconnect_post_drafts', JSON.stringify(updatedDrafts));
+      const storageKey = getDraftStorageKey();
+      localStorage.setItem(storageKey, JSON.stringify(updatedDrafts));
       
       setLastAutoSave(new Date());
       setAutoSaveStatus('saved');
@@ -154,7 +195,8 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
   const deleteDraft = (draftId: string) => {
     const updatedDrafts = drafts.filter(d => d.id !== draftId);
     setDrafts(updatedDrafts);
-    localStorage.setItem('socialconnect_post_drafts', JSON.stringify(updatedDrafts));
+    const storageKey = getDraftStorageKey();
+    localStorage.setItem(storageKey, JSON.stringify(updatedDrafts));
   };
 
   const formatRelativeTime = (date: Date): string => {
