@@ -25,7 +25,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const isMobile = useIsMobile();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, userProfile, logout } = useAuth();
+  const { user, userProfile, logout, isLoading } = useAuth();
   const { isAdmin } = useAdminCheck();
   const [mounted, setMounted] = useState(false);
 
@@ -152,12 +152,18 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                     <DropdownMenuItem 
                       onClick={async (e) => {
                         e.preventDefault();
+                        e.stopPropagation();
                         console.log('Logout button clicked');
-                        await logout();
+                        try {
+                          await logout();
+                        } catch (error) {
+                          console.error('Logout failed:', error);
+                        }
                       }}
+                      disabled={isLoading}
                     >
                       <LogOut size={16} className={styles.menuIcon} />
-                      Logout
+                      {isLoading ? 'Logging out...' : 'Logout'}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

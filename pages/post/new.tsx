@@ -46,7 +46,7 @@ interface MediaFile {
 }
 
 const postSchema = z.object({
-  caption: z.string().min(1, "Caption is required").max(2200, "Caption is too long"),
+  caption: z.string().max(2200, "Caption is too long").optional(),
   mediaFiles: z.array(z.any()).optional(),
   embedUrl: z.string().optional(),
   pricingType: z.enum(["free", "subscription", "payPerPost"]),
@@ -111,6 +111,8 @@ const NewPostPage = () => {
   const watchCaption = form.values.caption;
 
   const onSubmit = async (data: PostFormData) => {
+    console.log("Form submission started with data:", data);
+    
     if (!user) {
       toast.error("Authentication required", {
         description: "Please log in to create a post.",
@@ -120,6 +122,7 @@ const NewPostPage = () => {
     }
 
     setIsSubmitting(true);
+    console.log("Set isSubmitting to true");
     
     try {
       // Process media files and uploads
@@ -152,8 +155,11 @@ const NewPostPage = () => {
       // Handle embed URL
       if (data.embedUrl && data.embedUrl.trim() !== "" && isEmbedValid) {
         // For embeds, we'll store the URL in a special way
-        mediaUrls.push(data.embedUrl);
-        mediaTypes.push('embed');
+        // Check if it's already in the array to avoid duplicates
+        if (!mediaUrls.includes(data.embedUrl)) {
+          mediaUrls.push(data.embedUrl);
+          mediaTypes.push('embed');
+        }
       }
 
       // Determine if post is premium
@@ -173,7 +179,9 @@ const NewPostPage = () => {
         embedPlatform: embedPlatform || undefined
       };
 
+      console.log("About to call PostCreationService.createPost with:", postData);
       const result = await PostCreationService.createPost(postData, user.id);
+      console.log("PostCreationService.createPost result:", result);
       
       if (result.success) {
         // Clear form data manually
@@ -213,11 +221,13 @@ const NewPostPage = () => {
       }
     } catch (error) {
       console.error("Error creating post:", error);
+      console.error("Error stack:", error.stack);
       toast.error("Error creating post", {
-        description: "An unexpected error occurred. Please try again.",
+        description: error.message || "An unexpected error occurred. Please try again.",
         duration: 5000,
       });
     } finally {
+      console.log("Setting isSubmitting to false");
       setIsSubmitting(false);
     }
   };
@@ -701,6 +711,9 @@ const NewPostPage = () => {
               <div className={styles.actionsLeft}>
                 <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
                   Cancel
+                </Button>
+                <Button type="button" variant="outline" onClick={handleTestPost} disabled={isSubmitting}>
+                  Test Post
                 </Button>
               </div>
               <div className={styles.actionsRight}>

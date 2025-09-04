@@ -192,13 +192,32 @@ export function AuthProvider({ children }) {
 
   // Supabase logout
   const logout = async () => {
-    setIsLoading(true);
-    setError(null);
-    await supabase.auth.signOut();
-    setUser(null);
-    setIsLoading(false);
-    // Redirect to homepage after logout
-    router.push('/');
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      // Immediately clear user state for instant UI feedback
+      setUser(null);
+      
+      // Sign out from Supabase
+      const { error } = await supabase.auth.signOut();
+      
+      if (error) {
+        console.error('Logout error:', error);
+        setError(error.message);
+      }
+      
+      setIsLoading(false);
+      
+      // Force redirect to homepage
+      window.location.href = '/';
+    } catch (error) {
+      console.error('Logout error:', error);
+      setError('Failed to logout');
+      setIsLoading(false);
+      // Still redirect even if there's an error
+      window.location.href = '/';
+    }
   };
 
   // Real checkSubscription using Supabase

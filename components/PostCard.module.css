@@ -123,6 +123,16 @@
   max-height: 600px;
 }
 
+.embedContainer {
+  width: 100%;
+  position: relative;
+}
+
+.postEmbed {
+  width: 100%;
+  max-width: 100%;
+}
+
 .paywall {
   position: absolute;
   top: 0;

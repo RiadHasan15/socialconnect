@@ -99,12 +99,30 @@ export default function FeedPage() {
   const loadFeedData = async () => {
     setIsLoadingFeed(true);
     try {
+      console.log('Loading feed data with params:', {
+        userId: user?.id,
+        page: currentPage - 1,
+        limit: postsPerPage,
+        filter
+      });
+      
+      // Test posts access first
+      const testResult = await FeedDataService.testPostsAccess();
+      console.log('Posts access test:', testResult);
+      
       const { posts: feedPosts, hasMore, total } = await FeedDataService.getUserFeed(
         user?.id,
         currentPage - 1,
         postsPerPage,
         filter
       );
+      
+      console.log('Feed data loaded:', {
+        postsCount: feedPosts.length,
+        hasMore,
+        total,
+        posts: feedPosts
+      });
       
       setPosts(feedPosts);
       setHasMorePosts(hasMore);
@@ -153,6 +171,8 @@ export default function FeedPage() {
         id: post.id,
         caption: post.caption || "",
         mediaUrl: post.media_urls?.[0] || "",
+        mediaUrls: post.media_urls || [],
+        mediaTypes: post.media_types || [],
         contentType: (post.is_premium ? "subscription" : "free") as "free" | "subscription" | "pay-per-post",
         timestamp: post.created_at,
         likes: post.likes_count || 0,
@@ -160,9 +180,9 @@ export default function FeedPage() {
         location: post.location,
       },
       creator: {
-        id: profile?.id || "0",
-        username: profile?.username || "",
-        displayName: profile?.display_name || "",
+        id: profile?.id || post.user_id || "0",
+        username: profile?.username || "Unknown User",
+        displayName: profile?.display_name || "Unknown User",
         avatarUrl: profile?.avatar_url || "",
         plan: profile?.plan || "free",
         monthlySubscriptionPrice: profile?.monthly_subscription_price || 0,

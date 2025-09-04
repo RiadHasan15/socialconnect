@@ -11,6 +11,7 @@ import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X } from "lucid
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
+import { SocialMediaEmbed } from "./SocialMediaEmbed";
 import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
 import { useAuth } from "../helpers/useAuth";
 import { PostInteractionService } from "../helpers/supabaseDataServices";
@@ -22,6 +23,8 @@ interface PostCardProps {
     id: string;
     caption: string;
     mediaUrl: string;
+    mediaUrls?: string[];
+    mediaTypes?: string[];
     contentType: "free" | "subscription" | "pay-per-post";
     postPrice?: number;
     location?: string;
@@ -189,6 +192,33 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     return null;
   };
 
+  const renderMedia = () => {
+    // Check if there are embeds in the media
+    const hasEmbeds = post.mediaTypes?.includes('embed') || false;
+    const embedIndex = post.mediaTypes?.findIndex(type => type === 'embed') || -1;
+    const embedUrl = embedIndex >= 0 ? post.mediaUrls?.[embedIndex] : null;
+
+    if (hasEmbeds && embedUrl) {
+      // Render embed
+      return (
+        <div className={styles.embedContainer}>
+          <SocialMediaEmbed 
+            url={embedUrl}
+            showPreview={true}
+            className={styles.postEmbed}
+          />
+        </div>
+      );
+    } else if (post.mediaUrl) {
+      // Render regular image/video
+      return (
+        <img src={post.mediaUrl} alt="Post content" className={styles.media} />
+      );
+    }
+
+    return null;
+  };
+
   return (
     <div className={`${styles.card} ${className}`}>
       <div className={styles.header}>
@@ -240,7 +270,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       
       <div className={styles.content}>
         <div className={styles.mediaContainer}>
-          <img src={post.mediaUrl} alt="Post content" className={styles.media} />
+          {renderMedia()}
           {!canAccess && renderPaywallOverlay()}
         </div>
         <div className={styles.caption}>

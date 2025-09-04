@@ -69,7 +69,7 @@ export const SocialMediaEmbed = ({
         // TikTok embed using oEmbed
         const tiktokMatch = cleanUrl.match(/(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)/);
         if (tiktokMatch) {
-          return `<blockquote class="tiktok-embed" cite="${cleanUrl}" data-video-id="${tiktokMatch[1]}" style="max-width: 605px;min-width: 325px;"><section></section></blockquote><script async src="https://www.tiktok.com/embed.js"></script>`;
+          return `<blockquote class="tiktok-embed" cite="${cleanUrl}" data-video-id="${tiktokMatch[1]}" style="max-width: 605px;min-width: 325px;"><section></section></blockquote>`;
         }
         break;
         
@@ -157,6 +157,25 @@ export const SocialMediaEmbed = ({
 
     return () => clearTimeout(timeoutId);
   }, [url]);
+
+  // Load TikTok embed script when TikTok embed is present
+  useEffect(() => {
+    if (embedData?.platform === 'tiktok' && embedData.isValid) {
+      // Check if script is already loaded
+      const existingScript = document.querySelector('script[src="https://www.tiktok.com/embed.js"]');
+      
+      if (!existingScript) {
+        // Load TikTok embed script
+        const script = document.createElement('script');
+        script.src = 'https://www.tiktok.com/embed.js';
+        script.async = true;
+        document.head.appendChild(script);
+      }
+
+      // TikTok embeds are automatically initialized when the script loads
+      // No manual initialization needed
+    }
+  }, [embedData]);
 
   const getPlatformIcon = (platform: string) => {
     switch (platform) {
@@ -279,6 +298,19 @@ export const SocialMediaEmbed = ({
               className={styles.embedContent}
               dangerouslySetInnerHTML={{ __html: embedData.embedCode }}
             />
+            {embedData.platform === 'tiktok' && (
+              <div className={styles.tiktokFallback}>
+                <div className={styles.tiktokThumbnail}>
+                  <div className={styles.tiktokPlayButton}>
+                    <Music size={24} />
+                  </div>
+                </div>
+                <div className={styles.tiktokInfo}>
+                  <p className={styles.tiktokText}>TikTok Video Preview</p>
+                  <p className={styles.tiktokSubtext}>Click "View Original" to watch the full video</p>
+                </div>
+              </div>
+            )}
           </div>
           <div className={styles.embedFooter}>
             <Badge 

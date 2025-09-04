@@ -115,6 +115,21 @@
   font-weight: 600;
 }
 
+.subscribeButtonBlack {
+  background: black;
+  color: white;
+  border: none;
+  font-weight: 600;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.subscribeButtonBlack:hover {
+  background: #333;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
 .subscribeButton:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);

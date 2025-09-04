@@ -9,6 +9,10 @@ export default function AuthCallback() {
     const handleAuthCallback = async () => {
       try {
         console.log('🔄 Auth callback started');
+        
+        // Wait a moment for OAuth flow to complete
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
         const { data, error } = await supabase.auth.getSession();
         
         if (error) {
@@ -94,7 +98,11 @@ export default function AuthCallback() {
           // Successful authentication - redirect to feed or intended page
           console.log('🚀 Redirecting authenticated user...');
           const redirectTo = router.query.redirectTo as string || '/feed';
-          router.push(redirectTo);
+          
+          // Use window.location for a hard redirect to ensure the auth state is properly updated
+          setTimeout(() => {
+            window.location.href = redirectTo;
+          }, 500);
         } else {
           console.log('❌ No session found - redirecting to login');
           // No session found - redirect to login
@@ -107,6 +115,14 @@ export default function AuthCallback() {
     };
 
     handleAuthCallback();
+    
+    // Fallback timeout in case authentication takes too long
+    const fallbackTimeout = setTimeout(() => {
+      console.log('⏰ Auth callback timeout - redirecting to feed');
+      window.location.href = '/feed';
+    }, 10000); // 10 second timeout
+    
+    return () => clearTimeout(fallbackTimeout);
   }, [router]);
 
   return (

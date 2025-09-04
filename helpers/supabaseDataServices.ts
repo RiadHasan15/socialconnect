@@ -86,6 +86,29 @@ export interface SupabaseConversation {
 
 class FeedDataService {
   /**
+   * Test function to check if posts are accessible
+   */
+  static async testPostsAccess(): Promise<{ success: boolean; count: number; error?: string }> {
+    try {
+      const { data, error, count } = await supabase
+        .from('posts')
+        .select('*', { count: 'exact' })
+        .limit(1);
+      
+      console.log('Test posts access:', { data, error, count });
+      
+      if (error) {
+        return { success: false, count: 0, error: error.message };
+      }
+      
+      return { success: true, count: count || 0 };
+    } catch (error) {
+      console.error('Error testing posts access:', error);
+      return { success: false, count: 0, error: error.message };
+    }
+  }
+
+  /**
    * Get user feed with security and access control
    */
   static async getUserFeed(
@@ -99,7 +122,7 @@ class FeedDataService {
         .from('posts')
         .select(`
           *,
-          profiles:user_id (
+          profiles!user_id (
             id,
             username,
             display_name,
@@ -108,7 +131,7 @@ class FeedDataService {
             is_creator,
             monthly_subscription_price
           )
-        `)
+        `, { count: 'exact' })
         .order('created_at', { ascending: false });
 
       // Apply filters
@@ -126,6 +149,15 @@ class FeedDataService {
       query = query.range(from, to);
 
       const { data: posts, error, count } = await query;
+      
+      console.log('FeedDataService.getUserFeed query result:', {
+        postsCount: posts?.length || 0,
+        error,
+        count,
+        filter,
+        page,
+        limit
+      });
 
       // Type assertion to help TypeScript understand the structure
       const typedPosts = posts as Array<{
@@ -150,7 +182,61 @@ class FeedDataService {
 
       if (error) {
         console.error('Error fetching feed:', error);
-        return { posts: [], hasMore: false, total: 0 };
+        console.error('Feed error details:', {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint
+        });
+        
+        // Try a simpler query without profile join as fallback
+        console.log('Trying fallback query without profile join...');
+        const { data: fallbackPosts, error: fallbackError } = await supabase
+          .from('posts')
+          .select('*', { count: 'exact' })
+          .order('created_at', { ascending: false })
+          .range(from, to);
+          
+        if (fallbackError) {
+          console.error('Fallback query also failed:', fallbackError);
+          return { posts: [], hasMore: false, total: 0 };
+        }
+        
+        console.log('Fallback query succeeded:', fallbackPosts?.length || 0, 'posts');
+        
+        // Try to fetch profile data separately for each post
+        const postsWithProfiles = await Promise.all(
+          (fallbackPosts || []).map(async (post) => {
+            try {
+              const { data: profile } = await supabase
+                .from('profiles')
+                .select('id, username, display_name, avatar_url, plan, is_creator, monthly_subscription_price')
+                .eq('id', post.user_id)
+                .single();
+              
+              return {
+                ...post,
+                media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
+                media_types: Array.isArray(post.media_types) ? post.media_types : [],
+                profiles: profile
+              };
+            } catch (profileError) {
+              console.log('Could not fetch profile for user:', post.user_id);
+              return {
+                ...post,
+                media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
+                media_types: Array.isArray(post.media_types) ? post.media_types : [],
+                profiles: null
+              };
+            }
+          })
+        );
+        
+        return {
+          posts: postsWithProfiles as SupabasePost[],
+          hasMore: (fallbackPosts?.length || 0) === limit,
+          total: count || 0
+        };
       }
 
       return {
@@ -1413,6 +1499,23 @@ class PostCreationService {
     try {
       console.log("PostCreationService.createPost called with:", postData, "userId:", userId);
       
+      // Add timeout to prevent hanging
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Post creation timeout')), 30000); // 30 second timeout
+      });
+      
+      const createPostPromise = this.performPostCreation(postData, userId);
+      
+      return await Promise.race([createPostPromise, timeoutPromise]) as any;
+    } catch (error) {
+      console.error('Error in createPost:', error);
+      return { success: false, message: error.message || 'Failed to create post' };
+    }
+  }
+
+  private static async performPostCreation(postData: any, userId: string): Promise<{ success: boolean; message: string; post?: SupabasePost }> {
+    try {
+      
       // Prepare the post data for insertion
       const insertData: any = {
         user_id: userId,
@@ -1433,12 +1536,14 @@ class PostCreationService {
       // Add embed data if present
       if (postData.embedUrl) {
         // Store embed URL in media_urls with special type
-        insertData.media_urls = [...(insertData.media_urls || []), postData.embedUrl];
-        insertData.media_types = [...(insertData.media_types || []), 'embed'];
+        // Check if it's already in the array to avoid duplicates
+        if (!insertData.media_urls.includes(postData.embedUrl)) {
+          insertData.media_urls = [...(insertData.media_urls || []), postData.embedUrl];
+          insertData.media_types = [...(insertData.media_types || []), 'embed'];
+        }
         
-        // Also store in a dedicated field if the column exists
-        // This will fail silently if the column doesn't exist yet
-        insertData.embed_url = postData.embedUrl;
+        // Note: We're not adding embed_url to insertData to avoid database errors
+        // The embed URL is stored in media_urls with type 'embed'
       }
 
       // Add pay-per-post price if specified
@@ -1447,6 +1552,7 @@ class PostCreationService {
       }
 
       console.log("Inserting post data:", insertData);
+      console.log("About to execute Supabase insert...");
 
       const { data: post, error } = await (supabase as any)
         .from('posts')
@@ -1471,9 +1577,17 @@ class PostCreationService {
         `)
         .single();
 
+      console.log("Supabase insert completed. Data:", post, "Error:", error);
+
       if (error) {
         console.error('Error creating post:', error);
-        return { success: false, message: error.message };
+        console.error('Error details:', {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint
+        });
+        return { success: false, message: `Database error: ${error.message}` };
       }
 
       console.log("Post created successfully in database:", post);
@@ -1483,8 +1597,8 @@ class PostCreationService {
         post: post as SupabasePost 
       };
     } catch (error) {
-      console.error('Error in createPost:', error);
-      return { success: false, message: 'Failed to create post' };
+      console.error('Error in performPostCreation:', error);
+      return { success: false, message: error.message || 'Failed to create post' };
     }
   }
 

@@ -454,6 +454,12 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
               <Button>
                 <MessageSquare size={16} /> Message
               </Button>
+              {isCreator && (
+                <Button className={styles.subscribeButtonBlack}>
+                  <Crown size={16} />
+                  Subscribe
+                </Button>
+              )}
               {isCreator && user.monthly_subscription_price && (
                 isSubscribed ? (
                   <div className={styles.subscriptionInfo}>
