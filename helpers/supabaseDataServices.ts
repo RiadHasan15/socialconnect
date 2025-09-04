@@ -51,6 +51,8 @@ export interface SupabasePost {
   tips_count: number;
   tips_amount: number;
   scheduled_at?: string;
+  embed_url?: string;
+  pay_per_post_price?: number;
   created_at: string;
   updated_at: string;
   // Joined data
@@ -459,6 +461,112 @@ class FeedDataService {
     } catch (error) {
       console.error('Error in getUserPosts:', error);
       return { posts: [], hasMore: false };
+    }
+  }
+
+  /**
+   * Get a single post by ID
+   */
+  static async getPostById(postId: string): Promise<{ data: SupabasePost | null; error: any }> {
+    try {
+      console.log('Fetching post by ID:', postId);
+      
+      // First try the simple query without join
+      const { data: postData, error: postError } = await supabase
+        .from('posts')
+        .select('*')
+        .eq('id', postId)
+        .single();
+
+      if (postError) {
+        console.error('Error fetching post:', postError);
+        return { data: null, error: postError };
+      }
+
+      if (!postData) {
+        console.error('No post found with ID:', postId);
+        return { data: null, error: { message: 'Post not found' } };
+      }
+
+      // Then fetch the profile separately
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, username, display_name, avatar_url, plan, is_creator, monthly_subscription_price')
+        .eq('id', postData.user_id)
+        .single();
+
+      if (profileError) {
+        console.error('Error fetching profile:', profileError);
+        // Don't fail the whole query if profile fetch fails
+      }
+
+      // Combine the data
+      const combinedData = {
+        ...postData,
+        profiles: profileData || null
+      };
+
+      console.log('Successfully fetched post:', combinedData);
+      return { data: combinedData, error: null };
+    } catch (error) {
+      console.error('Error in getPostById:', error);
+      return { data: null, error };
+    }
+  }
+
+  /**
+   * Update a post
+   */
+  static async updatePost(postId: string, updateData: {
+    caption?: string;
+    embed_url?: string | null;
+    is_premium?: boolean;
+    pay_per_post_price?: number | null;
+    hashtags?: string[] | null;
+    location?: string | null;
+    scheduled_at?: string | null;
+  }): Promise<{ success: boolean; message: string; post?: SupabasePost }> {
+    try {
+      console.log("FeedDataService.updatePost called with:", { postId, updateData });
+
+      // Add updated_at timestamp
+      const dataWithTimestamp = {
+        ...updateData,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await supabase
+        .from('posts')
+        .update(dataWithTimestamp)
+        .eq('id', postId)
+        .select(`
+          *,
+          profiles!user_id (
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan,
+            is_creator,
+            monthly_subscription_price
+          )
+        `)
+        .single();
+
+      if (error) {
+        console.error('Error updating post:', error);
+        return { success: false, message: `Database error: ${error.message}` };
+      }
+
+      console.log("Post updated successfully:", data);
+      return { 
+        success: true, 
+        message: 'Post updated successfully!', 
+        post: data as SupabasePost 
+      };
+    } catch (error) {
+      console.error('Error in updatePost:', error);
+      return { success: false, message: error.message || 'Failed to update post' };
     }
   }
 }
@@ -1501,7 +1609,7 @@ class PostCreationService {
       
       // Add timeout to prevent hanging
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Post creation timeout')), 30000); // 30 second timeout
+        setTimeout(() => reject(new Error('Post creation timeout - check RLS policies')), 5000); // 5 second timeout
       });
       
       const createPostPromise = this.performPostCreation(postData, userId);
@@ -1522,11 +1630,19 @@ class PostCreationService {
         caption: postData.caption || '',
         media_urls: postData.mediaUrls || [],
         media_types: postData.mediaTypes || [],
-        is_premium: postData.isPremium || false,
-        location: postData.location || null,
-        hashtags: postData.hashtags || [],
-        scheduled_at: postData.scheduledAt || null
+        is_premium: postData.isPremium || false
       };
+
+      // Add optional fields only if they have values
+      if (postData.location) {
+        insertData.location = postData.location;
+      }
+      if (postData.hashtags && postData.hashtags.length > 0) {
+        insertData.hashtags = postData.hashtags;
+      }
+      if (postData.scheduledAt) {
+        insertData.scheduled_at = postData.scheduledAt;
+      }
 
       // Add content_text field for better search and display
       if (postData.caption) {
@@ -1553,31 +1669,81 @@ class PostCreationService {
 
       console.log("Inserting post data:", insertData);
       console.log("About to execute Supabase insert...");
+      console.log("Current user ID:", userId);
+      console.log("Auth user ID:", (await supabase.auth.getUser()).data.user?.id);
+      
+      // Validate the data before inserting
+      if (!insertData.user_id) {
+        console.error("Missing user_id in insert data");
+        return { success: false, message: 'Missing user_id' };
+      }
+      
+      if (!insertData.caption && (!insertData.media_urls || insertData.media_urls.length === 0)) {
+        console.error("Post must have either caption or media");
+        return { success: false, message: 'Post must have content' };
+      }
 
-      const { data: post, error } = await (supabase as any)
+      // Check if user is authenticated
+      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
+      console.log('Auth check result:', { authUser: authUser?.id, authError, providedUserId: userId });
+      
+      if (authError) {
+        console.error('Authentication error:', authError);
+        return { success: false, message: `Authentication error: ${authError.message}` };
+      }
+
+      if (!authUser) {
+        console.error('No authenticated user found, trying to refresh session...');
+        
+        // Try to refresh the session
+        const { data: { session }, error: refreshError } = await supabase.auth.refreshSession();
+        if (refreshError || !session?.user) {
+          console.error('Session refresh failed:', refreshError);
+          return { success: false, message: 'User not authenticated - please log in again' };
+        }
+        
+        console.log('Session refreshed, user ID:', session.user.id);
+        if (session.user.id !== userId) {
+          console.error('User ID mismatch after refresh:', { sessionUserId: session.user.id, providedUserId: userId });
+          return { success: false, message: 'User ID mismatch - please refresh and try again' };
+        }
+      }
+
+      if (authUser.id !== userId) {
+        console.error('User ID mismatch:', { authUserId: authUser.id, providedUserId: userId });
+        return { success: false, message: 'User ID mismatch - please refresh and try again' };
+      }
+
+      console.log("Starting Supabase insert operation...");
+      
+      const insertStartTime = Date.now();
+      
+      // First, let's try a simple test insert to see if the table is accessible
+      console.log("Testing basic table access...");
+      const testQuery = await (supabase as any).from('posts').select('id').limit(1);
+      console.log("Test query result:", testQuery);
+      
+      // Try simple insert first without complex select
+      let { data: post, error } = await (supabase as any)
         .from('posts')
         .insert([insertData])
-        .select(`
-          id,
-          user_id,
-          caption,
-          content_text,
-          media_urls,
-          media_types,
-          is_premium,
-          location,
-          hashtags,
-          scheduled_at,
-          created_at,
-          updated_at,
-          likes_count,
-          comments_count,
-          tips_count,
-          tips_amount
-        `)
+        .select('*')
         .single();
 
-      console.log("Supabase insert completed. Data:", post, "Error:", error);
+      // If single() fails, try without it
+      if (error && error.code === 'PGRST116') {
+        console.log("Single() failed, trying without single()...");
+        const result = await (supabase as any)
+          .from('posts')
+          .insert([insertData])
+          .select('*');
+        
+        post = result.data?.[0];
+        error = result.error;
+      }
+
+      const insertEndTime = Date.now();
+      console.log(`Supabase insert completed in ${insertEndTime - insertStartTime}ms. Data:`, post, "Error:", error);
 
       if (error) {
         console.error('Error creating post:', error);

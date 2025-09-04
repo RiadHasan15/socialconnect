@@ -81,7 +81,7 @@ type PostFormData = z.infer<typeof postSchema>;
 
 const NewPostPage = () => {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const canCreatePremium = user ? getFeatureAvailability(user.plan, "create_premium") : false;
   const [uploadTab, setUploadTab] = useState<"upload" | "embed">("upload");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -210,8 +210,13 @@ const NewPostPage = () => {
           duration: 4000,
         });
         
-        // Navigate to the main feed to see the new post
-        router.push("/feed");
+        // Navigate to the user's profile to see the new post
+        if (userProfile?.username) {
+          router.push(`/profile/${userProfile.username}`);
+        } else {
+          // Fallback to feed if username is not available
+          router.push("/feed");
+        }
       } else {
         console.error("Failed to create post:", result.message);
         toast.error("Failed to create post", {

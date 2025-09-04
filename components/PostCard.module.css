@@ -22,13 +22,27 @@
   position: relative;
 }
 
-.deleteButton {
+.actionButtons {
   position: absolute;
   top: var(--spacing-2);
   right: var(--spacing-2);
+  display: flex;
+  gap: var(--spacing-1);
+  z-index: 1;
+}
+
+.editButton {
   color: var(--muted-foreground);
   transition: color var(--animation-duration-fast) ease;
-  z-index: 1;
+}
+
+.editButton:hover {
+  color: var(--primary);
+}
+
+.deleteButton {
+  color: var(--muted-foreground);
+  transition: color var(--animation-duration-fast) ease;
 }
 
 .deleteButton:hover {

@@ -361,6 +361,12 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     setUserPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
   };
 
+  // Handle post editing
+  const handleEditPost = (postId: string) => {
+    // Navigate to edit post page
+    router.push(`/post/edit/${postId}`);
+  };
+
   // Handle photo deletion
   const handleDeletePhoto = async (photoUrl: string, imageId: string) => {
     try {
@@ -823,6 +829,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                     }}
                     canDelete={isOwnProfile}
                     onDelete={handleDeletePost}
+                    canEdit={isOwnProfile}
+                    onEdit={handleEditPost}
                   />
                 ))
               ) : (

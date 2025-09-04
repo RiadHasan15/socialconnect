@@ -7,7 +7,7 @@ import { CommentItem } from './CommentItem';
 import { TipModal } from "./TipModal";
 import { SubscriptionModal } from "./SubscriptionModal";
 import Link from "next/link";
-import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X } from "lucide-react";
+import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X, Edit } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
@@ -43,9 +43,11 @@ interface PostCardProps {
   className?: string;
   canDelete?: boolean;
   onDelete?: (postId: string) => void;
+  canEdit?: boolean;
+  onEdit?: (postId: string) => void;
 }
 
-export const PostCard = ({ post, creator, className = "", canDelete = false, onDelete }: PostCardProps) => {
+export const PostCard = ({ post, creator, className = "", canDelete = false, onDelete, canEdit = false, onEdit }: PostCardProps) => {
   const authResult = useAuth() as any; // Type assertion for now
   const { user, checkSubscription, spendCoins } = authResult || {};
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
@@ -198,42 +200,90 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     const embedIndex = post.mediaTypes?.findIndex(type => type === 'embed') || -1;
     const embedUrl = embedIndex >= 0 ? post.mediaUrls?.[embedIndex] : null;
 
-    if (hasEmbeds && embedUrl) {
+    // Check if the main mediaUrl is a social media URL that should be embedded
+    const isSocialMediaUrl = (url: string) => {
+      if (!url) return false;
+      const socialMediaPatterns = [
+        /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)/,
+        /(?:https?:\/\/)?(?:vm\.)?tiktok\.com\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/t\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/p\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?instagram\.com\/tv\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?facebook\.com\/[\w.-]+\/posts\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?facebook\.com\/[\w.-]+\/videos\/[\w.-]+/,
+        /(?:https?:\/\/)?(?:www\.)?fb\.watch\/[\w.-]+/
+      ];
+      return socialMediaPatterns.some(pattern => pattern.test(url));
+    };
+
+    const shouldRenderAsEmbed = hasEmbeds && embedUrl || (post.mediaUrl && isSocialMediaUrl(post.mediaUrl));
+    const urlToEmbed = embedUrl || (isSocialMediaUrl(post.mediaUrl) ? post.mediaUrl : null);
+
+    console.log('PostCard renderMedia debug:', {
+      hasEmbeds,
+      embedIndex,
+      embedUrl,
+      mediaTypes: post.mediaTypes,
+      mediaUrls: post.mediaUrls,
+      mediaUrl: post.mediaUrl,
+      isSocialMediaUrl: post.mediaUrl ? isSocialMediaUrl(post.mediaUrl) : false,
+      shouldRenderAsEmbed,
+      urlToEmbed
+    });
+
+    if (shouldRenderAsEmbed && urlToEmbed) {
       // Render embed
+      console.log('Rendering embed for URL:', urlToEmbed);
       return (
         <div className={styles.embedContainer}>
           <SocialMediaEmbed 
-            url={embedUrl}
+            url={urlToEmbed}
             showPreview={true}
             className={styles.postEmbed}
           />
         </div>
       );
-    } else if (post.mediaUrl) {
-      // Render regular image/video
+    } else if (post.mediaUrl && !isSocialMediaUrl(post.mediaUrl)) {
+      // Render regular image/video (only if it's not a social media URL)
+      console.log('Rendering regular media:', post.mediaUrl);
       return (
         <img src={post.mediaUrl} alt="Post content" className={styles.media} />
       );
     }
 
+    console.log('No media to render');
     return null;
   };
 
   return (
     <div className={`${styles.card} ${className}`}>
       <div className={styles.header}>
-        {canDelete && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={styles.deleteButton}
-            onClick={handleDeletePost}
-            disabled={isDeleting}
-            title="Delete post"
-          >
-            <X size={16} />
-          </Button>
-        )}
+        <div className={styles.actionButtons}>
+          {canEdit && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={styles.editButton}
+              onClick={() => onEdit?.(post.id)}
+              title="Edit post"
+            >
+              <Edit size={16} />
+            </Button>
+          )}
+          {canDelete && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={styles.deleteButton}
+              onClick={handleDeletePost}
+              disabled={isDeleting}
+              title="Delete post"
+            >
+              <X size={16} />
+            </Button>
+          )}
+        </div>
         <Link href={`/profile/${creator.username}`} className={styles.creatorLink}>
           <Avatar className={styles.avatar}>
             <AvatarImage src={creator.avatarUrl} alt={creator.displayName} />
