@@ -337,6 +337,79 @@ class FeedDataService {
   }
 
   /**
+   * Get all creators with optional filtering and their featured posts
+   */
+  static async getAllCreators(
+    filter?: string,
+    limit = 20,
+    offset = 0
+  ): Promise<{ creators: SupabaseProfile[]; hasMore: boolean; total: number }> {
+    try {
+      let query = supabase
+        .from('profiles')
+        .select('*', { count: 'exact' })
+        .eq('is_creator', true)
+        .eq('creator_mode_status', 'approved'); // Only show approved creators
+
+      // Apply filters
+      if (filter === 'premium') {
+        query = query.in('plan', ['pro', 'elite']);
+      } else if (filter === 'pro') {
+        query = query.eq('plan', 'pro');
+      } else if (filter === 'elite') {
+        query = query.eq('plan', 'elite');
+      }
+
+      // Add ordering and pagination
+      query = query
+        .order('subscription_revenue', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      const { data: creators, error, count } = await query;
+
+      if (error) {
+        console.error('Error getting all creators:', error);
+        return { creators: [], hasMore: false, total: 0 };
+      }
+
+      return {
+        creators: (creators || []) as SupabaseProfile[],
+        hasMore: (creators?.length || 0) === limit,
+        total: count || 0
+      };
+    } catch (error) {
+      console.error('Error in getAllCreators:', error);
+      return { creators: [], hasMore: false, total: 0 };
+    }
+  }
+
+  /**
+   * Get featured post for a creator (their latest post)
+   */
+  static async getFeaturedPostForCreator(creatorId: string): Promise<SupabasePost | null> {
+    try {
+      const { data: post, error } = await supabase
+        .from('posts')
+        .select('*')
+        .eq('user_id', creatorId)
+        .eq('is_private', false)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (error) {
+        console.error('Error getting featured post for creator:', error);
+        return null;
+      }
+
+      return post as SupabasePost;
+    } catch (error) {
+      console.error('Error in getFeaturedPostForCreator:', error);
+      return null;
+    }
+  }
+
+  /**
    * Search creators by location
    */
   static async searchCreatorsByLocation(
@@ -350,7 +423,8 @@ class FeedDataService {
       let query = supabase
         .from('profiles')
         .select('*', { count: 'exact' })
-        .eq('is_creator', true);
+        .eq('is_creator', true)
+        .eq('creator_mode_status', 'approved'); // Only show approved creators
 
       // Apply location filters
       if (countryCode && cityName) {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronDown, MapPin, Search, Users, Globe, Navigation } from 'lucide-react';
+import { ChevronDown, MapPin, Search, Globe, Navigation } from 'lucide-react';
 import { Button } from './Button';
 import { Input } from './Input';
 import { LocationService, Country, City, LocationData } from '../helpers/locationService';
@@ -72,12 +72,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
     return LocationService.formatLocation(selectedLocation.selectedCountry, selectedLocation.selectedCity);
   };
 
-  const formatUserCount = (count: number) => {
-    if (count >= 1000) {
-      return `${(count / 1000).toFixed(1)}k`;
-    }
-    return count.toString();
-  };
 
   return (
     <div className={styles.locationDropdown} ref={dropdownRef}>
@@ -89,9 +83,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
         <MapPin size={16} />
         <span className={styles.locationText}>
           {formatDisplayLocation()}
-          <span className={styles.userCount}>
-            ({formatUserCount(selectedLocation.userCount)} creators)
-          </span>
         </span>
         <ChevronDown size={16} className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`} />
       </Button>
@@ -126,14 +117,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
                   )}
                 >
                   <span className={styles.locationName}>{result.match}</span>
-                  <span className={styles.userCount}>
-                    {formatUserCount(
-                      LocationService.getUserCountForLocation(
-                        result.country.code,
-                        result.city?.name
-                      )
-                    )} creators
-                  </span>
                 </button>
               ))}
             </div>
@@ -149,9 +132,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
                 >
                   <Globe size={16} />
                   <span className={styles.locationName}>Worldwide</span>
-                  <span className={styles.userCount}>
-                    {formatUserCount(LocationService.getUserCountForLocation())} creators
-                  </span>
                 </button>
 
                 <button
@@ -163,9 +143,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
                   <span className={styles.locationName}>
                     {isLoadingNearMe ? 'Finding location...' : 'Near Me'}
                   </span>
-                  {!isLoadingNearMe && (
-                    <span className={styles.userCount}>Use my location</span>
-                  )}
                 </button>
               </div>
 
@@ -185,9 +162,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
                   >
                     <span className={styles.locationName}>
                       {city.flag} {city.name}, {city.country}
-                    </span>
-                    <span className={styles.userCount}>
-                      {formatUserCount(city.userCount)} creators
                     </span>
                   </button>
                 ))}
@@ -217,11 +191,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
                       <span className={styles.locationName}>
                         {country.flag} {country.name}
                       </span>
-                      <span className={styles.userCount}>
-                        {formatUserCount(
-                          LocationService.getUserCountForLocation(country.code)
-                        )} creators
-                      </span>
                     </button>
 
                     {/* Show cities if country is expanded */}
@@ -239,9 +208,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
                             onClick={() => handleLocationSelect(country.code, city.name)}
                           >
                             <span className={styles.locationName}>{city.name}</span>
-                            <span className={styles.userCount}>
-                              {formatUserCount(city.userCount)} creators
-                            </span>
                           </button>
                         ))}
                       </div>
@@ -255,7 +221,6 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
           {/* No Results */}
           {searchQuery && searchResults.length === 0 && (
             <div className={styles.noResults}>
-              <Users size={24} className={styles.noResultsIcon} />
               <span>No locations found</span>
               <small>Try searching for a different city or country</small>
             </div>

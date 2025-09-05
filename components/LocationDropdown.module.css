@@ -33,12 +33,6 @@
   text-overflow: ellipsis;
 }
 
-.userCount {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: #6b7280;
-  margin-top: 0.125rem;
-}
 
 .chevron {
   color: #6b7280;
@@ -175,9 +169,6 @@
   font-weight: 500;
 }
 
-.selectedItem .userCount {
-  color: #3b82f6;
-}
 
 .locationName {
   flex: 1;
@@ -263,9 +254,6 @@
     font-size: 0.875rem;
   }
 
-  .userCount {
-    font-size: 0.6875rem;
-  }
 
   .locationItem {
     padding: 0.875rem 1rem;

@@ -99,6 +99,7 @@
   border: 1px solid var(--border);
   overflow: hidden;
   transition: transform var(--animation-duration-normal) ease, box-shadow var(--animation-duration-normal) ease;
+  cursor: pointer;
 }
 
 .creatorCard:hover {
