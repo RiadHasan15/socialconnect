@@ -10,6 +10,9 @@ import { formatDisplayCurrency } from '../helpers/currencyUtils';
 import { AdminTransactionLog } from '../components/AdminTransactionLog';
 import { SystemSettings } from '../components/SystemSettings';
 import { ContentModeration } from '../components/ContentModeration';
+import { AdminVerificationRequests } from '../components/AdminVerificationRequests';
+import { MediaModeration } from '../components/MediaModeration';
+import SafetyNetReviews from '../components/SafetyNetReviews';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../components/Chart';
 import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
@@ -173,6 +176,9 @@ const AdminPage = () => {
             <TabsList>
               <TabsTrigger value="analytics"><BarChart className={styles.tabIcon} /> Subscription Analytics</TabsTrigger>
               <TabsTrigger value="creators"><Crown className={styles.tabIcon} /> Creator Management</TabsTrigger>
+              <TabsTrigger value="verification"><UserCheck className={styles.tabIcon} /> Verification Requests</TabsTrigger>
+              <TabsTrigger value="safety"><AlertCircle className={styles.tabIcon} /> Safety Net</TabsTrigger>
+              <TabsTrigger value="media"><Shield className={styles.tabIcon} /> Media Moderation</TabsTrigger>
               <TabsTrigger value="users"><Users className={styles.tabIcon} /> User Management</TabsTrigger>
               <TabsTrigger value="transactions"><Activity className={styles.tabIcon} /> Transaction Log</TabsTrigger>
               <TabsTrigger value="moderation"><FileWarning className={styles.tabIcon} /> Content Moderation</TabsTrigger>
@@ -344,6 +350,18 @@ const AdminPage = () => {
 
             <TabsContent value="creators" className={styles.tabContent}>
               <AdminCreatorTable />
+            </TabsContent>
+
+            <TabsContent value="verification" className={styles.tabContent}>
+              <AdminVerificationRequests />
+            </TabsContent>
+
+            <TabsContent value="safety" className={styles.tabContent}>
+              <SafetyNetReviews />
+            </TabsContent>
+
+            <TabsContent value="media" className={styles.tabContent}>
+              <MediaModeration />
             </TabsContent>
 
             <TabsContent value="users" className={styles.tabContent}>

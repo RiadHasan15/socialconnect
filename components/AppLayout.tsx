@@ -54,20 +54,23 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   // Creator dashboard item (only for creators)
   const isCreator = user?.isCreator || 
     (userProfile?.is_creator) || 
-    (userProfile?.plan && ['pro', 'elite', 'creator'].includes(userProfile.plan.toLowerCase()));
+    (userProfile?.plan && typeof userProfile.plan === 'string' && ['pro', 'elite', 'creator'].includes(userProfile.plan.toLowerCase()));
 
-  // Debug logging
-  console.log('🔍 AppLayout Creator Access Check:', {
-    userIsCreator: user?.isCreator,
-    userProfileIsCreator: userProfile?.is_creator,
-    userPlan: userProfile?.plan,
-    isCreator,
-    userProfile: userProfile ? {
-      username: userProfile.username,
-      plan: userProfile.plan,
-      is_creator: userProfile.is_creator
-    } : null
-  });
+  // Debug logging (safer object logging)
+  if (process.env.NODE_ENV === 'development') {
+    try {
+      console.log('🔍 AppLayout Creator Access Check:', {
+        userIsCreator: user?.isCreator,
+        userProfileIsCreator: userProfile?.is_creator,
+        userPlan: userProfile?.plan,
+        isCreator,
+        hasUserProfile: !!userProfile,
+        userProfileUsername: userProfile?.username || 'N/A'
+      });
+    } catch (error) {
+      console.error('Error in AppLayout debug logging:', error);
+    }
+  }
   
   const creatorNavItems = isCreator ? [
     { icon: <BarChart3 size={20} />, label: "Creator Dashboard", path: "/creator-dashboard" },

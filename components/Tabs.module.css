@@ -1,15 +1,55 @@
 @layer base {
+  .tabsContainer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
   .tabsList {
     display: flex;
     overflow-x: auto;
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE and Edge */
     margin: 0;
-    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
     padding: 0 var(--spacing-2);
     gap: var(--spacing-1);
     position: relative;
+    flex: 1;
+  }
+
+  .scrollButton {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted-foreground);
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .scrollButton:hover {
+    background: var(--muted);
+    color: var(--foreground);
+    box-shadow: var(--shadow-md);
+  }
+
+  .scrollButton:first-child {
+    left: var(--spacing-2);
+  }
+
+  .scrollButton:last-child {
+    right: var(--spacing-2);
   }
 
   .tabsList::-webkit-scrollbar {

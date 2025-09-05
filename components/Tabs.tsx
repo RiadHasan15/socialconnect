@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./Tabs.module.css";
 
 const Tabs = TabsPrimitive.Root;
@@ -34,18 +35,50 @@ const TabsList = React.forwardRef<
     };
   }, []);
 
+  const scrollToLeft = () => {
+    if (listRef.current) {
+      listRef.current.scrollBy({ left: -200, behavior: 'smooth' });
+    }
+  };
+
+  const scrollToRight = () => {
+    if (listRef.current) {
+      listRef.current.scrollBy({ left: 200, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <TabsPrimitive.List
-      ref={(node) => {
-        if (typeof ref === 'function') ref(node);
-        else if (ref) ref.current = node;
-        listRef.current = node;
-      }}
-      className={`${styles.tabsList} ${className || ""}`}
-      data-scroll-left={scrollLeft}
-      data-scroll-right={scrollRight}
-      {...props}
-    />
+    <div className={styles.tabsContainer}>
+      {scrollLeft && (
+        <button
+          className={styles.scrollButton}
+          onClick={scrollToLeft}
+          aria-label="Scroll tabs left"
+        >
+          <ChevronLeft size={16} />
+        </button>
+      )}
+      <TabsPrimitive.List
+        ref={(node) => {
+          if (typeof ref === 'function') ref(node);
+          else if (ref) ref.current = node;
+          listRef.current = node;
+        }}
+        className={`${styles.tabsList} ${className || ""}`}
+        data-scroll-left={scrollLeft}
+        data-scroll-right={scrollRight}
+        {...props}
+      />
+      {scrollRight && (
+        <button
+          className={styles.scrollButton}
+          onClick={scrollToRight}
+          aria-label="Scroll tabs right"
+        >
+          <ChevronRight size={16} />
+        </button>
+      )}
+    </div>
   );
 });
 TabsList.displayName = TabsPrimitive.List.displayName;

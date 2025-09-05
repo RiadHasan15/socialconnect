@@ -6,6 +6,7 @@ import { useComments, Comment } from '../app/hooks/useComments';
 import { CommentItem } from './CommentItem';
 import { TipModal } from "./TipModal";
 import { SubscriptionModal } from "./SubscriptionModal";
+import TipToUnlockModal from "./TipToUnlockModal";
 import Link from "next/link";
 import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X, Edit } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
@@ -55,6 +56,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   const { user, checkSubscription, spendCoins } = authResult || {};
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
+  const [isTipToUnlockModalOpen, setIsTipToUnlockModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [hasPurchasedPost, setHasPurchasedPost] = useState(false);
@@ -151,7 +153,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     }
   };
 
-  const handlePurchasePost = async () => {
+  const handlePurchasePost = () => {
     if (!user) {
       toast.error("Authentication required", {
         description: "Please log in to purchase this post.",
@@ -160,6 +162,10 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       return;
     }
 
+    setIsTipToUnlockModalOpen(true);
+  };
+
+  const handleTipToUnlockConfirm = async (tipAmount: number) => {
     setIsPurchasing(true);
     
     try {
@@ -561,6 +567,28 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           open={isSubscriptionModalOpen}
           onOpenChange={setIsSubscriptionModalOpen}
           onSubscriptionSuccess={handleSubscriptionSuccess}
+        />
+      )}
+
+      {/* Tip to Unlock Modal */}
+      {post.contentType === "pay-per-post" && (
+        <TipToUnlockModal
+          isOpen={isTipToUnlockModalOpen}
+          onClose={() => setIsTipToUnlockModalOpen(false)}
+          onConfirm={handleTipToUnlockConfirm}
+          post={{
+            id: post.id,
+            caption: post.caption,
+            media_urls: post.mediaUrls || [],
+            media_types: post.mediaTypes || [],
+            pay_per_post_price: post.postPrice || 0,
+            user_profile: {
+              username: creator.username,
+              display_name: creator.displayName,
+              avatar_url: creator.avatarUrl,
+            }
+          }}
+          userBalance={user?.coinBalance || 0}
         />
       )}
     </div>

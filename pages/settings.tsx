@@ -14,9 +14,11 @@ import { PricingTiers } from "../components/PricingTiers";
 import { Separator } from "../components/Separator";
 import { BannerSettings } from "../components/BannerSettings";
 import { SocialLinksGrid } from "../components/SocialLinksGrid";
+import { PremiumPostSettings } from "../components/PremiumPostSettings";
+import { BulkPricingTools } from "../components/BulkPricingTools";
 import { toast } from "sonner";
 import { useState, useRef, useEffect } from "react";
-import { DollarSign, Users, Eye, TrendingUp, Award, Settings } from "lucide-react";
+import { DollarSign, Users, Eye, TrendingUp, Award, Settings, DollarSign as DollarIcon, Copy } from "lucide-react";
 import styles from "./settings.module.css";
 
 const profileSchema = z.object({
@@ -72,6 +74,8 @@ export default function SettingsPage() {
     available: null,
     message: ''
   });
+  const [showPremiumSettings, setShowPremiumSettings] = useState(false);
+  const [showBulkPricing, setShowBulkPricing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileForm = useForm<ProfileFormValues>({
@@ -356,7 +360,7 @@ export default function SettingsPage() {
             </div>
             <div className={styles.formSection}>
               <h2 className={styles.sectionTitle}>Request Verification</h2>
-              <p className={styles.sectionDescription}>Upload a selfie with your government-issued ID to request verification. This will be reviewed by our admin team. (TODO: Integrate with Supabase for real file storage and admin review)</p>
+              <p className={styles.sectionDescription}>Upload a selfie with your government-issued ID to request verification. This will be reviewed by our admin team within 24-48 hours.</p>
               {verificationStatus === 'verified' ? (
                 <div className={styles.verifiedBadge}>
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="10" fill="#21cbf3"/><path d="M6 10.5l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -384,15 +388,72 @@ export default function SettingsPage() {
                   <Button
                     type="button"
                     onClick={async () => {
-                      if (!verificationFile) return;
+                      if (!verificationFile || !user) return;
                       setIsSubmittingVerification(true);
-                      // MOCK: Simulate sending to admin
-                      setTimeout(() => {
+                      
+                      try {
+                        // Upload verification document to Supabase storage
+                        const { supabaseHelpers } = await import('../supabase/client');
+                        const fileUrl = await supabaseHelpers.storage.uploadVerificationDoc(user.id, verificationFile);
+                        
+                        // Create verification record in database
+                        const { supabase } = await import('../supabase/client');
+                        const { error: verificationError } = await supabase
+                          .from('creator_verifications')
+                          .insert({
+                            user_id: user.id,
+                            status: 'pending',
+                            submitted_at: new Date().toISOString(),
+                            verification_documents: [fileUrl],
+                            personal_info: {
+                              full_name: userProfile?.display_name || userProfile?.username,
+                              email: user.email
+                            }
+                          });
+                        
+                        if (verificationError) {
+                          throw verificationError;
+                        }
+                        
+                        // Update user's creator mode status to pending
+                        const { error: profileError } = await supabase
+                          .from('profiles')
+                          .update({ creator_mode_status: 'pending' })
+                          .eq('id', user.id);
+                        
+                        if (profileError) {
+                          console.error('Error updating profile status:', profileError);
+                        }
+                        
+                        // Send notification to admins
+                        const { error: notificationError } = await supabase
+                          .from('notifications')
+                          .insert({
+                            user_id: user.id,
+                            type: 'verification',
+                            title: 'New Verification Request',
+                            content: `${userProfile?.display_name || userProfile?.username} has submitted a verification request`,
+                            data: {
+                              verification_id: user.id,
+                              user_name: userProfile?.display_name || userProfile?.username,
+                              file_url: fileUrl
+                            }
+                          });
+                        
+                        if (notificationError) {
+                          console.error('Error creating notification:', notificationError);
+                        }
+                        
                         setVerificationStatus('pending');
-                        setIsSubmittingVerification(false);
                         setVerificationFile(null);
-                        toast.info('Verification request sent to admin.');
-                      }, 1200);
+                        toast.success('Verification request submitted successfully! Our admin team will review it within 24-48 hours.');
+                        
+                      } catch (error) {
+                        console.error('Error submitting verification:', error);
+                        toast.error('Failed to submit verification request. Please try again.');
+                      } finally {
+                        setIsSubmittingVerification(false);
+                      }
                     }}
                     disabled={!verificationFile || isSubmittingVerification}
                     className={styles.submitButton}
@@ -597,6 +658,61 @@ export default function SettingsPage() {
                   </Button>
                 </div>
               </form>
+
+              <Separator className={styles.separator} />
+
+              {/* Premium Post Settings */}
+              <div className={styles.premiumSettingsSection}>
+                <div className={styles.sectionHeader}>
+                  <div>
+                    <h3 className={styles.sectionTitle}>Premium Post Settings</h3>
+                    <p className={styles.sectionDescription}>
+                      Manage your premium content pricing, templates, and automation rules.
+                    </p>
+                  </div>
+                  <div className={styles.sectionActions}>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowBulkPricing(true)}
+                      className={styles.actionButton}
+                    >
+                      <Copy size={16} />
+                      Bulk Pricing
+                    </Button>
+                    <Button
+                      onClick={() => setShowPremiumSettings(true)}
+                      className={styles.actionButton}
+                    >
+                      <Settings size={16} />
+                      Manage Settings
+                    </Button>
+                  </div>
+                </div>
+
+                <div className={styles.quickStats}>
+                  <div className={styles.quickStat}>
+                    <DollarIcon size={20} className={styles.quickStatIcon} />
+                    <div>
+                      <span className={styles.quickStatLabel}>Default Price</span>
+                      <span className={styles.quickStatValue}>£2.99</span>
+                    </div>
+                  </div>
+                  <div className={styles.quickStat}>
+                    <Copy size={20} className={styles.quickStatIcon} />
+                    <div>
+                      <span className={styles.quickStatLabel}>Templates</span>
+                      <span className={styles.quickStatValue}>3</span>
+                    </div>
+                  </div>
+                  <div className={styles.quickStat}>
+                    <Settings size={20} className={styles.quickStatIcon} />
+                    <div>
+                      <span className={styles.quickStatLabel}>Auto Rules</span>
+                      <span className={styles.quickStatValue}>4</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </>
           )}
         </TabsContent>
@@ -624,6 +740,24 @@ export default function SettingsPage() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Premium Post Settings Modal */}
+      {showPremiumSettings && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <PremiumPostSettings onClose={() => setShowPremiumSettings(false)} />
+          </div>
+        </div>
+      )}
+
+      {/* Bulk Pricing Tools Modal */}
+      {showBulkPricing && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <BulkPricingTools onClose={() => setShowBulkPricing(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

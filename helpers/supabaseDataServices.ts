@@ -134,7 +134,8 @@ class FeedDataService {
             monthly_subscription_price
           )
         `, { count: 'exact' })
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .or('moderation_status.is.null,moderation_status.eq.approved'); // Only show approved or unmoderated posts
 
       // Apply filters strictly by creator plan
       if (filter === 'free') {
@@ -198,6 +199,7 @@ class FeedDataService {
           .from('posts')
           .select('*', { count: 'exact' })
           .order('created_at', { ascending: false })
+          .or('moderation_status.is.null,moderation_status.eq.approved') // Only show approved or unmoderated posts
           .range(from, to);
           
         if (fallbackError) {
