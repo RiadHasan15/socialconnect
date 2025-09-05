@@ -34,6 +34,16 @@ interface PostCardProps {
     timestamp: string;
     likes: number;
     comments: number;
+    // Scheduling and offer fields
+    is_scheduled?: boolean;
+    scheduled_at?: string;
+    expires_at?: string;
+    offer_type?: 'none' | 'early_bird' | 'flash_sale' | 'limited_time';
+    discount_percentage?: number;
+    original_price?: number;
+    is_offer_active?: boolean;
+    offer_starts_at?: string;
+    offer_ends_at?: string;
   };
   creator: {
     id: string;
@@ -374,9 +384,53 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     return null;
   };
 
+  // Helper functions for offer badges
+  const getOfferBadgeColor = (type: string) => {
+    switch (type) {
+      case 'early_bird': return 'bg-green-100 text-green-800';
+      case 'flash_sale': return 'bg-red-100 text-red-800';
+      case 'limited_time': return 'bg-blue-100 text-blue-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getOfferIcon = (type: string) => {
+    switch (type) {
+      case 'early_bird': return '🐦';
+      case 'flash_sale': return '⚡';
+      case 'limited_time': return '⏰';
+      default: return '💰';
+    }
+  };
+
+  const isOfferActive = post.is_offer_active && post.offer_type && post.offer_type !== 'none';
+  const isScheduled = post.is_scheduled && post.scheduled_at;
+  const isExpired = post.expires_at && new Date(post.expires_at) < new Date();
+
   return (
     <div className={`${styles.card} ${className}`}>
       <div className={styles.header}>
+        {/* Offer and scheduling badges */}
+        <div className={styles.badgesContainer}>
+          {isOfferActive && (
+            <Badge className={`${styles.offerBadge} ${getOfferBadgeColor(post.offer_type!)}`}>
+              {getOfferIcon(post.offer_type!)} {post.discount_percentage}% OFF
+            </Badge>
+          )}
+          {isScheduled && (
+            <Badge variant="outline" className={styles.scheduledBadge}>
+              <Clock size={12} />
+              Scheduled
+            </Badge>
+          )}
+          {isExpired && (
+            <Badge variant="secondary" className={styles.expiredBadge}>
+              <X size={12} />
+              Expired
+            </Badge>
+          )}
+        </div>
+        
         <div className={styles.actionButtons}>
           {canEdit && (
             <Button

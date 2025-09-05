@@ -14,6 +14,7 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { DraftManager } from "../../components/DraftManager";
 import { MediaUploader } from "../../components/MediaUploader";
 import { SocialMediaEmbed } from "../../components/SocialMediaEmbed";
+import { PremiumSchedulingInterface } from "../../components/PremiumSchedulingInterface";
 import { 
   Form, 
   FormItem, 
@@ -104,6 +105,14 @@ const NewPostPage = () => {
   const [scheduledFor, setScheduledFor] = useState<Date | undefined>();
   const [isEmbedValid, setIsEmbedValid] = useState(false);
   const [embedPlatform, setEmbedPlatform] = useState<string>("");
+  const [schedulingOptions, setSchedulingOptions] = useState({
+    scheduled_at: undefined as Date | undefined,
+    expires_at: undefined as Date | undefined,
+    offer_type: 'none' as 'none' | 'early_bird' | 'flash_sale' | 'limited_time',
+    discount_percentage: 0,
+    offer_starts_at: undefined as Date | undefined,
+    offer_ends_at: undefined as Date | undefined,
+  });
 
   const form = useForm({
     defaultValues: {
@@ -230,7 +239,9 @@ const NewPostPage = () => {
         scheduledAt: scheduledFor ? scheduledFor.toISOString() : (data.scheduledFor ? data.scheduledFor.toISOString() : undefined),
         payPerPostPrice: data.pricingType === "payPerPost" ? data.payPerPostPrice : undefined,
         embedUrl: data.embedUrl && (isEmbedValid || (data.embedUrl.includes('instagram.com') && embedPlatform === 'instagram')) ? data.embedUrl : undefined,
-        embedPlatform: embedPlatform || undefined
+        embedPlatform: embedPlatform || undefined,
+        // Add scheduling and offer options
+        schedulingOptions: isPremium ? schedulingOptions : undefined
       };
 
       console.log("About to call PostCreationService.createPost with:", postData);
@@ -790,6 +801,17 @@ const NewPostPage = () => {
                     </div>
                   )}
                 </>
+              )}
+
+              {/* Premium Scheduling Interface */}
+              {canCreatePremium && (watchPricingType === "payPerPost" || watchPricingType === "subscription") && (
+                <div className={styles.schedulingSection}>
+                  <PremiumSchedulingInterface
+                    initialPrice={form.values.payPerPostPrice || 0}
+                    onSchedulingChange={setSchedulingOptions}
+                    className={styles.schedulingInterface}
+                  />
+                </div>
               )}
 
               {canCreatePremium && (

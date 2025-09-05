@@ -1835,6 +1835,14 @@ class PostCreationService {
     payPerPostPrice?: number;
     embedUrl?: string;
     embedPlatform?: string;
+    schedulingOptions?: {
+      scheduled_at?: Date;
+      expires_at?: Date;
+      offer_type?: 'none' | 'early_bird' | 'flash_sale' | 'limited_time';
+      discount_percentage?: number;
+      offer_starts_at?: Date;
+      offer_ends_at?: Date;
+    };
   }, userId: string): Promise<{ success: boolean; message: string; post?: SupabasePost }> {
     try {
       console.log("PostCreationService.createPost called with:", postData, "userId:", userId);
@@ -2003,6 +2011,41 @@ class PostCreationService {
       // Add pay-per-post price if specified
       if (postData.payPerPostPrice && postData.payPerPostPrice > 0) {
         insertData.pay_per_post_price = postData.payPerPostPrice;
+      }
+
+      // Add scheduling and offer options if specified
+      if (postData.schedulingOptions) {
+        const options = postData.schedulingOptions;
+        
+        // Add scheduling fields
+        if (options.scheduled_at) {
+          insertData.scheduled_at = options.scheduled_at.toISOString();
+          insertData.is_scheduled = true;
+        }
+        
+        if (options.expires_at) {
+          insertData.expires_at = options.expires_at.toISOString();
+        }
+        
+        // Add offer fields
+        if (options.offer_type && options.offer_type !== 'none') {
+          insertData.offer_type = options.offer_type;
+          insertData.discount_percentage = options.discount_percentage || 0;
+          
+          if (options.offer_starts_at) {
+            insertData.offer_starts_at = options.offer_starts_at.toISOString();
+          }
+          
+          if (options.offer_ends_at) {
+            insertData.offer_ends_at = options.offer_ends_at.toISOString();
+          }
+          
+          // Store original price and calculate discounted price
+          if (insertData.pay_per_post_price && options.discount_percentage > 0) {
+            insertData.original_price = insertData.pay_per_post_price;
+            insertData.pay_per_post_price = insertData.pay_per_post_price * (1 - options.discount_percentage / 100);
+          }
+        }
       }
 
       console.log("Inserting post data:", insertData);
