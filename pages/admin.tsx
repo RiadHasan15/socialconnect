@@ -1,6 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
-import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote } from 'lucide-react';
+import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare } from 'lucide-react';
 import { useAuth, useAdminCheck } from '../helpers/useAuth';
 import { Skeleton } from '../components/Skeleton';
 import { AdminStatsCard } from '../components/AdminStatsCard';
@@ -13,6 +13,7 @@ import { ContentModeration } from '../components/ContentModeration';
 import { AdminVerificationRequests } from '../components/AdminVerificationRequests';
 import { MediaModeration } from '../components/MediaModeration';
 import SafetyNetReviews from '../components/SafetyNetReviews';
+import { AdminMessages } from '../components/AdminMessages';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../components/Chart';
 import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
@@ -182,6 +183,7 @@ const AdminPage = () => {
               <TabsTrigger value="users"><Users className={styles.tabIcon} /> User Management</TabsTrigger>
               <TabsTrigger value="transactions"><Activity className={styles.tabIcon} /> Transaction Log</TabsTrigger>
               <TabsTrigger value="moderation"><FileWarning className={styles.tabIcon} /> Content Moderation</TabsTrigger>
+              <TabsTrigger value="messages"><MessageSquare className={styles.tabIcon} /> Admin Messages</TabsTrigger>
               <TabsTrigger value="settings"><Settings className={styles.tabIcon} /> System Settings</TabsTrigger>
             </TabsList>
 
@@ -374,6 +376,10 @@ const AdminPage = () => {
 
             <TabsContent value="moderation" className={styles.tabContent}>
                 <ContentModeration />
+            </TabsContent>
+
+            <TabsContent value="messages" className={styles.tabContent}>
+                <AdminMessages />
             </TabsContent>
 
             <TabsContent value="settings" className={styles.tabContent}>

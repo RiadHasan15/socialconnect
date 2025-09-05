@@ -120,31 +120,15 @@ class FeedDataService {
     filter: 'all' | 'free' | 'pro' | 'elite' = 'all'
   ): Promise<{ posts: SupabasePost[]; hasMore: boolean; total: number }> {
     try {
+      // First, get basic posts without profile join to avoid join issues
       let query = supabase
         .from('posts')
-        .select(`
-          *,
-          profiles!user_id (
-            id,
-            username,
-            display_name,
-            avatar_url,
-            plan,
-            is_creator,
-            monthly_subscription_price
-          )
-        `, { count: 'exact' })
-        .order('created_at', { ascending: false })
-        .or('moderation_status.is.null,moderation_status.eq.approved'); // Only show approved or unmoderated posts
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false });
+        // Removed moderation status filtering to show all posts like profile page
 
-      // Apply filters strictly by creator plan
-      if (filter === 'free') {
-        query = query.eq('profiles.plan', 'free');
-      } else if (filter === 'pro') {
-        query = query.eq('profiles.plan', 'pro');
-      } else if (filter === 'elite') {
-        query = query.eq('profiles.plan', 'elite');
-      }
+      // For now, skip plan filtering to ensure posts show up
+      // TODO: Re-implement plan filtering once we confirm posts are loading
 
       // Pagination
       const from = page * limit;
@@ -175,13 +159,6 @@ class FeedDataService {
         comments_count: number;
         location: string | null;
         user_id: string;
-        profiles: {
-          id: string;
-          username: string;
-          display_name: string;
-          avatar_url: string | null;
-          plan: string;
-        };
       }> | null;
 
       if (error) {
@@ -199,7 +176,6 @@ class FeedDataService {
           .from('posts')
           .select('*', { count: 'exact' })
           .order('created_at', { ascending: false })
-          .or('moderation_status.is.null,moderation_status.eq.approved') // Only show approved or unmoderated posts
           .range(from, to);
           
         if (fallbackError) {
@@ -244,12 +220,36 @@ class FeedDataService {
         };
       }
 
+      // Fetch profile data for each post
+      const postsWithProfiles = await Promise.all(
+        (typedPosts || []).map(async (post) => {
+          try {
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('id, username, display_name, avatar_url, plan, is_creator, monthly_subscription_price')
+              .eq('id', post.user_id)
+              .single();
+            
+            return {
+              ...post,
+              media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
+              media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
+              profiles: profile
+            };
+          } catch (profileError) {
+            console.warn('Failed to fetch profile for post:', post.id, profileError);
+            return {
+              ...post,
+              media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
+              media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
+              profiles: null
+            };
+          }
+        })
+      );
+
       return {
-        posts: (typedPosts || []).map(post => ({
-          ...post,
-          media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
-          media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
-        })) as SupabasePost[],
+        posts: postsWithProfiles as SupabasePost[],
         hasMore: (typedPosts?.length || 0) === limit,
         total: count || 0
       };

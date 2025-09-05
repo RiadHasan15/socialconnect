@@ -41,6 +41,7 @@ export default function SafetyNetReviews() {
   const [loading, setLoading] = useState(true);
   const [selectedPost, setSelectedPost] = useState<SafetyNetPost | null>(null);
   const [moderationNotes, setModerationNotes] = useState("");
+  const [selectedMedia, setSelectedMedia] = useState<{url: string, type: string} | null>(null);
 
   useEffect(() => {
     fetchSafetyNetData();
@@ -226,19 +227,40 @@ export default function SafetyNetReviews() {
 
               {post.media_urls && post.media_urls.length > 0 && (
                 <div className={styles.mediaPreview}>
-                  {post.media_urls.slice(0, 3).map((url, index) => (
-                    <div key={index} className={styles.mediaItem}>
+                  {post.media_urls.slice(0, 4).map((url, index) => (
+                    <div 
+                      key={index} 
+                      className={styles.mediaThumbnail}
+                      onClick={() => setSelectedMedia({
+                        url,
+                        type: post.media_types?.[index] || 'image'
+                      })}
+                    >
                       {post.media_types?.[index] === 'video' ? (
-                        <Video size={20} />
+                        <div className={styles.videoThumbnail}>
+                          <video 
+                            src={url} 
+                            className={styles.thumbnailMedia}
+                            muted
+                            preload="metadata"
+                          />
+                          <div className={styles.videoOverlay}>
+                            <Video size={20} />
+                          </div>
+                        </div>
                       ) : (
-                        <Image size={20} />
+                        <img 
+                          src={url} 
+                          alt={`Post media ${index + 1}`}
+                          className={styles.thumbnailMedia}
+                          loading="lazy"
+                        />
                       )}
-                      <span>Media {index + 1}</span>
                     </div>
                   ))}
-                  {post.media_urls.length > 3 && (
+                  {post.media_urls.length > 4 && (
                     <div className={styles.moreMedia}>
-                      +{post.media_urls.length - 3} more
+                      +{post.media_urls.length - 4} more
                     </div>
                   )}
                 </div>
@@ -318,6 +340,29 @@ export default function SafetyNetReviews() {
                   <div className={styles.caption}>{selectedPost.caption}</div>
                 )}
                 
+                {selectedPost.media_urls && selectedPost.media_urls.length > 0 && (
+                  <div className={styles.modalMedia}>
+                    {selectedPost.media_urls.map((url, index) => (
+                      <div key={index} className={styles.modalMediaItem}>
+                        {selectedPost.media_types?.[index] === 'video' ? (
+                          <video 
+                            src={url} 
+                            controls
+                            className={styles.modalMediaContent}
+                            preload="metadata"
+                          />
+                        ) : (
+                          <img 
+                            src={url} 
+                            alt={`Post media ${index + 1}`}
+                            className={styles.modalMediaContent}
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
                 {selectedPost.safety_net_reason && (
                   <div className={styles.safetyReason}>
                     <AlertTriangle size={16} />
@@ -358,6 +403,39 @@ export default function SafetyNetReviews() {
                 <CheckCircle size={16} />
                 Approve
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Media Viewer Modal */}
+      {selectedMedia && (
+        <div className={styles.mediaModal}>
+          <div className={styles.mediaModalContent}>
+            <div className={styles.mediaModalHeader}>
+              <h3>Media Preview</h3>
+              <button 
+                className={styles.closeButton}
+                onClick={() => setSelectedMedia(null)}
+              >
+                ×
+              </button>
+            </div>
+            <div className={styles.mediaModalBody}>
+              {selectedMedia.type === 'video' ? (
+                <video 
+                  src={selectedMedia.url} 
+                  controls
+                  autoPlay
+                  className={styles.fullMedia}
+                />
+              ) : (
+                <img 
+                  src={selectedMedia.url} 
+                  alt="Full size media"
+                  className={styles.fullMedia}
+                />
+              )}
             </div>
           </div>
         </div>

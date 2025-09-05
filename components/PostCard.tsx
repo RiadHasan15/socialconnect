@@ -7,8 +7,10 @@ import { CommentItem } from './CommentItem';
 import { TipModal } from "./TipModal";
 import { SubscriptionModal } from "./SubscriptionModal";
 import TipToUnlockModal from "./TipToUnlockModal";
+import { ReportContentModal } from "./ReportContentModal";
+import { RefundRequestModal } from "./RefundRequestModal";
 import Link from "next/link";
-import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X, Edit } from "lucide-react";
+import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X, Edit, Flag, RotateCcw } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
@@ -57,12 +59,15 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
   const [isTipToUnlockModalOpen, setIsTipToUnlockModalOpen] = useState(false);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isRefundModalOpen, setIsRefundModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [hasPurchasedPost, setHasPurchasedPost] = useState(false);
   const [isCheckingPurchase, setIsCheckingPurchase] = useState(false);
   const [commentInput, setCommentInput] = useState("");
   const [isCommenting, setIsCommenting] = useState(false);
+  const [showReportButton, setShowReportButton] = useState(false);
 
   // Hooks
   const { liked, likeCount, isPending, handleToggle } = useToggleLike({
@@ -99,6 +104,21 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
 
     checkPurchaseStatus();
   }, [user, post.id, post.contentType, creator.id, checkSubscription]);
+
+  // Manage report button visibility
+  useEffect(() => {
+    console.log('Report button debug:', {
+      user: user ? { id: user.id, email: user.email } : null,
+      creator: creator ? { id: creator.id, username: creator.username } : null,
+      shouldShow: user && user.id && creator && creator.id && user.id !== creator.id
+    });
+    
+    if (user && user.id && creator && creator.id) {
+      setShowReportButton(user.id !== creator.id);
+    } else {
+      setShowReportButton(false);
+    }
+  }, [user, creator]);
   const { 
     comments, 
     loading: commentsLoading, 
@@ -473,9 +493,17 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
               <span className={styles.actionCount}>{comments.length}</span>
             )}
           </Button>
-          <Button variant="ghost" size="icon-md" className={styles.actionButton}>
-            <Share2 size={20} />
-          </Button>
+          {user && (
+            <Button 
+              variant="ghost" 
+              size="icon-md" 
+              className={styles.actionButton}
+              onClick={() => setIsReportModalOpen(true)}
+              title="Report content"
+            >
+              <Flag size={20} />
+            </Button>
+          )}
         </div>
         <div className={styles.spacer}></div>
         {post.contentType === "subscription" && !subscriptionStatus.isSubscribed && (
@@ -486,6 +514,17 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         <Button size="sm" className={styles.tipButton} onClick={handleTipClick}>
           <Coins size={16} /> Tip Coins
         </Button>
+        {user && user.id !== creator.id && post.contentType === "pay-per-post" && hasPurchasedPost && (
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className={styles.refundButton}
+            onClick={() => setIsRefundModalOpen(true)}
+            title="Request refund for this post"
+          >
+            <RotateCcw size={16} /> Refund
+          </Button>
+        )}
       </div>
 
       {/* Modern Instagram/Facebook-style Comments UI */}
@@ -591,6 +630,31 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           userBalance={user?.coinBalance || 0}
         />
       )}
+
+      {/* Content Report Modal */}
+      <ReportContentModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        creator={{
+          id: creator.id,
+          username: creator.username,
+          display_name: creator.displayName,
+          avatar_url: creator.avatarUrl
+        }}
+        post={{
+          id: post.id,
+          caption: post.caption || 'Untitled Post'
+        }}
+      />
+
+      {/* Refund Request Modal */}
+      <RefundRequestModal
+        isOpen={isRefundModalOpen}
+        onClose={() => setIsRefundModalOpen(false)}
+        postId={post.id}
+        postTitle={post.caption || 'Untitled Post'}
+        amountPaid={post.postPrice || 0}
+      />
     </div>
   );
 };
