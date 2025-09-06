@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth, requestCreatorModeApproval } from "../helpers/useAuth";
 import { useCreatorStats } from "../helpers/useCreatorAnalytics";
+import { isUserCreator } from "../helpers/creatorStatusUtils";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Textarea } from "../components/Textarea";
@@ -187,10 +188,10 @@ export default function SettingsPage() {
         monthlySubscriptionPrice: userProfile.monthly_subscription_price || 9.99,
         creatorBio: userProfile.bio || "",
         isVerifiedCreator: false,
-        enableSubscriptions: userProfile.is_creator || false,
+        enableSubscriptions: isUserCreator(user, userProfile) || false,
       });
       
-      setIsCreatorMode(userProfile.is_creator || false);
+      setIsCreatorMode(isUserCreator(user, userProfile) || false);
     }
   }, [userProfile, profileForm, socialLinksForm, creatorSettingsForm]);
 

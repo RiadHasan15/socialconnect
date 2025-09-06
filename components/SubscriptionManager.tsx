@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../helpers/useAuth';
 import { SubscriptionDataService } from '../helpers/supabaseDataServices';
+import { isUserCreator } from '../helpers/creatorStatusUtils';
 import { SubscriberManagement } from './SubscriberManagement';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
@@ -257,9 +258,9 @@ const UserSubscriptions = () => {
 };
 
 const CreatorDashboard = () => {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
 
-  if (!user || !user.isCreator) {
+  if (!user || !isUserCreator(user, userProfile)) {
     return <p>You are not a creator.</p>;
   }
 

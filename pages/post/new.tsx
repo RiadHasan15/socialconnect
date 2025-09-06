@@ -86,6 +86,9 @@ const NewPostPage = () => {
   const { user, userProfile } = useAuth();
   const canCreatePremium = userProfile ? getFeatureAvailability(userProfile.plan, "create_premium") : false;
   
+  // Check if this is a scheduled post request
+  const isScheduledPost = router.query.schedule === 'true';
+  
   // Debug logging
   console.log('🔍 Create Post Debug:', {
     user: user?.email,
@@ -94,7 +97,8 @@ const NewPostPage = () => {
       plan: userProfile.plan,
       is_creator: userProfile.is_creator
     } : null,
-    canCreatePremium
+    canCreatePremium,
+    isScheduledPost
   });
   const [uploadTab, setUploadTab] = useState<"upload" | "embed">("upload");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -508,13 +512,18 @@ const NewPostPage = () => {
   return (
     <>
       <Helmet>
-        <title>New Post | Tip</title>
-        <meta name="description" content="Create and share a new post on Tip." />
+        <title>{isScheduledPost ? 'Schedule Post' : 'New Post'} | Tip</title>
+        <meta name="description" content={isScheduledPost ? "Schedule a post for later publication on Tip." : "Create and share a new post on Tip."} />
       </Helmet>
       <div className={styles.container}>
-        <h1 className={styles.title}>Create a New Post</h1>
+        <h1 className={styles.title}>
+          {isScheduledPost ? 'Schedule a Post' : 'Create a New Post'}
+        </h1>
         <p className={styles.subtitle}>
-          Share your content, connect with your audience, and grow your community with engaging posts
+          {isScheduledPost 
+            ? 'Plan your content ahead of time and schedule posts for optimal engagement'
+            : 'Share your content, connect with your audience, and grow your community with engaging posts'
+          }
         </p>
         
         {user?.isCreator && (
@@ -860,7 +869,10 @@ const NewPostPage = () => {
                   disabled={isSubmitting}
                   className={styles.createButton}
                 >
-                  {isSubmitting ? "Creating..." : "🚀 Create Post"}
+                  {isSubmitting 
+                    ? (isScheduledPost ? "Scheduling..." : "Creating...") 
+                    : (isScheduledPost ? "📅 Schedule Post" : "🚀 Create Post")
+                  }
                 </Button>
               </div>
             </div>

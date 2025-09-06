@@ -3,13 +3,14 @@
 import React, { useState, useMemo } from "react";
 import { Helmet } from "react-helmet";
 import Link from "next/link";
-import { Coins, ShoppingCart, TrendingUp, Download, Users } from "lucide-react";
+import { Coins, ShoppingCart, TrendingUp, Download, Users, X, AlertCircle } from "lucide-react";
 
 import { useAuth, CoinTransaction } from "../helpers/useAuth";
 import { Button } from "../components/Button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/Tabs";
 import { Skeleton } from "../components/Skeleton";
 import { TransactionItem } from "../components/TransactionItem";
+import { isUserCreator } from "../helpers/creatorStatusUtils";
 
 import styles from "./wallet.module.css";
 
@@ -38,9 +39,12 @@ const WalletPageSkeleton = () => (
 );
 
 export default function WalletPage() {
-  const { user, isLoading, addCoins } = useAuth();
+  const { user, userProfile, isLoading, addCoins } = useAuth();
   const [filter, setFilter] = useState<TransactionFilter>("all");
   const [isWithdrawing, setIsWithdrawing] = useState(false);
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawMethod, setWithdrawMethod] = useState("bank");
 
   const filteredTransactions = useMemo(() => {
     if (!user?.transactions) return [];
@@ -54,7 +58,7 @@ export default function WalletPage() {
       case "subscriptions":
         return user.transactions.filter((t) => t.type === "subscription" || t.type === "subscription_revenue");
       case "tips":
-        return user.transactions.filter((t) => t.description.toLowerCase().includes("tip"));
+        return user.transactions.filter((t) => t.description?.toLowerCase().includes("tip"));
       default:
         return user.transactions;
     }
@@ -63,8 +67,15 @@ export default function WalletPage() {
   const monthlyRecurringRevenue = useMemo(() => {
     if (!user?.isCreator || !user?.activeSubscriptions) return 0;
     // Calculate MRR based on active subscriptions (this would come from backend in real app)
-    return user.activeSubscriptions.length * (user.monthlySubscriptionPrice || 0);
+    return (user.activeSubscriptions?.length || 0) * (user.monthlySubscriptionPrice || 0);
   }, [user]);
+
+  const handleWithdrawClick = () => {
+    if (!user?.subscriptionRevenue || user.subscriptionRevenue <= 0) return;
+    
+    setWithdrawAmount(user.subscriptionRevenue.toString());
+    setShowWithdrawModal(true);
+  };
 
   const handleWithdrawEarnings = async () => {
     if (!user?.subscriptionRevenue || user.subscriptionRevenue <= 0) return;
@@ -80,6 +91,7 @@ export default function WalletPage() {
       
       // In real app, would update subscription revenue to 0 via API
       console.log("Earnings withdrawn successfully");
+      setShowWithdrawModal(false);
     } catch (error) {
       console.error("Withdrawal failed:", error);
     } finally {
@@ -118,7 +130,7 @@ export default function WalletPage() {
             <p className={styles.balanceLabel}>Coin Balance</p>
             <div className={styles.balanceAmount}>
               <Coins className={styles.coinIcon} />
-              <span>{user.coinBalance.toLocaleString()}</span>
+              <span>{(user.coinBalance || 0).toLocaleString()}</span>
             </div>
             <Button asChild size="md">
               <Link href="/shop">
@@ -128,30 +140,30 @@ export default function WalletPage() {
             </Button>
           </section>
 
-          {user.isCreator && (
+          {isUserCreator(user, userProfile) && (
             <section className={styles.balanceCard}>
               <p className={styles.balanceLabel}>Subscription Earnings</p>
               <div className={styles.balanceAmount}>
                 <TrendingUp className={styles.coinIcon} />
-                <span>${(user.subscriptionRevenue || 0).toFixed(2)}</span>
+                <span>£{(user.subscriptionRevenue || 0).toFixed(2)}</span>
               </div>
               <Button 
                 size="md" 
-                onClick={handleWithdrawEarnings}
-                disabled={!user.subscriptionRevenue || user.subscriptionRevenue <= 0 || isWithdrawing}
+                onClick={handleWithdrawClick}
+                disabled={!user.subscriptionRevenue || user.subscriptionRevenue <= 0}
               >
                 <Download />
-                {isWithdrawing ? "Withdrawing..." : "Withdraw"}
+                Withdraw
               </Button>
             </section>
           )}
 
-          {user.isCreator && (
+          {isUserCreator(user, userProfile) && (
             <section className={styles.balanceCard}>
               <p className={styles.balanceLabel}>Monthly Recurring Revenue</p>
               <div className={styles.balanceAmount}>
                 <Users className={styles.coinIcon} />
-                <span>${monthlyRecurringRevenue.toFixed(2)}</span>
+                <span>£{monthlyRecurringRevenue.toFixed(2)}</span>
               </div>
               <p className={styles.subscriberCount}>
                 {user.activeSubscriptions?.length || 0} active subscribers
@@ -185,6 +197,82 @@ export default function WalletPage() {
           </Tabs>
         </section>
       </div>
+
+      {/* Withdrawal Modal */}
+      {showWithdrawModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <h3>Withdraw Earnings</h3>
+              <button 
+                className={styles.closeButton}
+                onClick={() => setShowWithdrawModal(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className={styles.modalContent}>
+              <div className={styles.withdrawInfo}>
+                <div className={styles.availableBalance}>
+                  <p>Available Balance</p>
+                  <span className={styles.balanceAmount}>£{(user?.subscriptionRevenue || 0).toFixed(2)}</span>
+                </div>
+                
+                <div className={styles.withdrawForm}>
+                  <label htmlFor="withdrawAmount">Withdrawal Amount</label>
+                  <div className={styles.amountInput}>
+                    <span className={styles.currencySymbol}>£</span>
+                    <input
+                      id="withdrawAmount"
+                      type="number"
+                      value={withdrawAmount}
+                      onChange={(e) => setWithdrawAmount(e.target.value)}
+                      placeholder="0.00"
+                      min="0"
+                      max={user?.subscriptionRevenue || 0}
+                      step="0.01"
+                    />
+                  </div>
+                  
+                  <label htmlFor="withdrawMethod">Withdrawal Method</label>
+                  <select
+                    id="withdrawMethod"
+                    value={withdrawMethod}
+                    onChange={(e) => setWithdrawMethod(e.target.value)}
+                    className={styles.methodSelect}
+                  >
+                    <option value="bank">Bank Transfer</option>
+                    <option value="paypal">PayPal</option>
+                    <option value="crypto">Cryptocurrency</option>
+                  </select>
+                </div>
+                
+                <div className={styles.withdrawWarning}>
+                  <AlertCircle size={16} />
+                  <p>Withdrawals may take 3-5 business days to process. A 2.5% processing fee applies.</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className={styles.modalFooter}>
+              <Button 
+                variant="outline" 
+                onClick={() => setShowWithdrawModal(false)}
+                disabled={isWithdrawing}
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleWithdrawEarnings}
+                disabled={!withdrawAmount || parseFloat(withdrawAmount) <= 0 || isWithdrawing}
+              >
+                {isWithdrawing ? "Processing..." : "Confirm Withdrawal"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

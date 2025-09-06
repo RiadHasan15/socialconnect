@@ -236,9 +236,7 @@
 - [x] Create premium post management in creator dashboard ✅ **Implemented - Premium post analytics, settings, and management tools in creator dashboard**
 - [x] Implement refund system for premium post purchases ✅ **Implemented - Complete refund request system with screenshot upload, admin messaging, and content reporting**
 - [x] Add premium post categories and tagging system ✅ **Implemented - Hashtag system is complete, categories not needed for MVP**
-- [ ] Create bulk premium post pricing tools for creators
 - [ ] Add premium post scheduling and time-limited offers
-- [ ] Implement premium post sharing restrictions and access tracking
 
 ### 3.7.1 Premium Post UI Components
 - [x] **Add tier validation UI for Pro/Elite/Creator access only** ✅ **Implemented - Tier badges and validation in create post**
@@ -960,6 +958,59 @@
 - [ ] Set up Supabase Row Level Security (RLS) for privacy and access control
 - [ ] Add Supabase triggers/functions for notifications, analytics, etc.
 - [ ] Migrate all mock logic to Supabase-backed logic (auth, registration, messaging, tipping, etc.) 
+
+---
+
+## 🎮 Phase 7: Rubies → Coins Gamification System
+
+*This comprehensive gamification system will significantly boost user engagement and retention through a rewards-based economy.*
+
+### 7.1 Database & Backend Setup
+- [ ] Create a Rubies balance field in the user database
+- [ ] Create a Coins balance field if not already present
+- [ ] Build a conversion function: X Rubies = Y Coins (decide the exchange rate, e.g., 100 Rubies = 1 Coin)
+- [ ] Add a conversion log table to track transactions for transparency/security
+
+### 7.2 User Actions That Earn Rubies
+- [ ] Referral system → User earns Rubies when someone signs up via their referral link
+- [ ] Daily login bonus → Reward Rubies for consecutive logins
+- [ ] Profile completion → Filling bio, uploading profile picture, etc.
+- [ ] Social media share → Earn Rubies for sharing site link/content on social platforms
+- [ ] Content creation → Posting videos/pictures (if applicable)
+- [ ] Engagement → Commenting, liking, following other users
+- [ ] Purchases → Bonus Rubies when buying coins/tips
+- [ ] Milestones → Earn Rubies at user milestones (first 100 followers, first 10 uploads, etc.)
+
+### 7.3 Frontend User Interface
+- [ ] Add a Rubies counter to the user dashboard/profile
+- [ ] Add a Coins counter (if not already visible)
+- [ ] Create a "Tasks to Earn Rubies" page with a to-do list layout
+  - Each task shows: Task name, description, Rubies reward, status (pending/completed)
+- [ ] Add a "Convert Rubies → Coins" button with an input slider (how many Rubies to convert)
+- [ ] Show conversion history (so users can see what they've exchanged)
+
+### 7.4 Admin Panel Controls
+- [ ] Admin should be able to set conversion rate (Rubies → Coins)
+- [ ] Admin can add/remove Rubies manually for users
+- [ ] Admin dashboard with analytics: most popular tasks, total Rubies earned, conversion activity
+- [ ] Option to suspend or reset tasks for abuse prevention
+
+### 7.5 Gamification Features (Optional, but powerful)
+- [ ] Leaderboard → Show top Ruby earners
+- [ ] Achievements/Badges → Example: "First 1,000 Rubies earned"
+- [ ] Limited-time challenges → e.g., "Earn double Rubies this weekend"
+- [ ] Streak bonuses for daily activity
+
+### 7.6 Security & Anti-Abuse
+- [ ] Add fraud detection for referrals (IP check, duplicate accounts)
+- [ ] Limit social share rewards (e.g., once per platform per day)
+- [ ] Rate-limit engagement tasks (no spamming likes for infinite Rubies)
+- [ ] Add cooldowns for certain actions
+
+### 7.7 Notifications & Engagement
+- [ ] Notify users when they earn Rubies
+- [ ] Send reminders about uncompleted tasks
+- [ ] Celebrate milestones (pop-ups, email, or push notifications)
 
 ---
 

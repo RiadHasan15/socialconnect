@@ -199,8 +199,8 @@
 
 /* Quick Actions */
 .actions {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--spacing-3);
 }
 
@@ -318,6 +318,10 @@
   .insightsSection,
   .actionsSection {
     flex-direction: column;
+  }
+  
+  .actions {
+    grid-template-columns: 1fr;
   }
 }
 

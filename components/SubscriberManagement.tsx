@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../helpers/useAuth';
 import { supabase } from '../supabase/client';
+import { isUserCreator } from '../helpers/creatorStatusUtils';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Button } from './Button';
 import { Badge } from './Badge';
@@ -47,7 +48,7 @@ interface SubscriberStats {
 }
 
 export const SubscriberManagement = () => {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [filteredSubscribers, setFilteredSubscribers] = useState<Subscriber[]>([]);
   const [stats, setStats] = useState<SubscriberStats | null>(null);
@@ -57,11 +58,17 @@ export const SubscriberManagement = () => {
   const [planFilter, setPlanFilter] = useState<'all' | 'free' | 'pro' | 'elite'>('all');
 
   useEffect(() => {
-    if (user?.isCreator) {
+    console.log('🔍 SubscriberManagement useEffect:', { 
+      user: user?.id, 
+      userProfile: userProfile?.id, 
+      isCreator: isUserCreator(user, userProfile) 
+    });
+    
+    if (isUserCreator(user, userProfile)) {
       loadSubscribers();
       loadStats();
     }
-  }, [user]);
+  }, [user, userProfile]);
 
   useEffect(() => {
     filterSubscribers();
@@ -69,6 +76,8 @@ export const SubscriberManagement = () => {
 
   const loadSubscribers = async () => {
     try {
+      console.log('🔍 Loading subscribers for creator:', userProfile?.id);
+      
       const { data: subscriptions, error } = await supabase
         .from('subscriptions')
         .select(`
@@ -77,7 +86,7 @@ export const SubscriberManagement = () => {
           price,
           status,
           started_at,
-          profiles!subscriptions_subscriber_id_fkey (
+          profiles!subscriber_id (
             id,
             username,
             display_name,
@@ -86,8 +95,10 @@ export const SubscriberManagement = () => {
             plan
           )
         `)
-        .eq('creator_id', user.id)
+        .eq('creator_id', userProfile?.id)
         .order('started_at', { ascending: false });
+
+      console.log('🔍 Subscriptions query result:', { subscriptions, error });
 
       // Type assertion to help TypeScript understand the structure
       const typedSubscriptions = subscriptions as Array<{
@@ -138,10 +149,14 @@ export const SubscriberManagement = () => {
 
   const loadStats = async () => {
     try {
+      console.log('🔍 Loading stats for creator:', userProfile?.id);
+      
       const { data: subscriptions, error } = await supabase
         .from('subscriptions')
         .select('price, status, started_at')
-        .eq('creator_id', user.id);
+        .eq('creator_id', userProfile?.id);
+
+      console.log('🔍 Stats query result:', { subscriptions, error });
 
       // Type assertion for stats subscriptions
       const typedStatsSubscriptions = subscriptions as Array<{

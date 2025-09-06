@@ -19,9 +19,11 @@ import {
   Heart,
   Eye,
   Calendar,
-  DollarSign
+  DollarSign,
+  PlusCircle
 } from 'lucide-react';
 import { getUserPlanBadge } from '../helpers/UserPlanUtils';
+import { isUserCreator, debugCreatorStatus } from '../helpers/creatorStatusUtils';
 import styles from './creator-dashboard.module.css';
 
 export default function CreatorDashboard() {
@@ -70,23 +72,11 @@ export default function CreatorDashboard() {
     );
   }
 
-  // Check if user is a creator (either verified creator or has creator-tier plan)
-  const isCreator = user.isCreator || 
-    (userProfile?.is_creator) || 
-    (userProfile?.plan && ['pro', 'elite', 'creator'].includes(userProfile.plan.toLowerCase()));
+  // Check if user is a creator using centralized utility
+  const isCreator = isUserCreator(user, userProfile);
 
   // Debug logging
-  console.log('🔍 Creator Dashboard Access Check:', {
-    userIsCreator: user.isCreator,
-    userProfileIsCreator: userProfile?.is_creator,
-    userPlan: userProfile?.plan,
-    isCreator,
-    userProfile: userProfile ? {
-      username: userProfile.username,
-      plan: userProfile.plan,
-      is_creator: userProfile.is_creator
-    } : null
-  });
+  console.log('🔍 Creator Dashboard Access Check:', debugCreatorStatus(user, userProfile));
 
   // Debug analytics data
   console.log('📊 Creator Dashboard Analytics:', {
@@ -226,21 +216,53 @@ export default function CreatorDashboard() {
               <h3 className={styles.actionsTitle}>Quick Actions</h3>
               
               <div className={styles.actions}>
-                <Button className={styles.actionButton} variant="outline">
+                <Button 
+                  className={styles.actionButton} 
+                  variant="outline"
+                  onClick={() => router.push('/post/new')}
+                >
+                  <PlusCircle size={16} />
+                  Create Post
+                </Button>
+                <Button 
+                  className={styles.actionButton} 
+                  variant="outline"
+                  onClick={() => router.push('/post/new?schedule=true')}
+                >
                   <Calendar size={16} />
                   Schedule Post
                 </Button>
-                <Button className={styles.actionButton} variant="outline">
+                <Button 
+                  className={styles.actionButton} 
+                  variant="outline"
+                  onClick={() => router.push('/creator-dashboard/analytics')}
+                >
                   <Eye size={16} />
                   View Analytics
                 </Button>
-                <Button className={styles.actionButton} variant="outline">
+                <Button 
+                  className={styles.actionButton} 
+                  variant="outline"
+                  onClick={() => router.push('/wallet')}
+                >
                   <DollarSign size={16} />
                   Withdraw Earnings
                 </Button>
-                <Button className={styles.actionButton} variant="outline">
+                <Button 
+                  className={styles.actionButton} 
+                  variant="outline"
+                  onClick={() => router.push('/creator-dashboard/subscribers')}
+                >
                   <Users size={16} />
                   Manage Subscribers
+                </Button>
+                <Button 
+                  className={styles.actionButton} 
+                  variant="outline"
+                  onClick={() => router.push('/creator-dashboard/scheduled')}
+                >
+                  <Calendar size={16} />
+                  Scheduled Posts
                 </Button>
               </div>
             </div>

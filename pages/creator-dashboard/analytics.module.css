@@ -1,0 +1,352 @@
+/* Creator Analytics Page Styles */
+
+.container {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: white;
+  padding: var(--spacing-6) 0;
+}
+
+.headerContent {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-6);
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.backButton {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  backdrop-filter: blur(10px);
+  align-self: flex-start;
+}
+
+.backButton:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.titleSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+}
+
+.creatorMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.eliteBadge {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #000;
+  border: none;
+}
+
+.creatorStatus {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-8) var(--spacing-6);
+}
+
+/* Stats Grid */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-6);
+  margin-bottom: var(--spacing-8);
+}
+
+.statCard {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.statCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: var(--primary/20);
+}
+
+.revenueCard {
+  background: linear-gradient(135deg, var(--primary/10) 0%, var(--accent/10) 100%);
+  border-color: var(--primary/20);
+}
+
+.statHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-3);
+}
+
+.statTitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.statIcon {
+  color: var(--primary);
+}
+
+.statValue {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-1);
+}
+
+.statSuffix {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.statTrend {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--success);
+}
+
+/* Performance Section */
+.performanceSection {
+  margin-bottom: var(--spacing-8);
+}
+
+.performanceCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+}
+
+.performanceTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0 0 var(--spacing-6) 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.performanceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.performanceItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.performanceHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.performanceLabel {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.performanceValue {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.performanceProgress {
+  height: 8px;
+}
+
+/* Growth Section */
+.growthSection {
+  margin-bottom: var(--spacing-8);
+}
+
+.growthCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+}
+
+.growthTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0 0 var(--spacing-6) 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.growthGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.growthItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  background: var(--muted/50);
+  border-radius: var(--radius-md);
+}
+
+.growthIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--primary/10);
+  border-radius: var(--radius-md);
+  color: var(--primary);
+}
+
+.growthContent {
+  flex: 1;
+}
+
+.growthContent h4 {
+  margin: 0 0 var(--spacing-1) 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.growthValue {
+  margin: 0 0 var(--spacing-1) 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.growthDescription {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+/* Unauthorized State */
+.unauthorized {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  text-align: center;
+  padding: var(--spacing-8);
+}
+
+.unauthorized h1 {
+  margin: 0 0 var(--spacing-2) 0;
+  font-size: 1.5rem;
+  color: var(--foreground);
+}
+
+.unauthorized p {
+  margin: 0 0 var(--spacing-4) 0;
+  color: var(--muted-foreground);
+}
+
+/* Loading Skeletons */
+.backButtonSkeleton {
+  height: 2.5rem;
+  width: 150px;
+}
+
+.titleSkeleton {
+  height: 2rem;
+  width: 200px;
+}
+
+.statCardSkeleton {
+  height: 120px;
+  border-radius: var(--radius-lg);
+}
+
+.performanceSkeleton {
+  height: 200px;
+  border-radius: var(--radius-lg);
+}
+
+.growthSkeleton {
+  height: 150px;
+  border-radius: var(--radius-lg);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  
+  .performanceGrid,
+  .growthGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .headerContent {
+    padding: 0 var(--spacing-4);
+  }
+  
+  .title {
+    font-size: 1.5rem;
+  }
+  
+  .content {
+    padding: var(--spacing-6) var(--spacing-4);
+  }
+  
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .growthItem {
+    flex-direction: column;
+    text-align: center;
+  }
+}

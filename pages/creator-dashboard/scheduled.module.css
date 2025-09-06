@@ -1,0 +1,136 @@
+/* Creator Scheduled Posts Page Styles */
+
+.container {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: white;
+  padding: var(--spacing-6) 0;
+}
+
+.headerContent {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-6);
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.backButton {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  backdrop-filter: blur(10px);
+  align-self: flex-start;
+}
+
+.backButton:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.titleSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+}
+
+.creatorMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.eliteBadge {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #000;
+  border: none;
+}
+
+.creatorStatus {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-8) var(--spacing-6);
+}
+
+/* Unauthorized State */
+.unauthorized {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  text-align: center;
+  padding: var(--spacing-8);
+}
+
+.unauthorizedIcon {
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-4);
+}
+
+.unauthorized h1 {
+  margin: 0 0 var(--spacing-2) 0;
+  font-size: 1.5rem;
+  color: var(--foreground);
+}
+
+.unauthorized p {
+  margin: 0 0 var(--spacing-4) 0;
+  color: var(--muted-foreground);
+}
+
+/* Loading Skeletons */
+.backButtonSkeleton {
+  height: 2.5rem;
+  width: 150px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+}
+
+.titleSkeleton {
+  height: 2rem;
+  width: 200px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+}
+
+.scheduledSkeleton {
+  height: 600px;
+  background: var(--muted/50);
+  border-radius: var(--radius-lg);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .headerContent {
+    padding: 0 var(--spacing-4);
+  }
+  
+  .title {
+    font-size: 1.5rem;
+  }
+  
+  .content {
+    padding: var(--spacing-6) var(--spacing-4);
+  }
+}
