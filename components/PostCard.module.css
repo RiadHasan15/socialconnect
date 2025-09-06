@@ -915,3 +915,65 @@
     font-size: 0.7rem;
   }
 }
+
+/* Premium comment restrictions */
+.premiumCommentRestriction {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  background-color: var(--muted);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  margin-top: var(--spacing-2);
+}
+
+.restrictionIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-color: var(--surface);
+  border-radius: 50%;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+
+.restrictionText {
+  flex: 1;
+}
+
+.restrictionText p {
+  margin: 0 0 var(--spacing-1) 0;
+  font-weight: 600;
+  color: var(--foreground);
+  font-size: 0.9rem;
+}
+
+.restrictionText span {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+
+/* Mobile responsiveness for premium comment restrictions */
+@media (max-width: 768px) {
+  .premiumCommentRestriction {
+    padding: var(--spacing-3);
+    gap: var(--spacing-2);
+  }
+  
+  .restrictionIcon {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .restrictionText p {
+    font-size: 0.85rem;
+  }
+  
+  .restrictionText span {
+    font-size: 0.75rem;
+  }
+}

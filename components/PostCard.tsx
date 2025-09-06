@@ -605,36 +605,49 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           )}
         </div>
         
-        <form 
-          className={styles.commentForm} 
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!commentInput.trim()) return;
-            setIsCommenting(true);
-            await addComment(commentInput.trim());
-            setCommentInput("");
-            setIsCommenting(false);
-          }}
-        >
-          <input
-            type="text"
-            className={styles.commentInput}
-            placeholder="Add a comment..."
-            value={commentInput}
-            onChange={(e) => setCommentInput(e.target.value)}
-            disabled={isCommenting || !user}
-            maxLength={300}
-            autoComplete="off"
-          />
-          <Button 
-            type="submit" 
-            size="sm" 
-            disabled={isCommenting || !commentInput.trim() || !user} 
-            className={styles.commentSubmit}
+        {/* Premium post comment restrictions */}
+        {post.contentType === "pay-per-post" && !canAccess ? (
+          <div className={styles.premiumCommentRestriction}>
+            <div className={styles.restrictionIcon}>
+              <Lock size={16} />
+            </div>
+            <div className={styles.restrictionText}>
+              <p>Unlock this post to comment</p>
+              <span>Purchase access to join the conversation</span>
+            </div>
+          </div>
+        ) : (
+          <form 
+            className={styles.commentForm} 
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!commentInput.trim()) return;
+              setIsCommenting(true);
+              await addComment(commentInput.trim());
+              setCommentInput("");
+              setIsCommenting(false);
+            }}
           >
-            {isCommenting ? 'Posting...' : 'Post'}
-          </Button>
-        </form>
+            <input
+              type="text"
+              className={styles.commentInput}
+              placeholder="Add a comment..."
+              value={commentInput}
+              onChange={(e) => setCommentInput(e.target.value)}
+              disabled={isCommenting || !user}
+              maxLength={300}
+              autoComplete="off"
+            />
+            <Button 
+              type="submit" 
+              size="sm" 
+              disabled={isCommenting || !commentInput.trim() || !user} 
+              className={styles.commentSubmit}
+            >
+              {isCommenting ? 'Posting...' : 'Post'}
+            </Button>
+          </form>
+        )}
       </div>
       
       <TipModal

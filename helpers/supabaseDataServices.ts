@@ -1324,6 +1324,28 @@ class PostInteractionService {
         // The purchase record is for analytics, not critical for functionality
       }
 
+      // Send notification to creator about the purchase
+      try {
+        const { NotificationService } = await import('./notificationService');
+        const { data: buyerProfile } = await supabase
+          .from('profiles')
+          .select('username, display_name')
+          .eq('id', userId)
+          .single();
+
+        const buyerName = buyerProfile?.display_name || buyerProfile?.username || 'Someone';
+        
+        await NotificationService.createPremiumPostPurchaseNotification(
+          post.user_id,
+          buyerName,
+          post.pay_per_post_price,
+          `premium-purchase-${Date.now()}-${userId}-${postId}`
+        );
+      } catch (notificationError) {
+        console.warn('Failed to send premium post purchase notification:', notificationError);
+        // Don't fail the purchase if notification fails
+      }
+
       console.log("Post purchase successful:", {
         postId,
         coinCost,

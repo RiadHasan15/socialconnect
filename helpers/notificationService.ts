@@ -6,7 +6,7 @@ import { supabase } from './_publicConfigs';
 export interface Notification {
   id: string;
   user_id: string;
-  type: 'tip' | 'subscription' | 'like' | 'comment' | 'message' | 'follow' | 'admin';
+  type: 'tip' | 'subscription' | 'like' | 'comment' | 'message' | 'follow' | 'admin' | 'premium_purchase';
   title: string;
   content: string;
   data?: any; // Additional JSON data
@@ -287,6 +287,24 @@ export class NotificationService {
       '👥 New Follower',
       `${followerName} started following you`,
       { followId, followerName }
+    );
+  }
+
+  /**
+   * Helper: Create premium post purchase notification
+   */
+  static async createPremiumPostPurchaseNotification(
+    creatorId: string,
+    buyerName: string,
+    price: number,
+    purchaseId: string
+  ): Promise<boolean> {
+    return this.createNotification(
+      creatorId,
+      'premium_purchase',
+      '💰 Premium Post Purchased!',
+      `${buyerName} purchased your premium post for £${price.toFixed(2)}`,
+      { purchaseId, buyerName, price }
     );
   }
 }
