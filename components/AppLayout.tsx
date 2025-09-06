@@ -12,6 +12,8 @@ import { Sheet, SheetContent, SheetTrigger } from "./Sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./DropdownMenu";
 import { Badge } from "./Badge";
 import { NotificationPanel } from "./NotificationPanel";
+import { ThemeModeSwitch } from "./ThemeModeSwitch";
+import { SearchModal } from "./SearchModal";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { Footer } from "./Footer";
 import styles from "./AppLayout.module.css";
@@ -25,6 +27,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const isMobile = useIsMobile();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const { user, userProfile, logout, isLoading } = useAuth();
   const { isAdmin } = useAdminCheck();
   const [mounted, setMounted] = useState(false);
@@ -99,8 +102,15 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
           </Link>
 
           <div className={styles.searchContainer}>
-            <Search size={18} className={styles.searchIcon} />
-            <Input type="search" placeholder="Search creators..." className={styles.searchInput} />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSearchModalOpen(true)}
+              className={styles.searchButton}
+              aria-label="Search"
+            >
+              <Search size={18} />
+            </Button>
           </div>
 
           {!isMobile && (
@@ -156,6 +166,8 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                 )}
 
                 <NotificationPanel />
+
+                <ThemeModeSwitch />
 
                 <DropdownMenu>
                   <DropdownMenuTrigger className={styles.avatarTrigger}>
@@ -241,6 +253,10 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                             Sign Up
                           </Link>
                         </div>
+                        
+                        <div className={styles.mobileThemeSwitch}>
+                          <ThemeModeSwitch />
+                        </div>
                         <ul className={styles.mobileNavList}>
                           {baseNavItems.slice(0, 4).map((item) => (
                             <li key={item.path}>
@@ -275,6 +291,10 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                       <PlusCircle size={18} />
                       <span>Create Post</span>
                     </Button>
+
+                    <div className={styles.mobileThemeSwitch}>
+                      <ThemeModeSwitch />
+                    </div>
                     <ul className={styles.mobileNavList}>
                       {mobileNavItems.map((item) => (
                         <li key={item.path}>
@@ -302,6 +322,12 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
       </main>
 
       <Footer />
+
+      {/* Search Modal */}
+      <SearchModal 
+        isOpen={isSearchModalOpen} 
+        onClose={() => setIsSearchModalOpen(false)} 
+      />
     </div>
   );
 };

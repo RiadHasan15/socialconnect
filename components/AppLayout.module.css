@@ -52,30 +52,22 @@
 }
 
 .searchContainer {
-  position: relative;
-  flex: 0 1 250px;
-  max-width: 250px;
+  display: flex;
+  align-items: center;
   margin: 0 var(--spacing-2);
 }
 
-.searchIcon {
-  position: absolute;
-  left: var(--spacing-3);
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted-foreground);
-  pointer-events: none;
-}
-
-.searchInput {
-  padding-left: calc(var(--spacing-3) * 2 + 18px);
+.searchButton {
   background-color: var(--muted);
-  border-color: transparent;
+  border: 1px solid transparent;
+  color: var(--muted-foreground);
+  transition: all 0.2s ease;
 }
 
-.searchInput:focus {
-  background-color: var(--card);
-  border-color: var(--primary);
+.searchButton:hover {
+  background-color: var(--surface);
+  color: var(--foreground);
+  border-color: var(--border);
 }
 
 .desktopNav {
@@ -461,4 +453,14 @@
   .menuButton {
     display: flex !important;
   }
+}
+
+/* Mobile Theme Switch */
+.mobileThemeSwitch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--spacing-4) 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--spacing-4);
 }

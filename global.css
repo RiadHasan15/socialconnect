@@ -207,20 +207,21 @@ body {
 }
 
 .dark {
-  --background: hsl(220, 20%, 10%);
-  --foreground: hsl(220, 15%, 95%);
+  /* Instagram-like dark theme */
+  --background: hsl(0, 0%, 0%); /* Pure black background like Instagram */
+  --foreground: hsl(0, 0%, 100%); /* Pure white text */
 
-  --surface: hsl(220, 16%, 13%);
-  --surface-foreground: hsl(220, 15%, 90%);
+  --surface: hsl(0, 0%, 8%); /* Very dark gray for surfaces */
+  --surface-foreground: hsl(0, 0%, 95%);
   
-  --sidebar: hsl(220, 20%, 12%);
-  --sidebar-foreground: hsl(220, 15%, 85%);
+  --sidebar: hsl(0, 0%, 6%); /* Slightly lighter than background */
+  --sidebar-foreground: hsl(0, 0%, 90%);
   
-  --card: hsl(220, 16%, 15%);
-  --card-foreground: hsl(220, 15%, 90%);
+  --card: hsl(0, 0%, 12%); /* Dark gray for cards */
+  --card-foreground: hsl(0, 0%, 95%);
   
-  --popup: hsl(220, 16%, 17%);
-  --popup-foreground: hsl(220, 15%, 90%);
+  --popup: hsl(0, 0%, 15%); /* Slightly lighter for popups */
+  --popup-foreground: hsl(0, 0%, 95%);
   
   --primary: hsl(265, 80%, 60%);
   --primary-foreground: hsl(0, 0%, 100%);
@@ -231,8 +232,8 @@ body {
   --accent: hsl(45, 90%, 60%);
   --accent-foreground: hsl(220, 25%, 15%);
   
-  --muted: hsl(220, 15%, 20%);
-  --muted-foreground: hsl(220, 10%, 65%);
+  --muted: hsl(0, 0%, 18%); /* Dark gray for muted elements */
+  --muted-foreground: hsl(0, 0%, 60%); /* Medium gray for muted text */
   
   --success: hsl(145, 70%, 45%);
   --success-foreground: hsl(0, 0%, 100%);
@@ -257,7 +258,7 @@ body {
   --tip-button: hsl(145, 70%, 45%);
   --tip-button-foreground: hsl(0, 0%, 100%);
 
-  --border: hsl(220, 15%, 20%);
+  --border: hsl(0, 0%, 20%); /* Dark gray borders like Instagram */
 
   /* Shadow adjustments for dark mode */
   --shadow: 0 1px 3px 0 hsla(0, 0%, 0%, 0.2), 0 1px 2px 0 hsla(0, 0%, 0%, 0.1);
