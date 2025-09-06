@@ -278,6 +278,17 @@ body {
   --elite-gradient: linear-gradient(135deg, hsl(45, 90%, 60%), hsl(25, 90%, 60%));
 }
 
+/* Wallet page specific dark mode styles */
+.dark .balanceCard:nth-child(2) .balanceAmount .coinIcon,
+.dark .balanceCard:nth-child(3) .balanceAmount .coinIcon {
+  color: #ffffff !important; /* White icons in dark mode */
+}
+
+.dark .balanceCard:nth-child(2) .balanceAmount,
+.dark .balanceCard:nth-child(3) .balanceAmount {
+  color: #22c55e !important; /* Keep green values in dark mode */
+}
+
 @layer base {
   ul {
     list-style-type: none;

@@ -59,21 +59,6 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
     (userProfile?.is_creator) || 
     (userProfile?.plan && typeof userProfile.plan === 'string' && ['pro', 'elite', 'creator'].includes(userProfile.plan.toLowerCase()));
 
-  // Debug logging (safer object logging)
-  if (process.env.NODE_ENV === 'development') {
-    try {
-      console.log('🔍 AppLayout Creator Access Check:', {
-        userIsCreator: user?.isCreator,
-        userProfileIsCreator: userProfile?.is_creator,
-        userPlan: userProfile?.plan,
-        isCreator,
-        hasUserProfile: !!userProfile,
-        userProfileUsername: userProfile?.username || 'N/A'
-      });
-    } catch (error) {
-      console.error('Error in AppLayout debug logging:', error);
-    }
-  }
   
   const creatorNavItems = isCreator ? [
     { icon: <BarChart3 size={20} />, label: "Creator Dashboard", path: "/creator-dashboard" },
@@ -210,11 +195,10 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                       onClick={async (e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        console.log('Logout button clicked');
                         try {
                           await logout();
                         } catch (error) {
-                          console.error('Logout failed:', error);
+                          // Logout failed
                         }
                       }}
                       disabled={isLoading}

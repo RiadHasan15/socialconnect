@@ -56,9 +56,22 @@
   color: #22c55e; /* Green color for earnings amounts */
 }
 
-.balanceCard:nth-child(2) .coinIcon,
-.balanceCard:nth-child(3) .coinIcon {
-  color: #000000; /* Black color for earnings icons */
+/* Ensure green values stay green in dark mode */
+:global(.dark) .balanceCard:nth-child(2) .balanceAmount,
+:global(.dark) .balanceCard:nth-child(3) .balanceAmount {
+  color: #22c55e !important; /* Keep green color for earnings amounts in dark mode */
+}
+
+/* Light mode: black icons for earnings cards */
+.balanceCard:nth-child(2) .balanceAmount .coinIcon,
+.balanceCard:nth-child(3) .balanceAmount .coinIcon {
+  color: #000000 !important; /* Black color for earnings icons in light mode */
+}
+
+/* Dark mode: white icons for earnings cards */
+:global(.dark) .balanceCard:nth-child(2) .balanceAmount .coinIcon,
+:global(.dark) .balanceCard:nth-child(3) .balanceAmount .coinIcon {
+  color: #ffffff !important; /* White color for earnings icons in dark mode */
 }
 
 .coinIcon {

@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/router";
 import { X, Search, User, Check } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { useAuth } from "../helpers/useAuth";
+import { supabase } from "../supabase/client";
 import styles from "./SearchModal.module.css";
 
 interface SearchResult {
@@ -23,11 +25,13 @@ interface SearchModalProps {
 }
 
 export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState<SearchResult[]>([]);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { user } = useAuth();
 
   // Load recent searches from localStorage on mount
@@ -38,7 +42,7 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
         try {
           setRecentSearches(JSON.parse(saved));
         } catch (error) {
-          console.error("Error loading recent searches:", error);
+          // Error loading recent searches
         }
       }
     }
@@ -58,54 +62,80 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
     }
   };
 
-  // Handle search input change
-  const handleSearchChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const query = e.target.value;
-    setSearchQuery(query);
-
-    if (query.trim()) {
-      setIsSearching(true);
-      // Simulate search API call - replace with actual Supabase search
-      try {
-        // TODO: Replace with actual Supabase search query
-        const mockResults: SearchResult[] = [
-          {
-            id: "1",
-            username: "john_doe",
-            display_name: "John Doe",
-            avatar_url: "https://via.placeholder.com/40",
-            is_verified: false,
-            followers_count: 1250,
-            is_following: false,
-          },
-          {
-            id: "2",
-            username: "jane_smith",
-            display_name: "Jane Smith",
-            avatar_url: "https://via.placeholder.com/40",
-            is_verified: true,
-            followers_count: 50000,
-            is_following: true,
-          },
-        ];
-        setSearchResults(mockResults);
-      } catch (error) {
-        console.error("Search error:", error);
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    } else {
+  // Debounced search function
+  const performSearch = async (query: string) => {
+    if (!query.trim()) {
       setSearchResults([]);
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      // Search users in Supabase
+      const { data: profiles, error } = await supabase
+        .from('profiles')
+        .select(`
+          id,
+          username,
+          display_name,
+          avatar_url,
+          bio,
+          is_creator,
+          plan,
+          created_at
+        `)
+        .or(`username.ilike.%${query}%, display_name.ilike.%${query}%`)
+        .limit(10)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Search error:', error);
+        setSearchResults([]);
+        return;
+      }
+
+      // Transform Supabase data to SearchResult format
+      const results: SearchResult[] = (profiles || []).map(profile => ({
+        id: profile.id,
+        username: profile.username || '',
+        display_name: profile.display_name || '',
+        avatar_url: profile.avatar_url || undefined,
+        is_verified: profile.is_creator || profile.plan === 'elite',
+        followers_count: 0, // TODO: Add followers count when followers system is implemented
+        is_following: false, // TODO: Add following status when following system is implemented
+      }));
+
+      setSearchResults(results);
+    } catch (error) {
+      console.error('Search error:', error);
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
     }
   };
 
+  // Handle search input change with debouncing
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+
+    // Clear existing timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    // Set new timeout for debounced search
+    searchTimeoutRef.current = setTimeout(() => {
+      performSearch(query);
+    }, 300); // 300ms debounce delay
+  };
+
   // Handle user selection from search results
-  const handleUserSelect = (user: SearchResult) => {
+  const handleUserSelect = (selectedUser: SearchResult) => {
     // Add to recent searches (avoid duplicates)
     const updatedRecent = [
-      user,
-      ...recentSearches.filter((item) => item.id !== user.id),
+      selectedUser,
+      ...recentSearches.filter((item) => item.id !== selectedUser.id),
     ].slice(0, 10); // Keep only 10 recent searches
 
     setRecentSearches(updatedRecent);
@@ -113,8 +143,7 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
     
     // Close modal and navigate to user profile
     onClose();
-    // TODO: Navigate to user profile
-    console.log("Navigate to profile:", user.username);
+    router.push(`/profile/${selectedUser.username}`);
   };
 
   // Clear all recent searches
@@ -130,7 +159,7 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
     saveRecentSearches(updated);
   };
 
-  // Handle escape key
+  // Handle escape key and cleanup
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -146,6 +175,11 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
     return () => {
       document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = "unset";
+      
+      // Clear search timeout on cleanup
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
     };
   }, [isOpen, onClose]);
 
