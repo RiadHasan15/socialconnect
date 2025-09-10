@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth, useAdminCheck } from "../helpers/useAuth";
-import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users, BarChart3 } from "lucide-react";
+import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users, BarChart3, Smartphone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -41,6 +41,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const baseNavItems = [
     { icon: <Home size={20} />, label: "Home", path: "/" },
     { icon: <Users size={20} />, label: "Feed", path: "/feed" },
+    { icon: <Smartphone size={20} />, label: "TipSnaps", path: "/tipsnaps" },
     { icon: <Compass size={20} />, label: "Explore", path: "/explore" },
     { icon: <Crown size={20} />, label: "Premium", path: "/premium" },
     { icon: <Heart size={20} />, label: "Subscriptions", path: "/subscriptions" },

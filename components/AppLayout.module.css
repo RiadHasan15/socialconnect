@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--spacing-3) var(--spacing-3);
-  max-width: 1400px;
+  max-width: 100%;
   margin: 0 auto;
   width: 100%;
   overflow: hidden;
@@ -71,10 +71,11 @@
 }
 
 .desktopNav {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
-  justify-content: center;
-  margin: 0 var(--spacing-2);
+  justify-content: flex-start;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .navList {
@@ -82,22 +83,26 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: var(--spacing-1);
+  gap: 2px;
   flex-wrap: nowrap;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
+
+.navList::-webkit-scrollbar { display: none; }
+.navList { -ms-overflow-style: none; scrollbar-width: none; }
 
 .navLink {
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
-  padding: var(--spacing-2) var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
   border-radius: var(--radius);
   color: var(--foreground);
   text-decoration: none;
   transition: background-color var(--animation-duration-fast) ease;
   white-space: nowrap;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .navLink:hover {

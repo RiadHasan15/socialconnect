@@ -77,7 +77,8 @@ export const SocialMediaEmbed = ({
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([\w-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtu\.be\/([\w-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([\w-]+)/,
-      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/v\/([\w-]+)/
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/v\/([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/shorts\/([\w-]+)/
     ]
   };
 
@@ -110,7 +111,8 @@ export const SocialMediaEmbed = ({
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([\w-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtu\.be\/([\w-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([\w-]+)/,
-      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/v\/([\w-]+)/
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/v\/([\w-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/shorts\/([\w-]+)/
     ];
     
     for (const pattern of patterns) {

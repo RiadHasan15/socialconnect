@@ -331,6 +331,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=[\w-]+(?:\&.*)?/,
         /(?:https?:\/\/)?(?:www\.)?youtu\.be\/[\w-]+(?:\?.*)?/,
         /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/[\w-]+(?:\?.*)?/,
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/shorts\/[\w-]+(?:\?.*)?/,
         /(?:https?:\/\/)?(?:www\.)?instagram\.com\/p\/[\w.-]+(?:\?.*)?/,
         /(?:https?:\/\/)?(?:www\.)?instagram\.com\/reel\/[\w.-]+(?:\?.*)?/,
         /(?:https?:\/\/)?(?:www\.)?instagram\.com\/tv\/[\w.-]+(?:\?.*)?/,

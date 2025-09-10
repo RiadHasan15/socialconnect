@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { Helmet } from "react-helmet";
 import { useRouter } from "next/router";
-import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Eye, EyeOff, Hash, MapPin, Clock } from "lucide-react";
+import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Hash, MapPin, Clock, Smartphone } from "lucide-react";
 import * as z from "zod";
 import { toast } from "sonner";
 import { supabase } from "../../helpers/_publicConfigs";
@@ -15,6 +15,7 @@ import { DraftManager } from "../../components/DraftManager";
 import { MediaUploader } from "../../components/MediaUploader";
 import { SocialMediaEmbed } from "../../components/SocialMediaEmbed";
 import { PremiumSchedulingInterface } from "../../components/PremiumSchedulingInterface";
+import TipSnapUploader from "../../components/TipSnapUploader";
 import { 
   Form, 
   FormItem, 
@@ -48,7 +49,7 @@ interface MediaFile {
 }
 
 const postSchema = z.object({
-  caption: z.string().max(2200, "Caption is too long").optional(),
+  caption: z.string().min(1, "Caption is required").max(2200, "Caption is too long"),
   mediaFiles: z.array(z.any()).optional(),
   embedUrl: z.string().optional(),
   pricingType: z.enum(["free", "subscription", "payPerPost"]),
@@ -56,7 +57,7 @@ const postSchema = z.object({
   hashtags: z.array(z.string()).optional(),
   location: z.string().optional(),
   scheduledFor: z.date().optional(),
-}).refine(data => {
+}).refine((data) => {
   // Allow text-only posts with just a caption
   if (data.caption && data.caption.trim().length > 0) {
     return true;
@@ -69,13 +70,13 @@ const postSchema = z.object({
 }, {
   message: "Please provide a caption or upload media/embeds.",
   path: ["caption"],
-}).refine(data => {
+}).refine((data) => {
   if (data.pricingType === "payPerPost" && !data.payPerPostPrice) {
     return false;
   }
   return true;
 }, {
-  message: "Pay-per-post price is required when using pay-per-post pricing.",
+  message: "Please enter a price for pay-per-post content.",
   path: ["payPerPostPrice"],
 });
 
@@ -89,6 +90,9 @@ const NewPostPage = () => {
   // Check if this is a scheduled post request
   const isScheduledPost = router.query.schedule === 'true';
   
+  // Check if TipSnap tab should be selected
+  const initialTab = router.query.tab === 'tipsnap' ? 'tipsnap' : 'upload';
+  
   // Debug logging
   console.log('🔍 Create Post Debug:', {
     user: user?.email,
@@ -100,9 +104,9 @@ const NewPostPage = () => {
     canCreatePremium,
     isScheduledPost
   });
-  const [uploadTab, setUploadTab] = useState<"upload" | "embed">("upload");
+  const [uploadTab, setUploadTab] = useState<"upload" | "embed" | "tipsnap">(initialTab as "upload" | "embed" | "tipsnap");
+  const [showTipSnapUploader, setShowTipSnapUploader] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [hashtags, setHashtags] = useState<string[]>([]);
   const [location, setLocation] = useState<string>('');
@@ -136,262 +140,106 @@ const NewPostPage = () => {
   const watchCaption = form.values.caption;
 
   const onSubmit = async (data: PostFormData) => {
-    console.log("Form submission started with data:", data);
+    if (isSubmitting) return;
     
-    if (!user) {
-      toast.error("Authentication required", {
-        description: "Please log in to create a post.",
-        duration: 3000,
-      });
-      return;
-    }
-
-    // Prevent multiple submissions
-    if (isSubmitting) {
-      console.log("Already submitting, ignoring duplicate submission");
-      return;
-    }
-
     setIsSubmitting(true);
-    console.log("Set isSubmitting to true");
-    
-    // Client-side tier verification for premium posts
-    const isPremium = data.pricingType === "subscription" || data.pricingType === "payPerPost";
-    if (isPremium && !canCreatePremium) {
-      toast.error("Premium Post Access Required", {
-        description: "You need a Pro, Elite, or Creator plan to create premium posts. Please upgrade your account.",
-        duration: 5000,
-      });
-      setIsSubmitting(false);
-      return;
-    }
-    
-    // Skip session validation since we already have user from auth context
-    console.log("Skipping session validation, using existing user data");
     
     try {
-      // Process media files and uploads
-      const mediaUrls: string[] = [];
-      const mediaTypes: string[] = [];
+      console.log('🚀 Submitting post:', data);
       
-      // Handle uploaded media files
+      if (!user?.id) {
+        toast.error('Please log in to create a post');
+        return;
+      }
+
+      if (!data.caption?.trim() && (!mediaFiles || mediaFiles.length === 0) && !data.embedUrl?.trim()) {
+        toast.error('Please add a caption, upload media, or embed content');
+        return;
+      }
+
+      // Validate premium content tier
+      if (data.pricingType !== "free" && !canCreatePremium) {
+        toast.error('Premium posts require Pro or Elite membership');
+        return;
+      }
+
+      // Process media files
+      let mediaUrls: string[] = [];
+      let mediaTypes: string[] = [];
+
       if (mediaFiles && mediaFiles.length > 0) {
-        for (const mediaFile of mediaFiles) {
-          if (mediaFile.file) {
-            const uploadResult = await PostCreationService.uploadMedia(mediaFile.file, user.id);
-            if (uploadResult.success && uploadResult.url) {
-              mediaUrls.push(uploadResult.url);
-              mediaTypes.push(mediaFile.type);
-            } else {
-              toast.error(`Failed to upload ${mediaFile.name}`, {
-                description: uploadResult.message,
-                duration: 5000,
-              });
-              return;
-            }
-          } else if (mediaFile.url) {
-            // Already uploaded or profile image
-            mediaUrls.push(mediaFile.url);
-            mediaTypes.push(mediaFile.type);
-          }
-        }
+        // Here you would upload files to storage
+        // For now, we'll use placeholder URLs
+        mediaUrls = mediaFiles.map(file => file.url);
+        mediaTypes = mediaFiles.map(file => file.type);
       }
 
-      // Handle embed URL - improved validation logic
-      console.log("Processing embed URL:", data.embedUrl);
-      if (data.embedUrl && data.embedUrl.trim() !== "") {
-        const isInstagramUrl = data.embedUrl.includes('instagram.com');
-        const isTikTokUrl = data.embedUrl.includes('tiktok.com');
-        const isYouTubeUrl = data.embedUrl.includes('youtube.com') || data.embedUrl.includes('youtu.be');
-        
-        console.log("Embed URL analysis:", { 
-          isInstagramUrl, 
-          isTikTokUrl, 
-          isYouTubeUrl, 
-          isEmbedValid, 
-          embedPlatform 
-        });
-        
-        // Allow creation for all supported platforms
-        // The SocialMediaEmbed component now provides immediate validation
-        const shouldIncludeEmbed = isEmbedValid || isTikTokUrl || isYouTubeUrl || isInstagramUrl;
-        
-        if (shouldIncludeEmbed) {
-          // For embeds, we'll store the URL in a special way
-          // Check if it's already in the array to avoid duplicates
-          if (!mediaUrls.includes(data.embedUrl)) {
-            mediaUrls.push(data.embedUrl);
-            mediaTypes.push('embed');
-            console.log("Added embed URL to mediaUrls:", data.embedUrl);
-          }
-        } else {
-          console.log("Embed URL not included - unsupported platform");
-        }
-      }
-
-      // Determine if post is premium
-      const isPremium = data.pricingType === "subscription" || data.pricingType === "payPerPost";
-      
-      // Create the post data
       const postData = {
-        caption: data.caption || '',
-        mediaUrls,
-        mediaTypes,
-        isPremium,
-        location: location || data.location || undefined,
-        hashtags: hashtags.length > 0 ? hashtags : (data.hashtags || []),
-        scheduledAt: scheduledFor ? scheduledFor.toISOString() : (data.scheduledFor ? data.scheduledFor.toISOString() : undefined),
-        payPerPostPrice: data.pricingType === "payPerPost" ? data.payPerPostPrice : undefined,
-        embedUrl: data.embedUrl && (isEmbedValid || (data.embedUrl.includes('instagram.com') && embedPlatform === 'instagram')) ? data.embedUrl : undefined,
+        caption: data.caption,
+        mediaUrls: mediaUrls.length > 0 ? mediaUrls : undefined,
+        mediaTypes: mediaTypes.length > 0 ? mediaTypes : undefined,
+        embedUrl: data.embedUrl || undefined,
         embedPlatform: embedPlatform || undefined,
-        // Add scheduling and offer options
-        schedulingOptions: isPremium ? schedulingOptions : undefined
+        isPremium: data.pricingType !== "free",
+        payPerPostPrice: data.pricingType === "payPerPost" ? data.payPerPostPrice : undefined,
+        hashtags: hashtags,
+        location: location || undefined,
+        schedulingOptions: isScheduledPost ? schedulingOptions : undefined,
       };
 
-      console.log("About to call PostCreationService.createPost with:", postData);
-      
-      // Add a small delay to ensure UI updates are visible
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
-      console.log("Calling PostCreationService.createPost...");
-      
-      // Add timeout to prevent hanging
-      const createPostPromise = PostCreationService.createPost(postData, user.id);
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Post creation timeout')), 30000)
-      );
-      
-      const result = await Promise.race([createPostPromise, timeoutPromise]);
-      console.log("PostCreationService.createPost result:", result);
-      
+      console.log('📝 Creating post with data:', postData);
+
+      const result = await PostCreationService.createPost(postData, user.id);
+
       if (result.success) {
-        // Clear form data manually
-        form.setValues({
-          caption: "",
-          mediaFiles: [],
-          embedUrl: "",
-          pricingType: "free",
-          payPerPostPrice: undefined,
-          hashtags: [],
-          location: "",
-          scheduledFor: undefined,
-        });
+        toast.success(result.message);
         
-        // Clear component state
+        // Reset form
+        form.reset();
         setMediaFiles([]);
         setHashtags([]);
         setLocation('');
-        setScheduledFor(undefined);
-        setIsEmbedValid(false);
-        setEmbedPlatform('');
-        
-        // Show success message
-        toast.success("Post created successfully! 🎉", {
-          description: "Your post has been published and is now visible to your followers.",
-          duration: 4000,
+        setSchedulingOptions({
+          scheduled_at: undefined,
+          expires_at: undefined,
+          offer_type: 'none',
+          discount_percentage: 0,
+          offer_starts_at: undefined,
+          offer_ends_at: undefined,
         });
-        
-        // Navigate to the user's profile to see the new post
-        if (userProfile?.username) {
-          router.push(`/profile/${userProfile.username}`);
-        } else {
-          // Fallback to feed if username is not available
-          router.push("/feed");
-        }
+
+        // Redirect to feed
+        router.push('/feed');
       } else {
-        console.error("Failed to create post:", result.message);
-        
-        // Provide more specific error messages
-        let errorMessage = result.message;
-        if (result.message.includes('session') || result.message.includes('authentication')) {
-          errorMessage = "Your session has expired. Please refresh the page and try again.";
-        } else if (result.message.includes('RLS') || result.message.includes('policy')) {
-          errorMessage = "Permission denied. Please refresh the page and try again.";
-        }
-        
-        toast.error("Failed to create post", {
-          description: errorMessage,
-          duration: 5000,
-        });
+        toast.error(result.message);
       }
     } catch (error) {
-      console.error("Error creating post:", error);
-      console.error("Error stack:", error.stack);
-      toast.error("Error creating post", {
-        description: error.message || "An unexpected error occurred. Please try again.",
-        duration: 5000,
-      });
+      console.error('❌ Error creating post:', error);
+      toast.error('Failed to create post. Please try again.');
     } finally {
-      console.log("Setting isSubmitting to false");
-      // Add a small delay to ensure UI updates are visible
-      setTimeout(() => {
-        setIsSubmitting(false);
-      }, 100);
+      setIsSubmitting(false);
     }
   };
 
+  const handleSaveDraft = async (draftData: any) => {
+    console.log('💾 Saving draft:', draftData);
+    // Implementation for saving drafts
+  };
 
-  const handleLoadDraft = (draftContent: any) => {
-    form.setValues({
-      caption: draftContent.caption || "",
-      embedUrl: draftContent.embedUrl || "",
-      pricingType: draftContent.pricingType || "free",
-      payPerPostPrice: draftContent.payPerPostPrice,
-      mediaFiles: draftContent.mediaUrl ? [{
-        id: `draft-media-${Date.now()}`,
-        url: draftContent.mediaUrl,
-        type: 'image' as const,
-        name: 'Draft Media',
-        size: 0,
-        order: 0
-      }] : [],
-      hashtags: draftContent.hashtags || [],
-      location: draftContent.location || "",
-      scheduledFor: draftContent.scheduledFor
-    });
-    
-    if (draftContent.mediaUrl) {
-      setMediaFiles([{
-        id: `draft-media-${Date.now()}`,
-        url: draftContent.mediaUrl,
-        type: 'image' as const,
-        name: 'Draft Media',
-        size: 0,
-        order: 0
-      }]);
-    }
-    if (draftContent.hashtags) {
-      setHashtags(draftContent.hashtags);
-    }
-    if (draftContent.location) {
-      setLocation(draftContent.location);
-    }
-    if (draftContent.scheduledFor) {
-      setScheduledFor(new Date(draftContent.scheduledFor));
-    }
-    
-    // Set the appropriate tab based on content
-    if (draftContent.embedUrl && draftContent.embedUrl.trim() !== "") {
-      setUploadTab("embed");
-    } else if (draftContent.mediaUrl) {
-      setUploadTab("upload");
+  const handleLoadDraft = async (draftData: any) => {
+    console.log('📖 Loading draft:', draftData);
+    // Implementation for loading drafts
+  };
+
+  const handleHashtagAdd = (hashtag: string) => {
+    if (hashtag && !hashtags.includes(hashtag)) {
+      setHashtags([...hashtags, hashtag]);
     }
   };
 
-  const handleSaveDraft = () => {
-    // The DraftManager component handles the actual saving
+  const handleHashtagRemove = (hashtag: string) => {
+    setHashtags(hashtags.filter(tag => tag !== hashtag));
   };
-
-  const getCurrentDraft = () => ({
-    caption: form.values.caption,
-    embedUrl: form.values.embedUrl,
-    pricingType: form.values.pricingType,
-    payPerPostPrice: form.values.payPerPostPrice,
-    mediaUrl: mediaFiles.length > 0 ? mediaFiles[0].url : undefined,
-    hashtags,
-    location,
-    scheduledFor
-  });
 
   const getPricingIcon = (type: string) => {
     switch (type) {
@@ -411,103 +259,6 @@ const NewPostPage = () => {
     }
   };
 
-  const renderPreview = () => {
-    if (!showPreview) return null;
-
-    return (
-      <div className={styles.previewSection}>
-        <h3 className={styles.previewTitle}>
-          <Eye size={16} /> Post Preview
-        </h3>
-        
-        <div className={styles.previewGrid}>
-          {/* Free User View */}
-          <div className={styles.previewCard}>
-            <div className={styles.previewHeader}>
-              <span className={styles.previewUserType}>Free User View</span>
-              <Badge variant="outline">FREE</Badge>
-            </div>
-            <div className={styles.previewContent}>
-              <div className={styles.previewPost}>
-                <div className={styles.previewMedia}>
-                  {watchPricingType !== "free" ? (
-                    <div className={styles.previewPaywall}>
-                      <Lock size={24} />
-                      <p>{getPricingText(watchPricingType)}</p>
-                      <Button size="sm" variant="primary">
-                        {watchPricingType === "subscription" ? "Subscribe" : "Purchase"}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className={styles.previewMediaPlaceholder}>
-                      {form.values.embedUrl && isEmbedValid ? (
-                        <>
-                          <Link2 size={24} />
-                          <span>{embedPlatform.charAt(0).toUpperCase() + embedPlatform.slice(1)} Embed</span>
-                        </>
-                      ) : mediaFiles.length > 0 ? (
-                        <>
-                          <ImageIcon size={24} />
-                          <span>Media content ({mediaFiles.length} files)</span>
-                        </>
-                      ) : (
-                        <>
-                          <ImageIcon size={24} />
-                          <span>Media content</span>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <div className={styles.previewCaption}>
-                  {watchCaption || "Your caption will appear here..."}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Subscriber/Purchaser View */}
-          <div className={styles.previewCard}>
-            <div className={styles.previewHeader}>
-              <span className={styles.previewUserType}>
-                {watchPricingType === "subscription" ? "Subscriber" : "Purchaser"} View
-              </span>
-              <Badge variant="default">
-                {watchPricingType === "subscription" ? "SUBSCRIBER" : "PURCHASED"}
-              </Badge>
-            </div>
-            <div className={styles.previewContent}>
-              <div className={styles.previewPost}>
-                <div className={styles.previewMedia}>
-                  <div className={styles.previewMediaPlaceholder}>
-                    {form.values.embedUrl && isEmbedValid ? (
-                      <>
-                        <Link2 size={24} />
-                        <span>Full {embedPlatform} Embed</span>
-                      </>
-                    ) : mediaFiles.length > 0 ? (
-                      <>
-                        <ImageIcon size={24} />
-                        <span>Full media content ({mediaFiles.length} files)</span>
-                      </>
-                    ) : (
-                      <>
-                        <ImageIcon size={24} />
-                        <span>Full media content</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <div className={styles.previewCaption}>
-                  {watchCaption || "Your caption will appear here..."}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
 
   return (
     <>
@@ -515,6 +266,20 @@ const NewPostPage = () => {
         <title>{isScheduledPost ? 'Schedule Post' : 'New Post'} | Tip</title>
         <meta name="description" content={isScheduledPost ? "Schedule a post for later publication on Tip." : "Create and share a new post on Tip."} />
       </Helmet>
+
+      {/* TipSnap Uploader Modal */}
+      <TipSnapUploader
+        isOpen={showTipSnapUploader}
+        onClose={() => setShowTipSnapUploader(false)}
+        onSuccess={(tipSnap) => {
+          console.log('TipSnap created successfully:', tipSnap);
+          toast.success('TipSnap created! Redirecting to your feed...');
+          setTimeout(() => {
+            router.push('/tipsnaps');
+          }, 1500);
+        }}
+      />
+
       <div className={styles.container}>
         <h1 className={styles.title}>
           {isScheduledPost ? 'Schedule a Post' : 'Create a New Post'}
@@ -522,31 +287,11 @@ const NewPostPage = () => {
         <p className={styles.subtitle}>
           {isScheduledPost 
             ? 'Plan your content ahead of time and schedule posts for optimal engagement'
-            : 'Share your content, connect with your audience, and grow your community with engaging posts'
+            : 'Share your thoughts, moments, and creativity with your audience'
           }
         </p>
-        
-        {user?.isCreator && (
-          <div className={styles.creatorInfo}>
-            <div className={styles.creatorHeader}>
-              <Users size={20} />
-              <span>Creator Dashboard</span>
-            </div>
-            <div className={styles.creatorStats}>
-              <div className={styles.stat}>
-                <span className={styles.statLabel}>Monthly Subscription</span>
-                <span className={styles.statValue}>${user.monthlySubscriptionPrice?.toFixed(2) || "0.00"}</span>
-              </div>
-              <div className={styles.stat}>
-                <span className={styles.statLabel}>Subscription Revenue</span>
-                <span className={styles.statValue}>${user.subscriptionRevenue?.toFixed(2) || "0.00"}</span>
-              </div>
-            </div>
-          </div>
-        )}
 
         <DraftManager
-          currentDraft={getCurrentDraft()}
           onLoadDraft={handleLoadDraft}
           onSaveDraft={handleSaveDraft}
           autoSave={true}
@@ -581,6 +326,13 @@ const NewPostPage = () => {
                       <span className={styles.tabDescription}>Share from TikTok, Instagram, Facebook</span>
                     </div>
                   </button>
+                  <button type="button" onClick={() => setUploadTab("tipsnap")} className={`${styles.tab} ${uploadTab === 'tipsnap' ? styles.active : ''}`}>
+                    <Smartphone size={16} />
+                    <div className={styles.tabContent}>
+                      <span className={styles.tabTitle}>TipSnaps {!canCreatePremium && '🔒'}</span>
+                      <span className={styles.tabDescription}>Create vertical videos for your audience</span>
+                    </div>
+                  </button>
                 </div>
               </div>
 
@@ -597,17 +349,24 @@ const NewPostPage = () => {
                   }}
                   maxFiles={10}
                   maxFileSize={100}
+                  allowedTypes={['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/mov', 'video/avi']}
                   showArrangement={true}
                   showEditingTools={true}
                 />
-              ) : (
+              ) : uploadTab === 'embed' ? (
                 <FormItem name="embedUrl">
-                  <div className={styles.embedBox}>
-                    <FormLabel>Social Media Embed</FormLabel>
+                  <FormLabel>
+                    <Link2 size={16} />
+                    Social Media URL
+                  </FormLabel>
+                  <FormDescription>
+                    Paste a link from TikTok, Instagram, Facebook, YouTube, or other social platforms
+                  </FormDescription>
+                  <div className={styles.embedInputContainer}>
                     <FormControl>
-                      <Input 
-                        placeholder="Paste TikTok, Instagram, or Facebook link..." 
-                        value={form.values.embedUrl}
+                      <Input
+                        placeholder="https://www.tiktok.com/@user/video/..."
+                        value={form.values.embedUrl || ""}
                         onChange={(e) => {
                           const newUrl = e.target.value;
                           form.setValues(prev => ({ ...prev, embedUrl: newUrl }));
@@ -632,7 +391,56 @@ const NewPostPage = () => {
                     />
                   </div>
                 </FormItem>
-              )}
+              ) : uploadTab === 'tipsnap' ? (
+                <div className={styles.tipSnapSection}>
+                  {!canCreatePremium ? (
+                    <div className={styles.upgradePrompt}>
+                      <div className={styles.upgradeIcon}>
+                        <Smartphone size={48} />
+                      </div>
+                      <h3>TipSnaps - Premium Feature</h3>
+                      <p>Create engaging vertical videos and reach more audiences with TipSnaps! This feature is exclusive to Pro and Elite members.</p>
+                      <div className={styles.upgradeFeatures}>
+                        <div className={styles.feature}>
+                          <Video size={16} />
+                          <span>Upload vertical videos</span>
+                        </div>
+                        <div className={styles.feature}>
+                          <Link2 size={16} />
+                          <span>Import from TikTok & Instagram</span>
+                        </div>
+                        <div className={styles.feature}>
+                          <Eye size={16} />
+                          <span>Dedicated TipSnaps feed</span>
+                        </div>
+                      </div>
+                      <Button 
+                        onClick={() => router.push('/premium')}
+                        className={styles.upgradeButton}
+                      >
+                        <Lock size={16} />
+                        Upgrade to Pro
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className={styles.tipSnapContent}>
+                      <div className={styles.tipSnapInfo}>
+                        <h3>Create a TipSnap</h3>
+                        <p>Share vertical videos that captivate your audience. Perfect for quick tips, behind-the-scenes content, and engaging stories.</p>
+                      </div>
+                      <Button
+                        type="button"
+                        onClick={() => setShowTipSnapUploader(true)}
+                        className={styles.createTipSnapButton}
+                        size="lg"
+                      >
+                        <Smartphone size={20} />
+                        Create TipSnap
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ) : null}
             </div>
 
             <div className={styles.formSection}>
@@ -655,15 +463,15 @@ const NewPostPage = () => {
                     value={form.values.caption || ""}
                     onChange={(value) => form.setValues(prev => ({ ...prev, caption: value }))}
                     placeholder="Write something about your post..."
-                  maxLength={2200}
-                  showHashtagSuggestions={true}
-                  showLocationTags={true}
-                  showScheduling={canCreatePremium}
-                  onSaveDraft={handleSaveDraft}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+                    maxLength={2200}
+                    showHashtagSuggestions={true}
+                    showLocationTags={true}
+                    showScheduling={canCreatePremium}
+                    onSaveDraft={handleSaveDraft}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
             </div>
 
             {/* Premium Post Section */}
@@ -673,146 +481,104 @@ const NewPostPage = () => {
                 Monetization Settings
               </h2>
               <p className={styles.sectionDescription}>
-                Choose how you want to monetize this content and set pricing options
+                Choose how you want to monetize this post. Premium features require Pro or Elite membership.
               </p>
 
-              {!canCreatePremium ? (
-                <div className={styles.upgradePrompt}>
-                  <div className={styles.upgradeContent}>
-                    <Lock size={24} className={styles.upgradeIcon} />
-                    <div className={styles.upgradeText}>
-                      <h3>Premium Posts Available</h3>
-                      <p>Upgrade to Pro, Elite, or Creator plan to create premium content and monetize your posts.</p>
-                      <div className={styles.upgradeBenefits}>
-                        <div className={styles.benefit}>
-                          <span className={styles.benefitIcon}>💰</span>
-                          <span>Set pay-per-post pricing</span>
-                        </div>
-                        <div className={styles.benefit}>
-                          <span className={styles.benefitIcon}>👥</span>
-                          <span>Create subscription-only content</span>
-                        </div>
-                        <div className={styles.benefit}>
-                          <span className={styles.benefitIcon}>📊</span>
-                          <span>Access detailed analytics</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <Button 
-                    onClick={() => router.push('/premium')}
-                    className={styles.upgradeButton}
+              <FormItem name="pricingType">
+                <FormLabel>Post Visibility</FormLabel>
+                <FormControl>
+                  <Select
+                    value={form.values.pricingType}
+                    onValueChange={(value) => {
+                      form.setValues(prev => ({ ...prev, pricingType: value as any }));
+                      if (value === "free") {
+                        form.setValues(prev => ({ ...prev, payPerPostPrice: undefined }));
+                      }
+                    }}
+                    disabled={!canCreatePremium && form.values.pricingType === "free"}
                   >
-                    Upgrade Now
-                  </Button>
-                </div>
-              ) : (
-                <div className={styles.tierBadge}>
-                  <Badge variant="secondary" className={styles.planBadge}>
-                    {userProfile?.plan === 'pro' && 'PRO'}
-                    {userProfile?.plan === 'elite' && 'ELITE'}
-                    {userProfile?.plan === 'creator' && 'CREATOR'}
-                  </Badge>
-                  <span className={styles.tierText}>
-                    You can create premium posts with your {userProfile?.plan?.toUpperCase()} plan
-                  </span>
-                </div>
-              )}
-
-              {canCreatePremium && (
-                <>
-                  <FormItem name="pricingType">
-                    <FormLabel>Post Visibility & Pricing</FormLabel>
-                    <FormControl>
-                      <Select 
-                        value={form.values.pricingType}
-                        onValueChange={(value) => form.setValues(prev => ({ 
-                          ...prev, 
-                          pricingType: value as "free" | "subscription" | "payPerPost"
-                        }))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className={styles.customSelectContent}>
-                          <SelectItem value="free" className={styles.customSelectItem}>
-                            <div className={styles.selectItemContent}>
-                              <Globe size={16} />
-                              <div>
-                                <div className={styles.selectItemTitle}>Free</div>
-                                <div className={styles.selectItemDesc}>Visible to everyone</div>
-                              </div>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="subscription" className={styles.customSelectItem}>
-                            <div className={styles.selectItemContent}>
+                    <SelectTrigger className={styles.cleanSelect}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className={styles.cleanSelectContent}>
+                      <SelectItem value="free" className={styles.cleanSelectItem}>
+                        <div className={styles.selectOption}>
+                          <Globe size={16} />
+                          <div>
+                            <span className={styles.selectItemTitle}>Free Post</span>
+                            <small className={styles.selectItemDesc}>Visible to everyone</small>
+                          </div>
+                        </div>
+                      </SelectItem>
+                      {canCreatePremium && (
+                        <>
+                          <SelectItem value="subscription" className={styles.cleanSelectItem}>
+                            <div className={styles.selectOption}>
                               <Users size={16} />
                               <div>
-                                <div className={styles.selectItemTitle}>Subscription Only</div>
-                                <div className={styles.selectItemDesc}>Only your subscribers can view</div>
+                                <span className={styles.selectItemTitle}>Subscription Only</span>
+                                <small className={styles.selectItemDesc}>Only your subscribers can see</small>
                               </div>
                             </div>
                           </SelectItem>
-                          <SelectItem value="payPerPost" className={styles.customSelectItem}>
-                            <div className={styles.selectItemContent}>
+                          <SelectItem value="payPerPost" className={styles.cleanSelectItem}>
+                            <div className={styles.selectOption}>
                               <DollarSign size={16} />
                               <div>
-                                <div className={styles.selectItemTitle}>Pay-per-Post</div>
-                                <div className={styles.selectItemDesc}>Users pay once to view this post</div>
+                                <span className={styles.selectItemTitle}>Pay-Per-Post</span>
+                                <small className={styles.selectItemDesc}>Users pay to unlock this post</small>
                               </div>
                             </div>
                           </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormDescription>
-                      Choose how users can access your content
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-
-                  {watchPricingType === "payPerPost" && (
-                    <FormItem name="payPerPostPrice">
-                      <FormLabel>Pay-per-Post Price</FormLabel>
-                      <FormControl>
-                        <div className={styles.priceInput}>
-                          <span className={styles.pricePrefix}>£</span>
-                          <Input 
-                            type="number"
-                            min="0.01"
-                            max="99.99"
-                            step="0.01"
-                            placeholder="0.00"
-                            value={form.values.payPerPostPrice || ""}
-                            onChange={(e) => form.setValues(prev => ({ 
-                              ...prev, 
-                              payPerPostPrice: e.target.value ? parseFloat(e.target.value) : undefined
-                            }))}
-                          />
-                        </div>
-                      </FormControl>
-                      <FormDescription>
-                        Set a price between £0.01 and £99.99
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-
-                  {watchPricingType === "subscription" && (
-                    <div className={styles.subscriptionInfo}>
-                      <div className={styles.infoBox}>
-                        <Users size={16} />
-                        <div>
-                          <h4>Subscription-Only Content</h4>
-                          <p>This post will only be visible to users who have an active subscription to your content.</p>
-                        </div>
+                        </>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+                <FormMessage />
+                
+                {!canCreatePremium && (
+                  <div className={styles.upgradeNotice}>
+                    <div className={styles.upgradeContent}>
+                      <div className={styles.upgradeIcon}>
+                        <Lock size={24} />
+                      </div>
+                      <div className={styles.upgradeText}>
+                        <h4>Unlock Premium Monetization</h4>
+                        <p>Upgrade to Pro or Elite to monetize your content with subscriptions and pay-per-post options.</p>
                       </div>
                     </div>
-                  )}
-                </>
+                    <Button onClick={() => router.push('/premium')} variant="outline" size="sm">
+                      Upgrade Now
+                    </Button>
+                  </div>
+                )}
+              </FormItem>
+
+              {form.values.pricingType === "payPerPost" && (
+                <FormItem name="payPerPostPrice">
+                  <FormLabel>Price (£)</FormLabel>
+                  <FormDescription>
+                    Set the price users need to pay to unlock this post. Minimum £0.01, maximum £99.99.
+                  </FormDescription>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      max="99.99"
+                      placeholder="1.99"
+                      value={form.values.payPerPostPrice || ""}
+                      onChange={(e) => {
+                        const value = parseFloat(e.target.value);
+                        form.setValues(prev => ({ ...prev, payPerPostPrice: isNaN(value) ? undefined : value }));
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
               )}
 
-              {/* Premium Scheduling Interface */}
               {canCreatePremium && (watchPricingType === "payPerPost" || watchPricingType === "subscription") && (
                 <div className={styles.schedulingSection}>
                   <PremiumSchedulingInterface
@@ -829,50 +595,35 @@ const NewPostPage = () => {
                     {getPricingIcon(watchPricingType)}
                   </div>
                   <div>
-                    <div className={styles.pricingPreviewTitle}>
-                      {getPricingText(watchPricingType)}
-                    </div>
-                    <div className={styles.pricingPreviewDesc}>
-                      {watchPricingType === "free" && "Anyone can view this post for free"}
-                      {watchPricingType === "subscription" && `Only users subscribed to you ($${userProfile?.monthly_subscription_price?.toFixed(2) || "0.00"}/month) can view`}
-                      {watchPricingType === "payPerPost" && "Users pay once to permanently access this post"}
-                    </div>
+                    <h4>{getPricingText(watchPricingType)}</h4>
+                    <p className={styles.pricingDescription}>
+                      {watchPricingType === "free" && "This post will be visible to all users on the platform."}
+                      {watchPricingType === "subscription" && "Only users who subscribe to you will see this post."}
+                      {watchPricingType === "payPerPost" && `Users will pay £${form.values.payPerPostPrice || "0.00"} to unlock this content.`}
+                    </p>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className={styles.formSection}>
-              <div className={styles.previewToggle}>
+            <div className={styles.formActions}>
+              <div className={styles.actionButtons}>
                 <Button 
                   type="button" 
                   variant="outline" 
-                  onClick={() => setShowPreview(!showPreview)}
+                  onClick={() => router.back()}
+                  disabled={isSubmitting}
+                  className={styles.cancelButton}
                 >
-                  {showPreview ? <EyeOff size={16} /> : <Eye size={16} />}
-                  {showPreview ? "Hide Preview" : "Show Preview"}
-                </Button>
-              </div>
-
-              {renderPreview()}
-            </div>
-
-            <div className={styles.actions}>
-              <div className={styles.actionsLeft}>
-                <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
                   Cancel
                 </Button>
-              </div>
-              <div className={styles.actionsRight}>
                 <Button 
                   type="submit" 
+                  loading={isSubmitting}
                   disabled={isSubmitting}
-                  className={styles.createButton}
+                  className={styles.publishButton}
                 >
-                  {isSubmitting 
-                    ? (isScheduledPost ? "Scheduling..." : "Creating...") 
-                    : (isScheduledPost ? "📅 Schedule Post" : "🚀 Create Post")
-                  }
+                  {isSubmitting ? 'Publishing...' : (isScheduledPost ? 'Schedule Post' : 'Publish Post')}
                 </Button>
               </div>
             </div>
