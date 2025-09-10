@@ -11,7 +11,7 @@
 
 /* Dark mode styles */
 [data-theme="dark"] .container {
-  background: #000;
+  background: var(--background);
 }
 
 /* Allow global layout (nav/footer) to render normally */
@@ -140,7 +140,7 @@
   
   /* Dark mode background for desktop */
   [data-theme="dark"] .container {
-    background: #0f0f0f;
+    background: var(--background);
   }
   
   .videoContainer {
@@ -149,15 +149,15 @@
     border-radius: 12px;
     overflow: visible;
     position: relative;
-    background: transparent;
+    background: var(--card);
     flex-shrink: 0;
     box-shadow: none;
   }
   
   /* Dark mode video container */
   [data-theme="dark"] .videoContainer {
-    background: #1a1a1a;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    background: var(--card);
+    box-shadow: none;
   }
   
   .videoSlide {
@@ -316,9 +316,9 @@
   padding: 0;
 }
 
-/* Keep text dark on all themes */
+/* Update text for dark mode */
 [data-theme="dark"] .videoInfo {
-  color: #111827;
+  color: var(--foreground);
 }
 
 .creator {
@@ -355,9 +355,9 @@
   font-size: 0.9rem;
 }
 
-/* Keep username dark */
+/* Update username for dark mode */
 [data-theme="dark"] .username {
-  color: #374151;
+  color: var(--muted-foreground);
 }
 
 .content {
@@ -371,9 +371,9 @@
   color: #111827;
 }
 
-/* Keep title dark */
+/* Update title for dark mode */
 [data-theme="dark"] .title {
-  color: #111827;
+  color: var(--foreground);
 }
 
 .description {
@@ -383,9 +383,9 @@
   line-height: 1.3;
 }
 
-/* Keep description dark */
+/* Update description for dark mode */
 [data-theme="dark"] .description {
-  color: #374151;
+  color: var(--muted-foreground);
 }
 
 .hashtags {
@@ -462,6 +462,28 @@
   font-size: 12px;
   font-weight: 600;
   text-align: center;
+}
+
+/* Dark mode - make action rail readable */
+[data-theme="dark"] .actionButton {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .actionButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .actionCount {
+  color: var(--muted-foreground, #d1d5db);
+}
+
+/* Dark mode - nav button styling parity */
+[data-theme="dark"] .navButton {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
 }
 
 .actionButton.liked {
@@ -651,7 +673,7 @@
   
   /* Dark mode mobile container */
   [data-theme="dark"] .container {
-    background: #000 !important;
+    background: var(--background) !important;
   }
   
   .header {

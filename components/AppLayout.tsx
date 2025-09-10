@@ -84,7 +84,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <Link href="/" className={styles.logo}>
-            <img src="/tip.jpg" alt="Tip" className={styles.logoImage} />
+            <img src="/tiplogo.png" alt="Tip" className={styles.logoImage} />
           </Link>
 
           <div className={styles.searchContainer}>

@@ -49,7 +49,14 @@ const TipSnapsPage: NextPage = () => {
   const loadTipSnaps = async (pageNum = 1) => {
     try {
       setIsLoading(true);
-      const result = await TipSnapService.getTipSnaps(pageNum, 10, user?.id);
+      // Fail-safe timeout to prevent hanging load
+      const TIMEOUT_MS = 5000;
+      const result = await Promise.race([
+        TipSnapService.getTipSnaps(pageNum, 10, user?.id),
+        new Promise<{ success: false; data: TipSnap[]; hasMore: boolean }>((resolve) =>
+          setTimeout(() => resolve({ success: false, data: [], hasMore: false }), TIMEOUT_MS)
+        ),
+      ]);
       
       if (result.success) {
         if (pageNum === 1) {
@@ -60,7 +67,11 @@ const TipSnapsPage: NextPage = () => {
         setHasMore(result.hasMore);
         setPage(pageNum);
       } else {
-        toast.error('Failed to load TipSnaps');
+        // Show soft warning but still render page without blocking
+        if (pageNum === 1) {
+          setTipSnaps([]);
+        }
+        toast.message('Loading TipSnaps is taking longer than expected.');
       }
     } catch (error) {
       console.error('Error loading TipSnaps:', error);
