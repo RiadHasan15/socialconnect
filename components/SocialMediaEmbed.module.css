@@ -9,10 +9,23 @@
   box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
 }
 
+/* Dark mode support for embed container */
+.dark .embedContainer {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
 .embedContainer:hover {
   border-color: rgba(99, 102, 241, 0.3);
   box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15);
   transform: translateY(-2px);
+}
+
+/* Dark mode hover state */
+.dark .embedContainer:hover {
+  border-color: var(--border);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
 }
 
 /* Placeholder State */
@@ -31,6 +44,13 @@
   backdrop-filter: blur(10px);
   position: relative;
   overflow: hidden;
+}
+
+/* Dark mode placeholder state */
+.dark .placeholderState {
+  background: var(--card);
+  border: 2px dashed var(--border);
+  color: var(--muted-foreground);
 }
 
 .placeholderState::before {
@@ -88,6 +108,12 @@
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
   border-radius: 16px;
   border: 1px solid rgba(99, 102, 241, 0.1);
+}
+
+/* Dark mode loading state */
+.dark .loadingState {
+  background: var(--card);
+  border: 1px solid var(--border);
 }
 
 .spinner {
@@ -191,6 +217,12 @@
   backdrop-filter: blur(10px);
 }
 
+/* Dark mode embed header */
+.dark .embedHeader {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
 .platformInfo {
   display: flex;
   align-items: center;
@@ -264,6 +296,12 @@
   border: 1px solid rgba(99, 102, 241, 0.1);
   backdrop-filter: blur(10px);
   margin-top: 16px;
+}
+
+/* Dark mode embed preview */
+.dark .embedPreview {
+  background: var(--card);
+  border: 1px solid var(--border);
 }
 
 .embedFrame {
@@ -384,6 +422,11 @@
   border-radius: 12px;
 }
 
+/* Dark mode Instagram loading */
+.dark .instagramLoading {
+  background: rgba(0, 0, 0, 0.8);
+}
+
 .instagramLoading p {
   margin-top: 12px;
   color: var(--muted-foreground);
@@ -405,6 +448,12 @@
   align-items: center;
   gap: 8px;
   z-index: 5;
+}
+
+/* Dark mode Instagram retry */
+.dark .instagramRetry {
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--border);
 }
 
 .instagramRetry p {
