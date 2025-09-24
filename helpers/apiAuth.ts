@@ -1,0 +1,96 @@
+import { NextApiRequest, NextApiResponse } from 'next';
+import { supabase } from '../supabase/client';
+
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  username: string;
+  plan: string;
+}
+
+export async function authenticateUser(req: NextApiRequest): Promise<AuthenticatedUser | null> {
+  try {
+    // Get the authorization header
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return null;
+    }
+
+    const token = authHeader.substring(7);
+    
+    // Verify the JWT token with Supabase
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    
+    if (error || !user) {
+      return null;
+    }
+
+    // Get user profile data
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('id, username, plan')
+      .eq('id', user.id)
+      .single();
+
+    if (profileError || !profile) {
+      return null;
+    }
+
+    return {
+      id: user.id,
+      email: user.email || '',
+      username: profile.username,
+      plan: profile.plan
+    };
+  } catch (error) {
+    console.error('Authentication error:', error);
+    return null;
+  }
+}
+
+export function withAuth(handler: (req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) => Promise<void>) {
+  return async (req: NextApiRequest, res: NextApiResponse) => {
+    const user = await authenticateUser(req);
+    
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required'
+      });
+    }
+
+    return handler(req, res, user);
+  };
+}
+
+export function requirePlan(requiredPlan: string) {
+  return function(handler: (req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) => Promise<void>) {
+    return withAuth(async (req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) => {
+      const planHierarchy = ['free', 'pro', 'elite', 'creator'];
+      const userPlanIndex = planHierarchy.indexOf(user.plan);
+      const requiredPlanIndex = planHierarchy.indexOf(requiredPlan);
+
+      if (userPlanIndex < requiredPlanIndex) {
+        return res.status(403).json({
+          success: false,
+          message: `${requiredPlan.charAt(0).toUpperCase() + requiredPlan.slice(1)} plan required`
+        });
+      }
+
+      return handler(req, res, user);
+    });
+  };
+}
+
+export function requireAdmin(handler: (req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) => Promise<void>) {
+  return withAuth(async (req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) => {
+    if (user.plan !== 'creator' && user.plan !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Admin access required'
+      });
+    }
+
+    return handler(req, res, user);
+  });
+}

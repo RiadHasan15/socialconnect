@@ -11,7 +11,7 @@ import { Badge } from "./Badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Skeleton } from "./Skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./Dialog";
-import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera, ChevronLeft, ChevronRight, Home } from "lucide-react";
+import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera, ChevronLeft, ChevronRight, Home, Video } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUtils";
 import { Profile } from "../supabase/client";
@@ -20,6 +20,7 @@ import { supabase } from "../supabase/client";
 import { toast } from "sonner";
 import Link from "next/link";
 // Photo views are already implemented in the existing system
+import TipHighlightsSection from "./TipHighlights/TipHighlightsSection";
 import styles from "./UserProfile.module.css";
 
 interface UserProfileProps {
@@ -567,8 +568,33 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
   const canAccessPremium = isOwnProfile || isSubscribed || canAccessPremiumContent(currentUser?.plan || "free", "pro");
   
-  // TipHighlights are only available for Pro and Elite users
-  const showTipHighlights = user.plan === "pro" || user.plan === "elite";
+  // TipHighlights gating: Pro, Elite, Creator (and admin). Robust plan detection.
+  const [profilePlan, setProfilePlan] = useState<string>((user.plan || '').toLowerCase());
+
+  useEffect(() => {
+    let cancelled = false;
+    const ensurePlan = async () => {
+      const planLower = (user.plan || '').toLowerCase();
+      if (planLower) {
+        setProfilePlan(planLower);
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('plan')
+          .eq('id', user.id)
+          .single();
+        if (!cancelled && data?.plan) {
+          setProfilePlan(String(data.plan).toLowerCase());
+        }
+      } catch {}
+    };
+    ensurePlan();
+    return () => { cancelled = true; };
+  }, [user.id, user.plan]);
+
+  const showTipHighlights = ["pro", "elite", "creator", "admin"].includes(profilePlan);
   const sortedHighlights = mockTipHighlights.sort((a, b) => {
     if (a.isPinned && !b.isPinned) return -1;
     if (!a.isPinned && b.isPinned) return 1;
@@ -772,6 +798,53 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           </div> {/* End imagesContainer */}
         </div> {/* End carouselWrapper */}
       </div> {/* End profileImagesSection */}
+
+
+      {/* TipHighlights Section - Only for Pro/Elite/Creator users */}
+      {showTipHighlights ? (
+        <div className={styles.tipHighlightsSection}>
+          <TipHighlightsSection 
+            userId={user.id} 
+            isOwner={isOwnProfile} 
+          />
+        </div>
+      ) : (
+        isOwnProfile && (
+          <div className={styles.tipHighlightsUpgrade}>
+            <div className={styles.upgradeCard}>
+              <div className={styles.upgradeHeader}>
+                <div className={styles.upgradeIcon}>
+                  <Play size={32} />
+                </div>
+                <div className={styles.upgradeTitle}>
+                  <h3>Unlock TipHighlights</h3>
+                  <p>Showcase your best video moments</p>
+                </div>
+              </div>
+              
+              <div className={styles.upgradeFeatures}>
+                <div className={styles.feature}>
+                  <Video size={16} />
+                  <span>Upload & import videos</span>
+                </div>
+                <div className={styles.feature}>
+                  <Crown size={16} />
+                  <span>Pin your best content</span>
+                </div>
+                <div className={styles.feature}>
+                  <span>📊</span>
+                  <span>Track engagement</span>
+                </div>
+              </div>
+              
+              <Button className={styles.upgradeButton} size="lg">
+                <Crown size={18} />
+                Upgrade to Pro
+              </Button>
+            </div>
+          </div>
+        )
+      )}
 
   {/* Profile Comments Section removed */}
       

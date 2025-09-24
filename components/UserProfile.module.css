@@ -1,3 +1,94 @@
+.tipHighlightsSection {
+  margin: var(--spacing-6) 0;
+}
+
+.tipHighlightsUpgrade {
+  margin: var(--spacing-6) 0;
+}
+
+.upgradeCard {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 32px;
+  color: white;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.upgradeHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.upgradeIcon {
+  width: 56px;
+  height: 56px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.upgradeTitle h3 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+  color: white;
+  line-height: 1.2;
+}
+
+.upgradeTitle p {
+  font-size: 1rem;
+  margin: 4px 0 0 0;
+  opacity: 0.85;
+  color: white;
+}
+
+.upgradeFeatures {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0 32px 0;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1rem;
+  color: white;
+  opacity: 0.9;
+}
+
+.feature svg {
+  opacity: 0.8;
+}
+
+.upgradeButton {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  font-weight: 600 !important;
+  padding: 16px 24px !important;
+  font-size: 1.1rem !important;
+  border-radius: 12px !important;
+  transition: all 0.3s ease !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.upgradeButton:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
 .subscriptionSection {
   background-color: var(--card);
   border: 1px solid var(--border);

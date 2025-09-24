@@ -1,0 +1,451 @@
+/* TipSnaps Tip Modal Styles */
+.tipModal {
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.tipContent {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Modal Header */
+.modalTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.heartIcon {
+  color: #ef4444;
+  width: 20px;
+  height: 20px;
+}
+
+/* TipSnap Preview */
+.tipsnapPreview {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  background: var(--muted);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.thumbnail {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.thumbnailImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbnailPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+}
+
+.tipsnapInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.tipsnapTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.creatorInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.creatorAvatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.creatorDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.creatorName {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.planBadge {
+  font-size: 10px;
+  padding: 2px 6px;
+  height: auto;
+  line-height: 1;
+}
+
+/* Amount Section */
+.amountSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.predefinedAmounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+.amountButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.amountButton:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary/5);
+}
+
+.amountButton.selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+
+.amountButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Custom Amount */
+.customAmount {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.customAmountLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.customAmountInput {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currencyIcon {
+  position: absolute;
+  left: 12px;
+  color: var(--muted-foreground);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.amountInput {
+  width: 100%;
+  padding: 12px 12px 12px 36px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 500;
+  transition: border-color 0.2s ease;
+}
+
+.amountInput:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.amountInput::placeholder {
+  color: var(--muted-foreground);
+}
+
+.amountLimits {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-align: right;
+}
+
+/* Message Section */
+.messageSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.messageLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.messageInput {
+  min-height: 80px;
+  resize: vertical;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.messageCounter {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-align: right;
+}
+
+/* Summary Section */
+.summarySection {
+  padding: 16px;
+  background: var(--muted);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.balanceInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.balanceLabel {
+  font-size: 14px;
+  color: var(--foreground);
+}
+
+.balanceAmount {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.tipSummary {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.summaryRow:last-child {
+  margin-bottom: 0;
+}
+
+.tipAmount {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.remainingBalance {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* Action Buttons */
+.actionButtons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.cancelButton {
+  flex: 1;
+  max-width: 120px;
+}
+
+.sendButton {
+  flex: 1;
+  max-width: 200px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  font-weight: 600;
+}
+
+.sendButton:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.sendButton:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+
+/* Loading Spinner */
+.loadingSpinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .tipModal {
+    max-width: 100%;
+    margin: 0;
+    border-radius: 0;
+    max-height: 100vh;
+  }
+  
+  .tipsnapPreview {
+    padding: 12px;
+    gap: 12px;
+  }
+  
+  .thumbnail {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .tipsnapTitle {
+    font-size: 14px;
+  }
+  
+  .predefinedAmounts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .amountButton {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  
+  .actionButtons {
+    flex-direction: column;
+  }
+  
+  .cancelButton,
+  .sendButton {
+    max-width: none;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .tipModal {
+    background: var(--background);
+    border: 1px solid var(--border);
+  }
+  
+  .tipsnapPreview,
+  .summarySection {
+    background: var(--muted);
+    border-color: var(--border);
+  }
+}
+
+/* Animation for modal appearance */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tipModal {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Focus styles for accessibility */
+.amountButton:focus,
+.amountInput:focus,
+.messageInput:focus,
+.cancelButton:focus,
+.sendButton:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Currency formatting */
+.amountButton,
+.amountInput,
+.tipAmount,
+.balanceAmount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Error states */
+.amountInput.error {
+  border-color: #ef4444;
+}
+
+.amountInput.error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
+}

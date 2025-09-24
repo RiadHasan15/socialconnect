@@ -257,6 +257,130 @@ export class RealtimeService {
   }
 
   /**
+   * Subscribe to real-time TipSnap comment updates
+   */
+  static subscribeToTipSnapComments(tipSnapId: string, onComment: (comment: any) => void) {
+    if (!tipSnapId) return null;
+
+    const subscription = supabase
+      .channel(`tipsnap-comments:${tipSnapId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'tipsnaps_comments',
+          filter: `tipsnap_id=eq.${tipSnapId}`
+        },
+        (payload) => {
+          console.log('New TipSnap comment:', payload);
+          onComment(payload.new);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'tipsnaps_comments',
+          filter: `tipsnap_id=eq.${tipSnapId}`
+        },
+        (payload) => {
+          console.log('TipSnap comment deleted:', payload);
+          onComment({ ...payload.old, _deleted: true });
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tipsnap-comments:${tipSnapId}`, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to real-time TipSnap comment like updates
+   */
+  static subscribeToTipSnapCommentLikes(commentId: string, onLikeUpdate: (likeUpdate: any) => void) {
+    if (!commentId) return null;
+
+    const subscription = supabase
+      .channel(`tipsnap-comment-likes:${commentId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'tipsnaps_comment_likes',
+          filter: `comment_id=eq.${commentId}`
+        },
+        (payload) => {
+          console.log('TipSnap comment like update:', payload);
+          onLikeUpdate(payload);
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tipsnap-comment-likes:${commentId}`, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to real-time TipSnap tip updates
+   */
+  static subscribeToTipSnapTips(tipSnapId: string, onTipUpdate: (tipUpdate: any) => void) {
+    if (!tipSnapId) return null;
+
+    const subscription = supabase
+      .channel(`tipsnap-tips:${tipSnapId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'tipsnaps_tips',
+          filter: `tipsnap_id=eq.${tipSnapId}`
+        },
+        (payload) => {
+          console.log('New TipSnap tip:', payload);
+          onTipUpdate(payload.new);
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tipsnap-tips:${tipSnapId}`, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to real-time tip notifications for a user
+   */
+  static subscribeToTipSnapNotifications(userId: string, onTipNotification: (notification: any) => void) {
+    if (!userId) return null;
+
+    const subscription = supabase
+      .channel(`tipsnap-notifications:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${userId},type=eq.tip`
+        },
+        (payload) => {
+          console.log('New tip notification:', payload);
+          onTipNotification(payload.new);
+          
+          // Show celebratory tip notification
+          toast.success(`💰 You received a tip on your TipSnap!`);
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tipsnap-notifications:${userId}`, subscription);
+    return subscription;
+  }
+
+  /**
    * Unsubscribe from a specific channel
    */
   static unsubscribe(channelName: string) {
@@ -289,5 +413,161 @@ export class RealtimeService {
    */
   static getActiveSubscriptionsCount() {
     return this.subscriptions.size;
+  }
+
+  /**
+   * Subscribe to TipHighlights updates for a user
+   */
+  static subscribeToTipHighlights(
+    userId: string,
+    onHighlightUpdate: (update: any) => void
+  ) {
+    if (!userId) return null;
+
+    const subscription = supabase
+      .channel(`tiphighlights:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'tiphighlights',
+          filter: `user_id=eq.${userId}`
+        },
+        (payload) => {
+          console.log('TipHighlight update:', payload);
+          onHighlightUpdate(payload);
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tiphighlights:${userId}`, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to TipHighlight likes updates
+   */
+  static subscribeToTipHighlightLikes(
+    highlightId: string,
+    onLikeUpdate: (update: any) => void
+  ) {
+    if (!highlightId) return null;
+
+    const subscription = supabase
+      .channel(`tiphighlight-likes:${highlightId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'tiphighlights_likes',
+          filter: `highlight_id=eq.${highlightId}`
+        },
+        (payload) => {
+          console.log('TipHighlight like update:', payload);
+          onLikeUpdate(payload);
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tiphighlight-likes:${highlightId}`, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to TipHighlight comments updates
+   */
+  static subscribeToTipHighlightComments(
+    highlightId: string,
+    onCommentUpdate: (update: any) => void
+  ) {
+    if (!highlightId) return null;
+
+    const subscription = supabase
+      .channel(`tiphighlight-comments:${highlightId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'tiphighlights_comments',
+          filter: `highlight_id=eq.${highlightId}`
+        },
+        (payload) => {
+          console.log('TipHighlight comment update:', payload);
+          onCommentUpdate(payload);
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tiphighlight-comments:${highlightId}`, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to TipHighlight tips updates
+   */
+  static subscribeToTipHighlightTips(
+    highlightId: string,
+    onTipUpdate: (update: any) => void
+  ) {
+    if (!highlightId) return null;
+
+    const subscription = supabase
+      .channel(`tiphighlight-tips:${highlightId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'tiphighlights_tips',
+          filter: `highlight_id=eq.${highlightId}`
+        },
+        (payload) => {
+          console.log('TipHighlight tip update:', payload);
+          onTipUpdate(payload);
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tiphighlight-tips:${highlightId}`, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to TipHighlight tip notifications for a user
+   */
+  static subscribeToTipHighlightNotifications(
+    userId: string,
+    onTipNotification: (notification: any) => void
+  ) {
+    if (!userId) return null;
+
+    const subscription = supabase
+      .channel(`tiphighlight-notifications:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${userId}`
+        },
+        (payload) => {
+          // Only handle tip notifications for highlights
+          if (payload.new.type === 'tip' && payload.new.metadata?.highlight_id) {
+            console.log('TipHighlight tip notification:', payload);
+            onTipNotification(payload.new);
+            
+            // Show celebratory tip notification
+            toast.success(`💰 You received a tip on your highlight!`);
+          }
+        }
+      )
+      .subscribe();
+
+    this.subscriptions.set(`tiphighlight-notifications:${userId}`, subscription);
+    return subscription;
   }
 }

@@ -44,6 +44,49 @@
   color: white;
 }
 
+.feedControls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.feedTypeSelector {
+  display: flex;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 2px;
+  backdrop-filter: blur(10px);
+}
+
+.feedTypeButton {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.feedTypeButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.feedTypeButton.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: 600;
+}
+
+.feedTypeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .createHeaderButton {
   background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
   color: white;

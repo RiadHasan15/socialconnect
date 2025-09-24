@@ -11,7 +11,8 @@ import {
   ChevronDown,
   Crown,
   Smartphone,
-  Plus
+  Plus,
+  DollarSign
 } from 'lucide-react';
 import { Button } from '../components/Button';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/Avatar';
@@ -23,6 +24,8 @@ import { TipSnapService, TipSnap } from '../helpers/tipsnapService';
 import { canCreatePremiumPosts } from '../helpers/creatorStatusUtils';
 import { getUserPlanBadge } from '../helpers/UserPlanUtils';
 import { toast } from 'sonner';
+import TipSnapsComments from '@/components/TipSnapsComments';
+import TipSnapsTipModal from '@/components/TipSnapsTipModal';
 import styles from './tipsnaps.module.css';
 
 const TipSnapsPage: NextPage = () => {
@@ -34,7 +37,11 @@ const TipSnapsPage: NextPage = () => {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
   const [showComments, setShowComments] = useState(false);
+  const [showTipModal, setShowTipModal] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
+  const [currentTipSnapId, setCurrentTipSnapId] = useState<string | null>(null);
+  const [currentTipSnap, setCurrentTipSnap] = useState<TipSnap | null>(null);
+  const [feedType, setFeedType] = useState<'personalized' | 'prioritized' | 'trending'>('personalized');
   
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -51,18 +58,24 @@ const TipSnapsPage: NextPage = () => {
       setIsLoading(true);
       // Fail-safe timeout to prevent hanging load
       const TIMEOUT_MS = 5000;
+      
+      // Use personalized feed if user is logged in, otherwise use global prioritized feed
+      const feedPromise = user 
+        ? TipSnapService.getPersonalizedFeed(user.id, pageNum, 10)
+        : TipSnapService.getPrioritizedFeed(pageNum, 10);
+      
       const result = await Promise.race([
-        TipSnapService.getTipSnaps(pageNum, 10, user?.id),
-        new Promise<{ success: false; data: TipSnap[]; hasMore: boolean }>((resolve) =>
-          setTimeout(() => resolve({ success: false, data: [], hasMore: false }), TIMEOUT_MS)
+        feedPromise,
+        new Promise<{ success: false; tipSnaps: TipSnap[]; hasMore: boolean }>((resolve) =>
+          setTimeout(() => resolve({ success: false, tipSnaps: [], hasMore: false }), TIMEOUT_MS)
         ),
       ]);
       
       if (result.success) {
         if (pageNum === 1) {
-          setTipSnaps(result.data);
+          setTipSnaps(result.tipSnaps);
         } else {
-          setTipSnaps(prev => [...prev, ...result.data]);
+          setTipSnaps(prev => [...prev, ...result.tipSnaps]);
         }
         setHasMore(result.hasMore);
         setPage(pageNum);
@@ -126,6 +139,84 @@ const TipSnapsPage: NextPage = () => {
     } else {
       navigator.clipboard.writeText(window.location.href + '/' + tipSnap.id);
       toast.success('Link copied to clipboard!');
+    }
+  };
+
+  const handleShowComments = () => {
+    const currentTipSnap = tipSnaps[currentIndex];
+    if (currentTipSnap) {
+      setCurrentTipSnapId(currentTipSnap.id);
+      setShowComments(true);
+    }
+  };
+
+  const handleCommentsCountChange = (newCount: number) => {
+    // Update the comments count for the current TipSnap
+    setTipSnaps(prev => prev.map((tipSnap, index) => 
+      index === currentIndex 
+        ? { ...tipSnap, comments_count: newCount }
+        : tipSnap
+    ));
+  };
+
+  const handleShowTipModal = () => {
+    const currentTipSnap = tipSnaps[currentIndex];
+    if (currentTipSnap) {
+      setCurrentTipSnap(currentTipSnap);
+      setShowTipModal(true);
+    }
+  };
+
+  const handleTipSent = (tip: any) => {
+    // Update the tips count for the current TipSnap
+    setTipSnaps(prev => prev.map((tipSnap, index) => 
+      index === currentIndex 
+        ? { ...tipSnap, tips_received: (tipSnap.tips_received || 0) + 1 }
+        : tipSnap
+    ));
+    
+    toast.success(`Tip sent! Creator will be notified.`);
+  };
+
+  const switchFeedType = async (newFeedType: 'personalized' | 'prioritized' | 'trending') => {
+    if (newFeedType === feedType) return;
+    
+    setFeedType(newFeedType);
+    setCurrentIndex(0);
+    setPage(1);
+    
+    // Load new feed type
+    try {
+      setIsLoading(true);
+      let result;
+      
+      switch (newFeedType) {
+        case 'personalized':
+          result = user 
+            ? await TipSnapService.getPersonalizedFeed(user.id, 1, 10)
+            : await TipSnapService.getPrioritizedFeed(1, 10);
+          break;
+        case 'trending':
+          result = await TipSnapService.getTrendingTipSnaps(1, 10);
+          break;
+        case 'prioritized':
+        default:
+          result = await TipSnapService.getPrioritizedFeed(1, 10);
+          break;
+      }
+      
+      if (result.success) {
+        setTipSnaps(result.tipSnaps);
+        setHasMore(result.hasMore);
+        toast.success(`Switched to ${newFeedType} feed`);
+      } else {
+        toast.error('Failed to load feed');
+      }
+    } catch (error) {
+      console.error('Error switching feed:', error);
+      toast.error('Failed to switch feed');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -221,16 +312,44 @@ const TipSnapsPage: NextPage = () => {
           <Smartphone size={24} />
           <span>TipSnaps</span>
         </div>
-        {canCreateTipSnaps && (
-          <Button
-            onClick={() => router.push('/post/new?tab=tipsnap')}
-            className={styles.createHeaderButton}
-            size="sm"
-          >
-            <Plus size={16} />
-            Create
-          </Button>
-        )}
+        
+        <div className={styles.feedControls}>
+          <div className={styles.feedTypeSelector}>
+            <button
+              className={`${styles.feedTypeButton} ${feedType === 'personalized' ? styles.active : ''}`}
+              onClick={() => switchFeedType('personalized')}
+              disabled={!user}
+              title={!user ? 'Login required for personalized feed' : 'Your personalized feed'}
+            >
+              For You
+            </button>
+            <button
+              className={`${styles.feedTypeButton} ${feedType === 'prioritized' ? styles.active : ''}`}
+              onClick={() => switchFeedType('prioritized')}
+              title="Algorithm-based feed"
+            >
+              Trending
+            </button>
+            <button
+              className={`${styles.feedTypeButton} ${feedType === 'trending' ? styles.active : ''}`}
+              onClick={() => switchFeedType('trending')}
+              title="Most popular in last 24 hours"
+            >
+              Hot
+            </button>
+          </div>
+          
+          {canCreateTipSnaps && (
+            <Button
+              onClick={() => router.push('/post/new?tab=tipsnap')}
+              className={styles.createHeaderButton}
+              size="sm"
+            >
+              <Plus size={16} />
+              Create
+            </Button>
+          )}
+        </div>
       </div>
 
 
@@ -313,10 +432,19 @@ const TipSnapsPage: NextPage = () => {
                 
                 <button
                   className={styles.actionButton}
-                  onClick={() => setShowComments(true)}
+                  onClick={handleShowComments}
                 >
                   <MessageCircle size={32} />
                   <span className={styles.actionCount}>{tipSnap.comments_count}</span>
+                </button>
+                
+                <button
+                  className={styles.actionButton}
+                  onClick={handleShowTipModal}
+                  disabled={!user || tipSnap.user_id === user.id}
+                >
+                  <DollarSign size={32} />
+                  <span className={styles.actionCount}>{tipSnap.tips_received || 0}</span>
                 </button>
                 
                 <button
@@ -366,16 +494,31 @@ const TipSnapsPage: NextPage = () => {
       </div>
 
       {/* Comments Modal */}
-      <Dialog open={showComments} onOpenChange={setShowComments}>
-        <DialogContent className={styles.commentsModal}>
-          <DialogHeader>
-            <DialogTitle>Comments</DialogTitle>
-          </DialogHeader>
-          <div className={styles.commentsContent}>
-            <p>Comments functionality will be implemented in the next phase.</p>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {currentTipSnapId && (
+        <TipSnapsComments
+          isOpen={showComments}
+          onClose={() => {
+            setShowComments(false);
+            setCurrentTipSnapId(null);
+          }}
+          tipSnapId={currentTipSnapId}
+          commentsCount={tipSnaps[currentIndex]?.comments_count || 0}
+          onCommentsCountChange={handleCommentsCountChange}
+        />
+      )}
+
+      {/* Tip Modal */}
+      {currentTipSnap && (
+        <TipSnapsTipModal
+          isOpen={showTipModal}
+          onClose={() => {
+            setShowTipModal(false);
+            setCurrentTipSnap(null);
+          }}
+          tipSnap={currentTipSnap}
+          onTipSent={handleTipSent}
+        />
+      )}
       </div>
     </>
   );
