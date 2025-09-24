@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { MessageList } from "../components/MessageList";
-import { ChatWindow } from "../components/ChatWindow";
 import { useMessageList } from "../helpers/useMessages";
 import { Skeleton } from "../components/Skeleton";
 import { MessageSquare, MessagesSquare } from "lucide-react";
@@ -67,20 +66,13 @@ export default function MessagesPage() {
         />
       </div>
       <div className={`${styles.chatPanel} ${!selectedConversationId ? styles.chatPanelHiddenOnMobile : ''}`}>
-        {selectedConversationId ? (
-          <ChatWindow
-            conversationId={selectedConversationId}
-            onBack={() => setSelectedConversationId(null)}
-          />
-        ) : (
-          <div className={styles.chatPlaceholder}>
-            <MessagesSquare size={64} className={styles.placeholderIcon} />
-            <h2 className={styles.placeholderTitle}>Select a conversation</h2>
-            <p className={styles.placeholderText}>
-              Choose a conversation from the list to start chatting.
-            </p>
-          </div>
-        )}
+        <div className={styles.chatPlaceholder}>
+          <MessagesSquare size={64} className={styles.placeholderIcon} />
+          <h2 className={styles.placeholderTitle}>Messaging Coming Soon</h2>
+          <p className={styles.placeholderText}>
+            We’re redesigning the message system. Please check back later.
+          </p>
+        </div>
       </div>
     </div>
   );

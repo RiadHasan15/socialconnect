@@ -86,7 +86,189 @@ export class TipHighlightsService {
       return false;
     }
   }
+  /**
+   * Fetch comments for a highlight
+   */
+  static async getHighlightComments(
+    highlightId: string,
+    page: number = 1,
+    limit: number = 20
+  ): Promise<{ success: boolean; comments: any[]; hasMore: boolean }> {
+    try {
+      const offset = (page - 1) * limit;
+      const { data, error } = await supabase
+        .from('tiphighlights_comments')
+        .select(`
+          *,
+          user:profiles(username, display_name, avatar_url)
+        `)
+        .eq('highlight_id', highlightId)
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
+      if (error) throw error;
+      return { success: true, comments: data || [], hasMore: (data?.length || 0) === limit };
+    } catch (e) {
+      console.error('Error fetching highlight comments:', e);
+      return { success: false, comments: [], hasMore: false };
+    }
+  }
 
+  /**
+   * Add a comment to a highlight
+   */
+  static async addHighlightComment(
+    highlightId: string,
+    userId: string,
+    content: string
+  ): Promise<{ success: boolean; message: string; comment?: any }> {
+    try {
+      if (!content || !content.trim()) {
+        return { success: false, message: 'Comment cannot be empty' };
+      }
+      const { data: comment, error } = await supabase
+        .from('tiphighlights_comments')
+        .insert({
+          highlight_id: highlightId,
+          user_id: userId,
+          content: content.trim()
+        })
+        .select(`
+          *,
+          user:profiles(username, display_name, avatar_url)
+        `)
+        .single();
+      if (error) throw error;
+
+      // Notify owner
+      try {
+        const { data: hl } = await supabase
+          .from('tiphighlights')
+          .select('user_id')
+          .eq('id', highlightId)
+          .single();
+        if (hl && hl.user_id !== userId) {
+          await (supabase as any)
+            .from('notifications')
+            .insert({
+              user_id: hl.user_id,
+              type: 'comment',
+              content: 'New comment on your highlight',
+              metadata: { highlight_id: highlightId, comment_id: comment.id }
+            });
+        }
+      } catch {}
+
+      return { success: true, message: 'Comment added', comment };
+    } catch (e) {
+      console.error('Error adding highlight comment:', e);
+      return { success: false, message: 'Failed to add comment' };
+    }
+  }
+
+  /**
+   * Toggle like on a TipHighlight
+   */
+  static async toggleLikeHighlight(
+    highlightId: string,
+    userId: string
+  ): Promise<{ success: boolean; isLiked: boolean; likesCount: number }> {
+    try {
+      // Check if already liked
+      const { data: existingLike } = await supabase
+        .from('tiphighlights_likes')
+        .select('id')
+        .eq('highlight_id', highlightId)
+        .eq('user_id', userId)
+        .single();
+
+      if (existingLike) {
+        // Unlike
+        const { error: delErr } = await supabase
+          .from('tiphighlights_likes')
+          .delete()
+          .eq('highlight_id', highlightId)
+          .eq('user_id', userId);
+        if (delErr) throw delErr;
+      } else {
+        // Like
+        const { error: insErr } = await supabase
+          .from('tiphighlights_likes')
+          .insert({ highlight_id: highlightId, user_id: userId });
+        if (insErr) throw insErr;
+
+        // Notify owner (fire-and-forget)
+        try {
+          const { data: hl } = await supabase
+            .from('tiphighlights')
+            .select('user_id, title')
+            .eq('id', highlightId)
+            .single();
+          if (hl && hl.user_id !== userId) {
+            await (supabase as any)
+              .from('notifications')
+              .insert({
+                user_id: hl.user_id,
+                type: 'like',
+                content: 'Someone liked your highlight',
+                metadata: { highlight_id: highlightId }
+              });
+          }
+        } catch {}
+      }
+
+      // Return current count and state
+      const [{ data: likeRow }, { data: h }] = await Promise.all([
+        supabase
+          .from('tiphighlights_likes')
+          .select('id')
+          .eq('highlight_id', highlightId)
+          .eq('user_id', userId)
+          .single(),
+        supabase
+          .from('tiphighlights')
+          .select('likes_count')
+          .eq('id', highlightId)
+          .single()
+      ]);
+
+      return {
+        success: true,
+        isLiked: !!likeRow,
+        likesCount: h?.likes_count || 0
+      };
+    } catch (error) {
+      console.error('Error toggling highlight like:', error);
+      return { success: false, isLiked: false, likesCount: 0 };
+    }
+  }
+
+  /**
+   * Get like status for a highlight for a user
+   */
+  static async getLikeStatus(
+    highlightId: string,
+    userId: string
+  ): Promise<{ success: boolean; isLiked: boolean; likesCount: number }> {
+    try {
+      const [{ data: likeRow, error: likeErr }, { data: h, error: hErr }] = await Promise.all([
+        supabase
+          .from('tiphighlights_likes')
+          .select('id')
+          .eq('highlight_id', highlightId)
+          .eq('user_id', userId)
+          .maybeSingle(),
+        supabase
+          .from('tiphighlights')
+          .select('likes_count')
+          .eq('id', highlightId)
+          .single()
+      ]);
+      if (likeErr || hErr) throw likeErr || hErr;
+      return { success: true, isLiked: !!likeRow, likesCount: h?.likes_count || 0 };
+    } catch (e) {
+      return { success: false, isLiked: false, likesCount: 0 };
+    }
+  }
   /**
    * Get user's highlight limit based on tier
    */

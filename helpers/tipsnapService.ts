@@ -328,6 +328,27 @@ class TipSnapService {
           return { success: false, isLiked: false, likesCount: 0 };
         }
 
+        // Create like notification for TipSnap owner (fire-and-forget)
+        try {
+          const { data: tipsnapOwner } = await supabase
+            .from('tipsnaps')
+            .select('user_id, title')
+            .eq('id', tipSnapId)
+            .single();
+          if (tipsnapOwner && tipsnapOwner.user_id !== userId) {
+            await supabase
+              .from('notifications')
+              .insert({
+                user_id: tipsnapOwner.user_id,
+                type: 'like',
+                content: 'Someone liked your TipSnap',
+                metadata: { tipsnap_id: tipSnapId }
+              });
+          }
+        } catch (notifyErr) {
+          console.warn('⚠️ Like notification failed (non-blocking):', notifyErr);
+        }
+
         // Get updated likes count
         const { data: tipsnap } = await supabase
           .from('tipsnaps')
@@ -655,6 +676,22 @@ class TipSnapService {
 
       // Update comments count on TipSnap
       await supabase.rpc('increment_tipsnap_comments', { tipsnap_id: tipSnapId });
+
+      // Create comment notification for TipSnap owner (fire-and-forget)
+      try {
+        if (tipsnap.user_id !== userId) {
+          await supabase
+            .from('notifications')
+            .insert({
+              user_id: tipsnap.user_id,
+              type: 'comment',
+              content: 'New comment on your TipSnap',
+              metadata: { tipsnap_id: tipSnapId, comment_id: comment.id }
+            });
+        }
+      } catch (notifyErr) {
+        console.warn('⚠️ Comment notification failed (non-blocking):', notifyErr);
+      }
 
       console.log('✅ TipSnap comment created:', comment.id);
       return {

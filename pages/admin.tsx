@@ -1,6 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
-import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare } from 'lucide-react';
+import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image } from 'lucide-react';
 import { useAuth, useAdminCheck } from '../helpers/useAuth';
 import { Skeleton } from '../components/Skeleton';
 import { AdminStatsCard } from '../components/AdminStatsCard';
@@ -14,6 +14,7 @@ import { AdminVerificationRequests } from '../components/AdminVerificationReques
 import { MediaModeration } from '../components/MediaModeration';
 import SafetyNetReviews from '../components/SafetyNetReviews';
 import { AdminMessages } from '../components/AdminMessages';
+import { AdminBannerManagement } from '../components/AdminBannerManagement';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../components/Chart';
 import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
@@ -177,6 +178,7 @@ const AdminPage = () => {
             <TabsList>
               <TabsTrigger value="analytics"><BarChart className={styles.tabIcon} /> Subscription Analytics</TabsTrigger>
               <TabsTrigger value="creators"><Crown className={styles.tabIcon} /> Creator Management</TabsTrigger>
+              <TabsTrigger value="banners"><Image className={styles.tabIcon} /> Banner Management</TabsTrigger>
               <TabsTrigger value="verification"><UserCheck className={styles.tabIcon} /> Verification Requests</TabsTrigger>
               <TabsTrigger value="safety"><AlertCircle className={styles.tabIcon} /> Safety Net</TabsTrigger>
               <TabsTrigger value="media"><Shield className={styles.tabIcon} /> Media Moderation</TabsTrigger>
@@ -352,6 +354,10 @@ const AdminPage = () => {
 
             <TabsContent value="creators" className={styles.tabContent}>
               <AdminCreatorTable />
+            </TabsContent>
+
+            <TabsContent value="banners" className={styles.tabContent}>
+              <AdminBannerManagement />
             </TabsContent>
 
             <TabsContent value="verification" className={styles.tabContent}>

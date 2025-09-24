@@ -3,6 +3,7 @@ import { TipHighlight, TipHighlightCategory, TipHighlightsService } from '../../
 import { useAuth } from '../../helpers/useAuth';
 import TipHighlightCard from './TipHighlightCard';
 import TipHighlightUpload from './TipHighlightUpload';
+import { RealtimeService } from '../../helpers/realtimeService';
 import styles from './TipHighlightsSection.module.css';
 import { Plus, Grid, List, Settings, BarChart3 } from 'lucide-react';
 
@@ -32,6 +33,8 @@ const TipHighlightsSection: React.FC<TipHighlightsSectionProps> = ({
     loadCategories();
     checkPermissions();
   }, [userId]);
+
+  // TipHighlights interactions (likes/comments/views) are not used
 
   const loadHighlights = async () => {
     try {

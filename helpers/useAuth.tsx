@@ -69,6 +69,13 @@ export function AuthProvider({ children }) {
       console.log('🔄 useAuth: Auth state change:', event, session?.user?.email);
       if (session?.user) {
         setUser(session.user);
+        try {
+          // Mark user online
+          await (supabase.rpc as any)('set_user_activity', {
+            p_user_id: session.user.id,
+            p_is_online: true
+          });
+        } catch {}
         // Fetch full user profile
         console.log('👤 useAuth: Fetching profile for authenticated user...');
         const profile = await fetchUserProfile(session.user.id);
@@ -87,6 +94,12 @@ export function AuthProvider({ children }) {
       if (data?.user) {
         console.log('👤 useAuth: Initial user found:', data.user.email);
         setUser(data.user);
+        try {
+          await (supabase.rpc as any)('set_user_activity', {
+            p_user_id: data.user.id,
+            p_is_online: true
+          });
+        } catch {}
         const profile = await fetchUserProfile(data.user.id);
         setUserProfile(profile);
       } else {
@@ -99,6 +112,37 @@ export function AuthProvider({ children }) {
       authListener.subscription.unsubscribe();
     };
   }, []);
+
+  // Heartbeat activity ping
+  useEffect(() => {
+    let interval: any;
+    const start = () => {
+      if (!user?.id) return;
+      interval = setInterval(async () => {
+        try {
+          await (supabase.rpc as any)('set_user_activity', {
+            p_user_id: user.id,
+            p_is_online: true
+          });
+        } catch {}
+      }, 60_000); // 1 minute
+    };
+    start();
+    const handleUnload = async () => {
+      if (!user?.id) return;
+      try {
+        await (supabase.rpc as any)('set_user_activity', {
+          p_user_id: user.id,
+          p_is_online: false
+        });
+      } catch {}
+    };
+    window.addEventListener('beforeunload', handleUnload);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('beforeunload', handleUnload);
+    };
+  }, [user?.id]);
 
   // Ensure profile exists for authenticated user
   useEffect(() => {

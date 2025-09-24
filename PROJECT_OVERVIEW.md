@@ -28,7 +28,7 @@ A Next.js-based social media and creator monetization platform prototype, using 
 - **UI Components:** Buttons, Modals, Carousels, Cards, Tables, etc.
 - **Profile & Post Components:** ProfileHeader, ProfileTabs, PostCard, CreatorCarousel, etc.
 - **Admin Components:** Admin tables, stats cards, transaction logs
-- **Utility Components:** ChatWindow, MessageList, TipModal, etc.
+- **Utility Components:** MessageList, TipModal, etc. (ChatWindow deferred)
 
 ## 3. Helpers (`/helpers`)
 - **Hooks:** useAuth, useProfile, useMessages, useDebounce, useIsMobile, useMediaQuery

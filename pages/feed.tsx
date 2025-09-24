@@ -58,6 +58,18 @@ export default function FeedPage() {
       (notification) => {
         // Update unread count
         loadUnreadNotificationsCount();
+        // Surface TipSnap engagement toasts
+        const type = notification.type || notification?.data?.type;
+        const tipsnapId = notification?.metadata?.tipsnap_id || notification?.data?.tipsnap_id;
+        if (type === 'like' && tipsnapId) {
+          toast.success('❤️ Your TipSnap got a new like');
+        }
+        if (type === 'comment' && tipsnapId) {
+          toast.message('💬 New comment on your TipSnap');
+        }
+        if (type === 'tip' && tipsnapId) {
+          toast.success('💰 New tip on your TipSnap');
+        }
       }
     );
 

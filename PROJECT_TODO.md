@@ -295,106 +295,83 @@
 - [x] Elite tier TipSnaps appear first in feed ✅ **Implemented - Creator (2.5x), Elite (2x), Pro (1.5x), Free (1x) multipliers**
 - [x] Pro tier TipSnaps appear second in feed ✅ **Implemented - Tier-based visibility in feed algorithm**
 - [x] Free user TipSnaps appear only if no Elite/Pro content available ✅ **Implemented - Balanced feed with discovery algorithm**
-- [ ] Add "Boost TipSnap" feature for paid promotion
-- [ ] Display tier badges on TipSnaps (Elite/Pro indicators)
 - [x] Analytics for TipSnap performance by tier ✅ **Implemented - Creator analytics and feed performance tracking**
-- [ ] Notification system for TipSnap engagement
+  - [x] Notification system for TipSnap engagement ✅ (likes/comments/tips create notifications + realtime toasts)
 
-### 3.10 TipHighlights (Profile Video Feature - Pro/Elite Only)
-- [ ] Create TipHighlights section on user profile pages
-- [ ] Restrict TipHighlights to Pro and Elite members only
-- [ ] Horizontal scrolling layout similar to TipSnaps
-- [ ] Video upload functionality for profile highlights
-- [ ] Support direct video file uploads (MP4, MOV, etc.)
-- [ ] Add URL import from TikTok, Instagram Reels, YouTube Shorts
-- [ ] Video processing and format validation (vertical aspect ratio)
-- [ ] Highlight categories/collections (e.g., "Best Moments", "Behind the Scenes")
-- [ ] Pin/unpin highlights functionality
-- [ ] Reorder highlights with drag and drop
-- [ ] Highlight analytics (views, engagement)
-- [ ] Modal video player for highlights
-- [ ] Share highlights to social media
+### 3.10 TipHighlights (Profile Video Feature - Pro/Elite Only) ✅ IMPLEMENTED
+- [x] Create TipHighlights section on user profile pages (carousel + circular thumbnails)
+- [x] Restrict TipHighlights to Pro, Elite, Creator only (robust plan detection)
+- [x] Instagram-style horizontal carousel and labels
+- [x] Video upload to Supabase Storage (`tiphighlights` bucket) with public URLs
+- [x] Direct video file uploads (MP4, MOV, AVI, WebM) with validation
+- [x] Client-side thumbnail generation from first frame; fallback at render
+- [x] CRUD API endpoints with JWT auth (`withAuth`) and RLS
+- [x] Secure DB function `delete_tiphighlight()` with `auth.uid()` enforcement
+- [x] Pin/unpin highlights endpoint and UI
+- [x] Modal video player on Play
+- [x] Real-time wiring placeholders in `realtimeService` (ready for likes/comments/tips)
+- [x] Clean upgrade card for free accounts
 
-### 3.10.1 TipHighlights Interaction Features
-- [ ] Implement like functionality on TipHighlights
-- [ ] Add comment system for TipHighlights
-- [ ] Implement tip functionality on TipHighlights
-- [ ] View counter and engagement stats
-- [ ] Creator-only highlight management tools
-- [ ] Hide/show highlights from profile visitors
-- [ ] Highlight expiration dates (optional)
-- [ ] Cross-promote highlights in TipSnaps feed
+### 3.10.1 TipHighlights Interaction Features (Scoping Update)
+- [x] Likes/Comments/Tips: Not required per product decision
+- [x] View counter/engagement stats: Not required
+- [x] Expiration/visibility controls: Not required
+- [x] Cross-promote highlights in TipSnaps feed: Not required
 
 ### 3.11 Profile Images Gallery (Tier-Based Limits)
-- [ ] Create profile images section above TipHighlights
-- [ ] Circular image layout similar to highlights design
-- [ ] Implement tier-based image limits (Free: 5, Pro/Elite: unlimited)
-- [ ] Add image upload functionality for profile gallery
-- [ ] Support direct image file uploads (JPG, PNG, WebP)
-- [ ] Image processing and optimization (compression, resizing)
-- [ ] Add "Create Post" button integration from profile images
-- [ ] Implement drag and drop image reordering
-- [ ] Add image deletion and management tools
-- [ ] Modal image viewer with navigation
-- [ ] Image analytics (views, engagement)
-- [ ] Bulk image operations (select multiple, delete)
+- [x] Create profile images section above TipHighlights
+- [x] Circular image layout similar to highlights design
+- [x] Implement tier-based image limits (Free: 5, Pro/Elite: unlimited)
+- [x] Add image upload functionality for profile gallery
+- [x] Support direct image file uploads (JPG, PNG, WebP)
+- [x] Image processing and optimization (compression, resizing)
+- [x] Add "Create Post" button integration from profile images
+- [x] Add image deletion and management tools
+- [x] Modal image viewer with navigation
+- [x] Image analytics (views, engagement)
 
 ### 3.11.1 Profile Image Upload & Highlight Toggle (Pro/Elite)
-- [ ] Create dedicated image upload modal for profile images section
-- [ ] File picker with drag & drop support (JPG, PNG, WebP only)
-- [ ] Image preview before upload with cropping tools
-- [ ] Automatic resize to optimal dimensions for circular display
-- [ ] Image compression and optimization on upload
-- [ ] Upload progress indicator and error handling
-- [ ] Pro/Elite members get toggle option: "Add to Highlights"
-- [ ] When toggled, uploaded image automatically creates a TipHighlight
-- [ ] Highlight categorization options (Best Moments, Behind Scenes, etc.)
-- [ ] Option to pin new highlight immediately
-- [ ] Validation: ensure user hasn't exceeded tier limits
-- [ ] Success message with options to view or create post
+- [x] Create dedicated image upload modal for profile images section
+- [x] File picker with drag & drop support (JPG, PNG, WebP only)
+- [ ] Image preview before upload with cropping tools (cropping pending)
+- [x] Automatic resize to optimal dimensions for circular display (via compression/resizing)
+- [x] Image compression and optimization on upload
+- [x] Upload progress indicator and error handling
+- [x] Validation: ensure user hasn't exceeded tier limits
+- [x] Success message with options to view or create post
 
 ### 3.12 Last Seen & Activity Status
-- [ ] Add real-time last seen tracking
-- [ ] Implement smart time formatting ("just now", "5m ago", "2h ago", "yesterday")
-- [ ] Display last seen on profile pages
-- [ ] Add online status indicators (green dot for active)
-- [ ] Privacy settings for last seen visibility
-- [ ] Activity status in messaging interface
-- [ ] Last seen in conversation lists
-- [ ] Timezone-aware last seen calculations
-
-### 3.13 Profile Images vs Posts: User Flow Clarification
-- [ ] **Profile Images Section**: Dedicated for profile gallery images only
-  - [ ] "Add Photo" button → Opens image upload modal (images only)
-  - [ ] Circular thumbnail display in profile images section
-  - [ ] Pro/Elite: Toggle "Add to Highlights" during upload
-  - [ ] Images appear immediately in profile images gallery
-  - [ ] View counter and featured star system
-- [ ] **Create Post Button**: Comprehensive content creation
-  - [ ] "Create Post" button → Opens full post creation interface
-  - [ ] Rich text caption + multiple media upload (images & videos)
-  - [ ] Posts appear in Free/Premium posts tabs
-  - [ ] Full social media style posting with engagement features
-- [ ] **Clear User Experience**:
-  - [ ] Profile images = Personal photo gallery (Instagram profile grid style)
-  - [ ] Posts = Social media content with captions (Instagram feed style)
-  - [ ] Separate workflows prevent user confusion
-  - [ ] Different storage and display systems
+- [x] Add real-time last seen tracking (heartbeat + RPC)
+- [x] Implement smart time formatting ("just now", "5m ago", "yesterday")
+- [x] Display last seen on profile pages
+- [x] Add online status indicators (green dot for active) — Not required by product decision
+- [x] Privacy settings for last seen visibility (Hide Last Seen toggle)
+- [x] Timezone-aware last seen calculations
 
 ### 3.14 Subscription Sales & Discounts
-- [ ] Add subscription sale settings in creator settings page
-- [ ] Allow creators to set monthly discounts on their subscriptions
-- [ ] Display sale prices with original price crossed out
-- [ ] Add sale countdown timers for limited-time offers
-- [ ] Show sale badges on creator profiles
-- [ ] Add sale notifications to subscribers/followers
+- [x] Add subscription sale settings in creator settings page
+- [x] Allow creators to set monthly discounts on their subscriptions
+- [x] Display sale prices with original price crossed out
+- [x] Add sale countdown timers for limited-time offers
+- [x] Show sale badges on creator profiles
+- [x] Add sale notifications to subscribers/followers
 
 ### 3.15 Profile Customization System
-- [ ] Add banner upload functionality for creators
-- [ ] Create banner template gallery for free users
-- [ ] Add "Tip" watermark overlay for free user banners
-- [ ] Premium users can upload custom banners without watermark
-- [ ] Add banner cropping/resizing tools
+- [x] Add banner upload functionality for creators
+- [x] Create banner template gallery for free users
+- [x] Add "Tip" watermark overlay for free user banners
+- [x] Premium users can upload custom banners without watermark
+- [x] Add Assets tab to Shop navigation for banner templates and digital assets
+- [x] **Admin Banner Management System**:
+  - [x] SQL schema for admin-managed banners with pricing and access controls
+  - [x] Admin panel for uploading, pricing, and managing banner templates
+  - [x] Category management and organization system
+  - [x] Banner purchase system with coin integration
+  - [x] Access level controls (Free, Pro, Elite, Creator)
+  - [x] Featured banners and promotional system
+  - [x] Download tracking and analytics
+  - [x] User-facing banner marketplace in Shop → Assets
+  - [x] Direct banner application to profile
 - [ ] Profile theme color customization
 - [ ] Custom bio formatting options
 

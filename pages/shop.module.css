@@ -123,6 +123,416 @@
   gap: var(--spacing-6);
 }
 
+/* Shop Tabs */
+.shopTabs {
+  width: 100%;
+}
+
+.tabsList {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-bottom: var(--spacing-6);
+}
+
+.tabsTrigger {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-weight: 600;
+}
+
+.tabsContent {
+  width: 100%;
+}
+
+/* Coins Section */
+.coinsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.coinsSectionHeader {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.sectionTitle {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.sectionDescription {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+/* Assets Section */
+.assetsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.assetsHeader {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.assetsTitle {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.assetsDescription {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  margin: 0;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.assetsDimensions {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin: 0;
+  background: var(--muted);
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius);
+  display: inline-block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Category Filter */
+.categoryFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  justify-content: center;
+}
+
+.categoryButton {
+  font-size: 0.875rem;
+}
+
+/* Templates Grid */
+.templatesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-4);
+}
+
+.templateCard {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform var(--animation-duration-fast) ease, box-shadow var(--animation-duration-fast) ease;
+}
+
+.templateCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.templatePreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/1;
+  overflow: hidden;
+}
+
+.templateImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bannerBadges {
+  position: absolute;
+  top: var(--spacing-2);
+  right: var(--spacing-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.premiumBadge,
+.featuredBadge,
+.ownedBadge {
+  background: var(--premium-gradient);
+  color: white;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.featuredBadge {
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+}
+
+.ownedBadge {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.accessLevel {
+  position: absolute;
+  top: var(--spacing-2);
+  left: var(--spacing-2);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.templateInfo {
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  flex: 1;
+}
+
+.templateName {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.templateDescription {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin: 0;
+  flex: 1;
+}
+
+.bannerStats {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin: var(--spacing-2) 0;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.bannerActions {
+  display: flex;
+  gap: var(--spacing-2);
+  margin-top: auto;
+}
+
+.downloadButton,
+.applyButton,
+.purchaseButton,
+.restrictedButton {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  font-size: 0.8rem;
+}
+
+.downloadButton:disabled,
+.restrictedButton {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.purchaseButton {
+  background: var(--premium-gradient);
+  border: none;
+  color: white;
+  font-weight: 600;
+}
+
+.purchaseButton:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+}
+
+.loadingState,
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-12);
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.emptyState h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.emptyState p {
+  margin: 0;
+}
+
+/* My Banners Section */
+.myBannersSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.myBannersGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-4);
+}
+
+.myBannerCard {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform var(--animation-duration-fast) ease, box-shadow var(--animation-duration-fast) ease;
+}
+
+.myBannerCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.myBannerInfo {
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  flex: 1;
+}
+
+.freeBadge {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: white;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.bannerMeta {
+  display: flex;
+  gap: var(--spacing-2);
+  flex-wrap: wrap;
+}
+
+.categoryBadge,
+.accessBadge {
+  font-size: 0.75rem;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+
+.categoryBadge {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  text-transform: capitalize;
+}
+
+.accessBadge {
+  background: var(--primary);
+  color: white;
+}
+
+/* Upgrade Prompt */
+.upgradePrompt {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  margin-top: var(--spacing-4);
+}
+
+.upgradeContent {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.upgradeIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--premium-gradient);
+  border-radius: var(--radius-full);
+  color: white;
+  flex-shrink: 0;
+}
+
+.upgradeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  flex: 1;
+}
+
+.upgradeText h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.upgradeText p {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.upgradeButton {
+  background: var(--premium-gradient);
+  border: none;
+  color: white;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.upgradeButton:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+}
+
 @media (max-width: 768px) {
   .pageContainer {
     gap: var(--spacing-6);
@@ -136,8 +546,33 @@
     font-size: 1rem;
   }
 
-  .packagesGrid {
+  .packagesGrid,
+  .templatesGrid {
     grid-template-columns: 1fr;
     gap: var(--spacing-4);
+  }
+
+  .categoryFilter {
+    gap: var(--spacing-1);
+  }
+
+  .categoryButton {
+    font-size: 0.8rem;
+    padding: var(--spacing-1) var(--spacing-2);
+  }
+
+  .upgradeContent {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--spacing-3);
+  }
+
+  .sectionTitle,
+  .assetsTitle {
+    font-size: 1.5rem;
+  }
+
+  .tabsList {
+    grid-template-columns: 1fr 1fr 1fr;
   }
 }

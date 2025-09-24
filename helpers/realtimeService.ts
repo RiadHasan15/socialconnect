@@ -416,6 +416,55 @@ export class RealtimeService {
   }
 
   /**
+   * Subscribe to profile activity (last_seen updates)
+   */
+  static subscribeToProfileActivity(userId: string, onUpdate: (payload: any) => void) {
+    if (!userId) return null;
+
+    const channelName = `profile-activity:${userId}`;
+    const subscription = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${userId}`
+        },
+        (payload) => onUpdate(payload)
+      )
+      .subscribe();
+
+    this.subscriptions.set(channelName, subscription);
+    return subscription;
+  }
+
+  /**
+   * Subscribe to subscription sales changes for a creator
+   */
+  static subscribeToCreatorSale(creatorId: string, onUpdate: (payload: any) => void) {
+    if (!creatorId) return null;
+    const channelName = `subscription-sales:${creatorId}`;
+    const subscription = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'subscription_sales',
+          filter: `creator_id=eq.${creatorId}`
+        },
+        (payload) => onUpdate(payload)
+      )
+      .subscribe();
+
+    this.subscriptions.set(channelName, subscription);
+    return subscription;
+  }
+
+  /**
    * Subscribe to TipHighlights updates for a user
    */
   static subscribeToTipHighlights(

@@ -18,6 +18,9 @@ import { SocialLinksGrid } from "../components/SocialLinksGrid";
 import { PremiumPostSettings } from "../components/PremiumPostSettings";
 import { BulkPricingTools } from "../components/BulkPricingTools";
 import { toast } from "sonner";
+import { SubscriptionSalesService } from "../helpers/subscriptionSalesService";
+import { SaleSettings } from "../components/SaleSettings";
+import { UserBannerCollection } from "../components/UserBannerCollection";
 import { useState, useRef, useEffect } from "react";
 import { DollarSign, Users, Eye, TrendingUp, Award, Settings, DollarSign as DollarIcon, Copy } from "lucide-react";
 import styles from "./settings.module.css";
@@ -311,6 +314,7 @@ export default function SettingsPage() {
         <TabsList className={styles.tabsList}>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="banner">Banner</TabsTrigger>
+          <TabsTrigger value="my-banners">My Banners</TabsTrigger>
           <TabsTrigger value="socials">Social Links</TabsTrigger>
           <TabsTrigger value="creator">Creator</TabsTrigger>
           <TabsTrigger value="subscription">Subscription</TabsTrigger>
@@ -484,6 +488,10 @@ export default function SettingsPage() {
               }
             }}
           />
+        </TabsContent>
+
+        <TabsContent value="my-banners" className={styles.tabContent}>
+          <UserBannerCollection />
         </TabsContent>
 
         <TabsContent value="socials" className={styles.tabContent}>
@@ -728,16 +736,36 @@ export default function SettingsPage() {
               <p>You can upgrade your plan below to unlock more features.</p>
             </div>
             <Separator className={styles.separator} />
+            {/* Sale Settings */}
+            <div className={styles.formSection}>
+              <h3 className={styles.sectionTitle}>Sale & Discounts</h3>
+              <p className={styles.sectionDescription}>Create a limited-time discount for new subscribers.</p>
+            </div>
+            <SaleSettings />
             <PricingTiers />
         </TabsContent>
 
         <TabsContent value="privacy" className={styles.tabContent}>
           <div className={styles.formSection}>
             <h2 className={styles.sectionTitle}>Privacy Settings</h2>
-            <p className={styles.sectionDescription}>Control your privacy on the platform.</p>
+            <p className={styles.sectionDescription}>Control your visibility across the platform.</p>
           </div>
-          <div className={styles.comingSoon}>
-            <p>Privacy settings are coming soon!</p>
+          <div className={styles.toggleField}>
+            <div className={styles.toggleInfo}>
+              <h4>Hide Last Seen</h4>
+              <p>Keep your last active time private.</p>
+            </div>
+            <Switch 
+              checked={!userProfile?.show_last_seen}
+              onCheckedChange={async (hide) => {
+                const { supabase } = await import('../supabase/client');
+                const { error } = await (supabase as any)
+                  .from('profiles')
+                  .update({ show_last_seen: !hide, updated_at: new Date().toISOString() })
+                  .eq('id', user?.id);
+                if (error) toast.error('Failed to update setting'); else toast.success(hide ? 'Last seen hidden' : 'Last seen visible');
+              }}
+            />
           </div>
         </TabsContent>
       </Tabs>

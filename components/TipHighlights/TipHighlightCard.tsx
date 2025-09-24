@@ -36,8 +36,7 @@ const TipHighlightCard: React.FC<TipHighlightCardProps> = ({
 }) => {
   const { user } = useAuth();
   const [showMenu, setShowMenu] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(highlight.likes_count);
+  // Likes/comments/tips are not used for TipHighlights per spec
   const [isLoading, setIsLoading] = useState(false);
   const [derivedThumbnail, setDerivedThumbnail] = useState<string | null>(null);
   const [showPlayer, setShowPlayer] = useState(false);
@@ -111,30 +110,7 @@ const TipHighlightCard: React.FC<TipHighlightCardProps> = ({
     setShowPlayer(true);
   };
 
-  const handleLike = async () => {
-    if (!user || isLoading) return;
-
-    setIsLoading(true);
-    try {
-      // Toggle like (you'll need to implement this API endpoint)
-      const newLiked = !isLiked;
-      setIsLiked(newLiked);
-      setLikesCount(prev => newLiked ? prev + 1 : prev - 1);
-
-      // TODO: Implement like API endpoint
-      // await fetch(`/api/tiphighlights/${highlight.id}/like`, {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ liked: newLiked })
-      // });
-    } catch (error) {
-      // Revert optimistic update
-      setIsLiked(!isLiked);
-      setLikesCount(prev => isLiked ? prev + 1 : prev - 1);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const handleLike = async () => {};
 
   const handlePin = async () => {
     if (!isOwner || isLoading) return;
@@ -381,32 +357,7 @@ const TipHighlightCard: React.FC<TipHighlightCardProps> = ({
           <p className={styles.description}>{highlight.description}</p>
         )}
 
-        {/* Stats */}
-        <div className={styles.stats}>
-          <button 
-            className={`${styles.statButton} ${isLiked ? styles.liked : ''}`}
-            onClick={handleLike}
-            disabled={!user || isLoading}
-          >
-            <Heart size={14} fill={isLiked ? 'currentColor' : 'none'} />
-            {likesCount}
-          </button>
-          
-          <button className={styles.statButton} disabled>
-            <MessageCircle size={14} />
-            {highlight.comments_count}
-          </button>
-          
-          <button className={styles.statButton} disabled>
-            <DollarSign size={14} />
-            {highlight.tips_received}
-          </button>
-          
-          <div className={styles.statButton}>
-            <Eye size={14} />
-            {highlight.views_count}
-          </div>
-        </div>
+        {/* Stats removed per latest spec */}
 
         {/* Meta Info */}
         <div className={styles.meta}>

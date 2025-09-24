@@ -101,17 +101,29 @@ const mockTipHighlights = [
   },
 ];
 
-// Helper function to format last seen time
+// Helper function to format last seen time (timezone-aware)
 const formatLastSeen = (lastSeenDate: Date): string => {
   const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - lastSeenDate.getTime()) / 1000);
-  
-  if (diffInSeconds < 60) return "just now";
-  if (diffInSeconds < 300) return `${Math.floor(diffInSeconds / 60)}m ago`;
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-  if (diffInSeconds < 172800) return "yesterday";
-  return `${Math.floor(diffInSeconds / 86400)}d ago`;
+  const ms = now.getTime() - lastSeenDate.getTime();
+
+  // Use Intl.RelativeTimeFormat for locale-aware relative strings
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const minutes = Math.round(ms / 60000);
+  const hours = Math.round(ms / 3600000);
+  const days = Math.round(ms / 86400000);
+
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  if (hours < 24) return rtf.format(-hours, 'hour');
+  if (days < 7) return rtf.format(-days, 'day');
+
+  // For older dates, show localized absolute date with timezone
+  const dtf = new Intl.DateTimeFormat(undefined, {
+    year: 'numeric', month: 'short', day: '2-digit',
+    hour: '2-digit', minute: '2-digit',
+    timeZoneName: 'short'
+  });
+  return dtf.format(lastSeenDate);
 };
 
 export const UserProfile = ({ user }: UserProfileProps) => {
@@ -354,6 +366,11 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   };
 
   const handleAddPhoto = () => {
+    // Block if free plan and reached limit
+    if (user.plan === "free" && allowedImages.length >= 5) {
+      toast.error('Photo limit reached for Free plan. Upgrade for unlimited photos.');
+      return;
+    }
     setShowUploadModal(true);
   };
 
@@ -465,6 +482,12 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const handlePhotoUpload = async (file: File) => {
     try {
       setIsUploading(true);
+      // Validate tier limit before uploading
+      if (user.plan === "free" && allowedImages.length >= 5) {
+        toast.error('You have reached the 5 photo limit on the Free plan.');
+        setIsUploading(false);
+        return;
+      }
       
       // Validate file type and size
       const maxSize = 5 * 1024 * 1024; // 5MB
@@ -510,9 +533,30 @@ export const UserProfile = ({ user }: UserProfileProps) => {
       // Add to local state to show immediately
       setProfilePhotos(prev => [publicUrl, ...prev]);
 
+      // Close upload modal
       setShowUploadModal(false);
       toast.dismiss(uploadingToast);
       toast.success('Photo uploaded successfully! 📸');
+
+      // Open viewer for the new image
+      const newImage = {
+        id: `uploaded-${Date.now()}`,
+        imageUrl: publicUrl,
+        uploadedAt: new Date().toISOString(),
+        views: 0,
+        isFeatured: false,
+        caption: 'Recently uploaded'
+      } as any;
+      setSelectedImage(newImage);
+
+      // Inline CTA to create a post
+      toast.success('Photo uploaded. Create a post with it?', {
+        action: {
+          label: 'Create Post',
+          onClick: () => router.push('/post/new')
+        },
+        duration: 6000
+      });
       
     } catch (error) {
       console.error('Error uploading photo:', error);
@@ -682,8 +726,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
       <ProfileHeader
         user={userForComponents as any}
         currentUser={currentUser}
-        lastSeen={lastSeenText}
-        isOnline={isOnline}
+        lastSeen={user.show_last_seen === false ? undefined : lastSeenText}
       />
       
       {/* Profile Images Section */}

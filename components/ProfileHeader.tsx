@@ -8,6 +8,7 @@ import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { TipModal } from "./TipModal";
 import { getUserPlanBadge } from "../helpers/UserPlanUtils";
+import { SubscriptionSalesService, SubscriptionSale } from "../helpers/subscriptionSalesService";
 import { ProfileDataService } from "../helpers/supabaseDataServices";
 import { RealtimeService } from "../helpers/realtimeService";
 
@@ -59,6 +60,8 @@ interface ProfileHeaderProps {
 
 export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline, onProfilePictureClick, currentAvatarUrl }: ProfileHeaderProps) => {
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
+  const [activeSale, setActiveSale] = useState<SubscriptionSale | null>(null);
+  const [saleCountdown, setSaleCountdown] = useState<string | null>(null);
   
   // Track profile views (only for other users' profiles)
   const { trackView } = useProfileViewTracker(user.id);
@@ -81,6 +84,8 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   // Check subscription status
   const subscriptionStatus = checkSubscription(user.id);
   const isSubscribed = subscriptionStatus.isSubscribed;
+  const basePrice = user.monthly_subscription_price || 0;
+  const discountedPrice = activeSale ? Math.max(0, basePrice * (1 - (activeSale.discount_percent / 100))) : null;
 
   // Check follow status on component mount
   useEffect(() => {
@@ -118,6 +123,52 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
 
     loadCounts();
   }, [user.id]);
+
+  // Load active sale
+  useEffect(() => {
+    const loadSale = async () => {
+      try {
+        const sale = await SubscriptionSalesService.getActiveSale(user.id.toString());
+        setActiveSale(sale);
+      } catch {}
+    };
+    loadSale();
+    const sub = RealtimeService.subscribeToCreatorSale(user.id.toString(), async () => {
+      try {
+        const sale = await SubscriptionSalesService.getActiveSale(user.id.toString());
+        setActiveSale(sale);
+      } catch {}
+    });
+    return () => {
+      RealtimeService.unsubscribe(`subscription-sales:${user.id}`);
+    };
+  }, [user.id]);
+
+  // Countdown updater
+  useEffect(() => {
+    if (!activeSale?.end_at) {
+      setSaleCountdown(null);
+      return;
+    }
+    const updateCountdown = () => {
+      const end = new Date(activeSale.end_at).getTime();
+      const now = Date.now();
+      const diff = end - now;
+      if (diff <= 0) {
+        setSaleCountdown('Ended');
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      if (d > 0) setSaleCountdown(`${d}d ${h}h`);
+      else if (h > 0) setSaleCountdown(`${h}h ${m}m`);
+      else setSaleCountdown(`${m}m`);
+    };
+    updateCountdown();
+    const id = setInterval(updateCountdown, 60000); // update each minute
+    return () => clearInterval(id);
+  }, [activeSale?.end_at]);
 
   // Subscribe to real-time follow updates for this profile
   useEffect(() => {
@@ -478,14 +529,28 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                     </Button>
                   </div>
                 ) : (
-                  <Button 
-                    className={styles.subscribeButton}
-                    onClick={handleSubscribe}
-                    disabled={isSubscribing}
-                  >
-                    <Crown size={16} />
-                    {isSubscribing ? 'Subscribing...' : `Subscribe £${user.monthly_subscription_price.toFixed(2)}/mo`}
-                  </Button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    {activeSale && (
+                      <Badge variant="secondary">{Math.round(activeSale.discount_percent)}% OFF{saleCountdown ? ` · Ends in ${saleCountdown}` : ''}</Badge>
+                    )}
+                    <Button 
+                      className={styles.subscribeButton}
+                      onClick={handleSubscribe}
+                      disabled={isSubscribing}
+                    >
+                      <Crown size={16} />
+                      {isSubscribing ? 'Subscribing...' : (
+                        activeSale && discountedPrice !== null ? (
+                          <>
+                            <span style={{ textDecoration: 'line-through', opacity: 0.7, marginRight: 6 }}>£{basePrice.toFixed(2)}</span>
+                            £{discountedPrice.toFixed(2)}/mo
+                          </>
+                        ) : (
+                          `Subscribe £${basePrice.toFixed(2)}/mo`
+                        )
+                      )}
+                    </Button>
+                  </div>
                 )
               )}
               <Button className={styles.tipButton} onClick={handleTipClick}>
@@ -512,10 +577,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
         <p className={styles.username}>@{user.username}</p>
         {!isOwnProfile && lastSeen && (
           <div className={styles.lastSeenContainer}>
-            {isOnline && <span className={styles.onlineIndicator} />}
-            <span className={`${styles.lastSeen} ${isOnline ? styles.online : ''}`}>
-              {isOnline ? 'Online' : `Last seen ${lastSeen}`}
-            </span>
+            <span className={styles.lastSeen}>Last seen {lastSeen}</span>
           </div>
         )}
         {user.location && <p className={styles.location}>{user.location}</p>}

@@ -17,13 +17,14 @@ export const compressImage = async (
   const {
     maxWidth = 1920,
     maxHeight = 1080,
-    quality = 0.8,
-    format = 'jpeg',
-    maxSizeMB = 2
+    quality = 0.9,
+    format = 'webp',
+    maxSizeMB = 3
   } = options;
 
   // If file is already small enough, return original
-  if (file.size / (1024 * 1024) <= maxSizeMB && file.type.includes(format)) {
+  const fileSizeMB = file.size / (1024 * 1024);
+  if (fileSizeMB <= maxSizeMB && (file.type.includes(format) || file.type.includes('png'))) {
     return file;
   }
 
@@ -46,8 +47,12 @@ export const compressImage = async (
         canvas.width = width;
         canvas.height = height;
 
-        // Draw and compress
-        ctx?.drawImage(img, 0, 0, width, height);
+        // Use high-quality resampling
+        if (ctx) {
+          (ctx as any).imageSmoothingEnabled = true;
+          (ctx as any).imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, width, height);
+        }
         
         canvas.toBlob(
           (blob) => {
@@ -67,8 +72,9 @@ export const compressImage = async (
             );
 
             // If still too large, reduce quality further
-            if (compressedFile.size / (1024 * 1024) > maxSizeMB && quality > 0.1) {
-              compressImage(file, { ...options, quality: quality * 0.7 })
+            if (compressedFile.size / (1024 * 1024) > maxSizeMB && quality > 0.5) {
+              // Reduce quality gently to preserve visual fidelity
+              compressImage(file, { ...options, quality: Math.max(0.5, quality * 0.85) })
                 .then(resolve)
                 .catch(reject);
             } else {
@@ -108,33 +114,33 @@ export const compressImages = async (
 export const getOptimalCompressionSettings = (fileSizeMB: number): CompressionOptions => {
   if (fileSizeMB > 20) {
     return {
-      maxWidth: 1280,
-      maxHeight: 720,
-      quality: 0.6,
-      format: 'jpeg',
-      maxSizeMB: 1.5
-    };
-  } else if (fileSizeMB > 10) {
-    return {
       maxWidth: 1600,
       maxHeight: 900,
-      quality: 0.7,
-      format: 'jpeg',
-      maxSizeMB: 2
-    };
-  } else if (fileSizeMB > 5) {
-    return {
-      maxWidth: 1920,
-      maxHeight: 1080,
       quality: 0.8,
-      format: 'jpeg',
-      maxSizeMB: 3
+      format: 'webp',
+      maxSizeMB: 2.5
     };
-  } else {
+  } else if (fileSizeMB > 10) {
     return {
       maxWidth: 1920,
       maxHeight: 1080,
       quality: 0.85,
+      format: 'webp',
+      maxSizeMB: 3
+    };
+  } else if (fileSizeMB > 5) {
+    return {
+      maxWidth: 2048,
+      maxHeight: 1152,
+      quality: 0.9,
+      format: 'webp',
+      maxSizeMB: 3.5
+    };
+  } else {
+    return {
+      maxWidth: 2048,
+      maxHeight: 1152,
+      quality: 0.92,
       format: 'webp',
       maxSizeMB: 4
     };
