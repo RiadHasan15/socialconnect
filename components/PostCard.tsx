@@ -17,6 +17,7 @@ import { Button } from "./Button";
 import { SocialMediaEmbed } from "./SocialMediaEmbed";
 import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
 import { useAuth } from "../helpers/useAuth";
+import { PaywalledPost } from './WithPaywall';
 import { PostInteractionService } from "../helpers/supabaseDataServices";
 import { toast } from "sonner";
 import styles from "./PostCard.module.css";
@@ -516,7 +517,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         </Link>
       </div>
       
-      <div className={styles.content}>
+      <PaywalledPost postId={post.id} className={styles.content}>
         <div className={`${styles.mediaContainer} ${post.contentType !== "free" ? styles.premiumPost : ''}`}>
           {renderMedia()}
           {!canAccess && renderPaywallOverlay()}
@@ -526,7 +527,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             <span className={styles.username}>@{creator.username}</span> {post.caption}
           </p>
         </div>
-      </div>
+      </PaywalledPost>
       
       <div className={styles.actions}>
         <div className={styles.socialActions}>

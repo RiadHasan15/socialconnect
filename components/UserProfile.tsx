@@ -844,49 +844,13 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
 
       {/* TipHighlights Section - Only for Pro/Elite/Creator users */}
-      {showTipHighlights ? (
+      {showTipHighlights && (
         <div className={styles.tipHighlightsSection}>
           <TipHighlightsSection 
             userId={user.id} 
             isOwner={isOwnProfile} 
           />
         </div>
-      ) : (
-        isOwnProfile && (
-          <div className={styles.tipHighlightsUpgrade}>
-            <div className={styles.upgradeCard}>
-              <div className={styles.upgradeHeader}>
-                <div className={styles.upgradeIcon}>
-                  <Play size={32} />
-                </div>
-                <div className={styles.upgradeTitle}>
-                  <h3>Unlock TipHighlights</h3>
-                  <p>Showcase your best video moments</p>
-                </div>
-              </div>
-              
-              <div className={styles.upgradeFeatures}>
-                <div className={styles.feature}>
-                  <Video size={16} />
-                  <span>Upload & import videos</span>
-                </div>
-                <div className={styles.feature}>
-                  <Crown size={16} />
-                  <span>Pin your best content</span>
-                </div>
-                <div className={styles.feature}>
-                  <span>📊</span>
-                  <span>Track engagement</span>
-                </div>
-              </div>
-              
-              <Button className={styles.upgradeButton} size="lg">
-                <Crown size={18} />
-                Upgrade to Pro
-              </Button>
-            </div>
-          </div>
-        )
       )}
 
   {/* Profile Comments Section removed */}

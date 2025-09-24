@@ -3,6 +3,7 @@ import { TipHighlight, TipHighlightsService } from '../../helpers/tipHighlightsS
 import { useAuth } from '../../helpers/useAuth';
 import { supabase } from '../../supabase/client';
 import { Dialog, DialogContent } from '../Dialog';
+import { PaywalledVideo } from '../WithPaywall';
 import { 
   Play, 
   Heart, 
@@ -230,13 +231,15 @@ const TipHighlightCard: React.FC<TipHighlightCardProps> = ({
         {showPlayer && (
           <Dialog open={true} onOpenChange={() => setShowPlayer(false)}>
             <DialogContent>
-              <video
-                src={highlight.video_url}
-                controls
-                autoPlay
-                playsInline
-                style={{ maxWidth: '100%', height: 'auto', outline: 'none' }}
-              />
+              <PaywalledVideo videoUrl={highlight.video_url}>
+                <video
+                  src={highlight.video_url}
+                  controls
+                  autoPlay
+                  playsInline
+                  style={{ maxWidth: '100%', height: 'auto', outline: 'none' }}
+                />
+              </PaywalledVideo>
             </DialogContent>
           </Dialog>
         )}

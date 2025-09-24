@@ -5,6 +5,7 @@ import { useAuth } from '../helpers/useAuth';
 import { useCreatorAnalytics } from '../helpers/useCreatorAnalytics';
 import { CreatorEarnings } from '../components/CreatorEarnings';
 import { PremiumPostAnalytics } from '../components/PremiumPostAnalytics';
+import PaywallManagement from '../components/PaywallManagement';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Progress } from '../components/Progress';
@@ -267,6 +268,11 @@ export default function CreatorDashboard() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Paywall Management */}
+        <div className={styles.paywallSection}>
+          <PaywallManagement />
         </div>
 
         {/* Premium Post Analytics */}

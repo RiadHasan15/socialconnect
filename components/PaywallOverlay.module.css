@@ -1,0 +1,311 @@
+.paywallContainer {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.content {
+  transition: filter var(--animation-duration-normal) ease;
+}
+
+.content.blurred {
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.paywallCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.paywallHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  position: relative;
+}
+
+.lockIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--premium-gradient);
+  border-radius: var(--radius-full);
+  color: white;
+  flex-shrink: 0;
+}
+
+.paywallTitle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.paywallTitle h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.paywallTitle p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.premiumBadge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--premium-gradient);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.75rem;
+}
+
+.paywallOptions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.unlockOption {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.unlockOption:hover {
+  background: var(--accent);
+  border-color: var(--primary);
+}
+
+.optionHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.optionDescription {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.subscribeButton {
+  background: var(--premium-gradient);
+  border: none;
+  color: white;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  align-self: flex-start;
+}
+
+.subscribeButton:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+}
+
+.tipButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  align-self: flex-start;
+}
+
+.paywallStats {
+  display: flex;
+  gap: var(--spacing-4);
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--border);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.loginPrompt {
+  position: absolute;
+  bottom: var(--spacing-4);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.loginButton {
+  background: var(--primary);
+  color: white;
+  border: none;
+  font-weight: 600;
+}
+
+/* Unlock Dialog */
+.unlockDialog {
+  max-width: 400px;
+}
+
+.tipForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.tipAmountSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.tipAmountSection label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.tipInput {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.tipInfo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.tipSuggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.tipSuggestions span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.suggestionButtons {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.selectedSuggestion {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--border);
+}
+
+.confirmTipButton {
+  background: var(--premium-gradient);
+  border: none;
+  color: white;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.confirmTipButton:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+}
+
+.confirmTipButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .paywallCard {
+    padding: var(--spacing-4);
+    max-width: 350px;
+  }
+
+  .paywallHeader {
+    gap: var(--spacing-2);
+  }
+
+  .lockIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .paywallTitle h3 {
+    font-size: 1.1rem;
+  }
+
+  .paywallOptions {
+    gap: var(--spacing-3);
+  }
+
+  .unlockOption {
+    padding: var(--spacing-3);
+  }
+
+  .paywallStats {
+    gap: var(--spacing-3);
+  }
+
+  .suggestionButtons {
+    flex-wrap: wrap;
+  }
+
+  .dialogActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
