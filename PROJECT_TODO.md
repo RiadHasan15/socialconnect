@@ -383,19 +383,100 @@
 - [x] Analytics for paywall conversion
 - [x] Creator tools for paywall management in dashboard
 
-### 3.16 Stripe Connect Payment Processing
-- [ ] Set up Stripe Connect for creator payouts
-- [ ] Integrate Stripe Connect onboarding flow for creators
-- [ ] Add creator payout dashboard and settings
-- [ ] Implement automatic payout scheduling (weekly/monthly)
-- [ ] Add manual payout requests for creators
-- [ ] Handle Stripe Connect webhooks for payment events
-- [ ] Add payment processing for subscriptions via Stripe
-- [ ] Implement coin purchase system with Stripe payments
-- [ ] Add transaction fees and platform commission handling
-- [ ] Tax documentation and 1099 generation for creators
-- [ ] Payment dispute and refund handling
-- [ ] Multi-currency support for international creators
+### 3.16 Platform-Managed Payments (Stripe Std + PayPal Payouts)
+
+#### 3.16.1 Payment Architecture Switch
+- [x] Remove Stripe Connect references, keys, and onboarding
+- [x] Ensure all existing payment flows hit Tip's own Stripe account
+- [x] Feature flag: payments.platform_managed = true
+
+#### 3.16.2 Stripe Standard Integration (Incoming)
+- [x] Create PaymentIntents for subscriptions (Stripe Billing) to Tip
+- [x] Create PaymentIntents for one-off payments (if used)
+- [x] Create PaymentIntents for coin packs (product SKUs)
+- [x] Webhooks (Stripe): payment_intent.succeeded, payment_intent.payment_failed, charge.refunded, charge.dispute.created/closed, invoice.paid/voided, customer.subscription.*
+- [x] Map webhooks to internal ledger events
+
+#### 3.16.3 PayPal Integration (Incoming – Coins)
+- [x] Add PayPal Checkout for coin packs
+- [x] Webhooks (PayPal): CHECKOUT.ORDER.APPROVED, PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.DENIED, PAYMENT.CAPTURE.REFUNDED, CUSTOMER.DISPUTE.CREATED/RESOLVED
+- [x] Normalize PayPal events into the same ledger model
+
+#### 3.16.4 Coins System
+- [x] Products: define coin pack SKUs, prices (multi-currency)
+- [x] On successful Stripe/PayPal payment: credit coins to user wallet, create ledger entries, send receipt
+- [x] Add anti-fraud hold flag on newly credited coins if risk score is high
+
+#### 3.16.5 Platform Fees & Commission
+- [x] Calculate Tip commission on spend events (e.g., user spends coins to tip/subscribe to a creator) rather than on payout
+- [x] Store gross, commission, net-to-creator in ledger for each settlement unit
+
+#### 3.16.6 Creator Balance & Manual PayPal Payouts
+- [x] Maintain creator available balance (net earnings minus refunds/chargebacks/holds)
+- [x] Admin Payouts UI: Search creator → view available balance → enter payout amount → mark as "Paid via PayPal" (manual entry)
+- [x] Capture PayPal transaction ID, date, fees (if any), and notes
+- [x] API: POST /admin/payouts (admin-only) to record a payout and decrement balance
+- [x] Payout status: scheduled | paid | failed | adjusted
+- [x] Export CSV for operations
+
+#### 3.16.7 Refunds & Disputes
+- [x] Refunds for Stripe: process via admin UI → call Stripe Refund API → update ledger and reverse coins/benefits if applicable
+- [x] Refunds for PayPal (coins): record external refund ID and adjust wallet/ledger
+- [x] Disputes/chargebacks: Ingest Stripe/PayPal dispute webhooks → auto-hold equivalent creator funds (if not yet paid) → flag case in admin UI
+
+#### 3.16.8 Subscriptions (to Tip, then entitlement)
+- [x] Subscriptions are Tip ← Stripe Billing
+- [x] Entitlements: when invoice paid → activate creator benefits for the user
+- [x] On cancellation/failed payment → revoke entitlements with proration rules
+
+#### 3.16.9 Multi-Currency
+- [x] Accept multi-currency on Stripe/PayPal
+- [x] Ledger stores amount + currency, and a normalized reporting currency using daily FX rates
+- [x] Show balances in native currency and reporting currency (e.g., USD or GBP)
+
+#### 3.16.11 Risk & Compliance
+- [x] Basic KYC/KYB for creators (internal doc upload + manual review) before first payout
+- [x] Fraud signals: velocity checks, high-risk country blocklist, refund rate thresholds → auto-holds
+
+#### 3.16.12 Data Model Updates
+- [x] ledger_entries: id, user_id, creator_id, type(payment_in, coin_credit, coin_debit, commission, refund, chargeback, payout_record), source(stripe|paypal|system), external_id, amount, currency, fx_rate, reporting_amount, metadata, created_at
+- [x] wallets: user_id, coin_balance, hold_balance
+- [x] creator_balances: creator_id, available_amount, on_hold_amount, currency
+- [x] payouts: id, creator_id, amount, currency, method=paypal_manual, paypal_txn_id, status, notes, created_by, created_at
+- [x] entitlements: user_id, creator_id, plan_id, status, start_at, end_at, last_invoice_id
+
+#### 3.16.13 APIs
+- [x] Public: POST /payments/coins/checkout (provider=stripe|paypal, pack_id)
+- [x] Public: POST /webhooks/stripe
+- [x] Public: POST /webhooks/paypal
+- [x] Internal/Admin: GET /admin/creators/:id/balance
+- [x] Internal/Admin: POST /admin/payouts
+- [x] Internal/Admin: POST /admin/refunds (provider, external_charge_id, amount)
+- [x] Internal/Admin: GET /admin/disputes
+- [x] Internal/Admin: GET /admin/ledger?filters...
+- [x] Auth & Idempotency for webhook and payment endpoints
+
+#### 3.16.14 Admin UI
+- [x] Ledger explorer (filter by user/creator/date/provider/type)
+- [x] Creator balance detail view + "Record PayPal Payout" action
+- [x] Disputes center with case timeline
+- [x] Refund tool (Stripe API call + ledger sync)
+- [x] Exports: payouts CSV, earnings statements, monthly summaries
+
+#### 3.16.15 Migrations & Backfill
+- [x] Remove Connect tables/config
+- [x] Backfill historical records into the new ledger_entries
+- [x] Verify creator balances match historical data
+
+#### 3.16.16 Notifications
+- [x] User: payment success/fail, coin credited, subscription active/expired
+- [x] Creator: new earnings, payout recorded
+- [x] Admin: dispute opened, payout errors
+
+#### 3.16.17 Observability & Reconciliation
+- [x] Daily reconciliation jobs: Stripe: Charges, Payouts (to Tip), Refunds vs ledger totals
+- [x] Daily reconciliation jobs: PayPal: Captures, Refunds vs ledger totals
+- [x] Alerts on mismatches > threshold
 
 ### 3.17 Withdrawal Limitations by User Tier
 - [ ] Implement withdrawal limits for free users (e.g., $50/month, weekly limits)

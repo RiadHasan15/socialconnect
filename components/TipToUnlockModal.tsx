@@ -58,13 +58,25 @@ export default function TipToUnlockModal({
   };
 
   const handleConfirm = async () => {
-    if (selectedAmount > userBalance) {
+    // Convert selected amount to coins (£1 = 1/0.0095 ≈ 105.26 coins)
+    const selectedAmountInCoins = Math.round(selectedAmount / 0.0095);
+    
+    if (selectedAmountInCoins > userBalance) {
       toast.error("Insufficient balance. Please add more coins to your wallet.");
       return;
     }
 
     if (selectedAmount < post.pay_per_post_price) {
       toast.error(`Minimum tip amount is £${post.pay_per_post_price.toFixed(2)}`);
+      return;
+    }
+
+    // Show confirmation dialog
+    const confirmed = window.confirm(
+      `Are you sure you want to spend ${selectedAmountInCoins.toLocaleString()} coins to unlock this premium content?\n\nThis will unlock the post permanently and cannot be undone.`
+    );
+    
+    if (!confirmed) {
       return;
     }
 
@@ -80,7 +92,11 @@ export default function TipToUnlockModal({
     }
   };
 
-  const canAfford = selectedAmount <= userBalance;
+  // Convert amounts to coins for comparison with user balance
+  const selectedAmountInCoins = Math.round(selectedAmount / 0.0095);
+  const minimumAmountInCoins = Math.round(post.pay_per_post_price / 0.0095);
+  
+  const canAfford = selectedAmountInCoins <= userBalance;
   const isMinimumMet = selectedAmount >= post.pay_per_post_price;
 
   if (!isOpen) return null;
@@ -201,13 +217,13 @@ export default function TipToUnlockModal({
           <div className={styles.balanceSection}>
             <div className={styles.balanceInfo}>
               <span>Your Balance:</span>
-              <span className={styles.balanceAmount}>£{userBalance.toFixed(2)}</span>
+              <span className={styles.balanceAmount}>{userBalance.toLocaleString()} coins</span>
             </div>
             
             {!canAfford && (
               <div className={styles.warning}>
                 <AlertCircle size={16} />
-                <span>Insufficient balance. You need £{(selectedAmount - userBalance).toFixed(2)} more.</span>
+                <span>Insufficient balance. You need {(selectedAmountInCoins - userBalance).toLocaleString()} more coins.</span>
               </div>
             )}
             
@@ -261,7 +277,7 @@ export default function TipToUnlockModal({
             ) : (
               <React.Fragment>
                 <CreditCard size={16} />
-                Tip £{selectedAmount.toFixed(2)} to Unlock
+                Tip {selectedAmountInCoins.toLocaleString()} coins to Unlock
               </React.Fragment>
             )}
           </Button>

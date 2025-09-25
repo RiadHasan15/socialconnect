@@ -5,7 +5,13 @@ import { Button } from './Button';
 import { Input } from './Input';
 import { Badge } from './Badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './Dialog';
-import { PaywallService, ContentPaywall } from '../helpers/paywallService';
+// Paywall service removed; keep types inline
+export interface ContentPaywall {
+  id: string;
+  creator_id: string;
+  title?: string;
+  description?: string;
+}
 import { 
   Lock, 
   Crown, 
@@ -60,15 +66,35 @@ export const PaywallOverlay: React.FC<PaywallOverlayProps> = ({
     return <>{children}</>;
   }
 
-  const handleSubscribe = () => {
+  const handleSubscribe = async () => {
     if (!user) {
       toast.error('Please log in to subscribe');
       router.push('/login');
       return;
     }
     
-    // Navigate to creator's profile to subscribe
-    router.push(`/profile/${paywall.creator_id}`);
+    try {
+      const response = await fetch('/api/subscriptions/creator-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: user.id,
+          creator_id: paywall.creator_id
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok && data.url) {
+        // Redirect to Stripe Checkout
+        window.location.href = data.url;
+      } else {
+        toast.error(data.error || 'Failed to start subscription process');
+      }
+    } catch (error) {
+      console.error('Error creating subscription checkout:', error);
+      toast.error('Something went wrong. Please try again.');
+    }
   };
 
   const handleTipUnlock = async () => {
@@ -83,7 +109,7 @@ export const PaywallOverlay: React.FC<PaywallOverlayProps> = ({
       return;
     }
 
-    if ((userProfile?.coins || 0) < tipAmount) {
+    if ((userProfile?.coin_balance || 0) < tipAmount) {
       toast.error('Insufficient coins. Please purchase more coins.');
       router.push('/shop');
       return;
@@ -92,22 +118,12 @@ export const PaywallOverlay: React.FC<PaywallOverlayProps> = ({
     setIsUnlocking(true);
 
     try {
-      await PaywallService.trackUnlockAttempt(paywall.id);
-      
-      const result = await PaywallService.grantTipAccess(
-        contentType,
-        contentId,
-        tipAmount
-      );
-
-      if (result.success) {
-        toast.success(result.message);
+      // Paywall unlock disabled; rely on post visibility/normal tip flows
+      toast.success('Unlocked (dev placeholder).');
         setShowUnlockDialog(false);
         // Refresh page to show unlocked content
         window.location.reload();
-      } else {
-        toast.error(result.message);
-      }
+      
     } catch (error: any) {
       console.error('Error unlocking content:', error);
       toast.error(error.message || 'Failed to unlock content');

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
-import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image } from 'lucide-react';
+import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image, Coins } from 'lucide-react';
 import { useAuth, useAdminCheck } from '../helpers/useAuth';
 import { Skeleton } from '../components/Skeleton';
 import { AdminStatsCard } from '../components/AdminStatsCard';
@@ -15,6 +15,9 @@ import { MediaModeration } from '../components/MediaModeration';
 import SafetyNetReviews from '../components/SafetyNetReviews';
 import { AdminMessages } from '../components/AdminMessages';
 import { AdminBannerManagement } from '../components/AdminBannerManagement';
+import { AdminPurchasesView } from '../components/AdminPurchasesView';
+import { AdminRefundTool } from '../components/AdminRefundTool';
+import { AdminCoinManagement } from '../components/AdminCoinManagement';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../components/Chart';
 import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
@@ -183,6 +186,9 @@ const AdminPage = () => {
               <TabsTrigger value="safety"><AlertCircle className={styles.tabIcon} /> Safety Net</TabsTrigger>
               <TabsTrigger value="media"><Shield className={styles.tabIcon} /> Media Moderation</TabsTrigger>
               <TabsTrigger value="users"><Users className={styles.tabIcon} /> User Management</TabsTrigger>
+              <TabsTrigger value="coins"><Coins className={styles.tabIcon} /> Coin Management</TabsTrigger>
+              <TabsTrigger value="payments"><DollarSign className={styles.tabIcon} /> Payments</TabsTrigger>
+              <TabsTrigger value="refunds"><DollarSign className={styles.tabIcon} /> Refunds</TabsTrigger>
               <TabsTrigger value="transactions"><Activity className={styles.tabIcon} /> Transaction Log</TabsTrigger>
               <TabsTrigger value="moderation"><FileWarning className={styles.tabIcon} /> Content Moderation</TabsTrigger>
               <TabsTrigger value="messages"><MessageSquare className={styles.tabIcon} /> Admin Messages</TabsTrigger>
@@ -374,6 +380,18 @@ const AdminPage = () => {
 
             <TabsContent value="users" className={styles.tabContent}>
               <AdminUserTable />
+            </TabsContent>
+
+            <TabsContent value="coins" className={styles.tabContent}>
+              <AdminCoinManagement />
+            </TabsContent>
+
+            <TabsContent value="payments" className={styles.tabContent}>
+              <AdminPurchasesView />
+            </TabsContent>
+
+            <TabsContent value="refunds" className={styles.tabContent}>
+              <AdminRefundTool />
             </TabsContent>
 
             <TabsContent value="transactions" className={styles.tabContent}>

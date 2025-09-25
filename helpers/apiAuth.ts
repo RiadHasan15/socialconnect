@@ -6,6 +6,7 @@ export interface AuthenticatedUser {
   email: string;
   username: string;
   plan: string;
+  isAdmin: boolean;
 }
 
 export async function authenticateUser(req: NextApiRequest): Promise<AuthenticatedUser | null> {
@@ -28,7 +29,7 @@ export async function authenticateUser(req: NextApiRequest): Promise<Authenticat
     // Get user profile data
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('id, username, plan')
+      .select('id, username, plan, is_admin')
       .eq('id', user.id)
       .single();
 
@@ -40,7 +41,8 @@ export async function authenticateUser(req: NextApiRequest): Promise<Authenticat
       id: user.id,
       email: user.email || '',
       username: profile.username,
-      plan: profile.plan
+      plan: profile.plan,
+      isAdmin: !!(profile as any).is_admin
     };
   } catch (error) {
     console.error('Authentication error:', error);
@@ -84,7 +86,8 @@ export function requirePlan(requiredPlan: string) {
 
 export function requireAdmin(handler: (req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) => Promise<void>) {
   return withAuth(async (req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) => {
-    if (user.plan !== 'creator' && user.plan !== 'admin') {
+    // Only allow users explicitly marked as admin
+    if (!user.isAdmin) {
       return res.status(403).json({
         success: false,
         message: 'Admin access required'

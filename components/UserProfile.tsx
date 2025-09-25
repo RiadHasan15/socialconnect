@@ -579,6 +579,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     verificationStatus: user.is_verified ? 'verified' : undefined,
     creator_mode_status: user.is_verified ? 'approved' : undefined,
     is_admin: user.is_verified || false,
+    // Add coin balance
+    coin_balance: user.coin_balance || 0,
   };
 
   // Filter posts by type

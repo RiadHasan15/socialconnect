@@ -66,7 +66,7 @@ interface PostCardProps {
 
 export const PostCard = ({ post, creator, className = "", canDelete = false, onDelete, canEdit = false, onEdit }: PostCardProps) => {
   const authResult = useAuth() as any; // Type assertion for now
-  const { user, checkSubscription, spendCoins } = authResult || {};
+  const { user, userProfile, checkSubscription, spendCoins } = authResult || {};
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
   const [isTipToUnlockModalOpen, setIsTipToUnlockModalOpen] = useState(false);
@@ -92,6 +92,9 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     const checkPurchaseStatus = async () => {
       if (!user || post.contentType !== "pay-per-post") return;
       
+      // Don't check if we already know the user has purchased
+      if (hasPurchasedPost) return;
+      
       // Check subscription status first
       const subStatus = checkSubscription(creator.id);
       if (subStatus.isSubscribed) {
@@ -103,6 +106,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       setIsCheckingPurchase(true);
       try {
         const result = await PostInteractionService.hasPurchasedPost(post.id, user.id);
+        console.log('Purchase status check result:', result);
         if (result.hasPurchased) {
           setHasPurchasedPost(true);
         }
@@ -114,7 +118,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     };
 
     checkPurchaseStatus();
-  }, [user, post.id, post.contentType, creator.id, checkSubscription]);
+  }, [user?.id, post.id, post.contentType, creator.id, hasPurchasedPost]); // Added hasPurchasedPost to deps but with guard
 
   // Manage report button visibility
   useEffect(() => {
@@ -154,9 +158,47 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     (post.contentType === "subscription" && subscriptionStatus.isSubscribed) ||
     (post.contentType === "pay-per-post" && (hasPurchasedPost || subscriptionStatus.isSubscribed));
 
+  // Debug logging for access state
+  console.log('PostCard access debug:', {
+    postId: post.id,
+    contentType: post.contentType,
+    hasPurchasedPost,
+    subscriptionStatus: subscriptionStatus.isSubscribed,
+    canAccess,
+    user: user?.id
+  });
+
   const handleTipClick = () => setIsTipModalOpen(true);
   const handleCloseTipModal = () => setIsTipModalOpen(false);
-  const handleSubscribeClick = () => setIsSubscriptionModalOpen(true);
+  const handleSubscribeClick = async () => {
+    if (!user) {
+      toast.error('Please log in to subscribe');
+      return;
+    }
+    
+    try {
+      const response = await fetch('/api/subscriptions/creator-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: user.id,
+          creator_id: creator.id
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok && data.url) {
+        // Redirect to Stripe Checkout
+        window.location.href = data.url;
+      } else {
+        toast.error(data.error || 'Failed to start subscription process');
+      }
+    } catch (error) {
+      console.error('Error creating subscription checkout:', error);
+      toast.error('Something went wrong. Please try again.');
+    }
+  };
   const handleCloseSubscriptionModal = () => setIsSubscriptionModalOpen(false);
 
   const handleDeletePost = async () => {
@@ -200,15 +242,19 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     setIsPurchasing(true);
     
     try {
+      console.log('Starting post purchase...', { postId: post.id, userId: user.id, tipAmount });
       const result = await PostInteractionService.purchasePremiumPost(post.id, user.id);
+      console.log('Purchase result:', result);
       
       if (result.success) {
+        console.log('Purchase successful, setting hasPurchasedPost to true');
         setHasPurchasedPost(true);
         toast.success('Post unlocked successfully! 🎉', {
           description: result.newBalance ? `Your new balance: ${result.newBalance.toLocaleString()} coins` : undefined,
           duration: 4000,
         });
       } else {
+        console.log('Purchase failed:', result.message);
         toast.error('Purchase failed', {
           description: result.message,
           duration: 5000,
@@ -517,8 +563,8 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         </Link>
       </div>
       
-      <PaywalledPost postId={post.id} className={styles.content}>
-        <div className={`${styles.mediaContainer} ${post.contentType !== "free" ? styles.premiumPost : ''}`}>
+      <div className={styles.content}>
+        <div className={`${styles.mediaContainer} ${post.contentType !== "free" ? styles.premiumPost : ''} ${!canAccess ? styles.blurred : ''}`}>
           {renderMedia()}
           {!canAccess && renderPaywallOverlay()}
         </div>
@@ -527,7 +573,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             <span className={styles.username}>@{creator.username}</span> {post.caption}
           </p>
         </div>
-      </PaywalledPost>
+      </div>
       
       <div className={styles.actions}>
         <div className={styles.socialActions}>
@@ -662,6 +708,12 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
           avatar_url: creator.avatarUrl,
           plan: creator.plan
         }}
+        onTipSent={() => {
+          // Refresh user profile to update coin balance
+          if (authResult?.fetchUserProfile) {
+            authResult.fetchUserProfile();
+          }
+        }}
       />
 
       {creator.monthlySubscriptionPrice > 0 && (
@@ -696,7 +748,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
               avatar_url: creator.avatarUrl,
             }
           }}
-          userBalance={user?.coinBalance || 0}
+          userBalance={userProfile?.coin_balance || 0}
         />
       )}
 

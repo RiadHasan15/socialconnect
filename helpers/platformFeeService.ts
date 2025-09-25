@@ -1,277 +1,155 @@
+import { supabaseServer } from './supabaseServer';
+import { insertLedgerEntry } from './payments/ledger';
+
+// Platform fee configuration - typically 5-15% of transaction
+const PLATFORM_FEE_RATE = 0.10; // 10% commission
+const MIN_FEE_AMOUNT = 1; // Minimum 1p fee
+const MAX_FEE_AMOUNT = 500; // Maximum £5.00 fee
+
+export interface SpendEvent {
+  user_id: string;
+  creator_id: string;
+  amount_minor: number; // Amount user spent in minor units (pence)
+  currency: string;
+  type: 'tip' | 'subscription' | 'content_purchase' | 'message';
+  external_id?: string;
+  metadata?: Record<string, any>;
+}
+
+export interface CommissionCalculation {
+  gross_amount: number;
+  commission_amount: number;
+  net_to_creator: number;
+  commission_rate: number;
+}
+
 /**
- * Platform Fee Service
- * Handles dynamic platform fee management and calculation
- * Created: January 3, 2025
+ * Calculate platform commission for a spend event
  */
-
-import { supabase } from '../supabase/client';
-
-export interface PlatformFeeConfig {
-  id: string;
-  fee_percentage: number;
-  minimum_fee: number;
-  maximum_fee: number;
-  is_active: boolean;
-  effective_date: string;
-  created_at: string;
-  updated_at: string;
-  created_by: string;
+export function calculateCommission(amountMinor: number): CommissionCalculation {
+  const grossAmount = amountMinor;
+  let commissionAmount = Math.round(grossAmount * PLATFORM_FEE_RATE);
+  
+  // Apply min/max limits
+  commissionAmount = Math.max(MIN_FEE_AMOUNT, commissionAmount);
+  commissionAmount = Math.min(MAX_FEE_AMOUNT, commissionAmount);
+  
+  const netToCreator = grossAmount - commissionAmount;
+  
+  return {
+    gross_amount: grossAmount,
+    commission_amount: commissionAmount,
+    net_to_creator: netToCreator,
+    commission_rate: commissionAmount / grossAmount,
+  };
 }
 
-export interface FeeCalculationResult {
-  original_amount: number;
-  fee_percentage: number;
-  calculated_fee: number;
-  final_fee: number;
-  net_amount: number;
-  platform_revenue: number;
-}
-
-export class PlatformFeeService {
-  /**
-   * Get current active platform fee configuration
-   */
-  static async getCurrentFeeConfig(): Promise<PlatformFeeConfig | null> {
-    try {
-      const { data, error } = await supabase
-        .from('platform_fee_configs')
-        .select('*')
-        .eq('is_active', true)
-        .order('effective_date', { ascending: false })
-        .limit(1)
-        .single();
-
-      if (error) {
-        console.error('Error fetching platform fee config:', error);
-        return null;
-      }
-
-      return data;
-    } catch (error) {
-      console.error('Error in getCurrentFeeConfig:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Update platform fee configuration (admin only)
-   */
-  static async updateFeeConfig(
-    feePercentage: number,
-    minimumFee: number = 0,
-    maximumFee: number = 1000,
-    adminUserId?: string
-  ): Promise<{ success: boolean; message: string; config?: PlatformFeeConfig }> {
-    try {
-      // First, deactivate current config
-      await supabase
-        .from('platform_fee_configs')
-        .update({ is_active: false })
-        .eq('is_active', true);
-
-      // Create new active config
-      const { data, error } = await supabase
-        .from('platform_fee_configs')
-        .insert({
-          fee_percentage: feePercentage,
-          minimum_fee: minimumFee,
-          maximum_fee: maximumFee,
-          is_active: true,
-          effective_date: new Date().toISOString(),
-          created_by: adminUserId || null
-        })
-        .select()
-        .single();
-
-      if (error) {
-        console.error('Error creating platform fee config:', error);
-        return { success: false, message: error.message };
-      }
-
-      return {
-        success: true,
-        message: `Platform fee updated to ${feePercentage}%`,
-        config: data
-      };
-    } catch (error) {
-      console.error('Error in updateFeeConfig:', error);
-      return {
-        success: false,
-        message: 'Failed to update platform fee configuration'
-      };
-    }
-  }
-
-  /**
-   * Calculate platform fee for a transaction
-   */
-  static calculatePlatformFee(
-    amount: number,
-    feeConfig?: PlatformFeeConfig
-  ): FeeCalculationResult {
-    // Use provided config or get default values
-    const feePercentage = feeConfig?.fee_percentage || 5.0;
-    const minimumFee = feeConfig?.minimum_fee || 0;
-    const maximumFee = feeConfig?.maximum_fee || 1000;
-
-    // Calculate the fee
-    const calculatedFee = (amount * feePercentage) / 100;
-    
-    // Apply minimum and maximum limits
-    const finalFee = Math.max(minimumFee, Math.min(calculatedFee, maximumFee));
-    
-    // Calculate net amount and platform revenue
-    const netAmount = amount - finalFee;
-    const platformRevenue = finalFee;
-
-    return {
-      original_amount: amount,
-      fee_percentage: feePercentage,
-      calculated_fee: calculatedFee,
-      final_fee: finalFee,
-      net_amount: netAmount,
-      platform_revenue: platformRevenue
-    };
-  }
-
-  /**
-   * Get fee calculation preview for different amounts
-   */
-  static getFeePreview(
-    amounts: number[],
-    feeConfig?: PlatformFeeConfig
-  ): Array<{ amount: number; fee: number; net: number }> {
-    return amounts.map(amount => {
-      const calculation = this.calculatePlatformFee(amount, feeConfig);
-      return {
-        amount,
-        fee: calculation.final_fee,
-        net: calculation.net_amount
-      };
+/**
+ * Process a spend event with commission calculation and ledger entries
+ */
+export async function processSpendEvent(event: SpendEvent): Promise<CommissionCalculation> {
+  if (!supabaseServer) throw new Error('Supabase server not configured');
+  
+  const commission = calculateCommission(event.amount_minor);
+  
+  // 1. Insert user spend (debit from user)
+  await insertLedgerEntry({
+    user_id: event.user_id,
+    type: 'coin_debit',
+    source: 'system',
+    external_id: event.external_id,
+    amountMinor: -event.amount_minor, // Negative for debit
+    currency: event.currency,
+    metadata: {
+      ...event.metadata,
+      spend_type: event.type,
+      creator_id: event.creator_id,
+    },
+  });
+  
+  // 2. Insert platform commission
+  await insertLedgerEntry({
+    creator_id: event.creator_id,
+    type: 'commission',
+    source: 'system',
+    external_id: event.external_id,
+    amountMinor: commission.commission_amount,
+    currency: event.currency,
+    metadata: {
+      ...event.metadata,
+      spend_type: event.type,
+      user_id: event.user_id,
+      gross_amount: commission.gross_amount,
+      commission_rate: commission.commission_rate,
+    },
+  });
+  
+  // 3. Credit net amount to creator balance
+  const { error: balanceError } = await supabaseServer
+    .from('creator_balances')
+    .upsert({
+      creator_id: event.creator_id,
+      currency: event.currency,
+    }, { onConflict: 'creator_id' });
+  
+  if (balanceError) throw balanceError;
+  
+  // Increment available balance
+  const { error: updateError } = await supabaseServer
+    .rpc('increment_creator_balance', {
+      p_creator_id: event.creator_id,
+      p_amount: commission.net_to_creator,
     });
-  }
+  
+  if (updateError) throw updateError;
+  
+  // 4. Insert creator credit entry
+  await insertLedgerEntry({
+    creator_id: event.creator_id,
+    user_id: event.user_id,
+    type: 'payment_in',
+    source: 'system',
+    external_id: event.external_id,
+    amountMinor: commission.net_to_creator,
+    currency: event.currency,
+    metadata: {
+      ...event.metadata,
+      spend_type: event.type,
+      gross_amount: commission.gross_amount,
+      commission_amount: commission.commission_amount,
+      net_amount: commission.net_to_creator,
+    },
+  });
+  
+  return commission;
+}
 
-  /**
-   * Get platform fee history
-   */
-  static async getFeeHistory(limit: number = 10): Promise<PlatformFeeConfig[]> {
-    try {
-      const { data, error } = await supabase
-        .from('platform_fee_configs')
-        .select('*')
-        .order('effective_date', { ascending: false })
-        .limit(limit);
-
-      if (error) {
-        console.error('Error fetching fee history:', error);
-        return [];
-      }
-
-      return data || [];
-    } catch (error) {
-      console.error('Error in getFeeHistory:', error);
-      return [];
-    }
-  }
-
-  /**
-   * Validate fee configuration
-   */
-  static validateFeeConfig(
-    feePercentage: number,
-    minimumFee: number,
-    maximumFee: number
-  ): { isValid: boolean; errors: string[] } {
-    const errors: string[] = [];
-
-    if (feePercentage < 0 || feePercentage > 100) {
-      errors.push('Fee percentage must be between 0% and 100%');
-    }
-
-    if (minimumFee < 0) {
-      errors.push('Minimum fee cannot be negative');
-    }
-
-    if (maximumFee < minimumFee) {
-      errors.push('Maximum fee must be greater than or equal to minimum fee');
-    }
-
-    if (feePercentage > 50) {
-      errors.push('Warning: Fee percentage above 50% may impact user experience');
-    }
-
-    return {
-      isValid: errors.length === 0,
-      errors
-    };
-  }
-
-  /**
-   * Get fee impact analysis
-   */
-  static async getFeeImpactAnalysis(
-    newFeePercentage: number,
-    days: number = 30
-  ): Promise<{
-    currentRevenue: number;
-    projectedRevenue: number;
-    revenueChange: number;
-    percentageChange: number;
-  }> {
-    try {
-      // Get current fee config
-      const currentConfig = await this.getCurrentFeeConfig();
-      
-      // Get transaction data for the specified period
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - days);
-      
-      const { data: transactions, error } = await supabase
-        .from('transactions')
-        .select('amount, fee, type')
-        .gte('created_at', startDate.toISOString())
-        .eq('status', 'completed')
-        .in('type', ['tip', 'subscription', 'coin_purchase']);
-
-      if (error) {
-        console.error('Error fetching transaction data:', error);
-        return {
-          currentRevenue: 0,
-          projectedRevenue: 0,
-          revenueChange: 0,
-          percentageChange: 0
-        };
-      }
-
-      // Calculate current revenue
-      const currentRevenue = transactions?.reduce((sum, t) => sum + (t.fee || 0), 0) || 0;
-      
-      // Calculate projected revenue with new fee
-      const projectedRevenue = transactions?.reduce((sum, t) => {
-        const newCalculation = this.calculatePlatformFee(t.amount, {
-          ...currentConfig,
-          fee_percentage: newFeePercentage
-        } as PlatformFeeConfig);
-        return sum + newCalculation.final_fee;
-      }, 0) || 0;
-
-      const revenueChange = projectedRevenue - currentRevenue;
-      const percentageChange = currentRevenue > 0 ? (revenueChange / currentRevenue) * 100 : 0;
-
-      return {
-        currentRevenue,
-        projectedRevenue,
-        revenueChange,
-        percentageChange
-      };
-    } catch (error) {
-      console.error('Error in getFeeImpactAnalysis:', error);
-      return {
-        currentRevenue: 0,
-        projectedRevenue: 0,
-        revenueChange: 0,
-        percentageChange: 0
-      };
-    }
-  }
+/**
+ * Get platform fee statistics
+ */
+export async function getPlatformFeeStats(startDate?: string, endDate?: string) {
+  if (!supabaseServer) throw new Error('Supabase server not configured');
+  
+  let query = supabaseServer
+    .from('ledger_entries')
+    .select('amount, currency, created_at')
+    .eq('type', 'commission')
+    .eq('source', 'system');
+  
+  if (startDate) query = query.gte('created_at', startDate);
+  if (endDate) query = query.lte('created_at', endDate);
+  
+  const { data, error } = await query;
+  if (error) throw error;
+  
+  const totalCommission = data?.reduce((sum, entry) => sum + entry.amount, 0) || 0;
+  const transactionCount = data?.length || 0;
+  const avgCommission = transactionCount > 0 ? totalCommission / transactionCount : 0;
+  
+  return {
+    total_commission_minor: totalCommission,
+    transaction_count: transactionCount,
+    average_commission_minor: Math.round(avgCommission),
+    commission_rate: PLATFORM_FEE_RATE,
+  };
 }

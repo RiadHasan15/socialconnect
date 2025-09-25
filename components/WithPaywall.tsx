@@ -1,9 +1,6 @@
 "use client";
 
 import React from 'react';
-import { PaywallOverlay } from './PaywallOverlay';
-import { usePaywall } from '../hooks/usePaywall';
-import { Skeleton } from './Skeleton';
 
 interface WithPaywallProps {
   children: React.ReactNode;
@@ -16,59 +13,8 @@ interface WithPaywallProps {
   fallback?: React.ReactNode;
 }
 
-export const WithPaywall: React.FC<WithPaywallProps> = ({
-  children,
-  contentType,
-  contentId,
-  className = '',
-  blurContent = true,
-  showPreview = true,
-  enabled = true,
-  fallback
-}) => {
-  const {
-    hasAccess,
-    paywall,
-    requiresSubscription,
-    requiresTip,
-    minimumTipAmount,
-    isLoading,
-    error
-  } = usePaywall({ contentType, contentId, enabled });
-
-  // Show loading state
-  if (isLoading && enabled) {
-    return fallback || <Skeleton className="w-full h-40" />;
-  }
-
-  // Show error state (fail open)
-  if (error) {
-    console.warn('Paywall error, showing content:', error);
-    return <>{children}</>;
-  }
-
-  // If no paywall exists or user has access, show content normally
-  if (!paywall || hasAccess) {
-    return <>{children}</>;
-  }
-
-  // Show paywall overlay
-  return (
-    <PaywallOverlay
-      contentType={contentType}
-      contentId={contentId}
-      paywall={paywall}
-      hasAccess={hasAccess}
-      requiresSubscription={requiresSubscription}
-      requiresTip={requiresTip}
-      minimumTipAmount={minimumTipAmount}
-      className={className}
-      blurContent={blurContent}
-      showPreview={showPreview}
-    >
-      {children}
-    </PaywallOverlay>
-  );
+export const WithPaywall: React.FC<WithPaywallProps> = ({ children }) => {
+  return <>{children}</>;
 };
 
 // Convenience wrapper for posts
@@ -105,21 +51,22 @@ export const PaywalledPhoto: React.FC<{
   </WithPaywall>
 );
 
+// Convenience wrapper for videos
+export const PaywalledVideo: React.FC<{
+  videoUrl: string;
+  children: React.ReactNode;
+  className?: string;
+}> = ({ children }) => (
+  <>{children}</>
+);
+
 // Convenience wrapper for highlights
 export const PaywalledHighlight: React.FC<{
   highlightId: string;
   children: React.ReactNode;
   className?: string;
-}> = ({ highlightId, children, className }) => (
-  <WithPaywall
-    contentType="tiphighlight"
-    contentId={highlightId}
-    className={className}
-    blurContent={true}
-    showPreview={true}
-  >
-    {children}
-  </WithPaywall>
+}> = ({ children }) => (
+  <>{children}</>
 );
 
 // Convenience wrapper for profile sections
@@ -128,16 +75,8 @@ export const PaywalledProfileSection: React.FC<{
   children: React.ReactNode;
   className?: string;
   showPreview?: boolean;
-}> = ({ sectionId, children, className, showPreview = false }) => (
-  <WithPaywall
-    contentType="profile_section"
-    contentId={sectionId}
-    className={className}
-    blurContent={false}
-    showPreview={showPreview}
-  >
-    {children}
-  </WithPaywall>
+}> = ({ children }) => (
+  <>{children}</>
 );
 
 export default WithPaywall;

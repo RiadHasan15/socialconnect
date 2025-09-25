@@ -14,6 +14,8 @@ import { RealtimeService } from "../helpers/realtimeService";
 
 import { useAuth } from "../helpers/useAuth";
 import { useProfileViewTracker } from "../helpers/useProfileViewTracking";
+import { supabase } from "../supabase/client";
+import { toast } from "sonner";
 import styles from "./ProfileHeader.module.css";
 
 interface User {
@@ -46,6 +48,8 @@ interface User {
   // Follow/Following counts
   followerCount?: number;
   followingCount?: number;
+  // Coin balance
+  coin_balance?: number;
 }
 
 interface ProfileHeaderProps {
@@ -73,6 +77,8 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   const [isFollowLoading, setIsFollowLoading] = useState(false);
   const [followerCount, setFollowerCount] = useState(user.followerCount || 0);
   const [followingCount, setFollowingCount] = useState(user.followingCount || 0);
+  const [creatorBalance, setCreatorBalance] = useState(user.subscription_revenue || 0);
+  const [profileCoinBalance, setProfileCoinBalance] = useState(user.coin_balance || 0);
   
   const { subscribeToCreator, unsubscribeFromCreator, checkSubscription } = useAuth();
   const planBadge = getUserPlanBadge(user.plan);
@@ -80,12 +86,80 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   // Both IDs should be strings now
   const isOwnProfile = currentUser?.id === user.id;
   const isCreator = user.is_creator || false;
+
+  // Function to fetch creator balance
+  const fetchCreatorBalance = async () => {
+    if (!isOwnProfile || !isCreator) return;
+    
+    try {
+      console.log('🔍 Fetching creator balance for user:', user.id);
+      const { data, error } = await supabase
+        .from('creator_balances')
+        .select('available_amount, currency')
+        .eq('creator_id', user.id)
+        .single();
+      
+      console.log('📊 Creator balance query result:', { data, error });
+      
+      if (!error && data) {
+        const balanceInPounds = (data.available_amount / 100).toFixed(2);
+        setCreatorBalance(parseFloat(balanceInPounds));
+        console.log('🔄 Creator balance updated to:', balanceInPounds, 'GBP');
+      } else if (error) {
+        console.error('❌ Error fetching creator balance:', error);
+      } else {
+        console.log('⚠️ No creator balance found for user:', user.id);
+      }
+    } catch (error) {
+      console.error('❌ Exception fetching creator balance:', error);
+    }
+  };
+
+  // Function to fetch profile coin balance
+  const fetchProfileCoinBalance = async () => {
+    if (!isOwnProfile) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('coin_balance')
+        .eq('id', user.id)
+        .single();
+      
+      if (!error && data) {
+        setProfileCoinBalance(data.coin_balance || 0);
+        console.log('🪙 Profile coin balance updated to:', data.coin_balance);
+      }
+    } catch (error) {
+      console.error('Error fetching profile coin balance:', error);
+    }
+  };
+
+  // Combined refresh function
+  const refreshAllBalances = () => {
+    if (isOwnProfile) {
+      fetchProfileCoinBalance();
+      if (isCreator) {
+        fetchCreatorBalance();
+      }
+    }
+  };
   
   // Check subscription status
   const subscriptionStatus = checkSubscription(user.id);
   const isSubscribed = subscriptionStatus.isSubscribed;
   const basePrice = user.monthly_subscription_price || 0;
   const discountedPrice = activeSale ? Math.max(0, basePrice * (1 - (activeSale.discount_percent / 100))) : null;
+
+  // Fetch balances on component mount and set up refresh
+  useEffect(() => {
+    refreshAllBalances();
+    
+    // Set up interval to refresh balances every 5 seconds
+    const interval = setInterval(refreshAllBalances, 5000);
+    
+    return () => clearInterval(interval);
+  }, [isOwnProfile, isCreator, user.id]);
 
   // Check follow status on component mount
   useEffect(() => {
@@ -230,20 +304,31 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   };
 
   const handleSubscribe = async () => {
-    if (!user.monthly_subscription_price) return;
+    if (!user.monthly_subscription_price || !currentUser?.id) return;
     
     setIsSubscribing(true);
     try {
-      const result = await subscribeToCreator(user.id, user.username, user.monthly_subscription_price);
-      if (result.success) {
-        console.log('Successfully subscribed to creator');
-        // In a real app, you might want to show a success toast or refresh data
+      const response = await fetch('/api/subscriptions/creator-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: currentUser.id,
+          creator_id: user.id
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok && data.url) {
+        // Redirect to Stripe Checkout
+        window.location.href = data.url;
       } else {
-        console.error('Failed to subscribe:', result.message);
-        // In a real app, you might want to show an error toast
+        console.error('Failed to create subscription checkout:', data.error);
+        toast.error(data.error || 'Failed to start subscription process');
       }
     } catch (error) {
-      console.error('Error subscribing:', error);
+      console.error('Error creating subscription checkout:', error);
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setIsSubscribing(false);
     }
@@ -443,7 +528,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
               <div className={styles.coinBalance}>
                 <Coins size={20} className={styles.coinIcon} />
                 <span className={styles.balanceText}>
-                  {currentUser?.coinBalance || 0} coins
+                  {profileCoinBalance} coins
                 </span>
               </div>
               {isCreator && (
@@ -464,7 +549,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                   </div>
                   <div className={styles.earningsDisplay}>
                     <span className={styles.earningsIcon}>£</span>
-                    <span className={styles.earningsText}>{(user.subscription_revenue || 0).toFixed(2)}</span>
+                    <span className={styles.earningsText}>{creatorBalance.toFixed(2)}</span>
                   </div>
                 </div>
               )}
@@ -604,6 +689,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
           avatar_url: user.avatar_url,
           plan: user.plan
         }}
+        onTipSent={refreshAllBalances}
       />
     </header>
   );

@@ -14,6 +14,7 @@ export interface SystemSettings {
   premium_features_enabled: boolean;
   real_time_notifications: boolean;
   advanced_analytics: boolean;
+  payments_platform_managed: boolean;
   
   // System Limits
   max_file_size_mb: number;
@@ -75,6 +76,7 @@ export const useSystemSettings = () => {
         premium_features_enabled: true,
         real_time_notifications: true,
         advanced_analytics: true,
+        payments_platform_managed: true,
         
         // System Limits
         max_file_size_mb: 10,

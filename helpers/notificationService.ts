@@ -212,12 +212,14 @@ export class NotificationService {
     amount: number,
     tipId: string
   ): Promise<boolean> {
+    // Convert coins to GBP (£) - using the same conversion as the system
+    const gbpAmount = (amount * 0.0095).toFixed(2);
     return this.createNotification(
       recipientId,
       'tip',
       '💰 New Tip Received!',
-      `${senderName} tipped you $${amount}`,
-      { tipId, amount, senderName }
+      `${senderName} tipped you £${gbpAmount}`,
+      { tipId, amount, senderName, currency: 'GBP' }
     );
   }
 

@@ -1,5 +1,11 @@
 import { useState, useEffect } from 'react';
-import { PaywallService, PaywallCheckResult } from '../helpers/paywallService';
+// Paywall service removed; simplify hook to always allow access
+export interface PaywallCheckResult {
+  hasAccess: boolean;
+  requiresSubscription: boolean;
+  requiresTip: boolean;
+  minimumTipAmount: number;
+}
 import { useAuth } from '../helpers/useAuth';
 
 export interface UsePaywallOptions {
@@ -30,35 +36,14 @@ export const usePaywall = ({
   });
 
   const checkAccess = async () => {
-    if (!enabled) {
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      setIsLoading(true);
-      setError(null);
-      
-      const result = await PaywallService.checkContentAccess(
-        contentType,
-        contentId,
-        user?.id
-      );
-      
-      setPaywallResult(result);
-    } catch (err: any) {
-      console.error('Error checking paywall access:', err);
-      setError(err.message || 'Failed to check access');
-      // Fail open - allow access on error
-      setPaywallResult({
-        hasAccess: true,
-        requiresSubscription: false,
-        requiresTip: false,
-        minimumTipAmount: 0
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    setIsLoading(false);
+    setError(null);
+    setPaywallResult({
+      hasAccess: true,
+      requiresSubscription: false,
+      requiresTip: false,
+      minimumTipAmount: 0
+    });
   };
 
   useEffect(() => {
@@ -105,11 +90,15 @@ export const useBatchPaywall = ({
       setIsLoading(true);
       setError(null);
       
-      const result = await PaywallService.getContentAccessStatus(
-        contents,
-        user?.id
-      );
-      
+      const result: { [key: string]: PaywallCheckResult } = {};
+      contents.forEach(c => {
+        result[`${c.type}:${c.id}`] = {
+          hasAccess: true,
+          requiresSubscription: false,
+          requiresTip: false,
+          minimumTipAmount: 0
+        };
+      });
       setAccessStatus(result);
     } catch (err: any) {
       console.error('Error checking batch paywall access:', err);

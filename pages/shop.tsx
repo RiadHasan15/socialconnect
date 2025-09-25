@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import { CoinPackage, CoinPackageProps } from '../components/CoinPackage';
 import { Button } from '../components/Button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/Dialog';
 import { Input } from '../components/Input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs';
 import { Coins, Image, Crown, Download, ShoppingCart, Eye } from 'lucide-react';
@@ -101,45 +102,64 @@ const bannerTemplates = [
 ];
 
 const CustomCoinInput = () => {
-  const { addCoins } = useAuth();
+  const { user } = useAuth() as any;
   const [customAmount, setCustomAmount] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const calculatePrice = (coins: number) => {
     // TikTok-style pricing: roughly £0.0095 per coin
     return Math.round(coins * 0.0095 * 100) / 100;
   };
 
-  const handleCustomPurchase = async () => {
+  const handleCustomPurchase = () => {
     const coins = parseInt(customAmount);
     if (isNaN(coins) || coins < 30 || coins > 2500000) {
-      toast.error('Invalid amount', {
-        description: 'Please enter between 30 and 2,500,000 coins',
-      });
+      toast.error('Invalid amount', { description: 'Please enter between 30 and 2,500,000 coins' });
       return;
     }
+    setIsDialogOpen(true);
+  };
 
-    setIsLoading(true);
-    const price = calculatePrice(coins);
-    
+  const startStripeCheckout = async () => {
     try {
-      const result = await addCoins(coins, `Purchased ${coins.toLocaleString()} coins for £${price.toFixed(2)}`);
-      
-      if (result.success) {
-        setCustomAmount('');
-        toast.success(`Successfully purchased ${coins.toLocaleString()} coins!`, {
-          description: `Your new balance: ${result.newBalance?.toLocaleString()} coins`,
-        });
-      } else {
-        toast.error('Purchase failed', {
-          description: result.message,
-        });
-      }
-    } catch (error) {
-      console.error('Purchase error:', error);
-      toast.error('Purchase failed', {
-        description: 'An unexpected error occurred. Please try again.',
+      setIsLoading(true);
+      const coins = parseInt(customAmount);
+      const amount_minor = Math.round(calculatePrice(coins) * 100);
+      const resp = await fetch('/api/payments/coins/stripe-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: user?.id, coins, amount_minor, currency: 'GBP' }),
       });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.error || 'Failed to create Stripe checkout');
+      window.location.href = json.url;
+    } catch (e: any) {
+      toast.error('Stripe checkout failed', { description: e.message || 'Try again' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const startPayPalCheckout = async () => {
+    try {
+      setIsLoading(true);
+      const coins = parseInt(customAmount);
+      const amount_minor = Math.round(calculatePrice(coins) * 100);
+      const resp = await fetch('/api/payments/coins/paypal-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: user?.id, coins, amount_minor, currency: 'GBP' }),
+      });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.error || 'Failed to create PayPal order');
+      if (json.approve_url) {
+        window.location.href = json.approve_url;
+      } else {
+        toast.error('PayPal checkout failed', { description: 'No approval URL returned' });
+      }
+    } catch (e: any) {
+      toast.error('PayPal checkout failed', { description: e.message || 'Try again' });
     } finally {
       setIsLoading(false);
     }
@@ -178,6 +198,54 @@ const CustomCoinInput = () => {
           {isLoading ? 'Processing...' : `£${price.toFixed(2)}`}
         </Button>
       </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Purchase</DialogTitle>
+            <DialogDescription>
+              You are about to purchase {parseInt(customAmount || '0').toLocaleString()} coins for £{price.toFixed(2)}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className={styles.confirmationDetails}>
+            <div className={styles.confirmationRow}>
+              <span>Coins:</span>
+              <span>{parseInt(customAmount || '0').toLocaleString()}</span>
+            </div>
+            <div className={`${styles.confirmationRow} ${styles.total}`}>
+              <span>Total:</span>
+              <span>£{price.toFixed(2)}</span>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setIsDialogOpen(false)} 
+              disabled={isLoading}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={startPayPalCheckout} 
+              disabled={isLoading || !user?.id}
+              className={styles.paypalButton}
+            >
+              {isLoading ? 'Processing...' : (
+                <>
+                  <img src="/blue-paypal-circle-rounded-symbol-19602.svg" alt="PayPal" className={styles.paypalIcon} />
+                  Pay with PayPal
+                </>
+              )}
+            </Button>
+            <Button 
+              onClick={startStripeCheckout} 
+              disabled={isLoading || !user?.id}
+            >
+              {isLoading ? 'Processing...' : 'Pay with Credit/Debit Card'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

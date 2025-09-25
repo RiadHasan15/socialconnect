@@ -91,7 +91,7 @@ export const PremiumPostAnalytics: React.FC<PremiumPostAnalyticsProps> = ({
           </div>
           <div className={styles.summaryStat}>
             <DollarSign size={16} />
-            <span>£{totalRevenue.toLocaleString()} coins</span>
+            <span>£{totalRevenue.toFixed(2)}</span>
           </div>
           <div className={styles.summaryStat}>
             <TrendingUp size={16} />
@@ -175,8 +175,8 @@ export const PremiumPostAnalytics: React.FC<PremiumPostAnalyticsProps> = ({
                   <DollarSign size={14} />
                 </div>
                 <div className={styles.metricContent}>
-                  <div className={styles.metricValue}>£{post.revenue.toLocaleString()}</div>
-                  <div className={styles.metricLabel}>Revenue (coins)</div>
+                  <div className={styles.metricValue}>£{post.revenue.toFixed(2)}</div>
+                  <div className={styles.metricLabel}>Revenue</div>
                 </div>
               </div>
             </div>

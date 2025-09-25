@@ -5,7 +5,6 @@ import { useAuth } from '../helpers/useAuth';
 import { useCreatorAnalytics } from '../helpers/useCreatorAnalytics';
 import { CreatorEarnings } from '../components/CreatorEarnings';
 import { PremiumPostAnalytics } from '../components/PremiumPostAnalytics';
-import PaywallManagement from '../components/PaywallManagement';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Progress } from '../components/Progress';
@@ -141,16 +140,14 @@ export default function CreatorDashboard() {
         <div className={styles.statsGrid}>
           <StatCard
             title="Total Earnings"
-            value={stats.totalEarnings}
-            suffix="coins"
+            value={`£${stats.totalEarnings.toFixed(2)}`}
             icon={<Coins size={20} />}
             trend={stats.growthRate > 0 ? `+${stats.growthRate.toFixed(1)}%` : stats.growthRate < 0 ? `${stats.growthRate.toFixed(1)}%` : "0%"}
             className={styles.earningsCard}
           />
           <StatCard
             title="This Month"
-            value={stats.monthlyEarnings}
-            suffix="coins"
+            value={`£${stats.monthlyEarnings.toFixed(2)}`}
             icon={<TrendingUp size={20} />}
             trend={stats.monthlyEarnings > 0 ? "Active" : "No activity"}
           />
@@ -187,7 +184,7 @@ export default function CreatorDashboard() {
                 <div className={styles.insightItem}>
                   <div className={styles.insightHeader}>
                     <span className={styles.insightLabel}>Average Tip</span>
-                    <span className={styles.insightValue}>{stats.avgTipAmount.toFixed(1)} coins</span>
+                    <span className={styles.insightValue}>£{stats.avgTipAmount.toFixed(2)}</span>
                   </div>
                   <Progress value={Math.min(100, (stats.avgTipAmount / 10) * 100)} className={styles.insightProgress} />
                 </div>
@@ -270,10 +267,7 @@ export default function CreatorDashboard() {
           </div>
         </div>
 
-        {/* Paywall Management */}
-        <div className={styles.paywallSection}>
-          <PaywallManagement />
-        </div>
+        {/* Paywall Management removed (using post visibility only) */}
 
         {/* Premium Post Analytics */}
         <div className={styles.analyticsSection}>

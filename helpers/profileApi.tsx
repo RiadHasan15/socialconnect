@@ -22,6 +22,7 @@ export interface Profile {
   location: string;
   user_plan: UserPlan;
   badges: string[];
+  coin_balance: number;
   social_links: {
     instagram?: string;
     tiktok?: string;
@@ -65,6 +66,7 @@ export async function getProfile(username: string): Promise<Profile | null> {
       subscription_revenue: number;
       monthly_subscription_price: number | null;
       location: string | null;
+      coin_balance: number;
       social_links: any;
     } | null;
 
@@ -100,6 +102,7 @@ export async function getProfile(username: string): Promise<Profile | null> {
       location: typedData.location || '',
       user_plan: (typedData.plan || 'free') as UserPlan,
       badges: [], // Not in current schema
+      coin_balance: typedData.coin_balance || 0,
       social_links: (typedData.social_links as any) || {},
     };
 
@@ -147,6 +150,7 @@ export async function getProfileById(userId: string): Promise<Profile | null> {
       subscription_revenue: number;
       monthly_subscription_price: number | null;
       location: string | null;
+      coin_balance: number;
       social_links: any;
     } | null;
 
@@ -182,6 +186,7 @@ export async function getProfileById(userId: string): Promise<Profile | null> {
       location: typedData.location || '',
       user_plan: (typedData.plan || 'free') as UserPlan,
       badges: [], // Not in current schema
+      coin_balance: typedData.coin_balance || 0,
       social_links: (typedData.social_links as any) || {},
     };
 

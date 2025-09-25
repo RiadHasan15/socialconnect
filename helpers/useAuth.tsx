@@ -276,11 +276,36 @@ export function AuthProvider({ children }) {
       return { success: false, message: "User not authenticated" };
     }
     
+    console.log('🚀 useAuth.spendCoins called with:', {
+      userId: user.id,
+      amount,
+      description,
+      recipientId,
+      isSelfTip: recipientId === user.id
+    });
+    
     const result = await TransactionService.spendCoins(user.id, amount, description, recipientId);
     
     // Update local user profile if successful
     if (result.success && result.newBalance !== undefined) {
       setUserProfile(prev => prev ? { ...prev, coin_balance: result.newBalance } : prev);
+      
+      // Also refresh profile from database to ensure consistency
+      setTimeout(async () => {
+        try {
+          const { data: refreshedProfile } = await supabase
+            .from('profiles')
+            .select('coin_balance')
+            .eq('id', user.id)
+            .single();
+          
+          if (refreshedProfile) {
+            setUserProfile(prev => prev ? { ...prev, coin_balance: refreshedProfile.coin_balance } : prev);
+          }
+        } catch (error) {
+          console.error('Error refreshing user profile:', error);
+        }
+      }, 1000); // Refresh after 1 second
     }
     
     return result;

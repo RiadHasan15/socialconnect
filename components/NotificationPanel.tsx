@@ -22,9 +22,7 @@ export function NotificationPanel() {
 
   // Pre-load notifications when user logs in (not when panel opens)
   useEffect(() => {
-    console.log('🔍 useEffect triggered:', { userId: user?.id, hasLoaded });
     if (user?.id && !hasLoaded) {
-      console.log('🚀 Starting notification load process');
       // Load unread count first for immediate badge display
       loadUnreadCount();
       // Then load full notifications
@@ -61,21 +59,18 @@ export function NotificationPanel() {
   const loadNotifications = async () => {
     if (!user?.id) return;
     
-    console.log('🔄 Loading notifications...');
     setIsLoading(true);
     try {
       const { notifications: userNotifications } = await NotificationService.getUserNotifications(user.id, 0, 20);
-      console.log('✅ Notifications loaded:', userNotifications.length);
       setNotifications(userNotifications);
       
       // Calculate unread count
       const unreadNotifications = userNotifications.filter(n => !n.read_at);
       setUnreadCount(unreadNotifications.length);
     } catch (error) {
-      console.error('❌ Error loading notifications:', error);
+      console.error('Error loading notifications:', error);
       toast.error('Failed to load notifications');
     } finally {
-      console.log('🏁 Loading complete, setting hasLoaded to true');
       setIsLoading(false);
       setHasLoaded(true); // Mark as loaded regardless of success/failure
     }
@@ -89,9 +84,12 @@ export function NotificationPanel() {
       const { notifications: userNotifications } = await NotificationService.getUserNotifications(user.id, 0, 20);
       setNotifications(userNotifications);
       
-      // Calculate unread count
+      // Calculate unread count from displayed notifications
       const unreadNotifications = userNotifications.filter(n => !n.read_at);
       setUnreadCount(unreadNotifications.length);
+      
+      // Also refresh the unread count separately to ensure accuracy
+      await loadUnreadCount();
     } catch (error) {
       console.error('Error refreshing notifications:', error);
       // Don't show error toast for background refresh
@@ -169,6 +167,7 @@ export function NotificationPanel() {
     // Delete from database in background (don't block UI)
     try {
       const success = await NotificationService.deleteNotification(notificationId);
+      
       if (!success) {
         // If deletion failed, revert the UI changes
         setNotifications(prev => [...prev, notificationToDelete!]);
@@ -276,7 +275,7 @@ export function NotificationPanel() {
                     {getNotificationIcon(notification.type)}
                   </div>
                   
-                  <div className={styles.content}>
+                  <div className={styles.notificationContent}>
                     <h4 className={styles.title}>{notification.title}</h4>
                     <p className={styles.message}>{notification.content}</p>
                     <span className={styles.time}>

@@ -39,6 +39,7 @@ interface SystemSettingsData {
   premium_features_enabled: boolean;
   real_time_notifications: boolean;
   advanced_analytics: boolean;
+  payments_platform_managed: boolean;
   
   // System Limits
   max_file_size_mb: number;
@@ -95,6 +96,7 @@ export const SystemSettings: React.FC = () => {
         premium_features_enabled: true,
         real_time_notifications: true,
         advanced_analytics: true,
+        payments_platform_managed: true,
         
         // System Limits
         max_file_size_mb: 10,
@@ -185,6 +187,7 @@ export const SystemSettings: React.FC = () => {
           premium_features_enabled: true,
           real_time_notifications: true,
           advanced_analytics: true,
+          payments_platform_managed: true,
           max_file_size_mb: 10,
           max_posts_per_day: 50,
           max_followers_per_user: 10000,
@@ -360,6 +363,19 @@ export const SystemSettings: React.FC = () => {
               <Switch
                 checked={settings.real_time_notifications}
                 onCheckedChange={(checked) => handleSettingChange('real_time_notifications', checked)}
+              />
+            </div>
+
+            <div className={styles.settingItem}>
+              <div className={styles.settingInfo}>
+                <label className={styles.settingLabel}>Platform-Managed Payments</label>
+                <p className={styles.settingDescription}>
+                  Route payments to Tip's Stripe account and record manual PayPal payouts
+                </p>
+              </div>
+              <Switch
+                checked={settings.payments_platform_managed}
+                onCheckedChange={(checked) => handleSettingChange('payments_platform_managed', checked)}
               />
             </div>
 

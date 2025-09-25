@@ -94,39 +94,82 @@ export class CreatorAnalyticsService {
         .eq('user_id', creatorId)
         .eq('is_premium', true);
 
+      // Calculate tips from ledger_entries (our tip system records there)
+      const { data: tipEntries } = await supabase
+        .from('ledger_entries')
+        .select('amount, metadata, created_at')
+        .eq('creator_id', creatorId)
+        .eq('type', 'coin_credit');
+
+      const tips = tipEntries?.filter(entry => 
+        entry.metadata?.type === 'tip_received'
+      ) || [];
+      
+      const totalTips = tips.length;
+      const averageTipAmount = totalTips > 0 
+        ? tips.reduce((sum, t) => sum + Math.abs(t.amount || 0), 0) / totalTips 
+        : 0;
+
+      // Calculate total revenue from tips (convert coins to GBP)
+      const tipRevenue = tips.reduce((sum, t) => {
+        // Convert coins to GBP using the same conversion rate as the system (0.0095)
+        const gbpAmount = Math.abs(t.amount || 0) * 0.0095;
+        return sum + gbpAmount;
+      }, 0);
+
+      // Calculate subscription revenue from ledger entries
+      const { data: subscriptionEntries } = await supabase
+        .from('ledger_entries')
+        .select('amount, created_at')
+        .eq('creator_id', creatorId)
+        .eq('type', 'payment_in')
+        .like('external_id', 'sub_%');
+
+      const subscriptionRevenue = subscriptionEntries?.reduce((sum, entry) => {
+        // Subscription amounts are already in pence, convert to GBP
+        return sum + (Math.abs(entry.amount || 0) / 100);
+      }, 0) || 0;
+
+      // Total revenue includes tips and subscriptions
+      const totalRevenue = tipRevenue + subscriptionRevenue;
+
       console.log('🔍 Creator Stats Debug:', {
         creatorId,
         totalPosts,
         premiumPosts,
-        profileViews
+        profileViews,
+        tipEntriesCount: tipEntries?.length || 0,
+        tipsCount: tips.length,
+        subscriptionEntriesCount: subscriptionEntries?.length || 0,
+        tipRevenue,
+        subscriptionRevenue,
+        totalRevenue
       });
-
-      // Calculate revenue metrics
-      const totalRevenue = revenueData?.reduce((sum, t) => {
-        if (['tip', 'subscription'].includes(t.type)) {
-          return sum + (t.amount || 0);
-        }
-        return sum;
-      }, 0) || 0;
 
       // Calculate monthly revenue (last 30 days)
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       
-      const monthlyRevenue = revenueData?.reduce((sum, t) => {
-        const transactionDate = new Date(t.created_at);
-        if (transactionDate >= thirtyDaysAgo && ['tip', 'subscription'].includes(t.type)) {
-          return sum + (t.amount || 0);
+      const monthlyTipRevenue = tips.reduce((sum, t) => {
+        const tipDate = new Date(t.created_at);
+        if (tipDate >= thirtyDaysAgo) {
+          // Convert coins to GBP using the same conversion rate as the system (0.0095)
+          const gbpAmount = Math.abs(t.amount || 0) * 0.0095;
+          return sum + gbpAmount;
+        }
+        return sum;
+      }, 0);
+
+      const monthlySubscriptionRevenue = subscriptionEntries?.reduce((sum, entry) => {
+        const subDate = new Date(entry.created_at);
+        if (subDate >= thirtyDaysAgo) {
+          // Subscription amounts are already in pence, convert to GBP
+          return sum + (Math.abs(entry.amount || 0) / 100);
         }
         return sum;
       }, 0) || 0;
 
-      // Calculate tips
-      const tips = revenueData?.filter(t => t.type === 'tip') || [];
-      const totalTips = tips.length;
-      const averageTipAmount = totalTips > 0 
-        ? tips.reduce((sum, t) => sum + (t.amount || 0), 0) / totalTips 
-        : 0;
+      const monthlyRevenue = monthlyTipRevenue + monthlySubscriptionRevenue;
 
       // Use the profile views count from the database, with a minimum of 1 for display
       const totalProfileViews = Math.max(profileViews || 0, 1);
@@ -135,13 +178,26 @@ export class CreatorAnalyticsService {
       const sixtyDaysAgo = new Date();
       sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
       
-      const previousMonthRevenue = revenueData?.reduce((sum, t) => {
-        const transactionDate = new Date(t.created_at);
-        if (transactionDate >= sixtyDaysAgo && transactionDate < thirtyDaysAgo && ['tip', 'subscription'].includes(t.type)) {
-          return sum + (t.amount || 0);
+      const previousMonthTipRevenue = tips.reduce((sum, t) => {
+        const tipDate = new Date(t.created_at);
+        if (tipDate >= sixtyDaysAgo && tipDate < thirtyDaysAgo) {
+          // Convert coins to GBP using the same conversion rate as the system (0.0095)
+          const gbpAmount = Math.abs(t.amount || 0) * 0.0095;
+          return sum + gbpAmount;
+        }
+        return sum;
+      }, 0);
+
+      const previousMonthSubscriptionRevenue = subscriptionEntries?.reduce((sum, entry) => {
+        const subDate = new Date(entry.created_at);
+        if (subDate >= sixtyDaysAgo && subDate < thirtyDaysAgo) {
+          // Subscription amounts are already in pence, convert to GBP
+          return sum + (Math.abs(entry.amount || 0) / 100);
         }
         return sum;
       }, 0) || 0;
+
+      const previousMonthRevenue = previousMonthTipRevenue + previousMonthSubscriptionRevenue;
 
       const growthRate = previousMonthRevenue > 0 
         ? ((monthlyRevenue - previousMonthRevenue) / previousMonthRevenue) * 100 
@@ -157,7 +213,7 @@ export class CreatorAnalyticsService {
       // Get post purchases for premium posts
       const { data: postPurchases } = await supabase
         .from('post_purchases')
-        .select('post_id, amount_paid')
+        .select('post_id, amount_paid, currency')
         .in('post_id', premiumPostsData?.map(p => p.id) || []);
 
       // Get post views using the views_count column
@@ -167,9 +223,14 @@ export class CreatorAnalyticsService {
         .eq('user_id', creatorId)
         .eq('is_premium', true);
 
-      // Calculate premium post metrics
+      // Calculate premium post metrics (convert coins to GBP)
+      const COIN_TO_GBP_RATE = 0.0095;
       const premiumPostRevenue = postPurchases?.reduce((sum, purchase) => {
-        return sum + (purchase.amount_paid || 0);
+        // Convert coins to GBP if currency is COINS, otherwise use amount as-is
+        const amountInGBP = purchase.currency === 'COINS' 
+          ? (purchase.amount_paid || 0) * COIN_TO_GBP_RATE 
+          : (purchase.amount_paid || 0);
+        return sum + amountInGBP;
       }, 0) || 0;
 
       const premiumPostViews = postViews?.reduce((sum, post) => {
@@ -388,7 +449,7 @@ export class CreatorAnalyticsService {
       // Get purchase data for these posts
       const { data: purchases } = await supabase
         .from('post_purchases')
-        .select('post_id, amount_paid')
+        .select('post_id, amount_paid, currency')
         .in('post_id', postIds);
 
       // Group purchases by post_id
@@ -408,7 +469,16 @@ export class CreatorAnalyticsService {
         // If views are 0, use a small number to avoid division by zero and show some activity
         const displayViews = views > 0 ? views : 1;
         const unlockRate = displayViews > 0 ? (unlocks / displayViews) * 100 : 0;
-        const revenue = postPurchases.reduce((sum, p) => sum + (p.amount_paid || 0), 0);
+        
+        // Convert coin revenue to GBP (1 coin = £0.0095)
+        const COIN_TO_GBP_RATE = 0.0095;
+        const revenue = postPurchases.reduce((sum, p) => {
+          // Convert coins to GBP if currency is COINS, otherwise use amount as-is
+          const amountInGBP = p.currency === 'COINS' 
+            ? (p.amount_paid || 0) * COIN_TO_GBP_RATE 
+            : (p.amount_paid || 0);
+          return sum + amountInGBP;
+        }, 0);
 
         // Determine content type
         const contentType = post.pay_per_post_price && post.pay_per_post_price > 0 

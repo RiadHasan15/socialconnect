@@ -141,7 +141,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
 
                 <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
                   <Coins size={18} className={styles.coinIcon} />
-                  <span className={styles.coinAmount}>{user?.coinBalance || 0}</span>
+                  <span className={styles.coinAmount}>{(userProfile?.coin_balance ?? user?.coinBalance ?? 0).toLocaleString()}</span>
                 </div>
 
                 {!isMobile && (

@@ -23,7 +23,7 @@ export const CoinPackage = ({
   isBestValue = false,
   className,
 }: CoinPackageProps) => {
-  const { addCoins } = useAuth();
+  const { user } = useAuth() as any;
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -32,31 +32,43 @@ export const CoinPackage = ({
     setIsDialogOpen(true);
   };
 
-  const confirmPurchase = async () => {
-    setIsLoading(true);
-    
+  const startStripeCheckout = async () => {
     try {
-      const result = await addCoins(coins, `Purchased ${coins.toLocaleString()} coins for £${price.toFixed(2)}`);
-      
-      if (result.success) {
-        setIsDialogOpen(false);
-        setShowSuccess(true);
-        toast.success(`Successfully purchased ${coins.toLocaleString()} coins!`, {
-          description: `Your new balance: ${result.newBalance?.toLocaleString()} coins`,
-        });
-        
-        // Hide success state after animation
-        setTimeout(() => setShowSuccess(false), 2000);
-      } else {
-        toast.error('Purchase failed', {
-          description: result.message,
-        });
-      }
-    } catch (error) {
-      console.error('Purchase error:', error);
-      toast.error('Purchase failed', {
-        description: 'An unexpected error occurred. Please try again.',
+      setIsLoading(true);
+      const amount_minor = Math.round(price * 100);
+      const resp = await fetch('/api/payments/coins/stripe-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: user?.id, coins, amount_minor, currency: 'GBP' }),
       });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.error || 'Failed to create Stripe checkout');
+      window.location.href = json.url;
+    } catch (e: any) {
+      toast.error('Stripe checkout failed', { description: e.message || 'Try again' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const startPayPalCheckout = async () => {
+    try {
+      setIsLoading(true);
+      const amount_minor = Math.round(price * 100);
+      const resp = await fetch('/api/payments/coins/paypal-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: user?.id, coins, amount_minor, currency: 'GBP' }),
+      });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.error || 'Failed to create PayPal order');
+      if (json.approve_url) {
+        window.location.href = json.approve_url;
+      } else {
+        toast.error('PayPal checkout failed', { description: 'No approval URL returned' });
+      }
+    } catch (e: any) {
+      toast.error('PayPal checkout failed', { description: e.message || 'Try again' });
     } finally {
       setIsLoading(false);
     }
@@ -162,10 +174,22 @@ export const CoinPackage = ({
               Cancel
             </Button>
             <Button 
-              onClick={confirmPurchase}
-              disabled={isLoading}
+              onClick={startPayPalCheckout}
+              disabled={isLoading || !user?.id}
+              className={styles.paypalButton}
             >
-              {isLoading ? 'Processing...' : 'Confirm Purchase'}
+              {isLoading ? 'Processing...' : (
+                <>
+                  <img src="/blue-paypal-circle-rounded-symbol-19602.svg" alt="PayPal" className={styles.paypalIcon} />
+                  Pay with PayPal
+                </>
+              )}
+            </Button>
+            <Button 
+              onClick={startStripeCheckout}
+              disabled={isLoading || !user?.id}
+            >
+              {isLoading ? 'Processing...' : 'Pay with Credit/Debit Card'}
             </Button>
           </DialogFooter>
         </DialogContent>

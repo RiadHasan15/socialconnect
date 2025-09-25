@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, X, Crown, Star } from "lucide-react";
 import { Button } from "./Button";
 import { loadStripe } from "@stripe/stripe-js";
+import { useAuth } from "../helpers/useAuth";
 import styles from "./PricingTiers.module.css";
 
 // This would be replaced with a real Stripe publishable key in production
@@ -29,6 +30,7 @@ interface PricingTiersProps {
 
 export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
   const [isLoading, setIsLoading] = useState<string | null>(null);
+  const { user } = useAuth() as any;
 
   const tiers: PricingTier[] = [
     {
@@ -49,7 +51,7 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
     },
     {
       name: "PRO",
-      price: 9.99,
+      price: 4.99,
       description: "Enhanced features for active users",
       features: [
         { name: "View public content", included: true },
@@ -61,13 +63,16 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
         { name: "Create premium content", included: true },
       ],
       buttonText: "Upgrade to PRO",
-      priceId: "price_pro_monthly",
+      // Stripe LIVE IDs
+      // product: prod_T7Vb0EImLHCh7h
+      // price:   price_1SBGZsLEj1WH3kB1R9xM4C88
+      priceId: "price_1SBGZsLEj1WH3kB1R9xM4C88",
       recommended: true,
       icon: <Star size={18} />,
     },
     {
       name: "ELITE",
-      price: 19.99,
+      price: 9.99,
       description: "Ultimate experience for power users",
       features: [
         { name: "View public content", included: true },
@@ -81,7 +86,10 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
         { name: "Priority support", included: true },
       ],
       buttonText: "Upgrade to ELITE",
-      priceId: "price_elite_monthly",
+      // Stripe LIVE IDs
+      // product: prod_T7VbIg6JhUOWsD
+      // price:   price_1SBGa3LEj1WH3kB1ly5DzMJj
+      priceId: "price_1SBGa3LEj1WH3kB1ly5DzMJj",
       icon: <Crown size={18} />,
     },
   ];
@@ -90,14 +98,22 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
     setIsLoading(tierName);
     
     try {
-      // This would be replaced with a real API call to create a Stripe checkout session
-      console.log(`Creating checkout session for ${tierName} with price ID: ${priceId}`);
-      
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // In a real implementation, you would redirect to Stripe checkout
-      alert(`Redirecting to Stripe checkout for ${tierName} subscription`);
+      if (!user?.id) {
+        throw new Error('Please log in to subscribe');
+      }
+
+      const resp = await fetch('/api/payments/subscriptions/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ price_id: priceId, user_id: user.id }),
+      });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.error || 'Failed to create checkout session');
+      if (json.url) {
+        window.location.href = json.url;
+      } else {
+        throw new Error('No checkout URL returned');
+      }
     } catch (error) {
       console.error("Error creating checkout session:", error);
     } finally {
@@ -128,7 +144,7 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
               </div>
               <h3 className={styles.tierName}>{tier.name}</h3>
               <div className={styles.tierPrice}>
-                <span className={styles.currency}>$</span>
+                <span className={styles.currency}>£</span>
                 <span className={styles.amount}>{tier.price}</span>
                 {tier.price > 0 && <span className={styles.period}>/month</span>}
               </div>

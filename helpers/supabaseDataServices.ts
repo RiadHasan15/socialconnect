@@ -1456,51 +1456,52 @@ class TransactionService {
     description: string
   ): Promise<{ success: boolean; message: string; newBalance?: number }> {
     try {
-      // Start a transaction
-      const { data: userProfile, error: profileError } = await (supabase as any)
-        .from('profiles')
+      // Check current balance from wallets table
+      const { data: wallet, error: walletError } = await (supabase as any)
+        .from('wallets')
         .select('coin_balance')
-        .eq('id', userId)
+        .eq('user_id', userId)
         .single();
 
-      // Type assertion to help TypeScript understand the structure
-      const typedUserProfile = userProfile as { coin_balance: number | null } | null;
-
-      if (profileError) {
-        console.error('Error fetching user profile:', profileError);
+      if (walletError) {
+        console.error('Error fetching user wallet:', walletError);
         return { success: false, message: 'Failed to fetch user balance' };
       }
 
-      if (!typedUserProfile) {
-        return { success: false, message: 'User profile not found' };
+      if (!wallet) {
+        return { success: false, message: 'User wallet not found' };
       }
 
-      const newBalance = (typedUserProfile.coin_balance || 0) + amount;
+      const newBalance = (wallet.coin_balance || 0) + amount;
 
       // Update balance
       const { error: updateError } = await (supabase as any)
-        .from('profiles')
-        .update({ coin_balance: newBalance })
-        .eq('id', userId);
+        .from('wallets')
+        .update({ 
+          coin_balance: newBalance,
+          updated_at: new Date().toISOString()
+        })
+        .eq('user_id', userId);
 
       if (updateError) {
         console.error('Error updating coin balance:', updateError);
         return { success: false, message: 'Failed to update balance' };
       }
 
-      // Record transaction
+      // Record ledger entry
       await (supabase as any)
-        .from('transactions')
+        .from('ledger_entries')
         .insert([{
-          sender_id: null, // System transaction
-          recipient_id: userId,
-          amount,
+          user_id: userId,
+          type: 'coin_credit',
+          source: 'system',
+          external_id: `add-coins-${Date.now()}-${userId}`,
+          amount: amount,
           currency: 'COINS',
-          type: 'coin_purchase',
-          status: 'completed',
-          description,
-          platform_fee: 0,
-          net_amount: amount
+          metadata: {
+            description,
+            type: 'coin_purchase'
+          }
         }]);
 
       return { success: true, message: 'Coins added successfully', newBalance };
@@ -1519,80 +1520,240 @@ class TransactionService {
     description: string,
     recipientId?: string
   ): Promise<{ success: boolean; message: string; newBalance?: number }> {
+    console.log('💳 TransactionService.spendCoins called with:', {
+      userId,
+      amount,
+      description,
+      recipientId,
+      isSelfTip: recipientId === userId,
+      hasRecipient: !!recipientId
+    });
     try {
-      // Check current balance
-      const { data: userProfile, error: profileError } = await (supabase as any)
-        .from('profiles')
+      console.log('🔍 Step 1: Checking wallet balance for user:', userId);
+      // Check current balance from wallets table
+      const { data: wallet, error: walletError } = await (supabase as any)
+        .from('wallets')
         .select('coin_balance')
-        .eq('id', userId)
+        .eq('user_id', userId)
         .single();
+      
+      console.log('💰 Wallet check result:', { wallet, walletError });
 
-      // Type assertion to help TypeScript understand the structure
-      const typedUserProfile = userProfile as { coin_balance: number | null } | null;
-
-      if (profileError) {
-        console.error('Error fetching user profile:', profileError);
+      if (walletError) {
+        console.error('❌ Error fetching user wallet:', walletError);
         return { success: false, message: 'Failed to fetch user balance' };
       }
 
-      if (!typedUserProfile) {
-        return { success: false, message: 'User profile not found' };
+      if (!wallet) {
+        return { success: false, message: 'User wallet not found' };
       }
 
-      const currentBalance = typedUserProfile.coin_balance || 0;
+      const currentBalance = wallet.coin_balance || 0;
       if (currentBalance < amount) {
         return { success: false, message: 'Insufficient coin balance' };
       }
 
       const newBalance = currentBalance - amount;
 
-      // Update sender's balance
+      // Update sender's wallet balance
       const { error: updateError } = await (supabase as any)
-        .from('profiles')
-        .update({ coin_balance: newBalance })
-        .eq('id', userId);
+        .from('wallets')
+        .update({ 
+          coin_balance: newBalance,
+          updated_at: new Date().toISOString()
+        })
+        .eq('user_id', userId);
 
       if (updateError) {
         console.error('Error updating coin balance:', updateError);
         return { success: false, message: 'Failed to update balance' };
       }
 
-              // If this is a tip (has recipientId), add to recipient's balance
-        if (recipientId) {
-          const { data: recipientProfile, error: recipientError } = await (supabase as any)
-            .from('profiles')
+      // Also update profiles table to ensure sync (in case trigger doesn't work)
+      const { error: profileUpdateError } = await (supabase as any)
+        .from('profiles')
+        .update({ coin_balance: newBalance })
+        .eq('id', userId);
+
+      if (profileUpdateError) {
+        console.error('Error updating profile balance:', profileUpdateError);
+        // Don't fail the transaction for this, but log it
+      }
+
+      console.log('🔍 Step 3: Checking if this is a tip with recipientId:', recipientId);
+      
+      // If this is a tip (has recipientId), add to recipient's balance and create ledger entry
+      if (recipientId) {
+        console.log('🎯 This is a tip transaction!');
+        // Special case: if tipping yourself, update creator_balances for withdraw functionality
+        if (recipientId === userId) {
+          console.log('🎯 Self-tip detected - updating creator_balances for withdraw functionality', {
+            senderId: userId,
+            recipientId: recipientId,
+            tipAmount: amount
+          });
+          
+          // Update creator_balances to reflect the tip for withdraw functionality
+          // First, get current creator balance
+          const { data: currentCreatorBalance, error: fetchError } = await (supabase as any)
+            .from('creator_balances')
+            .select('available_amount')
+            .eq('creator_id', userId)
+            .single();
+
+          const currentAvailable = currentCreatorBalance?.available_amount || 0;
+          
+          // Convert coins to GBP minor units (pence) for creator_balances table
+          const amountInPence = Math.round(amount * 1.0); // 1 coin = 1 pence = £0.01
+          
+          const { error: creatorBalanceError } = await (supabase as any)
+            .from('creator_balances')
+            .upsert({
+              creator_id: userId,
+              available_amount: currentAvailable + amountInPence,
+              currency: 'GBP'
+            }, { 
+              onConflict: 'creator_id',
+              ignoreDuplicates: false 
+            });
+
+          if (creatorBalanceError) {
+            console.error('❌ Error updating creator balance for self-tip:', creatorBalanceError);
+            // Don't fail the transaction for this, but log it
+          } else {
+            console.log('✅ Creator balance updated for self-tip:', {
+              previousAmount: currentAvailable,
+              tipAmount: amount,
+              amountInPence: amountInPence,
+              newAvailableAmount: currentAvailable + amountInPence,
+              newGBP: ((currentAvailable + amountInPence) / 100).toFixed(2)
+            });
+          }
+        } else {
+          // Update recipient's wallet
+          const { data: recipientWallet, error: recipientWalletError } = await (supabase as any)
+            .from('wallets')
             .select('coin_balance')
+            .eq('user_id', recipientId)
+            .single();
+
+          if (recipientWalletError) {
+            console.error('Error fetching recipient wallet:', recipientWalletError);
+            return { success: false, message: 'Recipient wallet not found. Please try again.' };
+          }
+
+          if (!recipientWallet) {
+            console.error('Recipient wallet not found for user:', recipientId);
+            return { success: false, message: 'Recipient account not properly set up. Please try again.' };
+          }
+
+          const recipientNewBalance = (recipientWallet.coin_balance || 0) + amount;
+          const { error: recipientUpdateError } = await (supabase as any)
+            .from('wallets')
+            .update({ 
+              coin_balance: recipientNewBalance,
+              updated_at: new Date().toISOString()
+            })
+            .eq('user_id', recipientId);
+
+          if (recipientUpdateError) {
+            console.error('Error updating recipient balance:', recipientUpdateError);
+            return { success: false, message: 'Failed to send tip. Please try again.' };
+          }
+
+          // Also update recipient's profile balance to ensure sync
+          const { error: recipientProfileUpdateError } = await (supabase as any)
+            .from('profiles')
+            .update({ coin_balance: recipientNewBalance })
+            .eq('id', recipientId);
+
+          if (recipientProfileUpdateError) {
+            console.error('Error updating recipient profile balance:', recipientProfileUpdateError);
+            // Don't fail the transaction for this, but log it
+          }
+
+          // Update creator_balances for withdraw functionality if recipient is a creator
+          const { data: recipientProfile } = await (supabase as any)
+            .from('profiles')
+            .select('is_creator')
             .eq('id', recipientId)
             .single();
 
-          // Type assertion to help TypeScript understand the structure
-          const typedRecipientProfile = recipientProfile as { coin_balance: number | null } | null;
+          if (recipientProfile?.is_creator) {
+            // Get current creator balance
+            const { data: currentCreatorBalance } = await (supabase as any)
+              .from('creator_balances')
+              .select('available_amount')
+              .eq('creator_id', recipientId)
+              .single();
 
-          if (!recipientError && typedRecipientProfile) {
-            const recipientNewBalance = (typedRecipientProfile.coin_balance || 0) + amount;
-            await (supabase as any)
-              .from('profiles')
-              .update({ coin_balance: recipientNewBalance })
-              .eq('id', recipientId);
+            const currentAvailable = currentCreatorBalance?.available_amount || 0;
+            
+            // Convert coins to GBP minor units (pence) for creator_balances table
+            const amountInPence = Math.round(amount * 0.95); // 25 coins = 24 pence = £0.24
+            
+            // Update creator balance for withdraw functionality
+            const { error: creatorBalanceError } = await (supabase as any)
+              .from('creator_balances')
+              .upsert({
+                creator_id: recipientId,
+                available_amount: currentAvailable + amountInPence,
+                currency: 'GBP'
+              }, { 
+                onConflict: 'creator_id',
+                ignoreDuplicates: false 
+              });
+
+            if (creatorBalanceError) {
+              console.error('Error updating creator balance for tip:', creatorBalanceError);
+            }
           }
         }
 
-      // Record transaction
+        // Record ledger entry for recipient (credit)
+        const { error: recipientLedgerError } = await (supabase as any)
+          .from('ledger_entries')
+          .insert([{
+            user_id: recipientId,
+            creator_id: recipientId,
+            type: 'coin_credit',
+            source: 'system',
+            external_id: `tip-${Date.now()}-${userId}`,
+            amount: amount, // Positive for credit
+            currency: 'COINS',
+            metadata: {
+              description: `Tip received: ${description}`,
+              sender_id: userId,
+              type: 'tip_received'
+            }
+          }]);
+
+        if (recipientLedgerError) {
+          console.error('Error recording recipient ledger entry:', recipientLedgerError);
+          // Don't fail the tip for this, but log it
+        }
+      }
+
+      // Record ledger entry for sender (debit)
       await (supabase as any)
-        .from('transactions')
+        .from('ledger_entries')
         .insert([{
-          sender_id: userId,
-          recipient_id: recipientId || null,
-          amount,
+          user_id: userId,
+          creator_id: recipientId || null,
+          type: 'coin_debit',
+          source: 'system',
+          external_id: `tip-${Date.now()}-${userId}`,
+          amount: -amount, // Negative for debit
           currency: 'COINS',
-          type: recipientId ? 'tip' : 'spend',
-          status: 'completed',
-          description,
-          platform_fee: 0,
-          net_amount: amount
+          metadata: {
+            description,
+            recipient_id: recipientId,
+            type: recipientId ? 'tip' : 'spend'
+          }
         }]);
 
-      return { success: true, message: recipientId ? 'Tip sent successfully!' : 'Coins spent successfully', newBalance };
+      const message = recipientId === userId ? 'Self-tip recorded successfully!' : (recipientId ? 'Tip sent successfully!' : 'Coins spent successfully');
+      return { success: true, message, newBalance };
     } catch (error) {
       console.error('Error in spendCoins:', error);
       return { success: false, message: 'Failed to spend coins' };

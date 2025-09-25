@@ -20,6 +20,9 @@
   max-width: 90vw;
   background: var(--background);
   border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
 
 .header {
@@ -32,6 +35,8 @@
 .content {
   height: calc(100vh - 120px);
   overflow-y: auto;
+  padding: 0;
+  margin: 0;
 }
 
 .loading {
@@ -106,7 +111,8 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: 0;
+  width: 100%;
 }
 
 .item {
@@ -118,6 +124,8 @@
   border-bottom: 1px solid var(--border);
   transition: background-color 0.2s;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .item:hover {
@@ -153,7 +161,7 @@
   flex-shrink: 0;
 }
 
-.content {
+.notificationContent {
   flex: 1;
   min-width: 0;
   display: flex;
