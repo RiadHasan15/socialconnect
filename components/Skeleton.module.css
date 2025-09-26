@@ -1,5 +1,4 @@
-@layer base {
-  .skeleton {
+.skeleton {
     position: relative;
     overflow: hidden;
     background-color: var(--muted);
@@ -57,4 +56,3 @@
       transparent
     );
   }
-}

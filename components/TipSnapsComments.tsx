@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Heart, MessageCircle, MoreHorizontal, Send, Trash2, Edit2, Reply } from 'lucide-react';
-import { useAuth } from '@/helpers/useAuth';
-import { TipSnapService, type TipSnapComment } from '@/helpers/tipsnapService';
-import { RealtimeService } from '@/helpers/realtimeService';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
+import { Button } from './ui/button';
+import { Textarea } from './ui/textarea';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Heart, MessageCircle, MoreHorizontal, Send, Trash2, Edit2, Reply, Flag } from 'lucide-react';
+import { useAuth } from '../helpers/useAuth';
+import { TipSnapService, type TipSnapComment } from '../helpers/tipsnapService';
+import { RealtimeService } from '../helpers/realtimeService';
 import { toast } from 'sonner';
 import styles from './TipSnapsComments.module.css';
 
@@ -16,6 +16,7 @@ interface TipSnapsCommentsProps {
   tipSnapId: string;
   commentsCount: number;
   onCommentsCountChange: (count: number) => void;
+  onReportComment?: (commentId: string) => void;
 }
 
 interface CommentWithReplies extends TipSnapComment {
@@ -29,7 +30,8 @@ export default function TipSnapsComments({
   onClose,
   tipSnapId,
   commentsCount,
-  onCommentsCountChange
+  onCommentsCountChange,
+  onReportComment
 }: TipSnapsCommentsProps) {
   const { user } = useAuth();
   const [comments, setComments] = useState<CommentWithReplies[]>([]);
@@ -338,6 +340,16 @@ export default function TipSnapsComments({
             >
               <Reply size={16} />
               Reply
+            </button>
+          )}
+          
+          {user && user.id !== comment.user_id && onReportComment && (
+            <button
+              className={styles.actionButton}
+              onClick={() => onReportComment(comment.id)}
+              title="Report comment"
+            >
+              <Flag size={16} />
             </button>
           )}
           

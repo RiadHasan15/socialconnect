@@ -1,5 +1,4 @@
-@layer base {
-  .container {
+.container {
     position: relative;
     height: 100%;
     width: 100%;
@@ -228,4 +227,3 @@
     border-radius: var(--radius-sm);
     flex-shrink: 0;
   }
-}

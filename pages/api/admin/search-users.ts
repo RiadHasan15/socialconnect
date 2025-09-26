@@ -1,19 +1,26 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseServer as supabase } from '../../../helpers/supabaseServer';
 import { requireAdmin } from '../../../helpers/apiAuth';
+import { withErrorHandling, withRateLimit, withValidation, withAuditLogging, withIPBlocking, withCSRFProtection, withSessionTimeout } from '../../../helpers/apiUtils';
+import { z } from 'zod';
 
-export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, user) => {
+const schema = z.object({ query: z.string().min(2) });
+
+export default withRateLimit({ windowMs: 60_000, max: 60 })(
+withIPBlocking(
+withCSRFProtection(
+withSessionTimeout()(
+withAuditLogging(
+requireAdmin(
+withValidation(schema)(
+withErrorHandling(async (req: NextApiRequest, res: NextApiResponse, user) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
 
-    const { query } = req.body;
-
-    if (!query || query.length < 2) {
-      return res.status(400).json({ error: 'Query must be at least 2 characters' });
-    }
+    const { query } = (req as any).validated as z.infer<typeof schema>;
 
     console.log('🔍 Admin searching for users:', query);
 
@@ -44,4 +51,4 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       details: error instanceof Error ? error.message : 'Unknown error' 
     });
   }
-});
+})))))));

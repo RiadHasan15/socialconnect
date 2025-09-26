@@ -1,5 +1,4 @@
-@layer base {
-  .button {
+.button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -207,4 +206,3 @@
   :global(.dark) .ghost:active {
     background-color: color-mix(in srgb, var(--muted), black 20%);
   }
-}

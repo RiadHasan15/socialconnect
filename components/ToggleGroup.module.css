@@ -1,5 +1,4 @@
-@layer base {
-  .toggleGroup {
+.toggleGroup {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--spacing-1);
@@ -41,4 +40,3 @@
   .toggleGroup:has(.toggle-size-lg) {
     gap: var(--spacing-3);
   }
-}

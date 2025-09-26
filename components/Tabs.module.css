@@ -1,239 +1,237 @@
-@layer base {
-  .tabsContainer {
-    position: relative;
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-  }
+.tabsContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
 
-  .tabsList {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
-    margin: 0;
-    flex-shrink: 0;
-    padding: 0 var(--spacing-2);
-    gap: var(--spacing-1);
-    position: relative;
-    flex: 1;
-  }
+.tabsList {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  margin: 0;
+  flex-shrink: 0;
+  padding: 0 var(--spacing-2);
+  gap: var(--spacing-1);
+  position: relative;
+  flex: 1;
+}
 
-  .scrollButton {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 10;
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--muted-foreground);
-    transition: all 0.2s ease;
-    box-shadow: var(--shadow-sm);
-  }
+.scrollButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
 
-  .scrollButton:hover {
-    background: var(--muted);
-    color: var(--foreground);
-    box-shadow: var(--shadow-md);
-  }
+.scrollButton:hover {
+  background: var(--muted);
+  color: var(--foreground);
+  box-shadow: var(--shadow-md);
+}
 
-  .scrollButton:first-child {
-    left: var(--spacing-2);
-  }
+.scrollButton:first-child {
+  left: var(--spacing-2);
+}
 
-  .scrollButton:last-child {
-    right: var(--spacing-2);
-  }
+.scrollButton:last-child {
+  right: var(--spacing-2);
+}
 
-  .tabsList::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
-  }
+.tabsList::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
 
-  /* Scroll indicators */
-  .tabsList::before,
-  .tabsList::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-    pointer-events: none;
-    z-index: 1;
-    transition: opacity 0.2s ease;
-  }
+/* Scroll indicators */
+.tabsList::before,
+.tabsList::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.2s ease;
+}
 
-  .tabsList::before {
-    left: 0;
-    background: linear-gradient(to right, var(--background), transparent);
-    opacity: 0;
-  }
+.tabsList::before {
+  left: 0;
+  background: linear-gradient(to right, var(--background), transparent);
+  opacity: 0;
+}
 
-  .tabsList::after {
-    right: 0;
-    background: linear-gradient(to left, var(--background), transparent);
-    opacity: 0;
-  }
+.tabsList::after {
+  right: 0;
+  background: linear-gradient(to left, var(--background), transparent);
+  opacity: 0;
+}
 
-  .tabsList[data-scroll-left="true"]::before {
-    opacity: 1;
-  }
+.tabsList[data-scroll-left="true"]::before {
+  opacity: 1;
+}
 
-  .tabsList[data-scroll-right="true"]::after {
-    opacity: 1;
-  }
+.tabsList[data-scroll-right="true"]::after {
+  opacity: 1;
+}
 
+.tabsTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-base);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background-color: transparent;
+  padding: var(--spacing-3) var(--spacing-3);
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  position: relative;
+  transition: color var(--animation-duration-normal)
+    cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+  min-width: fit-content;
+  flex-shrink: 0;
+}
+
+.tabsTrigger:hover {
+  color: var(--foreground);
+}
+
+.tabsTrigger[data-state="active"] {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Modern indicator with better animation */
+.tabsTrigger[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--primary);
+  transform-origin: center;
+  transition: transform var(--animation-duration-normal)
+    cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scaleX(1);
+}
+
+/* Subtle hover indicator */
+.tabsTrigger:not([data-state="active"]):hover::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: color-mix(
+    in srgb,
+    var(--muted-foreground) 30%,
+    transparent
+  );
+  transform-origin: center;
+  transform: scaleX(0.6);
+  transition:
+    transform var(--animation-duration-normal) cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--animation-duration-normal)
+      cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tabsTrigger:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
+}
+
+.tabsTrigger[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  color: var(--muted-foreground);
+}
+
+.tabsContent {
+  color: var(--foreground);
+  outline: none;
+}
+
+.tabsContent[hidden] {
+  display: none !important;
+}
+
+/* Pill style variant - keeping existing variant */
+.tabsList[data-variant="pill"] {
+  background-color: var(--surface);
+  padding: var(--spacing-2);
+  border-radius: var(--radius-full);
+  border-bottom: none;
+  gap: var(--spacing-1);
+}
+
+.tabsList[data-variant="pill"] .tabsTrigger {
+  border-radius: var(--radius-full);
+  padding: var(--spacing-2) var(--spacing-4);
+}
+
+.tabsList[data-variant="pill"] .tabsTrigger[data-state="active"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.tabsList[data-variant="pill"] .tabsTrigger[data-state="active"]::after {
+  display: none;
+}
+
+/* Dark mode improvements */
+:global(.dark) .tabsTrigger[data-state="active"]::after {
+  background-color: var(--primary);
+}
+
+:global(.dark) .tabsTrigger:not([data-state="active"]):hover::after {
+  background-color: color-mix(
+    in srgb,
+    var(--muted-foreground) 40%,
+    transparent
+  );
+}
+
+/* Responsive adjustments for better text visibility */
+@media (max-width: 768px) {
   .tabsTrigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-family-base);
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--muted-foreground);
-    background-color: transparent;
-    padding: var(--spacing-3) var(--spacing-3);
-    border: none;
-    border-radius: 0;
-    cursor: pointer;
-    position: relative;
-    transition: color var(--animation-duration-normal)
-      cubic-bezier(0.22, 1, 0.36, 1);
-    white-space: nowrap;
-    min-width: fit-content;
-    flex-shrink: 0;
+    padding: var(--spacing-2) var(--spacing-2);
+    font-size: 0.8rem;
   }
-
-  .tabsTrigger:hover {
-    color: var(--foreground);
-  }
-
-  .tabsTrigger[data-state="active"] {
-    color: var(--primary);
-    font-weight: 600;
-  }
-
-  /* Modern indicator with better animation */
-  .tabsTrigger[data-state="active"]::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background-color: var(--primary);
-    transform-origin: center;
-    transition: transform var(--animation-duration-normal)
-      cubic-bezier(0.22, 1, 0.36, 1);
-    transform: scaleX(1);
-  }
-
-  /* Subtle hover indicator */
-  .tabsTrigger:not([data-state="active"]):hover::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background-color: color-mix(
-      in srgb,
-      var(--muted-foreground) 30%,
-      transparent
-    );
-    transform-origin: center;
-    transform: scaleX(0.6);
-    transition:
-      transform var(--animation-duration-normal) cubic-bezier(0.22, 1, 0.36, 1),
-      background-color var(--animation-duration-normal)
-        cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .tabsTrigger:focus-visible {
-    outline: none;
-    box-shadow: var(--shadow-focus);
-    border-radius: var(--radius-sm);
-  }
-
-  .tabsTrigger[disabled] {
-    opacity: 0.5;
-    cursor: not-allowed;
-    color: var(--muted-foreground);
-  }
-
-  .tabsContent {
-    color: var(--foreground);
-    outline: none;
-  }
-
-  .tabsContent[hidden] {
-    display: none !important;
-  }
-
-  /* Pill style variant - keeping existing variant */
-  .tabsList[data-variant="pill"] {
-    background-color: var(--surface);
-    padding: var(--spacing-2);
-    border-radius: var(--radius-full);
-    border-bottom: none;
+  
+  .tabsList {
+    padding: 0 var(--spacing-1);
     gap: var(--spacing-1);
   }
+}
 
-  .tabsList[data-variant="pill"] .tabsTrigger {
-    border-radius: var(--radius-full);
-    padding: var(--spacing-2) var(--spacing-4);
+@media (max-width: 480px) {
+  .tabsTrigger {
+    padding: var(--spacing-2) var(--spacing-1);
+    font-size: 0.75rem;
   }
-
-  .tabsList[data-variant="pill"] .tabsTrigger[data-state="active"] {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-  }
-
-  .tabsList[data-variant="pill"] .tabsTrigger[data-state="active"]::after {
-    display: none;
-  }
-
-  /* Dark mode improvements */
-  :global(.dark) .tabsTrigger[data-state="active"]::after {
-    background-color: var(--primary);
-  }
-
-  :global(.dark) .tabsTrigger:not([data-state="active"]):hover::after {
-    background-color: color-mix(
-      in srgb,
-      var(--muted-foreground) 40%,
-      transparent
-    );
-  }
-
-  /* Responsive adjustments for better text visibility */
-  @media (max-width: 768px) {
-    .tabsTrigger {
-      padding: var(--spacing-2) var(--spacing-2);
-      font-size: 0.8rem;
-    }
-    
-    .tabsList {
-      padding: 0 var(--spacing-1);
-      gap: var(--spacing-1);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .tabsTrigger {
-      padding: var(--spacing-2) var(--spacing-1);
-      font-size: 0.75rem;
-    }
-    
-    .tabsList {
-      padding: 0 var(--spacing-1);
-      gap: 0;
-    }
+  
+  .tabsList {
+    padding: 0 var(--spacing-1);
+    gap: 0;
   }
 }

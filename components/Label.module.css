@@ -1,5 +1,4 @@
-@layer base {
-  .label {
+.label {
     font-family: var(--font-family-base);
     font-size: 0.875rem;
     font-weight: 500;
@@ -51,4 +50,3 @@
   :global(.dark) .label[data-disabled="true"]:hover {
     color: var(--muted-foreground);
   }
-}

@@ -554,7 +554,10 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                 </div>
               )}
               <Link href="/settings">
-                <Button variant="outline">Edit Profile</Button>
+                <Button variant="outline" className={styles.editProfileButton}>
+                  <UserCheck size={16} />
+                  Edit Profile
+                </Button>
               </Link>
             </>
           ) : (

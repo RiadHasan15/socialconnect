@@ -1,5 +1,4 @@
-@layer base {
-  .separator {
+.separator {
     position: relative;
     width: 100%;
     border: none;
@@ -25,4 +24,3 @@
       transparent
     );
   }
-}

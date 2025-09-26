@@ -1,5 +1,4 @@
-@layer base {
-  .item {
+.item {
     border-radius: var(--radius);
     border: 1px solid var(--border);
     background-color: var(--card);
@@ -95,4 +94,3 @@
       height: var(--radix-accordion-content-height);
     }
   }
-}

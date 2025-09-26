@@ -1,16 +1,24 @@
 .modal {
   max-width: 28rem;
   width: 90vw;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
 .title {
   text-align: center;
   color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
 }
 
 .description {
   text-align: center;
   margin-bottom: var(--spacing-4);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
 }
 
 .content {
@@ -26,6 +34,7 @@
   padding: var(--spacing-4);
   background-color: var(--muted);
   border-radius: var(--radius-md);
+  border: 1px solid var(--border);
 }
 
 .avatar {
@@ -148,6 +157,7 @@
   background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, white));
   border-radius: var(--radius-md);
   margin-bottom: var(--spacing-2);
+  border: 1px solid var(--border);
 }
 
 .coinBalance {
@@ -197,10 +207,12 @@
   background-color: var(--tip-button);
   color: var(--tip-button-foreground);
   font-weight: 600;
+  border: none;
 }
 
 .sendButton:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--tip-button) 90%, black);
+  color: var(--tip-button-foreground);
 }
 
 .sendButton:disabled {

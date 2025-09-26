@@ -1,5 +1,4 @@
-@layer base {
-  .container {
+.container {
     min-height: 100vh;
     position: relative;
     display: flex;
@@ -689,4 +688,3 @@
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
-} 

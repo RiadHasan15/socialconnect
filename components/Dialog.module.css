@@ -1,5 +1,4 @@
-@layer base {
-  .overlay {
+.overlay {
     position: fixed;
     inset: 0;
     background-color: color-mix(in srgb, black 50%, transparent);
@@ -121,4 +120,3 @@
       scale: 1;
     }
   }
-}

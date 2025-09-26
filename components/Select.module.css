@@ -1,5 +1,4 @@
-@layer base {
-  .selectTrigger {
+.selectTrigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -190,4 +189,3 @@
       inset 0 1px 2px color-mix(in srgb, black 5%, transparent),
       0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
   }
-}

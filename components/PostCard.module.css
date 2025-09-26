@@ -625,10 +625,12 @@
   background-color: var(--tip-button);
   color: var(--tip-button-foreground);
   border: none;
+  font-weight: 500;
 }
 
 .tipButton:hover {
   background-color: color-mix(in srgb, var(--tip-button) 90%, black);
+  color: var(--tip-button-foreground);
 }
 
 .socialActions {

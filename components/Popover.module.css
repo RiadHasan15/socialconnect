@@ -1,5 +1,4 @@
-@layer base {
-  .content {
+.content {
     position: relative;
     z-index: var(--z-overlay);
     min-width: 12rem;
@@ -52,4 +51,3 @@
       transform: scale(0.96);
     }
   }
-}

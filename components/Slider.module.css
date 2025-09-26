@@ -1,5 +1,4 @@
-@layer base {
-  .slider {
+.slider {
     position: relative;
     display: flex;
     align-items: center;
@@ -58,4 +57,3 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
-}

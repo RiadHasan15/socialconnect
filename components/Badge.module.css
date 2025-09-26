@@ -1,5 +1,4 @@
-@layer base {
-  .badge {
+.badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -134,4 +133,3 @@
     font-weight: 700;
     letter-spacing: 0.04em;
   }
-}

@@ -1,5 +1,4 @@
-@layer base {
-  .checkboxWrapper {
+.checkboxWrapper {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -81,4 +80,3 @@
       box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 0%, transparent);
     }
   }
-}

@@ -1,28 +1,31 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseServer as supabase } from '../../../helpers/supabaseServer';
 import { requireAdmin } from '../../../helpers/apiAuth';
+import { withErrorHandling, withRateLimit, withValidation, withAuditLogging, withIPBlocking, withCSRFProtection, withSessionTimeout } from '../../../helpers/apiUtils';
+import { z } from 'zod';
 
-export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, user) => {
+const schema = z.object({
+  user_id: z.string().uuid(),
+  action: z.enum(['add', 'deduct']),
+  amount: z.number().int().positive(),
+  reason: z.string().min(3).max(200)
+});
+
+export default withRateLimit({ windowMs: 60_000, max: 30 })(
+withIPBlocking(
+withCSRFProtection(
+withSessionTimeout()(
+withAuditLogging(
+requireAdmin(
+withValidation(schema)(
+withErrorHandling(async (req: NextApiRequest, res: NextApiResponse, user) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-
-    const { user_id, action, amount, reason } = req.body;
-
-    if (!user_id || !action || !amount || !reason) {
-      return res.status(400).json({ error: 'Missing required fields' });
-    }
-
-    if (!['add', 'deduct'].includes(action)) {
-      return res.status(400).json({ error: 'Invalid action. Must be "add" or "deduct"' });
-    }
-
-    const coinAmount = parseInt(amount);
-    if (isNaN(coinAmount) || coinAmount <= 0) {
-      return res.status(400).json({ error: 'Amount must be a positive number' });
-    }
+    const { user_id, action, amount, reason } = (req as any).validated as z.infer<typeof schema>;
+    const coinAmount = amount;
 
     console.log('🪙 Admin coin management:', {
       user_id,
@@ -139,4 +142,4 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       details: error instanceof Error ? error.message : 'Unknown error' 
     });
   }
-});
+})))))));

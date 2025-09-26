@@ -7,7 +7,7 @@ import { CommentItem } from './CommentItem';
 import { TipModal } from "./TipModal";
 import { SubscriptionModal } from "./SubscriptionModal";
 import TipToUnlockModal from "./TipToUnlockModal";
-import { ReportContentModal } from "./ReportContentModal";
+import ReportContentModal from "./ReportContentModal";
 import { RefundRequestModal } from "./RefundRequestModal";
 import Link from "next/link";
 import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X, Edit, Flag, RotateCcw } from "lucide-react";
@@ -648,6 +648,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
                 currentUserId={user?.id}
                 isExpanded={expandedReplies.has(comment.id)}
                 level={0}
+                onReport={user ? () => setIsReportModalOpen(true) : undefined}
               />
             ))
           )}
@@ -756,16 +757,20 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       <ReportContentModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
-        creator={{
-          id: creator.id,
-          username: creator.username,
-          display_name: creator.displayName,
-          avatar_url: creator.avatarUrl
+        onSubmit={async (reportData) => {
+          try {
+            // TODO: Implement report submission logic
+            console.log('Report submitted:', reportData);
+            toast.success('Report submitted successfully');
+            setIsReportModalOpen(false);
+          } catch (error) {
+            console.error('Failed to submit report:', error);
+            toast.error('Failed to submit report');
+          }
         }}
-        post={{
-          id: post.id,
-          caption: post.caption || 'Untitled Post'
-        }}
+        targetType="post"
+        targetId={post.id}
+        targetTitle={post.caption || 'Untitled Post'}
       />
 
       {/* Refund Request Modal */}

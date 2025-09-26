@@ -1,5 +1,4 @@
-@layer base {
-  .calendar {
+.calendar {
     min-width: 18rem;
     font-family: var(--font-family-base);
     background-color: var(--card);
@@ -216,4 +215,3 @@
     background-color: var(--primary);
     color: var(--primary-foreground);
   }
-}

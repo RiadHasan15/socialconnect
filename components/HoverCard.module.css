@@ -1,5 +1,4 @@
-@layer base {
-  .content {
+.content {
     max-width: 24rem;
     padding: var(--spacing-4);
     background-color: var(--popup);
@@ -79,4 +78,3 @@
       transform: translateX(0);
     }
   }
-}

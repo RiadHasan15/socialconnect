@@ -200,7 +200,7 @@ const CustomCoinInput = () => {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent className={styles.purchaseModal}>
           <DialogHeader>
             <DialogTitle>Confirm Purchase</DialogTitle>
             <DialogDescription>
@@ -217,11 +217,12 @@ const CustomCoinInput = () => {
               <span>£{price.toFixed(2)}</span>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className={styles.dialogFooter}>
             <Button 
               variant="outline" 
               onClick={() => setIsDialogOpen(false)} 
               disabled={isLoading}
+              className={styles.cancelButton}
             >
               Cancel
             </Button>
@@ -240,6 +241,7 @@ const CustomCoinInput = () => {
             <Button 
               onClick={startStripeCheckout} 
               disabled={isLoading || !user?.id}
+              className={styles.stripeButton}
             >
               {isLoading ? 'Processing...' : 'Pay with Credit/Debit Card'}
             </Button>

@@ -1,5 +1,4 @@
-@layer base {
-  .content,
+.content,
   .subContent {
     min-width: 12rem;
     overflow: hidden;
@@ -164,4 +163,3 @@
       opacity: 1;
     }
   }
-}

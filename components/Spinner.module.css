@@ -1,5 +1,4 @@
-@layer base {
-  .spinner {
+.spinner {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -53,4 +52,3 @@
       transform: rotate(360deg);
     }
   }
-}

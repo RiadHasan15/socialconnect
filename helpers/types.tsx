@@ -2,7 +2,7 @@
 export type UserPlan = 'free' | 'pro' | 'elite';
 
 // Message types
-export type MessageType = 'text' | 'image' | 'video' | 'tip';
+export type MessageType = 'text' | 'image' | 'video' | 'audio' | 'file' | 'tip';
 
 export type MessageStatus = 'sent' | 'delivered' | 'read';
 
@@ -30,10 +30,21 @@ export interface Message {
   type: MessageType;
   content: string;
   mediaUrl?: string;
+  mediaType?: string;
+  thumbnailUrl?: string;
   timestamp: string;
   status: MessageStatus;
   isEdited?: boolean;
   replyToMessageId?: string;
+  replyTo?: {
+    id: string;
+    content: string;
+    senderId: string;
+  };
+  reactions?: Array<{
+    emoji: string;
+    user_id: string;
+  }>;
   tipAmount?: number;
 }
 
@@ -66,21 +77,27 @@ export interface ConversationDetail {
     userId: string;
     timestamp: string;
   }[];
-  settings: {
+  settings?: {
     canMessage: boolean;
     requiredPlan?: UserPlan;
     isBlocked: boolean;
     isMuted: boolean;
   };
-  createdAt: string;
-  updatedAt: string;
+  isLocked?: boolean;
+  requiredPlan?: UserPlan;
+  unlockPrice?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Typing indicator
 export interface TypingIndicator {
+  id: string;
   conversationId: string;
   userId: string;
-  timestamp: string;
+  userName: string;
+  isTyping: boolean;
+  updatedAt: string;
 }
 
 // Message draft for composing

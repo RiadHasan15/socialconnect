@@ -1,5 +1,4 @@
-@layer base {
-  .command {
+.command {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -142,4 +141,3 @@
     color: var(--primary-foreground);
     opacity: 0.8;
   }
-}

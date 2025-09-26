@@ -1,5 +1,4 @@
-@layer base {
-  @keyframes collapsible-down {
+@keyframes collapsible-down {
     from {
       max-height: 0;
     }
@@ -37,5 +36,3 @@
   .content[data-state="closed"] {
     animation: collapsible-up var(--animation-duration-fast) ease-out;
   }
-  
-}

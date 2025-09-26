@@ -26,6 +26,7 @@ import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Skeleton } from './Skeleton';
 import { useModerationQueue, useModerationActions, useModerationStats } from '../helpers/useContentModeration';
 import { ContentReport } from '../helpers/contentModerationService';
+import { ModerationAnalytics } from './ModerationAnalytics';
 import styles from './ContentModeration.module.css';
 
 interface ModerationItemProps {
@@ -247,6 +248,7 @@ const ModerationItem: React.FC<ModerationItemProps> = ({ report, onResolve, load
 };
 
 export const ContentModeration: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'queue' | 'analytics'>('queue');
   const { reports, total, loading, error, refetch } = useModerationQueue(50, 0);
   const { stats, loading: statsLoading } = useModerationStats();
   const { resolveReport, loading: actionLoading } = useModerationActions();
@@ -284,11 +286,11 @@ export const ContentModeration: React.FC = () => {
     <div className={styles.moderationContainer}>
       <div className={styles.moderationHeader}>
         <div className={styles.headerInfo}>
-          <FileWarning size={24} className={styles.headerIcon} />
+          <Shield size={24} className={styles.headerIcon} />
           <div>
-            <h2 className={styles.headerTitle}>Content Moderation Queue</h2>
+            <h2 className={styles.headerTitle}>Content Moderation Center</h2>
             <p className={styles.headerDescription}>
-              Review and moderate reported content
+              Manage reports, review content, and monitor system analytics
             </p>
           </div>
         </div>
@@ -305,15 +307,43 @@ export const ContentModeration: React.FC = () => {
         </div>
       </div>
 
-      {error && (
-        <Alert className={styles.alert}>
-          <AlertTriangle size={16} />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      {/* Tab Navigation */}
+      <div className={styles.tabNavigation}>
+        <Button
+          variant={activeTab === 'queue' ? 'primary' : 'ghost'}
+          onClick={() => setActiveTab('queue')}
+          className={styles.tabButton}
+        >
+          <FileWarning size={16} />
+          Moderation Queue
+          {stats && stats.pendingReports > 0 && (
+            <Badge variant="destructive" className={styles.tabBadge}>
+              {stats.pendingReports}
+            </Badge>
+          )}
+        </Button>
+        <Button
+          variant={activeTab === 'analytics' ? 'primary' : 'ghost'}
+          onClick={() => setActiveTab('analytics')}
+          className={styles.tabButton}
+        >
+          <MessageSquare size={16} />
+          Analytics & Insights
+        </Button>
+      </div>
 
-      {/* Stats Cards */}
-      {stats && (
+      {/* Tab Content */}
+      {activeTab === 'queue' ? (
+        <div className={styles.queueTabContent}>
+          {error && (
+            <Alert className={styles.alert}>
+              <AlertTriangle size={16} />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          {/* Stats Cards */}
+          {stats && (
         <div className={styles.statsGrid}>
           <Card className={styles.statCard}>
             <CardContent className={styles.statContent}>
@@ -389,12 +419,16 @@ export const ContentModeration: React.FC = () => {
         )}
       </div>
 
-      {total > reports.length && (
-        <div className={styles.loadMore}>
-          <Button variant="outline" onClick={() => refetch()}>
-            Load More Reports
-          </Button>
+          {total > reports.length && (
+            <div className={styles.loadMore}>
+              <Button variant="outline" onClick={() => refetch()}>
+                Load More Reports
+              </Button>
+            </div>
+          )}
         </div>
+      ) : (
+        <ModerationAnalytics />
       )}
     </div>
   );

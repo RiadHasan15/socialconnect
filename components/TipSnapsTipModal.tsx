@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
+import { Button } from './ui/button';
+import { Textarea } from './ui/textarea';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Badge } from './ui/badge';
 import { Heart, Send, Star, DollarSign, MessageCircle } from 'lucide-react';
-import { useAuth } from '@/helpers/useAuth';
-import { TipSnapService } from '@/helpers/tipsnapService';
+import { useAuth } from '../helpers/useAuth';
+import { TipSnapService } from '../helpers/tipsnapService';
 import { toast } from 'sonner';
 import styles from './TipSnapsTipModal.module.css';
 

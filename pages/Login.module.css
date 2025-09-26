@@ -1,5 +1,4 @@
-@layer base {
-  .container {
+.container {
     min-height: 100vh;
     position: relative;
     display: flex;
@@ -537,4 +536,3 @@
       font-size: 0.9375rem;
     }
   }
-} 

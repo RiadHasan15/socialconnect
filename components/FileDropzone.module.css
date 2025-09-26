@@ -1,5 +1,4 @@
-@layer base {
-  .dropzone {
+.dropzone {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -94,4 +93,3 @@
     margin-left: var(--spacing-4);
     color: var(--error);
   }
-}

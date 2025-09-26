@@ -141,7 +141,7 @@ export const CoinPackage = ({
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent className={styles.purchaseModal}>
           <DialogHeader>
             <DialogTitle>Confirm Purchase</DialogTitle>
             <DialogDescription>
@@ -165,11 +165,12 @@ export const CoinPackage = ({
               <span>£{price.toFixed(2)}</span>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className={styles.dialogFooter}>
             <Button 
               variant="outline" 
               onClick={cancelPurchase}
               disabled={isLoading}
+              className={styles.cancelButton}
             >
               Cancel
             </Button>
@@ -188,6 +189,7 @@ export const CoinPackage = ({
             <Button 
               onClick={startStripeCheckout}
               disabled={isLoading || !user?.id}
+              className={styles.stripeButton}
             >
               {isLoading ? 'Processing...' : 'Pay with Credit/Debit Card'}
             </Button>

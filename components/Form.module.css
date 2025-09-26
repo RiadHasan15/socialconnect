@@ -1,5 +1,4 @@
-@layer base {
-  .formItem {
+.formItem {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
@@ -56,4 +55,3 @@
       transform: translateY(0);
     }
   }
-}

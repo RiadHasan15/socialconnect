@@ -40,28 +40,21 @@ export async function insertLedgerEntry(params: {
 export async function creditWallet(userId: string, amountCoins: number) {
   if (!supabaseServer) throw new Error('Supabase server client not configured');
 
-  // Upsert wallet then increment balance
-  const { error: upsertErr } = await supabaseServer
-    .from('wallets')
-    .upsert({ user_id: userId }, { onConflict: 'user_id' });
-  if (upsertErr) throw upsertErr;
+  // Use atomic RPC
+  const { data, error } = await supabaseServer
+    .rpc('credit_coins', { p_user_id: userId, p_amount: amountCoins, p_reason: 'admin_credit', p_metadata: {} });
+  if (error) throw error;
+  const newBalance = Array.isArray(data) ? data[0]?.new_balance : data?.new_balance;
+  return { newBalance };
+}
 
-  // Simple increment without RPC
-  const { data: current, error: getErr } = await supabaseServer
-    .from('wallets')
-    .select('coin_balance')
-    .eq('user_id', userId)
-    .single();
-  if (getErr) throw getErr;
+export async function spendWallet(userId: string, amountCoins: number) {
+  if (!supabaseServer) throw new Error('Supabase server client not configured');
 
-  const newBalance = (current?.coin_balance || 0) + amountCoins;
-
-  const { error: updErr } = await supabaseServer
-    .from('wallets')
-    .update({ coin_balance: newBalance })
-    .eq('user_id', userId);
-  if (updErr) throw updErr;
-
+  const { data, error } = await supabaseServer
+    .rpc('spend_coins', { p_user_id: userId, p_amount: amountCoins, p_reason: 'spend', p_metadata: {} });
+  if (error) throw error;
+  const newBalance = Array.isArray(data) ? data[0]?.new_balance : data?.new_balance;
   return { newBalance };
 }
 

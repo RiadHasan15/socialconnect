@@ -1,5 +1,4 @@
-@layer base {
-  .toaster {
+.toaster {
     --viewport-padding: var(--spacing-4);
     --toast-width: 360px;
     --toast-border-radius: var(--radius);
@@ -177,4 +176,3 @@
       opacity: 1;
     }
   }
-}

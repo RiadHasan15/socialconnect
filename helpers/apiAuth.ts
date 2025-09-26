@@ -94,6 +94,25 @@ export function requireAdmin(handler: (req: NextApiRequest, res: NextApiResponse
       });
     }
 
+    // Check if admin has 2FA enabled
+    try {
+      const { TwoFactorService } = await import('./twoFactorService');
+      const has2FA = await TwoFactorService.is2FAEnabled(user.id);
+      if (!has2FA) {
+        return res.status(403).json({
+          success: false,
+          message: 'Two-factor authentication required for admin access',
+          code: 'ADMIN_2FA_REQUIRED'
+        });
+      }
+    } catch (error) {
+      console.error('2FA check error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to verify 2FA status'
+      });
+    }
+
     return handler(req, res, user);
   });
 }

@@ -10,6 +10,7 @@ interface MessageListProps {
   selectedConversationId: string | null;
   onSelectConversation: (id: string) => void;
   className?: string;
+  onReportSelectedConversation?: (conversationId: string) => void;
 }
 
 export const MessageList = ({
@@ -17,11 +18,24 @@ export const MessageList = ({
   selectedConversationId,
   onSelectConversation,
   className,
+  onReportSelectedConversation,
 }: MessageListProps) => {
   return (
     <div className={`${styles.container} ${className}`}>
       <div className={styles.header}>
         <h2 className={styles.title}>Messages</h2>
+        {onReportSelectedConversation && selectedConversationId && (
+          <button
+            className={styles.reportButton}
+            onClick={(e) => {
+              e.stopPropagation();
+              onReportSelectedConversation(selectedConversationId);
+            }}
+            title="Report conversation"
+          >
+            Report
+          </button>
+        )}
       </div>
       <div className={styles.list}>
         {conversations.length === 0 ? (

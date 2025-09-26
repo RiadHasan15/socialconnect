@@ -1,3 +1,127 @@
+/* Tailwind CSS removed - using CSS modules only */
+
+:root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.5rem;
+    
+    /* Additional CSS Variables for Components */
+    --surface: hsl(var(--card));
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --spacing-1: 0.25rem;
+    --spacing-2: 0.5rem;
+    --spacing-3: 0.75rem;
+    --spacing-4: 1rem;
+    --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem;
+    --spacing-8: 2rem;
+    --spacing-12: 3rem;
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --animation-duration-normal: 150ms;
+    --card-hover-transform: translateY(-2px);
+    --premium-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --elite-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
+    
+    /* Font and Animation Variables */
+    --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
+    --animation-duration-fast: 100ms;
+    --shadow-focus: 0 0 0 2px rgb(59 130 246 / 0.5);
+    
+    /* Button Variables */
+    --button-primary-bg: hsl(var(--primary));
+    --button-primary-color: hsl(var(--primary-foreground));
+    --button-secondary-bg: hsl(var(--secondary));
+    --button-secondary-color: hsl(var(--secondary-foreground));
+    
+    /* Dialog and Modal Variables */
+    --popup: hsl(var(--popover));
+    --popup-foreground: hsl(var(--popover-foreground));
+    --z-overlay: 50;
+    --z-modal: 100;
+    --z-content-low: 10;
+    
+    /* Additional Variables for CoinPackage */
+    --radius-full: 9999px;
+    --pro-badge: #3b82f6;
+    --pro-badge-foreground: white;
+    --elite-badge: #8b5cf6;
+    --elite-badge-foreground: white;
+    
+    /* Additional Variables for Admin Components */
+    --card-background: hsl(var(--card));
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --text-primary: hsl(var(--foreground));
+    --text-secondary: hsl(var(--muted-foreground));
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+
+/* Animation keyframes */
+@keyframes overlayShow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes contentShow {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
 @import url(https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap);
 @import url(https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap);
 @import url(https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap);
@@ -149,6 +273,13 @@ body {
 
   --border: hsl(220, 15%, 85%);
 
+  /* BBM-specific colors for messaging interface */
+  --bbm-gradient-start: #ffeef8;
+  --bbm-gradient-end: #e8f4ff;
+  --bbm-purple: oklch(0.6 0.2 300);
+  --bbm-bubble: oklch(1 0 0);
+  --bbm-text-muted: oklch(0.556 0 0);
+
   /* Font Families */
   --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   --font-family-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
@@ -289,40 +420,323 @@ body {
   color: #22c55e !important; /* Keep green values in dark mode */
 }
 
-@layer base {
-  ul {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-  }
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
 
-  body {
-    background: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-family-base);
-  }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+}
 
-  * {
-    box-sizing: border-box;
-    padding: 0;
-    margin: 0;
-  }
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
 
-  button {
-    border: none;
-    background: none;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-    color: inherit;
-  }
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
 
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
-  th, td {
-    display: table-cell!important;
+th, td {
+  display: table-cell!important;
+}
+
+/* BBM Messaging Interface Styles */
+.bbm-mobile {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  background: white;
+  min-height: 100vh;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 768px) {
+  .bbm-mobile {
+    max-width: 900px;
+    margin: 20px auto;
+    border-radius: 12px;
+    min-height: calc(100vh - 40px);
   }
 }
+
+@media (min-width: 1024px) {
+  .bbm-mobile {
+    max-width: 1200px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .bbm-mobile {
+    max-width: 1400px;
+  }
+}
+
+.bbm-status-bar {
+  background: white;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.bbm-header {
+  background: white;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bbm-contact-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  background: white;
+}
+
+.bbm-contact-item:hover {
+  background: #f8f8f8;
+}
+
+.bbm-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  object-fit: cover;
+}
+
+.bbm-avatar-initial {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: white;
+  font-size: 18px;
+}
+
+.bbm-bottom-nav {
+  position: relative;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: #f8f8f8;
+  border-top: 1px solid #e5e5e5;
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.bbm-status-bar {
+  background: white;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.bbm-header {
+  background: white;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bbm-contact-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  background: white;
+}
+
+.bbm-contact-item:hover {
+  background: #f8f8f8;
+}
+
+.bbm-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  object-fit: cover;
+}
+
+.bbm-avatar-initial {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: white;
+  font-size: 18px;
+}
+
+.bbm-bottom-nav {
+  position: relative;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: #f8f8f8;
+  border-top: 1px solid #e5e5e5;
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.bbm-home-indicator {
+  display: none;
+}
+
+.bbm-purple {
+  color: var(--bbm-purple);
+}
+
+.bbm-bubble {
+  background: var(--bbm-bubble);
+  border: 1px solid #e5e5e5;
+}
+
+/* BBM Interface Styles */
+.bbm-mobile {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  background: white;
+  min-height: 100vh;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Desktop responsive layout */
+@media (min-width: 768px) {
+  .bbm-mobile {
+    max-width: 500px;
+    margin: 20px auto;
+    border-radius: 12px;
+    min-height: calc(100vh - 40px);
+  }
+}
+
+.bbm-status-bar {
+  background: white;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.bbm-header {
+  background: white;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bbm-contact-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  background: white;
+}
+
+.bbm-contact-item:hover {
+  background: #f8f8f8;
+}
+
+.bbm-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  object-fit: cover;
+}
+
+.bbm-avatar-initial {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: white;
+  font-size: 18px;
+}
+
+.bbm-bottom-nav {
+  position: relative;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: #f8f8f8;
+  border-top: 1px solid #e5e5e5;
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.bbm-home-indicator {
+  display: none;
+}
+

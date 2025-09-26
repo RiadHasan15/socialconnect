@@ -3,7 +3,7 @@ import { Comment } from "../app/hooks/useComments";
 import { useCommentLike } from "../app/hooks/useCommentLike";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
-import { X, Heart, MessageCircle } from "lucide-react";
+import { X, Heart, MessageCircle, Flag } from "lucide-react";
 import styles from "./CommentItem.module.css";
 
 interface CommentItemProps {
@@ -15,6 +15,7 @@ interface CommentItemProps {
   currentUserId?: string;
   isExpanded?: boolean;
   level?: number;
+  onReport?: () => void;
 }
 
 export const CommentItem = ({ 
@@ -25,7 +26,8 @@ export const CommentItem = ({
   onLoadReplies,
   currentUserId, 
   isExpanded = false,
-  level = 0
+  level = 0,
+  onReport
 }: CommentItemProps) => {
   const [isReplying, setIsReplying] = useState(false);
   const [replyText, setReplyText] = useState("");
@@ -105,6 +107,19 @@ export const CommentItem = ({
               )}
             </Button>
             
+        {/* Report comment (delegates to parent post modal when provided) */}
+        {currentUserId && currentUserId !== comment.user_id && onReport && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.actionButton}
+            onClick={onReport}
+            title="Report comment"
+          >
+            <Flag size={12} />
+          </Button>
+        )}
+
             {!isReply && (
               <Button
                 variant="ghost"

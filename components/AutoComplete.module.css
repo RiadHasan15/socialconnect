@@ -1,5 +1,4 @@
-@layer base {
-  .autoComplete {
+.autoComplete {
     position: relative;
     width: 100%;
   }
@@ -98,4 +97,3 @@
   .loadingContainer {
     padding: var(--spacing-2);
   }
-}

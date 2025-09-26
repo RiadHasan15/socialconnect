@@ -1,5 +1,4 @@
-@layer base {
-  .avatar {
+.avatar {
     position: relative;
     display: flex;
     align-items: center;
@@ -41,4 +40,3 @@
     line-height: 1;
     text-transform: uppercase;
   }
-}

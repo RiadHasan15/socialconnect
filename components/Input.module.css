@@ -1,5 +1,4 @@
-@layer base {
-  .input {
+.input {
     font-family: var(--font-family-base);
     font-size: 1rem;
     line-height: 1.5;
@@ -73,4 +72,3 @@
       0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent),
       0 2px 4px rgba(0, 0, 0, 0.15);
   }
-}

@@ -474,6 +474,56 @@
   }
 }
 
+/* Tab Navigation */
+.tabNavigation {
+  display: flex;
+  gap: 8px;
+  padding: 0 var(--spacing-6);
+  margin-bottom: var(--spacing-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.tabButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-weight: var(--font-weight-medium);
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.tabButton:hover {
+  background: var(--muted/30);
+  color: var(--foreground);
+}
+
+.tabButton[data-state="active"] {
+  background: var(--background);
+  color: var(--primary);
+  border-bottom: 2px solid var(--primary);
+}
+
+.tabBadge {
+  margin-left: var(--spacing-1);
+  font-size: var(--font-size-xs);
+  padding: 2px 6px;
+}
+
+.queueTabContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
 /* Dark mode adjustments */
 @media (prefers-color-scheme: dark) {
   .moderationItem {
@@ -482,5 +532,10 @@
   
   .postContent {
     background: var(--muted/30);
+  }
+  
+  .tabNavigation {
+    border-color: var(--border);
+    background: var(--muted/10);
   }
 }

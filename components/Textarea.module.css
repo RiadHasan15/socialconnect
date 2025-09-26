@@ -1,5 +1,4 @@
-@layer base {
-  .textarea {
+.textarea {
     font-family: var(--font-family-base);
     font-size: 1rem;
     line-height: 1.5;
@@ -76,4 +75,3 @@
       inset 0 1px 2px color-mix(in srgb, black 5%, transparent),
       0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
   }
-}

@@ -91,12 +91,15 @@
 .tipButton {
   background-color: var(--tip-button);
   color: var(--tip-button-foreground);
+  border: none;
   position: relative;
   overflow: visible;
+  font-weight: 500;
 }
 
 .tipButton:hover {
   background-color: color-mix(in srgb, var(--tip-button) 90%, black);
+  color: var(--tip-button-foreground);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
@@ -583,4 +586,30 @@
 
 .socialIconTwitter svg {
   color: #1DA1F2;
+}
+
+.editProfileButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  background: var(--premium-gradient);
+  border: none;
+  color: white;
+  font-weight: 600;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-lg);
+  transition: all var(--animation-duration-normal) ease;
+  box-shadow: 0 4px 12px rgba(115, 102, 255, 0.2);
+}
+
+.editProfileButton:hover {
+  background: var(--premium-gradient);
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(115, 102, 255, 0.3);
+}
+
+.editProfileButton:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(115, 102, 255, 0.2);
 }

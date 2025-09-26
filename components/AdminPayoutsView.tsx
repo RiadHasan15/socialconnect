@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Car
 import { Badge } from './Badge';
 import { Textarea } from './Textarea';
 import styles from './AdminPayoutsView.module.css';
+import { supabase } from '../supabase/client';
 
 interface CreatorBalance {
   creator: {
@@ -35,6 +36,8 @@ interface PayoutRequest {
 export const AdminPayoutsView: React.FC = () => {
   const [searchId, setSearchId] = useState('');
   const [creatorData, setCreatorData] = useState<CreatorBalance | null>(null);
+  const [limits, setLimits] = useState<any | null>(null);
+  const [quotaRows, setQuotaRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +56,7 @@ export const AdminPayoutsView: React.FC = () => {
     setError(null);
     setSuccess(null);
     setCreatorData(null);
+    setLimits(null);
 
     try {
       const response = await fetch(`/api/admin/creators/${searchId}/balance`);
@@ -66,6 +70,51 @@ export const AdminPayoutsView: React.FC = () => {
       const data = await response.json();
       setCreatorData(data);
       setShowPayoutForm(false);
+
+      // Load withdrawal limits/quota for this creator
+      try {
+        const { data: limitsData, error: limitsError } = await supabase
+          .rpc('get_effective_withdrawal_limits', { p_user_id: data.creator.id });
+        if (limitsError) {
+          // Non-fatal for the page; show inline message later
+          setLimits({ _error: limitsError.message });
+        } else {
+          setLimits(Array.isArray(limitsData) ? limitsData[0] : limitsData);
+        }
+      } catch (e) {
+        setLimits({ _error: 'Failed to load limits' });
+      }
+
+      // Lightweight quotas overview: recent creators sorted by recent payouts
+      try {
+        const { data: recentPayouts } = await supabase
+          .from('payouts')
+          .select('creator_id, amount, currency, created_at')
+          .order('created_at', { ascending: false })
+          .limit(20);
+
+        const creatorIds = Array.from(new Set((recentPayouts || []).map((p: any) => p.creator_id)));
+        const rows: any[] = [];
+        for (const id of creatorIds) {
+          const [limitsRes, profileRes] = await Promise.all([
+            supabase.rpc('get_effective_withdrawal_limits', { p_user_id: id }),
+            supabase.from('profiles').select('id, username, display_name, plan').eq('id', id).single(),
+          ]);
+          const lim = Array.isArray(limitsRes.data) ? limitsRes.data[0] : limitsRes.data;
+          rows.push({
+            id,
+            username: profileRes.data?.username,
+            display_name: profileRes.data?.display_name,
+            plan: profileRes.data?.plan,
+            weekly_remaining: lim?._error ? null : (lim?.remaining_week_minor ?? null),
+            monthly_remaining: lim?._error ? null : (lim?.remaining_month_minor ?? null),
+            currency: lim?.currency || 'GBP',
+          });
+        }
+        setQuotaRows(rows);
+      } catch (_) {
+        setQuotaRows([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
@@ -136,6 +185,9 @@ export const AdminPayoutsView: React.FC = () => {
     return new Date(dateStr).toLocaleString();
   };
 
+  const isWeeklyCapped = limits && typeof limits.remaining_week_minor === 'number' && limits.remaining_week_minor !== null && limits.remaining_week_minor <= 0;
+  const isMonthlyCapped = limits && typeof limits.remaining_month_minor === 'number' && limits.remaining_month_minor !== null && limits.remaining_month_minor <= 0;
+
   return (
     <div className={styles.container}>
       <Card>
@@ -176,6 +228,16 @@ export const AdminPayoutsView: React.FC = () => {
             </div>
           )}
 
+          {/* Upgrade prompts when capped */}
+          {creatorData && (isWeeklyCapped || isMonthlyCapped) && (
+            <div className={styles.alert + ' ' + styles.error}>
+              <AlertTriangle size={16} />
+              {isWeeklyCapped ? 'Weekly withdrawal limit reached. ' : ''}
+              {isMonthlyCapped ? 'Monthly withdrawal limit reached. ' : ''}
+              Ask the creator to upgrade their plan to increase limits.
+            </div>
+          )}
+
           {/* Creator Info */}
           {creatorData && (
             <div className={styles.creatorSection}>
@@ -207,6 +269,31 @@ export const AdminPayoutsView: React.FC = () => {
                       <div className={styles.balanceLabel}>Last Updated</div>
                       <div className={styles.balanceDate}>
                         {formatDate(creatorData.balance.updated_at)}
+                      </div>
+                    </div>
+                    {/* Withdrawal Limits */}
+                    <div className={styles.balanceCard}>
+                      <div className={styles.balanceLabel}>Tier</div>
+                      <div className={styles.balanceAmount}>
+                        {limits?.tier || creatorData.creator.plan}
+                      </div>
+                    </div>
+                    <div className={styles.balanceCard}>
+                      <div className={styles.balanceLabel}>Min Withdrawal</div>
+                      <div className={styles.balanceAmount}>
+                        {typeof limits?.min_withdrawal_minor === 'number' ? formatAmount(limits.min_withdrawal_minor, limits.currency || 'GBP') : '—'}
+                      </div>
+                    </div>
+                    <div className={styles.balanceCard}>
+                      <div className={styles.balanceLabel}>Weekly Remaining</div>
+                      <div className={styles.balanceAmount}>
+                        {limits?._error ? 'N/A' : (limits?.remaining_week_minor === null || typeof limits?.remaining_week_minor === 'undefined' ? 'Unlimited' : formatAmount(limits.remaining_week_minor, limits.currency || 'GBP'))}
+                      </div>
+                    </div>
+                    <div className={styles.balanceCard}>
+                      <div className={styles.balanceLabel}>Monthly Remaining</div>
+                      <div className={styles.balanceAmount}>
+                        {limits?._error ? 'N/A' : (limits?.remaining_month_minor === null || typeof limits?.remaining_month_minor === 'undefined' ? 'Unlimited' : formatAmount(limits.remaining_month_minor, limits.currency || 'GBP'))}
                       </div>
                     </div>
                   </div>
@@ -318,6 +405,31 @@ export const AdminPayoutsView: React.FC = () => {
                   )}
                 </div>
               </div>
+
+              {/* Admin Quotas Overview (recent users) */}
+              {quotaRows.length > 0 && (
+                <div className={styles.activitySection}>
+                  <div className={styles.activityColumn}>
+                    <h4>Recent Users - Withdrawal Quotas</h4>
+                    <div className={styles.activityList}>
+                      {quotaRows.map((r) => (
+                        <div key={r.id} className={styles.activityItem}>
+                          <div className={styles.activityHeader}>
+                            <Badge variant="outline">{r.plan || 'unknown'}</Badge>
+                            <span className={styles.activityDate}>{r.username || r.id}</span>
+                          </div>
+                          <div className={styles.activityAmount}>
+                            Weekly: {r.weekly_remaining === null ? 'Unlimited' : formatAmount(r.weekly_remaining, r.currency)}
+                          </div>
+                          <div className={styles.activityMeta}>
+                            Monthly: {r.monthly_remaining === null ? 'Unlimited' : formatAmount(r.monthly_remaining, r.currency)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </CardContent>
