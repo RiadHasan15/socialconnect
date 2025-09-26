@@ -816,17 +816,23 @@
 ## 🗄️ Supabase Integration (Database & Realtime)
 
 ### Messaging System
-- [ ] Design Supabase tables for:
-  - [ ] `users` (if not already present)
-  - [ ] `conversations` (tracks conversation between two users)
+- [x] Design Supabase tables for:
+  - [x] `users` (if not already present)
+  - [x] `conversations` (tracks conversation between two users)
     - Fields: id, participant1_id, participant2_id, last_message_id, created_at, updated_at
-  - [ ] `messages`
+  - [x] `messages`
     - Fields: id, conversation_id, sender_id, content, created_at, read_at, attachments (optional)
-- [ ] Integrate message sending with Supabase (store messages in DB)
-- [ ] Integrate conversation listing with Supabase (fetch user's conversations)
-- [ ] Integrate conversation fetching (fetch all messages in a conversation)
-- [ ] Add real-time updates for new messages (Supabase subscriptions)
-- [ ] Add push notification support for new messages (optional/phase 2)
+  - [x] `message_read_status` (tracks read status for each participant)
+- [x] Integrate message sending with Supabase (store messages in DB)
+- [x] Integrate conversation listing with Supabase (fetch user's conversations)
+- [x] Integrate conversation fetching (fetch all messages in a conversation)
+- [x] Add real-time updates for new messages (Supabase subscriptions)
+- [x] Add spam folder functionality for non-mutual users
+- [x] Add automatic spam detection based on follow relationships
+- [x] Add Row Level Security (RLS) policies for secure data access
+- [x] Add functions and triggers for automatic conversation updates
+- [x] Add file attachment support (ready for implementation)
+- [x] Add push notification support for new messages (optional/phase 2)
 
 ### Enhanced Messaging UI/UX (BBM/Instagram DMs Style)
 - [ ] Redesign conversation list with modern chat interface

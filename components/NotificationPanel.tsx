@@ -4,6 +4,7 @@ import { Button } from './Button';
 import { Badge } from './Badge';
 import { Avatar, AvatarFallback, AvatarImage } from './Avatar';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './Sheet';
+import { MessagingService } from '../helpers/messagingService';
 import { NotificationService, Notification } from '../helpers/notificationService';
 import { RealtimeService } from '../helpers/realtimeService';
 import { useAuth } from '../helpers/useAuth';
@@ -102,7 +103,7 @@ export function NotificationPanel() {
     if (!user?.id) return;
     
     try {
-      const count = await NotificationService.getUnreadCount(user.id);
+      const count = await MessagingService.getUnreadCount(user.id);
       setUnreadCount(count);
     } catch (error) {
       console.error('Error loading unread count:', error);

@@ -10,7 +10,7 @@ import { Button } from "../components/Button";
 import { useAuth } from "../helpers/useAuth";
 import { FeedDataService, SupabasePost, SupabaseProfile } from "../helpers/supabaseDataServices";
 import { RealtimeService } from "../helpers/realtimeService";
-import { NotificationService } from "../helpers/notificationService";
+import { MessagingService } from "../helpers/messagingService";
 import { toast } from "sonner";
 import styles from "./feed.module.css";
 
@@ -101,7 +101,7 @@ export default function FeedPage() {
   const loadUnreadNotificationsCount = async () => {
     if (!user?.id) return;
     try {
-      const count = await NotificationService.getUnreadCount(user.id);
+      const count = await MessagingService.getUnreadCount(user.id);
       setUnreadNotifications(count);
     } catch (error) {
       console.error('Error loading unread notifications:', error);

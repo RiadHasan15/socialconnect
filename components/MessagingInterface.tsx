@@ -1,361 +1,532 @@
 import React, { useState } from 'react';
+import { EmojiPicker } from './EmojiPicker';
+import { FileUploadModal } from './FileUploadModal';
+import { useMessaging } from '../hooks/useMessaging';
+import { useAuth } from '../helpers/useAuth';
 
-interface Contact {
-  id: string;
-  name: string;
-  avatar: string;
-  lastMessage: string;
-  timestamp: string;
-  unread: number;
-  online: boolean;
+interface MessagingInterfaceProps {
+  onNewConversationClick: () => void;
 }
 
-const MessagingInterface = () => {
-  const [selectedChat, setSelectedChat] = useState<Contact | null>(null);
+const MessagingInterface: React.FC<MessagingInterfaceProps> = ({ onNewConversationClick }) => {
+  const { user } = useAuth();
+  const {
+    conversations,
+    spamMessages,
+    currentConversation,
+    currentMessages,
+    sendMessage,
+    selectConversation,
+    moveFromSpam,
+    clearCurrentConversation
+  } = useMessaging();
 
-  const contacts: Contact[] = [
-    {
-      id: '1',
-      name: 'Sarah Johnson',
-      avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
-      lastMessage: 'Hey, how are you doing?',
-      timestamp: '2:30 PM',
-      unread: 2,
-      online: true
-    },
-    {
-      id: '2',
-      name: 'Mike Chen',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-      lastMessage: 'Thanks for the help!',
-      timestamp: '1:15 PM',
-      unread: 0,
-      online: false
-    },
-    {
-      id: '3',
-      name: 'Emma Davis',
-      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
-      lastMessage: 'See you tomorrow',
-      timestamp: '12:45 PM',
-      unread: 1,
-      online: true
-    },
-    {
-      id: '4',
-      name: 'Alex Rodriguez',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-      lastMessage: 'Perfect! Let me know',
-      timestamp: 'Yesterday',
-      unread: 0,
-      online: false
+  const [messageText, setMessageText] = useState('');
+  const [activeTab, setActiveTab] = useState<'conversations' | 'spam'>('conversations');
+  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
+  const [isFileUploadOpen, setIsFileUploadOpen] = useState(false);
+  const [emojiPickerPosition, setEmojiPickerPosition] = useState({ top: 0, left: 0 });
+  const [fileUploadPosition, setFileUploadPosition] = useState({ top: 0, left: 0 });
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
+
+  const handleEmojiClick = () => {
+    setEmojiPickerPosition({ top: 200, left: 200 });
+    setIsEmojiPickerOpen(true);
+  };
+
+  const handleFileUploadClick = () => {
+    setFileUploadPosition({ top: 200, left: 200 });
+    setIsFileUploadOpen(true);
+  };
+
+  const handleEmojiSelect = (emoji: string) => {
+    setMessageText(prev => prev + emoji);
+  };
+
+  const handleFileSelect = (file: File) => {
+    setAttachedFile(file);
+  };
+
+  const handleSendMessage = async () => {
+    if (!currentConversation || (!messageText.trim() && !attachedFile)) return;
+
+    try {
+      if (attachedFile) {
+        await sendMessage(
+          currentConversation.id,
+          messageText.trim() || undefined,
+          attachedFile.type.startsWith('image/') ? 'image' : 
+          attachedFile.type.startsWith('video/') ? 'video' : 'file',
+          undefined,
+          attachedFile.name,
+          attachedFile.size
+        );
+      } else {
+        await sendMessage(currentConversation.id, messageText.trim());
+      }
+
+      setMessageText('');
+      setAttachedFile(null);
+    } catch (error) {
+      console.error('Failed to send message:', error);
     }
-  ];
-
-  const messages = [
-    { id: '1', text: 'Hey! How are you doing today? 😊', sender: 'them', timestamp: '2:25 PM', read: true },
-    { id: '2', text: "I'm doing great, thanks for asking! Just finished work", sender: 'me', timestamp: '2:27 PM', read: true },
-    { id: '3', text: "That's awesome! Any plans for the weekend?", sender: 'them', timestamp: '2:28 PM', read: true },
-    { id: '4', text: 'Thinking about going hiking in the mountains. Want to join? 🏔️', sender: 'me', timestamp: '2:30 PM', read: false },
-    { id: '5', text: "Absolutely! That sounds amazing. What time should we meet?", sender: 'them', timestamp: '2:32 PM', read: false },
-    { id: '6', text: 'How about 8 AM at the parking lot? We can grab coffee first ☕', sender: 'me', timestamp: '2:35 PM', read: false }
-  ];
-
-  const containerStyle: React.CSSProperties = {
-    height: '100vh',
-    maxWidth: window.innerWidth > 768 ? '900px' : '400px',
-    width: window.innerWidth > 768 ? '90%' : '100%',
-    margin: '0 auto',
-    backgroundColor: 'white',
-    border: '1px solid #ddd',
-    borderRadius: window.innerWidth > 768 ? '12px' : '0',
-    boxShadow: window.innerWidth > 768 ? '0 4px 20px rgba(0,0,0,0.1)' : 'none',
-    fontFamily: 'system-ui, -apple-system, sans-serif',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden'
   };
 
-  const headerStyle: React.CSSProperties = {
-    padding: '20px 24px',
-    borderBottom: '1px solid #e0e0e0',
-    backgroundColor: '#ffffff',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backdropFilter: 'blur(10px)',
-    borderRadius: window.innerWidth > 768 ? '12px 12px 0 0' : '0'
+  const removeAttachedFile = () => {
+    setAttachedFile(null);
   };
 
-  const contactStyle: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    padding: window.innerWidth > 768 ? '16px 24px' : '12px 16px',
-    borderBottom: '1px solid #f0f0f0',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-    position: 'relative'
-  };
-
-  const avatarStyle: React.CSSProperties = {
-    width: window.innerWidth > 768 ? '60px' : '50px',
-    height: window.innerWidth > 768 ? '60px' : '50px',
-    borderRadius: '50%',
-    objectFit: 'cover',
-    marginRight: window.innerWidth > 768 ? '16px' : '12px',
-    border: '2px solid #f0f0f0'
-  };
-
-  const messageStyle: React.CSSProperties = {
-    padding: window.innerWidth > 768 ? '12px 20px' : '8px 16px',
-    margin: window.innerWidth > 768 ? '6px 12px' : '4px 8px',
-    borderRadius: '20px',
-    maxWidth: window.innerWidth > 768 ? '60%' : '70%',
-    wordWrap: 'break-word',
-    fontSize: window.innerWidth > 768 ? '15px' : '14px',
-    lineHeight: '1.4',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-    position: 'relative'
-  };
-
-  const myMessageStyle: React.CSSProperties = {
-    ...messageStyle,
-    backgroundColor: '#007bff',
-    color: 'white',
-    marginLeft: 'auto',
-    textAlign: 'left',
-    borderBottomRightRadius: '8px'
-  };
-
-  const theirMessageStyle: React.CSSProperties = {
-    ...messageStyle,
-    backgroundColor: '#f1f3f5',
-    color: '#333',
-    marginRight: 'auto',
-    borderBottomLeftRadius: '8px'
-  };
-
-  if (!selectedChat) {
+  if (!currentConversation) {
     return (
-      <div style={containerStyle}>
-        <div style={headerStyle}>
+      <div style={{
+        height: '100vh',
+        maxWidth: '900px',
+        width: '90%',
+        margin: '0 auto',
+        backgroundColor: 'white',
+        border: '1px solid #ddd',
+        borderRadius: '12px',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden'
+      }}>
+        <div style={{
+          padding: '16px 24px',
+          borderBottom: '1px solid #e0e0e0',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '12px 12px 0 0'
+        }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
             <h1 style={{ 
-              fontSize: window.innerWidth > 768 ? '24px' : '20px', 
+              fontSize: '24px', 
               fontWeight: '700', 
               margin: 0, 
               color: '#1a1a1a',
               marginRight: '20px'
             }}>Messages</h1>
-            {window.innerWidth > 768 && (
-              <input
-                type="text"
-                placeholder="Search conversations..."
-                style={{
-                  flex: 1,
-                  maxWidth: '300px',
-                  padding: '10px 16px',
-                  borderRadius: '20px',
-                  border: '1px solid #e0e0e0',
-                  outline: 'none',
-                  fontSize: '14px',
-                  backgroundColor: '#f8f9fa'
-                }}
-              />
-            )}
+            <input
+              type="text"
+              placeholder="Search conversations..."
+              style={{
+                flex: 1,
+                padding: '8px 12px',
+                border: '1px solid #ddd',
+                borderRadius: '20px',
+                outline: 'none',
+                fontSize: '14px'
+              }}
+            />
+            <div style={{
+              position: 'relative',
+              width: '40px',
+              height: '40px',
+              backgroundColor: '#007bff',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'white',
+              cursor: 'pointer',
+              fontSize: '20px',
+              fontWeight: 'bold',
+              boxShadow: '0 4px 12px rgba(0,123,255,0.3)',
+              transition: 'transform 0.2s ease',
+              marginLeft: '12px'
+            }}
+            onClick={() => onNewConversationClick()}
+            >
+              +
+              {/* Unread message notification badge */}
+              {conversations.some(conv => conv.unread_count && conv.unread_count > 0) && (
+                <div style={{
+                  position: 'absolute',
+                  top: '-5px',
+                  right: '-5px',
+                  backgroundColor: '#ef4444',
+                  color: 'white',
+                  borderRadius: '50%',
+                  width: '20px',
+                  height: '20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  border: '2px solid white',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                }}>
+                  {conversations.reduce((total, conv) => total + (conv.unread_count || 0), 0)}
+                </div>
+              )}
+            </div>
           </div>
-          <div style={{
-            width: window.innerWidth > 768 ? '40px' : '32px',
-            height: window.innerWidth > 768 ? '40px' : '32px',
-            backgroundColor: '#007bff',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            cursor: 'pointer',
-            fontSize: window.innerWidth > 768 ? '20px' : '16px',
-            fontWeight: 'bold',
-            boxShadow: '0 4px 12px rgba(0,123,255,0.3)',
-            transition: 'transform 0.2s ease'
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-          >+</div>
         </div>
         
+        {/* Tabs for Conversations and Spam */}
+        <div style={{
+          display: 'flex',
+          borderBottom: '1px solid #e0e0e0',
+          backgroundColor: '#f8f9fa'
+        }}>
+          <button
+            onClick={() => setActiveTab('conversations')}
+            style={{
+              flex: 1,
+              padding: '12px 16px',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: 500,
+              color: activeTab === 'conversations' ? '#007bff' : '#6b7280',
+              borderBottom: activeTab === 'conversations' ? '2px solid #007bff' : '2px solid transparent',
+              backgroundColor: activeTab === 'conversations' ? 'white' : 'transparent'
+            }}
+          >
+            Conversations ({conversations.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('spam')}
+            style={{
+              flex: 1,
+              padding: '12px 16px',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: 500,
+              color: activeTab === 'spam' ? '#007bff' : '#6b7280',
+              borderBottom: activeTab === 'spam' ? '2px solid #007bff' : '2px solid transparent',
+              backgroundColor: activeTab === 'spam' ? 'white' : 'transparent'
+            }}
+          >
+            Spam ({spamMessages.length})
+          </button>
+        </div>
+
         <div style={{ flex: 1, overflow: 'auto' }}>
-          {contacts.map((contact) => (
-            <div
-              key={contact.id}
-              style={contactStyle}
-              onClick={() => setSelectedChat(contact)}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f8f9fa'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <div style={{ position: 'relative' }}>
-                <img src={contact.avatar} alt={contact.name} style={avatarStyle} />
-                {contact.online && (
-                  <div style={{
-                    position: 'absolute',
-                    bottom: '2px',
-                    right: '2px',
-                    width: '14px',
-                    height: '14px',
-                    backgroundColor: '#28a745',
-                    borderRadius: '50%',
-                    border: '2px solid white'
-                  }}></div>
-                )}
-              </div>
-              
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: '#333' }}>
-                    {contact.name}
-                  </h3>
-                  <span style={{ fontSize: '12px', color: '#666' }}>
-                    {contact.timestamp}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                  <p style={{ fontSize: '14px', color: '#666', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {contact.lastMessage}
-                  </p>
-                  {contact.unread > 0 && (
-                    <div style={{
-                      backgroundColor: '#007bff',
-                      color: 'white',
-                      fontSize: '12px',
-                      borderRadius: '12px',
-                      width: '20px',
-                      height: '20px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginLeft: '8px'
-                    }}>
-                      {contact.unread}
+          {activeTab === 'conversations' ? (
+            conversations.length === 0 ? (
+              <p style={{ textAlign: 'center', color: '#666', padding: '40px 20px' }}>
+                No conversations yet. Click the + button to start a new conversation.
+              </p>
+            ) : (
+              conversations.map((conversation) => (
+                <div
+                  key={conversation.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '12px 20px',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s ease',
+                    borderBottom: '1px solid #f0f0f0'
+                  }}
+                  onClick={() => selectConversation(conversation)}
+                >
+                  <div style={{ position: 'relative' }}>
+                    <img 
+                      src={conversation.other_participant?.avatar_url || '/placeholder-user.jpg'} 
+                      alt={conversation.other_participant?.display_name || 'User'} 
+                      style={{
+                        width: '60px',
+                        height: '60px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        marginRight: '16px',
+                        border: '2px solid #f0f0f0'
+                      }} 
+                    />
+                  </div>
+                  
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: '#333' }}>
+                        {conversation.other_participant?.display_name || conversation.other_participant?.username || 'Unknown User'}
+                      </h3>
+                      <span style={{ fontSize: '12px', color: '#666' }}>
+                        {conversation.updated_at ? new Date(conversation.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                      </span>
                     </div>
-                  )}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                      <p style={{ fontSize: '14px', color: '#666', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {conversation.last_message?.content || 'No messages yet'}
+                      </p>
+                      {conversation.unread_count && conversation.unread_count > 0 && (
+                        <div style={{
+                          backgroundColor: '#007bff',
+                          color: 'white',
+                          fontSize: '12px',
+                          borderRadius: '12px',
+                          width: '20px',
+                          height: '20px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginLeft: '8px'
+                        }}>
+                          {conversation.unread_count}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              ))
+            )
+          ) : (
+            spamMessages.length === 0 ? (
+              <p style={{ textAlign: 'center', color: '#666', padding: '40px 20px' }}>
+                No spam messages.
+              </p>
+            ) : (
+              spamMessages.map((message) => (
+                <div
+                  key={message.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '12px 20px',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s ease',
+                    borderBottom: '1px solid #f0f0f0',
+                    borderLeft: '3px solid #ef4444'
+                  }}
+                >
+                  <div style={{ position: 'relative' }}>
+                    <img 
+                      src={message.sender?.avatar_url || '/placeholder-user.jpg'} 
+                      alt={message.sender?.display_name || 'User'} 
+                      style={{
+                        width: '60px',
+                        height: '60px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        marginRight: '16px',
+                        border: '2px solid #f0f0f0'
+                      }} 
+                    />
+                  </div>
+                  
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: '#333' }}>
+                        {message.sender?.display_name || message.sender?.username || 'Unknown User'}
+                      </h3>
+                      <span style={{ fontSize: '12px', color: '#666' }}>
+                        {new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                      <p style={{ fontSize: '14px', color: '#666', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {message.content || 'File attachment'}
+                      </p>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          moveFromSpam(message.id);
+                        }}
+                        style={{
+                          background: '#10b981',
+                          border: 'none',
+                          borderRadius: '4px',
+                          padding: '4px 8px',
+                          color: 'white',
+                          fontSize: '12px',
+                          cursor: 'pointer',
+                          marginLeft: '8px'
+                        }}
+                      >
+                        Move to Inbox
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div style={containerStyle}>
-      {/* Chat Header */}
-      <div style={headerStyle}>
+    <>
+      <div style={{
+        height: '100vh',
+        maxWidth: '900px',
+        width: '90%',
+        margin: '0 auto',
+        backgroundColor: 'white',
+        border: '1px solid #ddd',
+        borderRadius: '12px',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden'
+      }}>
+      <div style={{
+        padding: '16px 24px',
+        borderBottom: '1px solid #e0e0e0',
+        backgroundColor: '#f8f9fa',
+        borderRadius: '12px 12px 0 0'
+      }}>
         <button 
-          onClick={() => setSelectedChat(null)}
+          onClick={clearCurrentConversation}
           style={{ 
             background: 'none', 
             border: 'none', 
-            fontSize: window.innerWidth > 768 ? '20px' : '18px', 
+            fontSize: '20px', 
             cursor: 'pointer',
-            marginRight: window.innerWidth > 768 ? '16px' : '12px',
+            marginRight: '16px',
             color: '#007bff',
             padding: '8px',
-            borderRadius: '50%',
-            transition: 'background-color 0.2s ease'
+            borderRadius: '50%'
           }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f0f8ff'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
         >
           ← Back
         </button>
         <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
           <div style={{ position: 'relative' }}>
-            <img src={selectedChat.avatar} alt={selectedChat.name} style={{
-              width: window.innerWidth > 768 ? '50px' : '40px',
-              height: window.innerWidth > 768 ? '50px' : '40px',
-              borderRadius: '50%',
-              objectFit: 'cover',
-              marginRight: window.innerWidth > 768 ? '16px' : '12px',
-              border: '2px solid #f0f0f0'
-            }} />
-            {selectedChat.online && (
-              <div style={{
-                position: 'absolute',
-                bottom: '2px',
-                right: window.innerWidth > 768 ? '18px' : '14px',
-                width: '12px',
-                height: '12px',
-                backgroundColor: '#28a745',
+            <img 
+              src={currentConversation?.other_participant?.avatar_url || '/placeholder-user.jpg'} 
+              alt={currentConversation?.other_participant?.display_name || 'User'} 
+              style={{
+                width: '50px',
+                height: '50px',
                 borderRadius: '50%',
-                border: '2px solid white'
-              }}></div>
-            )}
+                objectFit: 'cover',
+                marginRight: '16px',
+                border: '2px solid #f0f0f0'
+              }} 
+            />
           </div>
-          <div style={{ flex: 1 }}>
+          <div>
             <h2 style={{ 
-              fontSize: window.innerWidth > 768 ? '18px' : '16px', 
+              fontSize: '18px', 
               fontWeight: '600', 
               margin: 0,
               color: '#1a1a1a'
-            }}>{selectedChat.name}</h2>
+            }}>{currentConversation?.other_participant?.display_name || currentConversation?.other_participant?.username || 'Unknown User'}</h2>
             <p style={{ 
-              fontSize: window.innerWidth > 768 ? '14px' : '12px', 
-              color: selectedChat.online ? '#28a745' : '#666', 
+              fontSize: '14px', 
+              color: '#28a745', 
               margin: 0,
-              fontWeight: selectedChat.online ? '500' : 'normal'
+              fontWeight: '500'
             }}>
-              {selectedChat.online ? 'Active now' : 'Last seen recently'}
+              Active now
             </p>
           </div>
         </div>
       </div>
 
-      {/* Messages */}
       <div style={{ 
         flex: 1, 
-        padding: window.innerWidth > 768 ? '24px' : '16px', 
-        overflow: 'auto', 
+        padding: '24px', 
+        overflow: 'auto',
         display: 'flex', 
         flexDirection: 'column',
-        backgroundImage: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
-        backgroundAttachment: 'fixed'
+        backgroundImage: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)'
       }}>
-        {messages.map((message, index) => (
-          <div key={message.id} style={{
-            ...message.sender === 'me' ? myMessageStyle : theirMessageStyle,
-            marginBottom: window.innerWidth > 768 ? '12px' : '8px'
-          }}>
-            <p style={{ margin: '0 0 6px 0' }}>{message.text}</p>
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: message.sender === 'me' ? 'flex-end' : 'flex-start',
-              gap: '4px'
+        {currentMessages.length === 0 ? (
+          <p style={{ textAlign: 'center', color: '#666' }}>No messages yet. Start the conversation!</p>
+        ) : (
+          currentMessages.map((message) => (
+            <div key={message.id} style={{
+              display: 'flex',
+              justifyContent: message.sender_id === user?.id ? 'flex-end' : 'flex-start',
+              marginBottom: '12px'
             }}>
-              <span style={{ fontSize: '11px', opacity: 0.7 }}>{message.timestamp}</span>
-              {message.sender === 'me' && (
-                <span style={{ fontSize: '12px', opacity: 0.8 }}>
-                  {message.read ? '✓✓' : '✓'}
-                </span>
-              )}
+              <div style={{
+                maxWidth: '60%',
+                padding: '12px 20px',
+                borderRadius: message.sender_id === user?.id ? '20px 20px 5px 20px' : '20px 20px 20px 5px',
+                backgroundColor: message.sender_id === user?.id ? '#007bff' : 'white',
+                color: message.sender_id === user?.id ? 'white' : '#333',
+                fontSize: '15px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+              }}>
+                <p style={{ margin: '0 0 6px 0' }}>{message.content}</p>
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: message.sender_id === user?.id ? 'flex-end' : 'flex-start',
+                  gap: '4px'
+                }}>
+                  <span style={{ fontSize: '11px', opacity: 0.7 }}>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  {message.sender_id === user?.id && (
+                    <span style={{ fontSize: '12px', opacity: 0.8 }}>
+                      {message.read_at ? '✓✓' : '✓'}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
 
-      {/* Message Input */}
+      {/* File Preview */}
+      {attachedFile && (
+        <div style={{
+          padding: '12px 24px',
+          borderTop: '1px solid #e0e0e0',
+          backgroundColor: '#f8f9fa',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px'
+        }}>
+          <div style={{
+            width: '40px',
+            height: '40px',
+            borderRadius: '8px',
+            backgroundColor: '#e5e7eb',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '16px'
+          }}>
+            {attachedFile.type.startsWith('image/') ? '🖼️' : '🎥'}
+          </div>
+          <div style={{ flex: 1 }}>
+            <p style={{ fontSize: '14px', fontWeight: 500, color: '#111827', margin: '0 0 2px 0' }}>
+              {attachedFile.name}
+            </p>
+            <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>
+              {Math.round(attachedFile.size / 1024)} KB
+            </p>
+          </div>
+          <button
+            onClick={removeAttachedFile}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: '4px',
+              borderRadius: '4px',
+              color: '#6b7280',
+              fontSize: '16px'
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       <div style={{
-        padding: window.innerWidth > 768 ? '20px 24px' : '16px',
+        padding: '20px 24px',
         borderTop: '1px solid #e0e0e0',
         display: 'flex',
         alignItems: 'center',
-        gap: window.innerWidth > 768 ? '16px' : '12px',
+        gap: '16px',
         backgroundColor: 'white',
-        borderRadius: window.innerWidth > 768 ? '0 0 12px 12px' : '0'
+        borderRadius: '0 0 12px 12px'
       }}>
-        {window.innerWidth > 768 && (
-          <button style={{
+        <button 
+          onClick={handleFileUploadClick}
+          style={{
             background: 'none',
             border: 'none',
             fontSize: '20px',
@@ -364,20 +535,24 @@ const MessagingInterface = () => {
             borderRadius: '50%',
             transition: 'background-color 0.2s ease'
           }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f0f8ff'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-          >📎</button>
-        )}
+        >📎</button>
         <input
           type="text"
           placeholder="Type a message..."
+          value={messageText}
+          onChange={(e) => setMessageText(e.target.value)}
+          onKeyPress={(e) => {
+            if (e.key === 'Enter') {
+              handleSendMessage();
+            }
+          }}
           style={{
             flex: 1,
-            padding: window.innerWidth > 768 ? '14px 20px' : '12px 16px',
+            padding: '14px 20px',
             borderRadius: '25px',
             border: '1px solid #e0e0e0',
             outline: 'none',
-            fontSize: window.innerWidth > 768 ? '15px' : '14px',
+            fontSize: '15px',
             backgroundColor: '#f8f9fa',
             transition: 'all 0.2s ease'
           }}
@@ -390,8 +565,9 @@ const MessagingInterface = () => {
             e.currentTarget.style.borderColor = '#e0e0e0';
           }}
         />
-        {window.innerWidth > 768 && (
-          <button style={{
+        <button 
+          onClick={handleEmojiClick}
+          style={{
             background: 'none',
             border: 'none',
             fontSize: '20px',
@@ -400,29 +576,46 @@ const MessagingInterface = () => {
             borderRadius: '50%',
             transition: 'background-color 0.2s ease'
           }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f0f8ff'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-          >😊</button>
-        )}
-        <button style={{
-          backgroundColor: '#007bff',
-          color: 'white',
-          border: 'none',
-          borderRadius: '50%',
-          width: window.innerWidth > 768 ? '48px' : '40px',
-          height: window.innerWidth > 768 ? '48px' : '40px',
-          cursor: 'pointer',
-          fontSize: window.innerWidth > 768 ? '18px' : '16px',
-          boxShadow: '0 4px 12px rgba(0,123,255,0.3)',
-          transition: 'transform 0.2s ease'
-        }}
-        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+        >😊</button>
+        <button 
+          onClick={handleSendMessage}
+          style={{
+            backgroundColor: '#007bff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '50%',
+            width: '48px',
+            height: '48px',
+            cursor: 'pointer',
+            fontSize: '18px',
+            boxShadow: '0 4px 12px rgba(0,123,255,0.3)',
+            transition: 'transform 0.2s ease'
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
         >
           →
         </button>
       </div>
     </div>
+
+    {/* File Upload Modal */}
+    <FileUploadModal
+      isOpen={isFileUploadOpen}
+      onClose={() => setIsFileUploadOpen(false)}
+      onFileSelect={handleFileSelect}
+      position={fileUploadPosition}
+    />
+
+    {/* Emoji Picker */}
+    <EmojiPicker
+      isOpen={isEmojiPickerOpen}
+      onClose={() => setIsEmojiPickerOpen(false)}
+      onEmojiSelect={handleEmojiSelect}
+      position={emojiPickerPosition}
+    />
+
+    </>
   );
 };
 

@@ -16,6 +16,7 @@ import { ThemeModeSwitch } from "./ThemeModeSwitch";
 import { SearchModal } from "./SearchModal";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { Footer } from "./Footer";
+import { MessagingService } from "../helpers/messagingService";
 import styles from "./AppLayout.module.css";
 
 interface AppLayoutProps {
@@ -28,11 +29,32 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [unreadMessageCount, setUnreadMessageCount] = useState(0);
   const { user, userProfile, logout, isLoading } = useAuth();
   const { isAdmin } = useAdminCheck();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  // Load unread message count
+  useEffect(() => {
+    const loadUnreadCount = async () => {
+      if (user?.id) {
+        try {
+          const count = await MessagingService.getUnreadCount(user.id);
+          setUnreadMessageCount(count);
+        } catch (error) {
+          console.error('Error loading unread message count:', error);
+        }
+      }
+    };
+
+    loadUnreadCount();
+    
+    // Refresh every 30 seconds
+    const interval = setInterval(loadUnreadCount, 30000);
+    return () => clearInterval(interval);
+  }, [user?.id]);
 
   if (!mounted) {
     return null;
@@ -46,7 +68,36 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
     { icon: <Crown size={20} />, label: "Premium", path: "/premium" },
     { icon: <Heart size={20} />, label: "Subscriptions", path: "/subscriptions" },
     { icon: <Coins size={20} />, label: "Shop", path: "/shop" },
-    { icon: <MessageSquare size={20} />, label: "Messages", path: "/messages" },
+    { 
+      icon: (
+        <div style={{ position: 'relative' }}>
+          <MessageSquare size={20} />
+          {unreadMessageCount > 0 && (
+            <div style={{
+              position: 'absolute',
+              top: '-8px',
+              right: '-8px',
+              backgroundColor: '#ef4444',
+              color: 'white',
+              borderRadius: '50%',
+              width: '18px',
+              height: '18px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '10px',
+              fontWeight: 'bold',
+              border: '2px solid white',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+            }}>
+              {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
+            </div>
+          )}
+        </div>
+      ), 
+      label: "Messages", 
+      path: "/messages" 
+    },
   ];
 
   // Additional items only for mobile
