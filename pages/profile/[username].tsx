@@ -1,5 +1,6 @@
 "use client";
 
+import Head from "next/head";
 import { useRouter } from "next/router";
 import { UserProfile } from "../../components/UserProfile";
 import { Skeleton } from "../../components/Skeleton";
@@ -59,5 +60,13 @@ export default function ProfilePage() {
     );
   }
 
-  return <UserProfile user={user as any} />;
+  return (
+    <>
+      <Head>
+        <title>{user?.displayName || user?.username || 'Profile'} - Tip</title>
+        <meta name="description" content={`View ${user?.displayName || user?.username || 'this user'}'s profile on Tip`} />
+      </Head>
+      <UserProfile user={user as any} />
+    </>
+  );
 } 

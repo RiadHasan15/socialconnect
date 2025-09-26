@@ -1,4 +1,5 @@
 import React from 'react';
+import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../helpers/useAuth';
 import styles from './landing.module.css';
@@ -7,7 +8,12 @@ export default function LandingPage() {
   const { user } = useAuth();
 
   return (
-    <div className={styles.landingRoot}>
+    <>
+      <Head>
+        <title>Tip - Turn Creativity into Currency</title>
+        <meta name="description" content="Tip lets creators share photos, videos, or ideas—and earn real money through tips from fans. No ads. Just appreciation." />
+      </Head>
+      <div className={styles.landingRoot}>
       {/* 1. Hero Section (Top Banner) - Split Teal/White */}
       <section id="hero" className={styles.heroSectionSplit}>
         <div className={styles.heroSplitLeft}>
@@ -146,5 +152,6 @@ export default function LandingPage() {
         </div>
       </footer>
     </div>
+    </>
   );
 } 

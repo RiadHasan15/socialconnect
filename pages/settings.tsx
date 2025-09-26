@@ -1,5 +1,6 @@
 "use client";
 
+import Head from "next/head";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -304,7 +305,12 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className={styles.container}>
+    <>
+      <Head>
+        <title>Settings - Tip</title>
+        <meta name="description" content="Manage your account settings and preferences" />
+      </Head>
+      <div className={styles.container}>
       <header className={styles.header}>
         <h1 className={styles.title}>Settings</h1>
         <p className={styles.subtitle}>Manage your account and preferences</p>
@@ -788,5 +794,6 @@ export default function SettingsPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

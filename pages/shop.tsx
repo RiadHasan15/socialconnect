@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet';
+import Head from 'next/head';
 import { CoinPackage, CoinPackageProps } from '../components/CoinPackage';
 import { Button } from '../components/Button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/Dialog';
@@ -682,10 +682,10 @@ const AssetsSection = () => {
 export default function ShopPage() {
   return (
     <>
-      <Helmet>
+      <Head>
         <title>Shop - Tip</title>
         <meta name="description" content="Purchase coins, download banner templates, and get digital assets for your Tip profile." />
-      </Helmet>
+      </Head>
       <div className={styles.pageContainer}>
         <header className={styles.header}>
           <h1 className={styles.title}>Shop</h1>

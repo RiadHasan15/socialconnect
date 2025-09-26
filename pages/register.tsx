@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { z } from "zod";
@@ -182,6 +183,10 @@ export default function RegisterPage() {
 
   return (
     <>
+      <Head>
+        <title>Register - Tip</title>
+        <meta name="description" content="Create your Tip account and start earning from your creativity" />
+      </Head>
       <div className={styles.container}>
         <div className={styles.background}>
           <div className={styles.blob1}></div>

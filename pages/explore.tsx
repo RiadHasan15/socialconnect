@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { Helmet } from "react-helmet";
+import Head from "next/head";
 import { Compass, Globe, Lock, Star, Users, MapPin, Coins } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/Avatar";
 import { Badge } from "../components/Badge";
@@ -238,10 +238,10 @@ const ExplorePage = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Discover | Tip</title>
+      <Head>
+        <title>Explore - Tip</title>
         <meta name="description" content="Discover new creators and content on Tip." />
-      </Helmet>
+      </Head>
       <div className={styles.container}>
         <header className={styles.header}>
           <Compass size={32} className={styles.headerIcon} />

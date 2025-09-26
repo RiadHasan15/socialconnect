@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet';
+import Head from 'next/head';
 import { SubscriptionManager } from '../components/SubscriptionManager';
 import { PremiumContentLock } from '../components/PremiumContentLock';
 import { Button } from '../components/Button';
@@ -21,13 +21,13 @@ const SubscriptionsPage = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Manage Subscriptions — Tip</title>
+      <Head>
+        <title>Subscriptions - Tip</title>
         <meta
           name="description"
           content="View your active subscriptions and manage your creator dashboard."
         />
-      </Helmet>
+      </Head>
       <div className={styles.pageContainer}>
         <header className={styles.header}>
           <h1 className={styles.title}>Subscriptions</h1>

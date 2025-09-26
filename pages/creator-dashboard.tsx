@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useAuth } from '../helpers/useAuth';
 import { useCreatorAnalytics } from '../helpers/useCreatorAnalytics';
@@ -102,11 +102,12 @@ export default function CreatorDashboard() {
   }
 
   return (
-    <div className={styles.dashboard}>
-      <Helmet>
-        <title>Creator Dashboard - SocialConnect Tip</title>
-        <meta name="description" content="Manage your creator profile and track your earnings on SocialConnect Tip" />
-      </Helmet>
+    <>
+      <Head>
+        <title>Creator Dashboard - Tip</title>
+        <meta name="description" content="Manage your creator profile and track your earnings on Tip" />
+      </Head>
+      <div className={styles.dashboard}>
 
       <div className={styles.header}>
         <div className={styles.headerContent}>
@@ -278,6 +279,7 @@ export default function CreatorDashboard() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

@@ -1,11 +1,17 @@
 "use client";
 
+import Head from "next/head";
 import { PricingTiers } from "../components/PricingTiers";
 import styles from "./premium.module.css";
 
 export default function PremiumPage() {
   return (
-    <div className={styles.container}>
+    <>
+      <Head>
+        <title>Premium - Tip</title>
+        <meta name="description" content="Upgrade your Tip experience with premium features and support creators" />
+      </Head>
+      <div className={styles.container}>
       <div className={styles.header}>
         <h1 className={styles.title}>Upgrade Your Experience</h1>
         <p className={styles.subtitle}>
@@ -70,5 +76,6 @@ export default function PremiumPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

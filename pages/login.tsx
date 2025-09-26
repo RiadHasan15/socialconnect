@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { z } from "zod";
@@ -73,7 +74,12 @@ export default function LoginPage() {
   };
 
   return (
-    <div className={styles.container}>
+    <>
+      <Head>
+        <title>Login - Tip</title>
+        <meta name="description" content="Sign in to your Tip account" />
+      </Head>
+      <div className={styles.container}>
       <div className={styles.background}>
         <div className={styles.blob1}></div>
         <div className={styles.blob2}></div>
@@ -272,5 +278,6 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

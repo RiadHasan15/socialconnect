@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Helmet } from "react-helmet";
+import Head from "next/head";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/Avatar";
@@ -44,10 +44,10 @@ const LeaderboardPage = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Leaderboard | Tip</title>
+      <Head>
+        <title>Leaderboard - Tip</title>
         <meta name="description" content="See the top earning creators on Tip this week." />
-      </Helmet>
+      </Head>
       <div className={styles.container}>
         <header className={styles.header}>
           <Trophy size={32} className={styles.headerIcon} />

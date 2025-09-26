@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Helmet } from "react-helmet";
+import Head from "next/head";
 import Link from "next/link";
 import { Home, Users, Lock, Star, Crown, Loader2 } from "lucide-react";
 import { CreatorCarousel } from "../components/CreatorCarousel";
@@ -228,10 +228,10 @@ export default function FeedPage() {
 
   return (
     <>
-      <Helmet>
-        <title>Feed | Tip</title>
+      <Head>
+        <title>Feed - Tip</title>
         <meta name="description" content="Discover amazing content from creators around the world." />
-      </Helmet>
+      </Head>
       
       <div className={styles.container}>
         <section className={styles.featuredCreators}>

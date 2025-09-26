@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Helmet } from "react-helmet";
+import Head from "next/head";
 import Link from "next/link";
 import { Coins, ShoppingCart, TrendingUp, Download, Users, X, AlertCircle } from "lucide-react";
 
@@ -116,10 +116,10 @@ export default function WalletPage() {
 
   return (
     <>
-      <Helmet>
-        <title>My Wallet - Tip</title>
+      <Head>
+        <title>Wallet - Tip</title>
         <meta name="description" content="View your coin balance, subscription earnings, and transaction history." />
-      </Helmet>
+      </Head>
       <div className={styles.container}>
         <header className={styles.header}>
           <h1>My Wallet</h1>
