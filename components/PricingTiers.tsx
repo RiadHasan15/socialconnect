@@ -5,6 +5,7 @@ import { Check, X, Crown, Star } from "lucide-react";
 import { Button } from "./Button";
 import { loadStripe } from "@stripe/stripe-js";
 import { useAuth } from "../helpers/useAuth";
+import { supabase } from "../supabase/client";
 import styles from "./PricingTiers.module.css";
 
 // This would be replaced with a real Stripe publishable key in production
@@ -102,10 +103,19 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
         throw new Error('Please log in to subscribe');
       }
 
+      // Get the current session token
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Please log in to subscribe');
+      }
+
       const resp = await fetch('/api/payments/subscriptions/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ price_id: priceId, user_id: user.id }),
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({ price_id: priceId }),
       });
       const json = await resp.json();
       if (!resp.ok) throw new Error(json.error || 'Failed to create checkout session');

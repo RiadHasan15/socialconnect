@@ -1,18 +1,18 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import Stripe from 'stripe';
+import { withAuth, AuthenticatedUser } from '../../../../helpers/apiAuth';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse, user: AuthenticatedUser) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { price_id, user_id, success_url, cancel_url } = req.body as {
+    const { price_id, success_url, cancel_url } = req.body as {
       price_id: string;
-      user_id: string;
       success_url?: string;
       cancel_url?: string;
     };
 
-    if (!price_id || !user_id) return res.status(400).json({ error: 'price_id and user_id are required' });
+    if (!price_id) return res.status(400).json({ error: 'price_id is required' });
 
     const stripeSecretKey = process.env.STRIPE_SECRET_KEY as string | undefined;
     if (!stripeSecretKey) return res.status(500).json({ error: 'Stripe not configured' });
@@ -30,12 +30,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       line_items: [{ price: price_id, quantity: 1 }],
       metadata: {
         kind: 'subscription_purchase',
-        user_id,
+        user_id: user.id,
       },
       subscription_data: {
         metadata: {
           kind: 'subscription_purchase',
-          user_id,
+          user_id: user.id,
         },
       },
     });
@@ -46,5 +46,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(500).json({ error: message });
   }
 }
+
+export default withAuth(handler);
 
 
