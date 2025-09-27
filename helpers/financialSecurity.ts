@@ -8,7 +8,7 @@
  * - Transaction monitoring and alerts
  */
 
-import { supabase } from './supabaseClient';
+import { supabaseServer as supabase } from './supabaseServer';
 import { Database } from '../types/supabase';
 
 // Types for financial security

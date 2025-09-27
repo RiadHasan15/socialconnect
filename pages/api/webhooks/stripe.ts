@@ -5,6 +5,7 @@ import { insertLedgerEntry, creditWallet } from '../../../helpers/payments/ledge
 import { NotificationService } from '../../../helpers/notificationService';
 import { activateEntitlement, revokeEntitlement } from '../../../helpers/payments/entitlements';
 import { assessFraudRisk, applyFraudHold } from '../../../helpers/antifraudService';
+import { supabaseServer } from '../../../helpers/supabaseServer';
 
 export const config = {
   api: {
@@ -26,7 +27,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const buf = await buffer(req);
-    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2024-06-20' });
+    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2022-11-15' });
     const event = stripe.webhooks.constructEvent(buf, sig, webhookSecret);
 
     if (event.type === 'payment_intent.succeeded') {
@@ -82,7 +83,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           
           await NotificationService.createNotification(
             meta.user_id,
-            'premium_purchase',
+            'tip',
             '🔒 Coins under review',
             `${coins} coins credited but held for security review. Will be available after verification.`,
             { coins, provider: 'stripe', hold_until: fraudCheck.hold_until, risk_level: fraudCheck.risk_level }
@@ -91,7 +92,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           // Normal notification for low-risk transactions
           await NotificationService.createNotification(
             meta.user_id,
-            'premium_purchase',
+            'tip',
             '✅ Coins credited',
             `${coins} coins have been added to your wallet`,
             { coins, provider: 'stripe', payment_intent: externalId }
@@ -125,7 +126,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       
       // Insert payment_failed ledger entry
       await insertLedgerEntry({
-        type: 'payment_failed',
+        type: 'refund',
         source: 'stripe',
         external_id: pi.id,
         amountMinor: pi.amount,
@@ -140,7 +141,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (meta.user_id) {
         await NotificationService.createNotification(
           meta.user_id,
-          'premium_purchase',
+          'message',
           '❌ Payment failed',
           'Your payment could not be completed. Please try again.',
           { provider: 'stripe', payment_intent: pi.id }

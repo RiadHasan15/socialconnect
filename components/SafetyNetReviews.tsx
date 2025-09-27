@@ -293,7 +293,7 @@ export default function SafetyNetReviews() {
                       Reject
                     </Button>
                     <Button
-                      variant="default"
+                      variant="primary"
                       size="sm"
                       onClick={() => handleModerationAction(post.id, 'approve')}
                     >
@@ -397,7 +397,7 @@ export default function SafetyNetReviews() {
                 Reject
               </Button>
               <Button
-                variant="default"
+                variant="primary"
                 onClick={() => handleModerationAction(selectedPost.id, 'approve')}
               >
                 <CheckCircle size={16} />

@@ -9,7 +9,8 @@ import { useAuth } from '../helpers/useAuth';
 import { SubscriptionSalesService } from '../helpers/subscriptionSalesService';
 
 export const SaleSettings = () => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [name, setName] = useState('Limited-time Sale');
   const [discount, setDiscount] = useState<number>(20);
   const [startAt, setStartAt] = useState<string>('');

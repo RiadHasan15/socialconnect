@@ -13,10 +13,11 @@ import { toast } from "sonner";
 import styles from "./feed.module.css";
 
 export default function FeedPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const auth = useAuth();
+  const { user, isLoading: authLoading } = auth || {};
   
   // State management
-  const [filter, setFilter] = useState<"all" | "premium" | "pro" | "elite">("all");
+  const [filter, setFilter] = useState<"all" | "free" | "pro" | "elite">("all");
   const [currentPage, setCurrentPage] = useState(1);
   
   // Live data state
@@ -182,11 +183,11 @@ export default function FeedPage() {
                 <Home size={16} /> All
               </Button>
               <Button 
-                variant={filter === "premium" ? "primary" : "outline"}
-                onClick={() => handleFilterChange("premium")}
+                variant={filter === "free" ? "primary" : "outline"}
+                onClick={() => handleFilterChange("free")}
                 size="sm"
               >
-                <Lock size={16} /> Premium
+                <Lock size={16} /> Free
               </Button>
               <Button 
                 variant={filter === "pro" ? "primary" : "outline"}

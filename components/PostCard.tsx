@@ -10,7 +10,7 @@ import TipToUnlockModal from "./TipToUnlockModal";
 import ReportContentModal from "./ReportContentModal";
 import { RefundRequestModal } from "./RefundRequestModal";
 import Link from "next/link";
-import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X, Edit, Flag, RotateCcw } from "lucide-react";
+import { Heart, MessageCircle, Share2, Lock, Coins, Crown, Star, X, Edit, Flag, RotateCcw, Clock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
@@ -56,6 +56,7 @@ interface PostCardProps {
     creator_mode_status?: string;
     is_admin?: boolean;
     verificationStatus?: string;
+    subscriber_count?: number;
   };
   className?: string;
   canDelete?: boolean;
@@ -390,7 +391,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     };
 
     const shouldRenderAsEmbed = hasEmbeds && embedUrl || (firstMediaUrl && isSocialMediaUrl(firstMediaUrl));
-    const urlToEmbed = embedUrl || (isSocialMediaUrl(firstMediaUrl) ? firstMediaUrl : null);
+    const urlToEmbed = embedUrl || (firstMediaUrl && isSocialMediaUrl(firstMediaUrl) ? firstMediaUrl : null);
 
     // Debug logging for Instagram embed detection
     if (firstMediaUrl && firstMediaUrl.includes('instagram.com')) {

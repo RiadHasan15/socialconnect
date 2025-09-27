@@ -16,7 +16,7 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY as string | undefined;
   if (!stripeSecretKey) return res.status(500).json({ error: 'Stripe not configured' });
 
-  const stripe = new Stripe(stripeSecretKey, { apiVersion: '2024-06-20' });
+  const stripe = new Stripe(stripeSecretKey, { apiVersion: '2022-11-15' });
 
   // Sum ledger payment_in and refunds for stripe in date window
   const { data: ledgerIn, error: ledgerInErr } = await supabaseServer

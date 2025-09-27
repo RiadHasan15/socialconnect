@@ -19,7 +19,8 @@ export const ScheduledPostsDashboard: React.FC<ScheduledPostsDashboardProps> = (
   onClose,
   className = ""
 }) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [scheduledPosts, setScheduledPosts] = useState<ScheduledPost[]>([]);
   const [activeOffers, setActiveOffers] = useState<TimeLimitedOffer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -194,8 +195,7 @@ export const ScheduledPostsDashboard: React.FC<ScheduledPostsDashboardProps> = (
                     <div className={styles.postHeader}>
                       <div className={styles.postInfo}>
                         <h4 className={styles.postTitle}>
-                          {scheduledPost.posts?.caption?.substring(0, 50) || 'Untitled Post'}
-                          {scheduledPost.posts?.caption?.length > 50 && '...'}
+                          Post #{scheduledPost.post_id.substring(0, 8)}
                         </h4>
                         <div className={styles.postMeta}>
                           <span className={styles.scheduledTime}>
@@ -226,12 +226,6 @@ export const ScheduledPostsDashboard: React.FC<ScheduledPostsDashboardProps> = (
                         </Button>
                       </div>
                     </div>
-                    {scheduledPost.posts?.pay_per_post_price && (
-                      <div className={styles.priceInfo}>
-                        <span className={styles.priceLabel}>Price:</span>
-                        <span className={styles.price}>£{scheduledPost.posts.pay_per_post_price.toFixed(2)}</span>
-                      </div>
-                    )}
                   </Card>
                 ))}
               </div>
@@ -254,8 +248,7 @@ export const ScheduledPostsDashboard: React.FC<ScheduledPostsDashboardProps> = (
                     <div className={styles.offerHeader}>
                       <div className={styles.offerInfo}>
                         <h4 className={styles.offerTitle}>
-                          {offer.posts?.caption?.substring(0, 50) || 'Untitled Post'}
-                          {offer.posts?.caption?.length > 50 && '...'}
+                          Post #{offer.post_id.substring(0, 8)}
                         </h4>
                         <div className={styles.offerMeta}>
                           <Badge className={`${styles.offerBadge} ${getOfferBadgeColor(offer.offer_type)}`}>

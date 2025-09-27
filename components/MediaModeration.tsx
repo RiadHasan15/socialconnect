@@ -42,7 +42,7 @@ interface MediaItem {
   user_profile: {
     username: string;
     display_name: string;
-    avatar_url: string;
+    avatar_url: string | null;
   };
 }
 
@@ -434,28 +434,28 @@ export const MediaModeration = () => {
         
         <div className={styles.filterButtons}>
           <Button
-            variant={statusFilter === 'all' ? 'default' : 'outline'}
+            variant={statusFilter === 'all' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setStatusFilter('all')}
           >
             All ({mediaItems.length})
           </Button>
           <Button
-            variant={statusFilter === 'pending' ? 'default' : 'outline'}
+            variant={statusFilter === 'pending' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setStatusFilter('pending')}
           >
             Pending ({mediaItems.filter(item => item.moderation_status === 'pending').length})
           </Button>
           <Button
-            variant={statusFilter === 'approved' ? 'default' : 'outline'}
+            variant={statusFilter === 'approved' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setStatusFilter('approved')}
           >
             Approved ({mediaItems.filter(item => item.moderation_status === 'approved').length})
           </Button>
           <Button
-            variant={statusFilter === 'rejected' ? 'default' : 'outline'}
+            variant={statusFilter === 'rejected' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setStatusFilter('rejected')}
           >
@@ -509,7 +509,7 @@ export const MediaModeration = () => {
               <div className={styles.mediaInfo}>
                 <div className={styles.userInfo}>
                   <Avatar className={styles.userAvatar}>
-                    <AvatarImage src={item.user_profile.avatar_url} />
+                    <AvatarImage src={item.user_profile.avatar_url || undefined} />
                     <AvatarFallback>
                       {item.user_profile.display_name?.charAt(0) || item.user_profile.username?.charAt(0)}
                     </AvatarFallback>
@@ -615,7 +615,7 @@ export const MediaModeration = () => {
               <div className={styles.modalInfo}>
                 <div className={styles.modalUserInfo}>
                   <Avatar className={styles.modalAvatar}>
-                    <AvatarImage src={selectedMedia.user_profile.avatar_url} />
+                    <AvatarImage src={selectedMedia.user_profile.avatar_url || undefined} />
                     <AvatarFallback>
                       {selectedMedia.user_profile.display_name?.charAt(0) || selectedMedia.user_profile.username?.charAt(0)}
                     </AvatarFallback>

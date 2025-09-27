@@ -53,8 +53,8 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // Geolocation-based blocking (uses Next.js geo headers if available)
-  const country = request.geo?.country || request.headers.get('x-vercel-ip-country') || '';
+  // Geolocation-based blocking (uses Vercel geo headers if available)
+  const country = request.headers.get('x-vercel-ip-country') || '';
   if (country && blockedCountries.has(country)) {
     return NextResponse.json({ error: 'Access blocked from your region' }, { status: 451 });
   }
@@ -140,7 +140,7 @@ function consumeToken(
 
 function getClientIP(request: NextRequest): string {
   const fwd = request.headers.get('x-forwarded-for');
-  return (fwd?.split(',')[0]?.trim()) || request.ip || 'unknown';
+  return (fwd?.split(',')[0]?.trim()) || request.headers.get('x-real-ip') || 'unknown';
 }
 
 function isAllowedOrigin(origin: string, request: NextRequest): boolean {

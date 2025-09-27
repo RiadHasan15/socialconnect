@@ -19,10 +19,11 @@ import styles from './subscribers.module.css';
 
 export default function CreatorSubscribersPage() {
   const router = useRouter();
-  const { user, userProfile, isLoading } = useAuth();
+  const auth = useAuth();
+  const { user, userProfile, isLoading } = auth || {};
   const [hasPosts, setHasPosts] = useState(false);
   const [postsLoading, setPostsLoading] = useState(true);
-  const [subscribers, setSubscribers] = useState([]);
+  const [subscribers, setSubscribers] = useState<any[]>([]);
   const [stats, setStats] = useState({
     totalSubscribers: 0,
     activeSubscribers: 0,
@@ -92,18 +93,21 @@ export default function CreatorSubscribersPage() {
         }
 
         // Transform subscription data
-        const transformedSubscribers = (subscriptions || []).map(sub => ({
-          id: sub.id,
-          subscriberId: sub.subscriber_id,
-          username: sub.profiles?.username || 'Unknown',
-          displayName: sub.profiles?.display_name || 'Unknown User',
-          email: sub.profiles?.email || '',
-          avatarUrl: sub.profiles?.avatar_url || '',
-          plan: sub.profiles?.plan || 'free',
-          monthlyPrice: sub.price,
-          status: sub.status,
-          subscriptionDate: sub.started_at
-        }));
+        const transformedSubscribers = (subscriptions || []).map(sub => {
+          const profile = Array.isArray(sub.profiles) ? sub.profiles[0] : sub.profiles;
+          return {
+            id: sub.id,
+            subscriberId: sub.subscriber_id,
+            username: profile?.username || 'Unknown',
+            displayName: profile?.display_name || 'Unknown User',
+            email: profile?.email || '',
+            avatarUrl: profile?.avatar_url || '',
+            plan: profile?.plan || 'free',
+            monthlyPrice: sub.price,
+            status: sub.status,
+            subscriptionDate: sub.started_at
+          };
+        });
 
         setSubscribers(transformedSubscribers);
 

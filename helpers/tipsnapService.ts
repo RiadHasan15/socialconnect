@@ -20,6 +20,7 @@ export interface TipSnap {
   comments_count: number;
   views_count: number;
   shares_count: number;
+  tips_received?: number;
   music_track?: string;
   original_source?: string;
   source_platform: 'tiktok' | 'instagram' | 'youtube' | 'upload';

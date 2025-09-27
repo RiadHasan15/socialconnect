@@ -1,5 +1,5 @@
 import { supabase } from './_publicConfigs';
-import { notificationService } from './notificationService';
+import { notificationService, NotificationService } from './notificationService';
 
 export interface Message {
   id: string;
@@ -207,7 +207,21 @@ export class MessagingService {
          message.message_type === 'video' ? '🎥 Video' : 
          message.message_type === 'file' ? '📎 File' : 'Message');
 
-      // Send appropriate notification
+      // Create database notification
+      await NotificationService.createNotification(
+        recipientId,
+        'message',
+        isNewConversation ? `New conversation from ${senderName}` : `New message from ${senderName}`,
+        messageContent,
+        {
+          conversationId,
+          senderId,
+          messageId: message.id,
+          isNewConversation
+        }
+      );
+
+      // Send appropriate browser notification
       if (isNewConversation && settings.conversationNotifications) {
         await notificationService.showConversationNotification(
           senderName,
@@ -269,14 +283,25 @@ export class MessagingService {
             .eq('id', otherParticipantId)
             .single();
 
-          // Get unread count
-          const { count: unreadCount } = await supabase
+          // Get unread count - messages that don't have read status for this user
+          const { data: unreadMessages } = await supabase
             .from('messages')
-            .select('*', { count: 'exact', head: true })
+            .select(`
+              id,
+              message_read_status!left (
+                user_id,
+                read_at
+              )
+            `)
             .eq('conversation_id', conv.id)
             .eq('sender_id', otherParticipantId)
-            .eq('is_spam', false)
-            .is('read_at', null);
+            .eq('is_spam', false);
+
+          const unreadCount = unreadMessages?.filter((message: any) => {
+            const hasReadStatus = message.message_read_status &&
+                                 message.message_read_status.some((status: any) => status.user_id === userId);
+            return !hasReadStatus;
+          }).length || 0;
 
           return {
             ...conv,
@@ -383,27 +408,35 @@ export class MessagingService {
       // Get unread messages in this conversation
       const { data: unreadMessages } = await supabase
         .from('messages')
-        .select('id')
+        .select(`
+          id,
+          message_read_status!left (
+            user_id,
+            read_at
+          )
+        `)
         .eq('conversation_id', conversationId)
         .neq('sender_id', userId)
-        .is('read_at', null);
+        .eq('is_spam', false);
 
       if (unreadMessages && unreadMessages.length > 0) {
-        // Update read_at timestamp
-        await supabase
-          .from('messages')
-          .update({ read_at: new Date().toISOString() })
-          .in('id', unreadMessages.map(m => m.id));
+        // Filter to only messages that don't have read status for this user
+        const messagesToMark = unreadMessages.filter((message: any) => {
+          const hasReadStatus = message.message_read_status &&
+                               message.message_read_status.some((status: any) => status.user_id === userId);
+          return !hasReadStatus;
+        });
 
-        // Insert read status records
-        const readStatusRecords = unreadMessages.map(message => ({
-          message_id: message.id,
-          user_id: userId
-        }));
-
-        await supabase
-          .from('message_read_status')
-          .insert(readStatusRecords);
+        // Mark messages as read using message_read_status table
+        for (const message of messagesToMark) {
+          await supabase
+            .from('message_read_status')
+            .upsert({
+              message_id: message.id,
+              user_id: userId,
+              read_at: new Date().toISOString()
+            });
+        }
       }
     } catch (error) {
       console.error('Error marking messages as read:', error);
@@ -528,9 +561,12 @@ export class MessagingService {
         async (payload) => {
           // Fetch updated conversation with details
           const conversations = await this.getUserConversations(userId);
-          const updatedConversation = conversations.find(c => c.id === payload.new.id);
-          if (updatedConversation) {
-            onConversationUpdate(updatedConversation);
+          const conversationId = payload.new && typeof payload.new === 'object' && 'id' in payload.new ? payload.new.id : null;
+          if (conversationId) {
+            const updatedConversation = conversations.find(c => c.id === conversationId);
+            if (updatedConversation) {
+              onConversationUpdate(updatedConversation);
+            }
           }
         }
       )
@@ -542,45 +578,73 @@ export class MessagingService {
    */
   static async getUnreadCount(userId: string): Promise<number> {
     try {
-      const { data, error } = await supabase
+      console.log('🔍 Getting unread count for user:', userId);
+      
+      // First, get all conversations for the user
+      const { data: conversations, error: conversationsError } = await supabase
         .from('conversations')
-        .select(`
-          id,
-          participant1_id,
-          participant2_id,
-          messages!inner (
-            id,
-            sender_id,
-            created_at,
-            message_read_status!left (
-              user_id,
-              read_at
-            )
-          )
-        `)
+        .select('id')
         .or(`participant1_id.eq.${userId},participant2_id.eq.${userId}`);
 
-      if (error) {
-        console.error('Error fetching unread count:', error);
+      if (conversationsError) {
+        console.error('Error fetching conversations:', conversationsError);
         return 0;
       }
 
-      if (!data) return 0;
-
-      let totalUnread = 0;
-
-      for (const conversation of data) {
-        // Get messages that are not from the current user and not read by the current user
-        const unreadMessages = conversation.messages.filter((message: any) => {
-          return message.sender_id !== userId && 
-                 (!message.message_read_status || 
-                  !message.message_read_status.some((status: any) => status.user_id === userId));
-        });
-
-        totalUnread += unreadMessages.length;
+      if (!conversations || conversations.length === 0) {
+        console.log('✅ No conversations found for user');
+        return 0;
       }
 
-      return totalUnread;
+      console.log('📋 Found conversations:', conversations.length);
+      const conversationIds = conversations.map(c => c.id);
+
+      // Get all messages in these conversations that are not from the current user
+      const { data: messages, error: messagesError } = await supabase
+        .from('messages')
+        .select(`
+          id,
+          sender_id,
+          message_read_status!left (
+            user_id,
+            read_at
+          )
+        `)
+        .in('conversation_id', conversationIds)
+        .neq('sender_id', userId)
+        .eq('is_spam', false); // Exclude spam messages
+
+      if (messagesError) {
+        console.error('Error fetching messages:', messagesError);
+        return 0;
+      }
+
+      if (!messages || messages.length === 0) {
+        console.log('✅ No messages found for user');
+        return 0;
+      }
+
+      console.log('📨 Found messages (not from user):', messages.length);
+
+      // Count messages that don't have a read status for the current user
+      const unreadMessages = messages.filter((message: any) => {
+        const hasReadStatus = message.message_read_status && 
+                             message.message_read_status.some((status: any) => status.user_id === userId);
+        return !hasReadStatus;
+      });
+
+      const unreadCount = unreadMessages.length;
+      console.log('🔍 Unread messages found:', unreadCount, 'out of', messages.length, 'total messages');
+      
+      // Log details about unread messages for debugging
+      if (unreadCount > 0) {
+        console.log('📋 Unread message details:');
+        unreadMessages.forEach((msg, index) => {
+          console.log(`  ${index + 1}. Message ID: ${msg.id}, Sender: ${msg.sender_id}, Read Status:`, msg.message_read_status);
+        });
+      }
+      
+      return unreadCount;
     } catch (error) {
       console.error('Error in getUnreadCount:', error);
       return 0;

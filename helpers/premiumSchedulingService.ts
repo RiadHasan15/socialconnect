@@ -500,12 +500,18 @@ export class PremiumSchedulingService {
         };
       }
 
-      // Update offer statistics
+      // Update offer statistics - fetch current values first
+      const { data: currentOffer } = await supabase
+        .from('time_limited_offers')
+        .select('purchases_count, revenue_generated')
+        .eq('id', offerId)
+        .single();
+
       const { error: updateError } = await supabase
         .from('time_limited_offers')
         .update({
-          purchases_count: supabase.sql`purchases_count + 1`,
-          revenue_generated: supabase.sql`revenue_generated + ${discountedPrice}`,
+          purchases_count: (currentOffer?.purchases_count || 0) + 1,
+          revenue_generated: (currentOffer?.revenue_generated || 0) + discountedPrice,
           updated_at: new Date().toISOString()
         })
         .eq('id', offerId);

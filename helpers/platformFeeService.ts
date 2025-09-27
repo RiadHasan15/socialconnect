@@ -153,3 +153,18 @@ export async function getPlatformFeeStats(startDate?: string, endDate?: string) 
     commission_rate: PLATFORM_FEE_RATE,
   };
 }
+
+// PlatformFeeService class for easier usage
+export class PlatformFeeService {
+  static async calculateCommission(amountMinor: number): Promise<CommissionCalculation> {
+    return calculateCommission(amountMinor);
+  }
+
+  static async processSpendEvent(event: SpendEvent): Promise<CommissionCalculation> {
+    return processSpendEvent(event);
+  }
+
+  static async getPlatformFeeStats(startDate?: string, endDate?: string) {
+    return getPlatformFeeStats(startDate, endDate);
+  }
+}

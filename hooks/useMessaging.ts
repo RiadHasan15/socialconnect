@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../helpers/useAuth';
 import { MessagingService, Message, Conversation } from '../helpers/messagingService';
+import { AdminMessageService } from '../helpers/adminMessageService';
 import { useNotifications } from './useNotifications';
 
 export const useMessaging = () => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const { showMessageNotification, showConversationNotification } = useNotifications();
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [adminConversations, setAdminConversations] = useState<Conversation[]>([]);
   const [spamMessages, setSpamMessages] = useState<Message[]>([]);
   const [currentConversation, setCurrentConversation] = useState<Conversation | null>(null);
   const [currentMessages, setCurrentMessages] = useState<Message[]>([]);
@@ -22,6 +25,10 @@ export const useMessaging = () => {
     try {
       const userConversations = await MessagingService.getUserConversations(user.id);
       setConversations(userConversations);
+      
+      // Load admin conversations
+      const adminConvs = await AdminMessageService.getUserAdminConversations(user.id);
+      setAdminConversations(adminConvs);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load conversations');
     } finally {
@@ -241,6 +248,7 @@ export const useMessaging = () => {
   return {
     // State
     conversations,
+    adminConversations,
     spamMessages,
     currentConversation,
     currentMessages,

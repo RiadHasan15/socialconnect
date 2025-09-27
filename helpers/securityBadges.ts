@@ -138,7 +138,7 @@ export class SecurityBadges {
 
   // Get premium features unlocked by security badges
   static async getUnlockedFeatures(userId: string): Promise<string[]> {
-    const badges = await this.getUserBadges();
+    const badges = await this.getUserBadges(userId);
     const features: string[] = [];
 
     badges.forEach(badge => {

@@ -126,7 +126,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
           <div className={styles.formSection}>
             <div className={styles.actionButtons}>
               <Button
-                variant={actionType === 'add' ? 'default' : 'outline'}
+                variant={actionType === 'add' ? 'primary' : 'outline'}
                 onClick={() => setActionType('add')}
                 className={styles.actionButton}
               >
@@ -134,7 +134,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
                 Add Coins
               </Button>
               <Button
-                variant={actionType === 'deduct' ? 'default' : 'outline'}
+                variant={actionType === 'deduct' ? 'primary' : 'outline'}
                 onClick={() => setActionType('deduct')}
                 className={styles.actionButton}
               >
@@ -321,28 +321,28 @@ export const AdminCoinManagement = () => {
         
         <div className={styles.filters}>
           <Button 
-            variant={planFilter === 'all' ? 'default' : 'outline'} 
+            variant={planFilter === 'all' ? 'primary' : 'outline'} 
             size="sm" 
             onClick={() => setPlanFilter('all')}
           >
             All
           </Button>
           <Button 
-            variant={planFilter === 'free' ? 'default' : 'outline'} 
+            variant={planFilter === 'free' ? 'primary' : 'outline'} 
             size="sm" 
             onClick={() => setPlanFilter('free')}
           >
             Free
           </Button>
           <Button 
-            variant={planFilter === 'pro' ? 'default' : 'outline'} 
+            variant={planFilter === 'pro' ? 'primary' : 'outline'} 
             size="sm" 
             onClick={() => setPlanFilter('pro')}
           >
             Pro
           </Button>
           <Button 
-            variant={planFilter === 'elite' ? 'default' : 'outline'} 
+            variant={planFilter === 'elite' ? 'primary' : 'outline'} 
             size="sm" 
             onClick={() => setPlanFilter('elite')}
           >

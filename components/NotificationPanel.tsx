@@ -12,7 +12,8 @@ import { toast } from 'sonner';
 import styles from './NotificationPanel.module.css';
 
 export function NotificationPanel() {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -103,7 +104,7 @@ export function NotificationPanel() {
     if (!user?.id) return;
     
     try {
-      const count = await MessagingService.getUnreadCount(user.id);
+      const count = await NotificationService.getUnreadCount(user.id);
       setUnreadCount(count);
     } catch (error) {
       console.error('Error loading unread count:', error);

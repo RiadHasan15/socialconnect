@@ -193,11 +193,11 @@ export class HoneypotService {
   private static readonly MAX_HITS = 50000;
 
   // Check if request matches honeypot endpoint
-  static checkHoneypot(request: NextRequest): {
+  static async checkHoneypot(request: NextRequest): Promise<{
     isHoneypot: boolean;
     endpoint?: HoneypotEndpoint;
     response?: NextResponse;
-  } {
+  }> {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -211,7 +211,7 @@ export class HoneypotService {
     }
 
     // Record the hit
-    const hit = this.recordHoneypotHit(request, endpoint);
+    const hit = await this.recordHoneypotHit(request, endpoint);
 
     // Generate response based on endpoint type
     const response = this.generateHoneypotResponse(endpoint, hit);
@@ -228,7 +228,7 @@ export class HoneypotService {
   }
 
   // Record honeypot hit
-  private static recordHoneypotHit(request: NextRequest, endpoint: HoneypotEndpoint): HoneypotHit {
+  private static async recordHoneypotHit(request: NextRequest, endpoint: HoneypotEndpoint): Promise<HoneypotHit> {
     const startTime = Date.now();
     const ipAddress = this.getClientIP(request);
     const userAgent = request.headers.get('user-agent') || '';
@@ -239,7 +239,7 @@ export class HoneypotService {
     let requestBody: string | undefined;
     if (method === 'POST' || method === 'PUT') {
       try {
-        requestBody = request.clone().text();
+        requestBody = await request.clone().text();
       } catch (error) {
         // Ignore body parsing errors
       }
@@ -425,7 +425,6 @@ export class HoneypotService {
   private static getClientIP(request: NextRequest): string {
     return request.headers.get('x-forwarded-for')?.split(',')[0] ||
            request.headers.get('x-real-ip') ||
-           request.ip ||
            'unknown';
   }
 
@@ -527,7 +526,7 @@ export class HoneypotService {
   // Create honeypot middleware
   static createHoneypotMiddleware() {
     return async (request: NextRequest): Promise<NextResponse | null> => {
-      const result = this.checkHoneypot(request);
+      const result = await this.checkHoneypot(request);
       
       if (result.isHoneypot && result.response) {
         return result.response;

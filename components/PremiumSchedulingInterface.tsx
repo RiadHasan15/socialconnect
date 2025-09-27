@@ -18,9 +18,9 @@ import {
   FormLabel, 
   FormControl, 
   FormDescription, 
-  FormMessage, 
-  useForm 
+  FormMessage
 } from './Form';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import styles from './PremiumSchedulingInterface.module.css';
 
@@ -223,7 +223,7 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
               <span>Post Scheduling</span>
             </div>
             <Button
-              variant={showScheduling ? "default" : "outline"}
+              variant={showScheduling ? "primary" : "outline"}
               size="sm"
               onClick={() => handleSchedulingToggle(!showScheduling)}
             >
@@ -277,7 +277,7 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
               <span>Time-Limited Offers</span>
             </div>
             <Button
-              variant={showOffers ? "default" : "outline"}
+              variant={showOffers ? "primary" : "outline"}
               size="sm"
               onClick={() => handleOffersToggle(!showOffers)}
             >

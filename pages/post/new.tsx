@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Helmet } from "react-helmet";
 import { useRouter } from "next/router";
-import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Hash, MapPin, Clock, Smartphone } from "lucide-react";
+import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Hash, MapPin, Clock, Smartphone, Eye } from "lucide-react";
 import * as z from "zod";
 import { toast } from "sonner";
 import { supabase } from "../../helpers/_publicConfigs";
@@ -84,7 +84,8 @@ type PostFormData = z.infer<typeof postSchema>;
 
 const NewPostPage = () => {
   const router = useRouter();
-  const { user, userProfile } = useAuth();
+  const auth = useAuth();
+  const { user, userProfile } = auth || {};
   const canCreatePremium = userProfile ? getFeatureAvailability(userProfile.plan, "create_premium") : false;
   
   // Check if this is a scheduled post request
@@ -194,8 +195,17 @@ const NewPostPage = () => {
       if (result.success) {
         toast.success(result.message);
         
-        // Reset form
-        form.reset();
+        // Reset form manually
+        form.setValues({
+          caption: '',
+          pricingType: 'free',
+          mediaFiles: [],
+          embedUrl: '',
+          payPerPostPrice: undefined,
+          hashtags: [],
+          location: '',
+          scheduledFor: undefined,
+        });
         setMediaFiles([]);
         setHashtags([]);
         setLocation('');
@@ -293,7 +303,7 @@ const NewPostPage = () => {
 
         <DraftManager
           onLoadDraft={handleLoadDraft}
-          onSaveDraft={handleSaveDraft}
+          onSaveDraft={() => handleSaveDraft(form.values)}
           autoSave={true}
           autoSaveInterval={30000}
           userId={user?.id}
@@ -467,7 +477,7 @@ const NewPostPage = () => {
                     showHashtagSuggestions={true}
                     showLocationTags={true}
                     showScheduling={canCreatePremium}
-                    onSaveDraft={handleSaveDraft}
+                    onSaveDraft={() => handleSaveDraft(form.values)}
                   />
                 </FormControl>
                 <FormMessage />
@@ -583,7 +593,14 @@ const NewPostPage = () => {
                 <div className={styles.schedulingSection}>
                   <PremiumSchedulingInterface
                     initialPrice={form.values.payPerPostPrice || 0}
-                    onSchedulingChange={setSchedulingOptions}
+                    onSchedulingChange={(options) => setSchedulingOptions({
+                      scheduled_at: options.scheduled_at,
+                      expires_at: options.expires_at,
+                      offer_type: options.offer_type || 'none',
+                      discount_percentage: options.discount_percentage || 0,
+                      offer_starts_at: options.offer_starts_at,
+                      offer_ends_at: options.offer_ends_at,
+                    })}
                     className={styles.schedulingInterface}
                   />
                 </div>
@@ -619,7 +636,6 @@ const NewPostPage = () => {
                 </Button>
                 <Button 
                   type="submit" 
-                  loading={isSubmitting}
                   disabled={isSubmitting}
                   className={styles.publishButton}
                 >

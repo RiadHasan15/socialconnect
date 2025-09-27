@@ -29,6 +29,9 @@ export interface Profile {
     twitter?: string;
     youtube?: string;
   };
+  transactions?: any[];
+  activeSubscriptions?: any[];
+  subscriptionRevenue?: number;
 }
 
 /**
@@ -319,6 +322,7 @@ export async function createProfile(userData: {
       user_plan: (data.plan || 'free') as UserPlan,
       badges: [], // Not in current schema
       social_links: (data.social_links as any) || {},
+      coin_balance: data.coin_balance || 0,
     };
 
   } catch (error) {

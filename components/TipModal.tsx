@@ -44,7 +44,10 @@ export const TipModal = ({ isOpen, onClose, creator, className, onTipSent }: Tip
   const [isSuccess, setIsSuccess] = useState(false);
   const [showInsufficientBalance, setShowInsufficientBalance] = useState(false);
 
-  const { user, userProfile, spendCoins } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
+  const spendCoins = auth?.spendCoins;
   const planBadge = getUserPlanBadge(creator.plan);
 
   const handleAmountSelect = (amount: number) => {
@@ -104,6 +107,11 @@ export const TipModal = ({ isOpen, onClose, creator, className, onTipSent }: Tip
         recipientId: String(creator.id)
       });
       
+      if (!spendCoins) {
+        console.error('spendCoins function not available');
+        return;
+      }
+      
       const result = await spendCoins(amount, `Tip to ${creator.display_name}`, String(creator.id));
       console.log('✅ Tip result:', result);
       
@@ -116,11 +124,12 @@ export const TipModal = ({ isOpen, onClose, creator, className, onTipSent }: Tip
         try {
           // Import notification service dynamically to avoid circular imports
           const { NotificationService } = await import('../helpers/notificationService');
-          await NotificationService.createTipNotification(
+          await NotificationService.createNotification(
             String(creator.id),
-            userProfile?.username || userProfile?.display_name || user.email?.split('@')[0] || 'Someone',
-            amount,
-            `tip-${Date.now()}-${user.id}-${creator.id}`
+            'tip',
+            'New Tip Received',
+            `You received a £${amount.toFixed(2)} tip from ${userProfile?.username || userProfile?.display_name || user.email?.split('@')[0] || 'Someone'}`,
+            { tipId: `tip-${Date.now()}-${user.id}-${creator.id}`, amount }
           );
         } catch (notificationError) {
           console.warn('Failed to send tip notification:', notificationError);
@@ -253,7 +262,7 @@ export const TipModal = ({ isOpen, onClose, creator, className, onTipSent }: Tip
                   variant={selectedAmount === amount ? "primary" : "outline"}
                   className={styles.amountButton}
                   onClick={() => handleAmountSelect(amount)}
-                  disabled={user && (userProfile?.coin_balance || 0) < amount}
+                  disabled={!!user && (userProfile?.coin_balance || 0) < amount}
                 >
                   <Coins size={16} />
                   {amount}

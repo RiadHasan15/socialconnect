@@ -99,7 +99,8 @@ interface PremiumPostSettingsProps {
 }
 
 export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClose }) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [activeTab, setActiveTab] = useState("defaults");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -173,10 +174,8 @@ export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClos
         .single();
 
       if (defaultSettings) {
-        defaultPricingForm.setValues({
-          defaultPayPerPostPrice: defaultSettings.default_pay_per_post_price || 2.99,
-          enableDefaultPricing: defaultSettings.enable_default_pricing || false,
-        });
+        defaultPricingForm.setValue("defaultPayPerPostPrice", defaultSettings.default_pay_per_post_price || 2.99);
+        defaultPricingForm.setValue("enableDefaultPricing", defaultSettings.enable_default_pricing || false);
       }
 
       // Load pricing templates
@@ -210,11 +209,9 @@ export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClos
 
       if (goals) {
         setRevenueGoals(goals);
-        revenueGoalForm.setValues({
-          monthlyGoal: goals.monthly_goal || 0,
-          yearlyGoal: goals.yearly_goal || 0,
-          enableNotifications: goals.enable_notifications || true,
-        });
+        revenueGoalForm.setValue("monthlyGoal", goals.monthly_goal || 0);
+        revenueGoalForm.setValue("yearlyGoal", goals.yearly_goal || 0);
+        revenueGoalForm.setValue("enableNotifications", goals.enable_notifications || true);
       }
 
     } catch (error) {
@@ -402,35 +399,29 @@ export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClos
   };
 
   const duplicateTemplate = async (template: PricingTemplate) => {
-    templateForm.setValues({
-      name: `${template.name} (Copy)`,
-      price: template.price,
-      description: template.description || "",
-    });
+    templateForm.setValue("name", `${template.name} (Copy)`);
+    templateForm.setValue("price", template.price);
+    templateForm.setValue("description", template.description || "");
     setShowTemplateForm(true);
   };
 
   const editTemplate = (template: PricingTemplate) => {
-    templateForm.setValues({
-      name: template.name,
-      price: template.price,
-      description: template.description || "",
-    });
+    templateForm.setValue("name", template.name);
+    templateForm.setValue("price", template.price);
+    templateForm.setValue("description", template.description || "");
     setEditingTemplate(template);
     setShowTemplateForm(true);
   };
 
   const editRule = (rule: AutoPricingRule) => {
-    ruleForm.setValues({
-      name: rule.name,
-      enabled: rule.enabled,
-      contentType: rule.content_type as any,
-      minLength: rule.min_length || undefined,
-      maxLength: rule.max_length || undefined,
-      basePrice: rule.base_price,
-      lengthMultiplier: rule.length_multiplier || undefined,
-      mediaCountMultiplier: rule.media_count_multiplier || undefined,
-    });
+    ruleForm.setValue("name", rule.name);
+    ruleForm.setValue("enabled", rule.enabled);
+    ruleForm.setValue("contentType", rule.content_type as any);
+    ruleForm.setValue("minLength", rule.min_length || undefined);
+    ruleForm.setValue("maxLength", rule.max_length || undefined);
+    ruleForm.setValue("basePrice", rule.base_price);
+    ruleForm.setValue("lengthMultiplier", rule.length_multiplier || undefined);
+    ruleForm.setValue("mediaCountMultiplier", rule.media_count_multiplier || undefined);
     setEditingRule(rule);
     setShowRuleForm(true);
   };

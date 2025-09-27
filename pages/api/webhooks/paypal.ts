@@ -53,7 +53,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const coins = parseInt(meta.coins, 10);
         await NotificationService.createNotification(
           meta.user_id,
-          'premium_purchase',
+          'tip',
           '✅ Coins credited',
           `${coins} coins have been added to your wallet`,
           { coins, provider: 'paypal', capture_id: captureId }

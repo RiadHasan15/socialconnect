@@ -30,7 +30,8 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
-  const { user, userProfile, logout, isLoading } = useAuth();
+  const auth = useAuth();
+  const { user, userProfile, signOut, isLoading } = auth || {};
   const { isAdmin } = useAdminCheck();
   const [mounted, setMounted] = useState(false);
 
@@ -42,10 +43,14 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
       if (user?.id) {
         try {
           const count = await MessagingService.getUnreadCount(user.id);
+          console.log('Unread message count:', count); // Debug log
           setUnreadMessageCount(count);
         } catch (error) {
           console.error('Error loading unread message count:', error);
+          setUnreadMessageCount(0); // Reset to 0 on error
         }
+      } else {
+        setUnreadMessageCount(0); // Reset to 0 when no user
       }
     };
 
@@ -72,23 +77,24 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
       icon: (
         <div style={{ position: 'relative' }}>
           <MessageSquare size={20} />
-          {unreadMessageCount > 0 && (
+          {unreadMessageCount > 0 && unreadMessageCount !== null && unreadMessageCount !== undefined && (
             <div style={{
               position: 'absolute',
-              top: '-8px',
-              right: '-8px',
+              top: '-6px',
+              right: '-6px',
               backgroundColor: '#ef4444',
               color: 'white',
               borderRadius: '50%',
-              width: '18px',
-              height: '18px',
+              width: '16px',
+              height: '16px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '10px',
+              fontSize: '9px',
               fontWeight: 'bold',
               border: '2px solid white',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+              boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+              zIndex: 10
             }}>
               {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
             </div>
@@ -107,8 +113,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   ];
 
   // Creator dashboard item (only for creators)
-  const isCreator = user?.isCreator || 
-    (userProfile?.is_creator) || 
+  const isCreator = (userProfile?.is_creator) || 
     (userProfile?.plan && typeof userProfile.plan === 'string' && ['pro', 'elite', 'creator'].includes(userProfile.plan.toLowerCase()));
 
   
@@ -192,7 +197,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
 
                 <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
                   <Coins size={18} className={styles.coinIcon} />
-                  <span className={styles.coinAmount}>{(userProfile?.coin_balance ?? user?.coinBalance ?? 0).toLocaleString()}</span>
+                  <span className={styles.coinAmount}>{(userProfile?.coin_balance ?? 0).toLocaleString()}</span>
                 </div>
 
                 {!isMobile && (
@@ -248,7 +253,9 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                         e.preventDefault();
                         e.stopPropagation();
                         try {
-                          await logout();
+                          if (signOut) {
+                            await signOut();
+                          }
                         } catch (error) {
                           // Logout failed
                         }

@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { requireAdmin } from '../../helpers/apiAuth';
-import { supabaseServer } from '../../helpers/supabaseServer';
-import { insertLedgerEntry } from '../../helpers/payments/ledger';
+import { requireAdmin } from '../../../helpers/apiAuth';
+import { supabaseServer } from '../../../helpers/supabaseServer';
+import { insertLedgerEntry } from '../../../helpers/payments/ledger';
 import Stripe from 'stripe';
 
 export default requireAdmin(async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -29,14 +29,16 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
     if (provider === 'stripe') {
       const stripeSecretKey = process.env.STRIPE_SECRET_KEY as string | undefined;
       if (!stripeSecretKey) return res.status(500).json({ error: 'Stripe not configured' });
-      const stripe = new Stripe(stripeSecretKey, { apiVersion: '2024-06-20' });
+      const stripe = new Stripe(stripeSecretKey, { apiVersion: '2022-11-15' });
 
       // Prefer refund by charge id; if payment_intent id provided, fetch latest charge
       let chargeId = external_charge_id;
       if (external_charge_id.startsWith('pi_')) {
-        const pi = await stripe.paymentIntents.retrieve(external_charge_id);
-        const ch = (pi.charges?.data?.[0]?.id) as string | undefined;
-        if (!ch) return res.status(400).json({ error: 'No charge found for payment intent' });
+        const pi = await stripe.paymentIntents.retrieve(external_charge_id, { expand: ['charges'] });
+        const ch = (pi as any).charges?.data?.[0]?.id as string | undefined;
+        if (!ch) {
+          return res.status(400).json({ error: 'No charge found for payment intent' });
+        }
         chargeId = ch;
       }
 

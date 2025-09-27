@@ -126,15 +126,12 @@ export const AdminCreatorTable = () => {
 
   const handleSuspendCreator = async (creatorId: string) => {
     try {
-      setActionLoading(true);
       // await AdminDataService.suspendCreator(creatorId);
       console.log('Suspending creator:', creatorId);
       toast.success('Creator suspended successfully');
     } catch (error) {
       console.error('Error suspending creator:', error);
       toast.error('Failed to suspend creator');
-    } finally {
-      setActionLoading(false);
     }
   };
 

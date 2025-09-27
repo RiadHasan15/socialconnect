@@ -1,11 +1,12 @@
 import '../global.css';
 import { AppLayout } from '../components/AppLayout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { AuthProvider } from '../helpers/useAuth';
 import { SonnerToaster } from '../components/SonnerToaster';
 import { useVisitorTracking } from '../helpers/useVisitorTracking';
+import { initializeTheme } from '../helpers/themeMode';
 
 // Component to handle visitor tracking
 function VisitorTracker() {
@@ -16,6 +17,11 @@ function VisitorTracker() {
 export default function MyApp({ Component, pageProps }) {
   const [queryClient] = useState(() => new QueryClient());
   const router = useRouter();
+
+  // Initialize theme on app load
+  useEffect(() => {
+    initializeTheme();
+  }, []);
 
   // Only wrap with AppLayout if not on the landing page
   const isLanding = router.pathname === '/';

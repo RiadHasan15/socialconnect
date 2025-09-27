@@ -131,7 +131,7 @@ export class BotDetectionService {
     // Update behavior with analysis results
     behavior.confidence = analysis.confidence;
     behavior.isBot = analysis.isBot;
-    behavior.botType = analysis.botType;
+    behavior.botType = analysis.botType as 'crawler' | 'scraper' | 'spammer' | 'ddos' | 'unknown' | undefined;
     behavior.lastSeen = new Date().toISOString();
 
     // Clean up old behaviors
@@ -171,9 +171,9 @@ export class BotDetectionService {
         confidence += rule.weight;
         reasons.push(`User agent matches: ${rule.name}`);
         
-        if (rule.pattern.test(/bot|crawler|spider/i)) {
+        if (/bot|crawler|spider/i.test(userAgent)) {
           botType = 'crawler';
-        } else if (rule.pattern.test(/scraper|curl|wget/i)) {
+        } else if (/scraper|curl|wget/i.test(userAgent)) {
           botType = 'scraper';
         }
       }
@@ -271,7 +271,6 @@ export class BotDetectionService {
   private static getClientIP(request: NextRequest): string {
     return request.headers.get('x-forwarded-for')?.split(',')[0] ||
            request.headers.get('x-real-ip') ||
-           request.ip ||
            'unknown';
   }
 

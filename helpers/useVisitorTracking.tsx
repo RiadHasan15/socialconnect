@@ -5,7 +5,8 @@ import { useAuth } from './useAuth';
 
 export const useVisitorTracking = () => {
   const router = useRouter();
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const hasTrackedInitialVisit = useRef(false);
 
   // Track initial visitor session
@@ -40,8 +41,8 @@ export const useVisitorTracking = () => {
     if (user && hasTrackedInitialVisit.current) {
       visitorTracker.trackConversion('registration', {
         user_id: user.id,
-        username: user.username,
-        plan: user.plan,
+        username: user.email?.split('@')[0] || 'unknown',
+        plan: 'free', // Default plan since not available on User type
       }, user.id);
     }
   }, [user]);
@@ -55,7 +56,8 @@ export const useVisitorTracking = () => {
 
 // Hook for tracking specific conversion events
 export const useConversionTracking = () => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
 
   const trackSubscription = (subscriptionData: {
     creator_id: string;

@@ -444,7 +444,7 @@ export class AbusePreventionService {
       }
 
       // Check for suspicious links
-      const links = action.content.match(/https?:\/\/[^\s]+/g) || [];
+      const links: string[] = action.content.match(/https?:\/\/[^\s]+/g) || [];
       const suspiciousDomains = this.ABUSE_THRESHOLDS.socialEngineering.suspiciousLinkDomains;
       const suspiciousLinks = links.filter(link => 
         suspiciousDomains.some(domain => link.includes(domain))

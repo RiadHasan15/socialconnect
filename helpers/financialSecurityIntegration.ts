@@ -142,8 +142,7 @@ export class FinancialSecurityIntegration {
         success: true,
         transactionId: transactionResult.transactionId,
         riskScore: monitoringResult.riskScore,
-        requiredActions: monitoringResult.requiredActions,
-        balanceInfo: transactionResult.balanceInfo
+        requiredActions: monitoringResult.requiredActions
       };
 
     } catch (error) {
@@ -218,21 +217,9 @@ export class FinancialSecurityIntegration {
       await this.updateCreatorEarnings(request.recipientId, request.amount);
     }
 
-    // Get updated balance info
-    const updatedBalanceResult = await FinancialSecurityService.validateBalance(
-      request.userId,
-      0, // Check current balance
-      'balance_check'
-    );
-
     return {
       success: true,
-      transactionId: transactionResult.transactionId,
-      balanceInfo: {
-        previousBalance: balanceValidation.currentBalance,
-        newBalance: updatedBalanceResult.currentBalance,
-        availableBalance: updatedBalanceResult.availableBalance || 0
-      }
+      transactionId: transactionResult.transactionId
     };
   }
 
@@ -290,16 +277,18 @@ export class FinancialSecurityIntegration {
     }
 
     // Create secure transaction
-    const transactionResult = await FinancialSecurityService.createSecureTransaction(
-      request.userId,
-      request.amount,
-      'subscription',
-      {
+    const transactionResult = await FinancialSecurityService.createSecureTransaction({
+      sender_id: request.userId,
+      recipient_id: request.recipientId,
+      amount: request.amount,
+      transaction_type: 'subscription',
+      description: `Monthly subscription`,
+      metadata: {
         creator_id: request.recipientId,
         subscription_period: 'monthly',
         ...request.metadata
       }
-    );
+    });
 
     if (!transactionResult.success) {
       return {
@@ -325,8 +314,7 @@ export class FinancialSecurityIntegration {
 
     return {
       success: true,
-      transactionId: transactionResult.transactionId,
-      balanceInfo: transactionResult.balanceInfo
+      transactionId: transactionResult.transactionId
     };
   }
 
@@ -391,16 +379,18 @@ export class FinancialSecurityIntegration {
     }
 
     // Create secure transaction
-    const transactionResult = await FinancialSecurityService.createSecureTransaction(
-      request.userId,
-      request.amount,
-      'content_unlock',
-      {
+    const transactionResult = await FinancialSecurityService.createSecureTransaction({
+      sender_id: request.userId,
+      recipient_id: content.author_id,
+      amount: request.amount,
+      transaction_type: 'premium_unlock',
+      description: `Premium content unlock`,
+      metadata: {
         content_id: request.contentId,
         creator_id: content.author_id,
         ...request.metadata
       }
-    );
+    });
 
     if (!transactionResult.success) {
       return {
@@ -423,8 +413,7 @@ export class FinancialSecurityIntegration {
 
     return {
       success: true,
-      transactionId: transactionResult.transactionId,
-      balanceInfo: transactionResult.balanceInfo
+      transactionId: transactionResult.transactionId
     };
   }
 
@@ -436,16 +425,18 @@ export class FinancialSecurityIntegration {
     // This is a placeholder for the actual payment processing logic
     
     // Create secure transaction for coin purchase
-    const transactionResult = await FinancialSecurityService.createSecureTransaction(
-      request.userId,
-      request.amount,
-      'coin_purchase',
-      {
+    const transactionResult = await FinancialSecurityService.createSecureTransaction({
+      sender_id: request.userId,
+      recipient_id: request.userId, // For coin purchases, sender and recipient are the same
+      amount: request.amount,
+      transaction_type: 'coin_purchase',
+      description: `Coin purchase via ${request.metadata?.payment_method || 'unknown method'}`,
+      metadata: {
         payment_method: request.metadata?.payment_method,
         coins_purchased: request.metadata?.coins_purchased,
         ...request.metadata
       }
-    );
+    });
 
     if (!transactionResult.success) {
       return {
@@ -457,8 +448,7 @@ export class FinancialSecurityIntegration {
 
     return {
       success: true,
-      transactionId: transactionResult.transactionId,
-      balanceInfo: transactionResult.balanceInfo
+      transactionId: transactionResult.transactionId
     };
   }
 
@@ -482,15 +472,17 @@ export class FinancialSecurityIntegration {
     }
 
     // Create secure transaction for withdrawal
-    const transactionResult = await FinancialSecurityService.createSecureTransaction(
-      request.userId,
-      -Math.abs(request.amount), // Negative amount for withdrawal
-      'withdrawal',
-      {
+    const transactionResult = await FinancialSecurityService.createSecureTransaction({
+      sender_id: request.userId,
+      recipient_id: request.userId, // For withdrawals, sender and recipient are the same
+      amount: -Math.abs(request.amount), // Negative amount for withdrawal
+      transaction_type: 'withdrawal',
+      description: `Withdrawal via ${request.metadata?.withdrawal_method || 'unknown method'}`,
+      metadata: {
         withdrawal_method: request.metadata?.withdrawal_method,
         ...request.metadata
       }
-    );
+    });
 
     if (!transactionResult.success) {
       return {
@@ -502,8 +494,7 @@ export class FinancialSecurityIntegration {
 
     return {
       success: true,
-      transactionId: transactionResult.transactionId,
-      balanceInfo: transactionResult.balanceInfo
+      transactionId: transactionResult.transactionId
     };
   }
 
@@ -535,15 +526,16 @@ export class FinancialSecurityIntegration {
     }
 
     // Create secure transaction for transfer
-    const transactionResult = await FinancialSecurityService.createSecureTransaction(
-      request.userId,
-      request.amount,
-      'transfer',
-      {
-        recipient_id: request.recipientId,
+    const transactionResult = await FinancialSecurityService.createSecureTransaction({
+      sender_id: request.userId,
+      recipient_id: request.recipientId,
+      amount: request.amount,
+      transaction_type: 'tip', // Using 'tip' as the closest valid type for transfers
+      description: `Transfer to user`,
+      metadata: {
         ...request.metadata
       }
-    );
+    });
 
     if (!transactionResult.success) {
       return {
@@ -555,8 +547,7 @@ export class FinancialSecurityIntegration {
 
     return {
       success: true,
-      transactionId: transactionResult.transactionId,
-      balanceInfo: transactionResult.balanceInfo
+      transactionId: transactionResult.transactionId
     };
   }
 

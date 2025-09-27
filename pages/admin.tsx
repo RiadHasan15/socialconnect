@@ -47,7 +47,8 @@ const creatorChartConfig = {
 
 
 const AdminPage = () => {
-  const { isLoading } = useAuth();
+  const auth = useAuth();
+  const isLoading = auth?.isLoading;
   const { isAdmin } = useAdminCheck();
   
   // Real-time data hooks

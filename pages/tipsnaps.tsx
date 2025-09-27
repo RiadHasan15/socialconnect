@@ -30,7 +30,7 @@ import styles from './tipsnaps.module.css';
 
 const TipSnapsPage: NextPage = () => {
   const router = useRouter();
-  const { user, userProfile } = useAuth();
+  const { user, userProfile } = useAuth() || {};
   const [tipSnaps, setTipSnaps] = useState<TipSnap[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -285,8 +285,6 @@ const TipSnapsPage: NextPage = () => {
       </div>
     );
   }
-
-  const currentTipSnap = tipSnaps[currentIndex];
 
   return (
     <>

@@ -253,7 +253,7 @@ const CustomCoinInput = () => {
 };
 
 const MyBannersSection = () => {
-  const { userProfile } = useAuth();
+  const { userProfile } = useAuth() || {};
   const [myBanners, setMyBanners] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -401,7 +401,7 @@ const MyBannersSection = () => {
 };
 
 const AssetsSection = () => {
-  const { userProfile } = useAuth();
+  const { userProfile } = useAuth() || {};
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [banners, setBanners] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -533,7 +533,7 @@ const AssetsSection = () => {
         {allCategories.map((category) => (
           <Button
             key={category.id}
-            variant={selectedCategory === category.id ? 'default' : 'outline'}
+            variant={selectedCategory === category.id ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setSelectedCategory(category.id)}
             className={styles.categoryButton}

@@ -44,7 +44,7 @@ async function getFeed(req: NextApiRequest, res: NextApiResponse, context: any) 
     }
 
     if (!result.success) {
-      return ApiResponseHandler.serverError(res, 'Failed to fetch feed');
+      return ApiResponseHandler.error(res, 'Failed to fetch feed');
     }
 
     const pagination = calculatePagination(pageNum, limitNum, 0); // We don't have total count from RPC
@@ -57,7 +57,7 @@ async function getFeed(req: NextApiRequest, res: NextApiResponse, context: any) 
     });
   } catch (error) {
     console.error('Error in getFeed:', error);
-    return ApiResponseHandler.serverError(res, 'Internal server error');
+    return ApiResponseHandler.error(res, 'Internal server error');
   }
 }
 
@@ -81,7 +81,7 @@ async function getFeedAnalytics(req: NextApiRequest, res: NextApiResponse, conte
     const result = await TipSnapService.getCreatorFeedAnalytics(targetCreatorId, timePeriodDays);
 
     if (!result.success) {
-      return ApiResponseHandler.serverError(res, 'Failed to fetch analytics');
+      return ApiResponseHandler.error(res, 'Failed to fetch analytics');
     }
 
     return ApiResponseHandler.success(res, {
@@ -91,7 +91,7 @@ async function getFeedAnalytics(req: NextApiRequest, res: NextApiResponse, conte
     });
   } catch (error) {
     console.error('Error in getFeedAnalytics:', error);
-    return ApiResponseHandler.serverError(res, 'Internal server error');
+    return ApiResponseHandler.error(res, 'Internal server error');
   }
 }
 
@@ -110,10 +110,7 @@ const handler = withApiMiddleware(
         return ApiResponseHandler.error(res, 'Method not allowed', 405);
     }
   },
-  {
-    ...middlewareConfigs.auth, // Require authentication
-    allowedMethods: ['GET']
-  }
+  middlewareConfigs.auth // Require authentication
 );
 
 export default handler;

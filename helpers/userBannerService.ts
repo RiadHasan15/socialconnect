@@ -224,7 +224,7 @@ export class UserBannerService {
       ...purchase.banner,
       hasAccess: true,
       isPurchased: true
-    })) || [];
+    } as unknown as UserBannerTemplate)) || [];
   }
 
   // Download banner (for templates)

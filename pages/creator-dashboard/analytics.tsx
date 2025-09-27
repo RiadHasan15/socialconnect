@@ -26,11 +26,12 @@ import styles from './analytics.module.css';
 
 export default function CreatorAnalyticsPage() {
   const router = useRouter();
-  const { user, userProfile, isLoading } = useAuth();
+  const auth = useAuth();
+  const { user, userProfile, isLoading } = auth || {};
   const creatorId = userProfile?.id || user?.id || '';
   const { analytics, loading: analyticsLoading } = useCreatorAnalytics(creatorId);
 
-  const planBadge = user ? getUserPlanBadge(user.plan) : null;
+  const planBadge = userProfile ? getUserPlanBadge(userProfile.plan) : null;
 
   if (isLoading || analyticsLoading) {
     return <AnalyticsPageSkeleton />;
@@ -97,7 +98,7 @@ export default function CreatorAnalyticsPage() {
                 {planBadge && (
                   <Badge 
                     variant={planBadge.variant}
-                    className={user.plan === "elite" ? styles.eliteBadge : ""}
+                    className={userProfile?.plan === "elite" ? styles.eliteBadge : ""}
                   >
                     {planBadge.label}
                   </Badge>

@@ -7,6 +7,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ContentModerationService, ContentReport, ModerationAction, ModerationStats } from './contentModerationService';
 
+type ActualModerationStats = {
+  totalModerated: number;
+  approved: number;
+  flagged: number;
+  hidden: number;
+  removed: number;
+  topCategories: Record<string, number>;
+};
+
 /**
  * Hook for fetching moderation queue
  */
@@ -48,7 +57,7 @@ export const useModerationQueue = (limit: number = 50, offset: number = 0) => {
  * Hook for moderation statistics
  */
 export const useModerationStats = () => {
-  const [stats, setStats] = useState<ModerationStats | null>(null);
+  const [stats, setStats] = useState<ActualModerationStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

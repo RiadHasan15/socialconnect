@@ -15,7 +15,8 @@ import { toast } from "sonner";
 import styles from "./feed.module.css";
 
 export default function FeedPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const auth = useAuth();
+  const { user, isLoading: authLoading } = auth || {};
   
   // State management
   const [filter, setFilter] = useState<"all" | "free" | "pro" | "elite">("all");

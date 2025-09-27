@@ -311,7 +311,7 @@ export const BannerSettings = ({ currentBannerUrl, userPlan, userId, onBannerUpd
               <h4>Want to upload custom banners?</h4>
               <p>Upgrade to Pro or Elite to upload your own custom banner images.</p>
             </div>
-            <Button variant="default" className={styles.upgradeButton}>
+            <Button variant="primary" className={styles.upgradeButton}>
               Upgrade Now
             </Button>
           </div>

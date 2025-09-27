@@ -147,6 +147,7 @@ export class SafetyAutomationService {
           description: `Safety automation triggered: ${actions.join(', ')}`,
           userId: reportData.reporter_id,
           contentId: reportData.target_id,
+          status: 'open',
           evidence: { actions, signalScore, reportData }
         });
       }
@@ -427,6 +428,7 @@ export class SafetyAutomationService {
         severity: 'high',
         description: `User blocked for abuse: ${reason}`,
         userId,
+        status: 'open',
         evidence: { reason, duration, blockExpires }
       });
 

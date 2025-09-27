@@ -128,11 +128,27 @@ const formatLastSeen = (lastSeenDate: Date): string => {
 
 export const UserProfile = ({ user }: UserProfileProps) => {
   const router = useRouter();
-  const { user: currentUser, checkSubscription, subscribeToCreator, unsubscribeFromCreator, fetchUserProfile } = useAuth();
+  const authContext = useAuth();
+  const { user: currentUser, userProfile: currentUserProfile, checkSubscription, subscribeToCreator, unsubscribeFromCreator, fetchUserProfile } = authContext || {};
   const [activeTab, setActiveTab] = useState("free");
   const [isSubscribing, setIsSubscribing] = useState(false);
-  const [selectedHighlight, setSelectedHighlight] = useState(null);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedHighlight, setSelectedHighlight] = useState<{
+    videoUrl: string;
+    thumbnailUrl: string;
+    category: string;
+    tier: string;
+    title: string;
+    views: number;
+    likes: number;
+    duration: string;
+    isPinned: boolean;
+  } | null>(null);
+  const [selectedImage, setSelectedImage] = useState<{
+    imageUrl: string;
+    viewCount: number;
+    uploadedAt: string;
+    isFeatured: boolean;
+  } | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [profilePhotos, setProfilePhotos] = useState<string[]>([]);
   const [photoViewCounts, setPhotoViewCounts] = useState<{[key: string]: number}>({});
@@ -332,8 +348,23 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const [hasMorePosts, setHasMorePosts] = useState(true);
   
   const isOwnProfile = currentUser?.id === user.id; // Compare as strings since user.id is still a string here
-  const { isSubscribed, subscription } = checkSubscription(user.id);
+  const [subscriptionData, setSubscriptionData] = useState<{ isSubscribed: boolean; subscription: any } | null>(null);
   const planBadge = getUserPlanBadge(user.plan as any);
+
+  // Fetch subscription data
+  useEffect(() => {
+    const fetchSubscriptionData = async () => {
+      if (checkSubscription && user.id) {
+        try {
+          const result = await checkSubscription(user.id);
+          setSubscriptionData(result);
+        } catch (error) {
+          console.error('Error fetching subscription data:', error);
+        }
+      }
+    };
+    fetchSubscriptionData();
+  }, [checkSubscription, user.id]);
 
   // Fetch user posts
   const fetchUserPosts = async () => {
@@ -576,9 +607,9 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     bannerUrl: user.banner_url || "https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
     avatar_url: currentProfilePictureUrl || user.avatar_url, // Use current profile picture URL if available
     // Add verification fields
-    verificationStatus: user.is_verified ? 'verified' : undefined,
-    creator_mode_status: user.is_verified ? 'approved' : undefined,
-    is_admin: user.is_verified || false,
+    verificationStatus: user.is_admin ? 'verified' : undefined,
+    creator_mode_status: user.is_admin ? 'approved' : undefined,
+    is_admin: user.is_admin || false,
     // Add coin balance
     coin_balance: user.coin_balance || 0,
   };
@@ -612,7 +643,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     };
   };
 
-  const canAccessPremium = isOwnProfile || isSubscribed || canAccessPremiumContent(currentUser?.plan || "free", "pro");
+  const canAccessPremium = isOwnProfile || subscriptionData?.isSubscribed || canAccessPremiumContent(currentUserProfile?.plan || "free", "pro");
   
   // TipHighlights gating: Pro, Elite, Creator (and admin). Robust plan detection.
   const [profilePlan, setProfilePlan] = useState<string>((user.plan || '').toLowerCase());
@@ -668,7 +699,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const isOnline = Date.now() - mockLastSeen.getTime() < 300000; // Online if active within 5 minutes
 
   const handleSubscribe = async () => {
-    if (!user.monthly_subscription_price) return;
+    if (!user.monthly_subscription_price || !subscribeToCreator) return;
     
     setIsSubscribing(true);
     try {
@@ -682,6 +713,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   };
 
   const handleUnsubscribe = async () => {
+    if (!unsubscribeFromCreator) return;
+    
     setIsSubscribing(true);
     try {
       await unsubscribeFromCreator(user.id);
@@ -728,7 +761,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
       <ProfileHeader
         user={userForComponents as any}
         currentUser={currentUser}
-        lastSeen={user.show_last_seen === false ? undefined : lastSeenText}
+        lastSeen={lastSeenText}
       />
       
       {/* Profile Images Section */}
@@ -871,11 +904,11 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               </div>
             </div>
             
-            {isSubscribed ? (
+            {subscriptionData?.isSubscribed ? (
               <div className={styles.subscribedStatus}>
                 <Badge variant="secondary" className={styles.subscribedBadge}>
                   <Calendar size={14} />
-                  Subscribed until {subscription?.expiryDate.toLocaleDateString()}
+                  Subscribed until {subscriptionData?.subscription?.expiryDate.toLocaleDateString()}
                 </Badge>
                 <Button 
                   variant="outline" 
@@ -1060,8 +1093,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
             <div className={styles.tipHighlightModalInfo}>
               <div className={styles.tipHighlightModalHeader}>
                 <div className={styles.tipHighlightModalCreator}>
-                  <img 
-                    src={currentProfilePictureUrl || user.avatar_url}
+                  <img
+                    src={currentProfilePictureUrl || user.avatar_url || ''}
                     alt={user.display_name}
                     className={styles.tipHighlightModalCreatorAvatar}
                   />
@@ -1133,8 +1166,8 @@ export const UserProfile = ({ user }: UserProfileProps) => {
             <div className={styles.imageModalInfo}>
               <div className={styles.imageModalHeader}>
                 <div className={styles.imageModalCreator}>
-                  <img 
-                    src={currentProfilePictureUrl || user.avatar_url}
+                  <img
+                    src={currentProfilePictureUrl || user.avatar_url || ''}
                     alt={user.display_name}
                     className={styles.imageModalCreatorAvatar}
                   />
@@ -1181,7 +1214,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               </div>
               
               <div className={styles.imageModalStats}>
-                <span>{selectedImage.views.toLocaleString()} views</span>
+                <span>{selectedImage.viewCount.toLocaleString()} views</span>
               </div>
             </div>
           </div>

@@ -264,7 +264,7 @@ export default function TipToUnlockModal({
             Cancel
           </Button>
           <Button
-            variant="default"
+            variant="primary"
             onClick={handleConfirm}
             disabled={!canAfford || !isMinimumMet || isProcessing}
             className={styles.confirmButton}

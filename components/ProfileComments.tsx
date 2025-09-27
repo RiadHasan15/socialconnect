@@ -7,7 +7,8 @@ interface ProfileCommentsProps {
 }
 
 export const ProfileComments: React.FC<ProfileCommentsProps> = ({ profileId }) => {
-  const { user: currentUser } = useAuth();
+  const auth = useAuth();
+  const currentUser = auth?.user;
   const [comments, setComments] = useState<any[]>([]);
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,13 +26,14 @@ export const ProfileComments: React.FC<ProfileCommentsProps> = ({ profileId }) =
   }, [profileId]);
 
   const handlePostComment = async () => {
-    if (!newComment.trim()) return;
+    if (!newComment.trim() || !currentUser?.id) return;
     await postProfileComment(profileId, currentUser.id, newComment);
     setNewComment('');
     loadComments();
   };
 
   const handleDeleteComment = async (commentId: string) => {
+    if (!currentUser?.id) return;
     await deleteProfileComment(commentId, currentUser.id);
     loadComments();
   };
@@ -46,7 +48,7 @@ export const ProfileComments: React.FC<ProfileCommentsProps> = ({ profileId }) =
           <div key={comment.id} className="comment">
             <div><b>{comment.user_id}</b> <span>{new Date(comment.created_at).toLocaleString()}</span></div>
             <div>{comment.content}</div>
-            {comment.user_id === currentUser.id && (
+            {comment.user_id === currentUser?.id && (
               <button onClick={() => handleDeleteComment(comment.id)}>Delete</button>
             )}
           </div>

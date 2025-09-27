@@ -258,7 +258,6 @@ export const SocialMediaEmbed = ({
       }
 
       let embedCode = '';
-      let tiktokMetadata = null;
 
       // Handle social media data fetching for Instagram and YouTube
       // TikTok now uses direct iframe embeds, no metadata fetching needed
@@ -299,12 +298,12 @@ export const SocialMediaEmbed = ({
         platform,
         embedCode,
         isValid: true,
-        title: tiktokMetadata?.title || `${platform.charAt(0).toUpperCase() + platform.slice(1)} Post`,
-        author: tiktokMetadata?.author_name || "External Content",
+        title: `${platform.charAt(0).toUpperCase() + platform.slice(1)} Post`,
+        author: "External Content",
         originalUrl: normalizedUrl,
-        authorUrl: tiktokMetadata?.author_url,
-        width: tiktokMetadata?.width,
-        height: tiktokMetadata?.height
+        authorUrl: undefined,
+        width: undefined,
+        height: undefined
       };
 
       // Handle TikTok-specific data
@@ -358,10 +357,11 @@ export const SocialMediaEmbed = ({
         tiktokIframes.forEach(iframe => {
           // Try to access iframe content and remove scrollbars
           try {
-            if (iframe.contentDocument) {
-              iframe.contentDocument.body.style.overflow = 'hidden';
-              if (iframe.contentDocument.documentElement) {
-                iframe.contentDocument.documentElement.style.overflow = 'hidden';
+            const iframeElement = iframe as HTMLIFrameElement;
+            if (iframeElement.contentDocument) {
+              iframeElement.contentDocument.body.style.overflow = 'hidden';
+              if (iframeElement.contentDocument.documentElement) {
+                iframeElement.contentDocument.documentElement.style.overflow = 'hidden';
               }
             }
           } catch (e) {
@@ -370,9 +370,9 @@ export const SocialMediaEmbed = ({
           }
           
           // Apply additional styles to the iframe itself
-          iframe.style.overflow = 'hidden';
-          iframe.style.scrollbarWidth = 'none';
-          iframe.style.msOverflowStyle = 'none';
+          const iframeElement = iframe as HTMLIFrameElement;
+          iframeElement.style.overflow = 'hidden';
+          iframeElement.style.scrollbarWidth = 'none';
         });
       }, 1000);
       

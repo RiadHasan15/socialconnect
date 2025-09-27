@@ -69,7 +69,7 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
     if (!selectedLocation.selectedCountry) {
       return 'Worldwide';
     }
-    return LocationService.formatLocation(selectedLocation.selectedCountry, selectedLocation.selectedCity);
+    return LocationService.formatLocation(selectedLocation.selectedCountry || undefined, selectedLocation.selectedCity || undefined);
   };
 
 

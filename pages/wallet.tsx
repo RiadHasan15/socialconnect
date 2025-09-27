@@ -39,7 +39,7 @@ const WalletPageSkeleton = () => (
 );
 
 export default function WalletPage() {
-  const { user, userProfile, isLoading, addCoins } = useAuth();
+  const { user, userProfile, isLoading, addCoins } = useAuth() || {};
   const [filter, setFilter] = useState<TransactionFilter>("all");
   const [isWithdrawing, setIsWithdrawing] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
@@ -47,45 +47,48 @@ export default function WalletPage() {
   const [withdrawMethod, setWithdrawMethod] = useState("bank");
 
   const filteredTransactions = useMemo(() => {
-    if (!user?.transactions) return [];
+    if (!userProfile?.transactions) return [];
     if (filter === "all") {
-      return user.transactions;
+      return userProfile.transactions;
     }
     
     switch (filter) {
       case "coins":
-        return user.transactions.filter((t) => t.type === "add" || t.type === "spend");
+        return userProfile.transactions.filter((t) => t.type === "add" || t.type === "spend");
       case "subscriptions":
-        return user.transactions.filter((t) => t.type === "subscription" || t.type === "subscription_revenue");
+        return userProfile.transactions.filter((t) => t.type === "subscription" || t.type === "subscription_revenue");
       case "tips":
-        return user.transactions.filter((t) => t.description?.toLowerCase().includes("tip"));
+        return userProfile.transactions.filter((t) => t.description?.toLowerCase().includes("tip"));
       default:
-        return user.transactions;
+        return userProfile.transactions;
     }
-  }, [user?.transactions, filter]);
+  }, [userProfile?.transactions, filter]);
 
   const monthlyRecurringRevenue = useMemo(() => {
-    if (!user?.isCreator || !user?.activeSubscriptions) return 0;
+    if (!userProfile?.is_creator || !userProfile?.activeSubscriptions) return 0;
     // Calculate MRR based on active subscriptions (this would come from backend in real app)
-    return (user.activeSubscriptions?.length || 0) * (user.monthlySubscriptionPrice || 0);
-  }, [user]);
+    return (userProfile.activeSubscriptions?.length || 0) * (userProfile.subscription_price || 0);
+  }, [userProfile]);
 
   const handleWithdrawClick = () => {
-    if (!user?.subscriptionRevenue || user.subscriptionRevenue <= 0) return;
+    if (!userProfile?.subscriptionRevenue || userProfile.subscriptionRevenue <= 0) return;
     
-    setWithdrawAmount(user.subscriptionRevenue.toString());
+    setWithdrawAmount(userProfile.subscriptionRevenue.toString());
     setShowWithdrawModal(true);
   };
 
   const handleWithdrawEarnings = async () => {
-    if (!user?.subscriptionRevenue || user.subscriptionRevenue <= 0) return;
+    if (!userProfile?.subscriptionRevenue || userProfile.subscriptionRevenue <= 0) return;
     
     setIsWithdrawing(true);
     try {
       // In a real app, this would be a withdrawal to bank account
       // For now, we'll simulate converting earnings to coins
+      if (!addCoins) {
+        throw new Error('Coins service not available');
+      }
       await addCoins(
-        Math.floor(user.subscriptionRevenue), 
+        Math.floor(userProfile.subscriptionRevenue), 
         "Withdrawal of subscription earnings to coins"
       );
       
@@ -130,7 +133,7 @@ export default function WalletPage() {
             <p className={styles.balanceLabel}>Coin Balance</p>
             <div className={styles.balanceAmount}>
               <Coins className={styles.coinIcon} />
-              <span>{(user.coinBalance || 0).toLocaleString()}</span>
+              <span>{(userProfile?.coin_balance || 0).toLocaleString()}</span>
             </div>
             <Button asChild size="md">
               <Link href="/shop">
@@ -145,12 +148,12 @@ export default function WalletPage() {
               <p className={styles.balanceLabel}>Subscription Earnings</p>
               <div className={styles.balanceAmount}>
                 <TrendingUp className={styles.coinIcon} />
-                <span>£{(user.subscriptionRevenue || 0).toFixed(2)}</span>
+                <span>£{(userProfile?.subscriptionRevenue || 0).toFixed(2)}</span>
               </div>
               <Button 
                 size="md" 
                 onClick={handleWithdrawClick}
-                disabled={!user.subscriptionRevenue || user.subscriptionRevenue <= 0}
+                disabled={!userProfile?.subscriptionRevenue || userProfile.subscriptionRevenue <= 0}
               >
                 <Download />
                 Withdraw
@@ -166,7 +169,7 @@ export default function WalletPage() {
                 <span>£{monthlyRecurringRevenue.toFixed(2)}</span>
               </div>
               <p className={styles.subscriberCount}>
-                {user.activeSubscriptions?.length || 0} active subscribers
+                {userProfile?.activeSubscriptions?.length || 0} active subscribers
               </p>
             </section>
           )}
@@ -216,7 +219,7 @@ export default function WalletPage() {
               <div className={styles.withdrawInfo}>
                 <div className={styles.availableBalance}>
                   <p>Available Balance</p>
-                  <span className={styles.balanceAmount}>£{(user?.subscriptionRevenue || 0).toFixed(2)}</span>
+                  <span className={styles.balanceAmount}>£{(userProfile?.subscriptionRevenue || 0).toFixed(2)}</span>
                 </div>
                 
                 <div className={styles.withdrawForm}>
@@ -230,7 +233,7 @@ export default function WalletPage() {
                       onChange={(e) => setWithdrawAmount(e.target.value)}
                       placeholder="0.00"
                       min="0"
-                      max={user?.subscriptionRevenue || 0}
+                      max={userProfile?.subscriptionRevenue || 0}
                       step="0.01"
                     />
                   </div>

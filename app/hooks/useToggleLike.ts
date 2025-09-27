@@ -16,7 +16,8 @@ export function useToggleLike({ postId, initialLiked, initialLikeCount }: UseTog
   const [liked, setLiked] = useState(initialLiked);
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [isPending, setIsPending] = useState(false);
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
 
   const handleToggle = async () => {
     if (!user) {

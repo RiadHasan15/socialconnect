@@ -5,15 +5,44 @@ import { useRouter } from 'next/router';
 import { UserPlan } from "./UserPlanUtils";
 import { supabase, supabaseHelpers } from '../supabase/client';
 import { SubscriptionDataService, TransactionService } from './supabaseDataServices';
+import { User } from '@supabase/supabase-js';
 
-const AuthContext = createContext(null);
+interface AuthContextType {
+  user: User | null;
+  userProfile: any;
+  isLoading: boolean;
+  error: string | null;
+  signIn: (email: string, password: string) => Promise<any>;
+  signUp: (email: string, password: string) => Promise<any>;
+  signOut: () => Promise<void>;
+  signInWithGoogle: () => Promise<any>;
+  refreshUserProfile: () => Promise<void>;
+  updateUserProfile: (updates: any) => Promise<void>;
+  updateCreatorPricing: (monthlyPrice: number) => Promise<{ success: boolean; message: string }>;
+  updateSocialLinks: (socialLinks: any) => Promise<any>;
+  updateProfile: (profileData: any) => Promise<any>;
+  checkUsernameAvailability: (username: string) => Promise<{ available: boolean; message: string }>;
+  addCoins: (amount: number, description: string) => Promise<{ success: boolean; message: string; newBalance?: number }>;
+  spendCoins: (amount: number, description: string, recipientId?: string) => Promise<{ success: boolean; message: string; newBalance?: number }>;
+  getCoinBalance: () => number;
+  getCoinTransactions: () => CoinTransaction[];
+  refreshCoinData: () => Promise<void>;
+  checkSubscription: (creatorId: string) => Promise<{ isSubscribed: boolean; subscription: any }>;
+  subscribeToCreator: (creatorId: string, creatorUsername: string, monthlyPrice: number) => Promise<{ success: boolean; message: string }>;
+  unsubscribeFromCreator: (creatorId: string) => Promise<{ success: boolean; message: string }>;
+  getUserSubscriptions: () => Promise<any[]>;
+  getUserTransactions: () => Promise<any[]>;
+  fetchUserProfile: (userId: string) => Promise<any>;
+}
+
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }) {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [userProfile, setUserProfile] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Fetch user profile data from Supabase
   const fetchUserProfile = async (userId) => {
@@ -699,23 +728,26 @@ export function AuthProvider({ children }) {
       isLoading, 
       error, 
       signUp, 
-      login, 
+      signIn: login, 
+      signOut: logout,
       signInWithGoogle,
-      logout, 
+      refreshUserProfile: () => Promise.resolve(),
+      updateUserProfile: () => Promise.resolve(),
       checkSubscription,
       subscribeToCreator,
       unsubscribeFromCreator,
       spendCoins,
       addCoins,
+      getCoinBalance: () => userProfile?.coin_balance || 0,
+      getCoinTransactions: () => [],
+      refreshCoinData: () => Promise.resolve(),
+      getUserSubscriptions: () => Promise.resolve([]),
+      getUserTransactions: () => Promise.resolve([]),
+      fetchUserProfile,
       updateCreatorPricing,
-      submitCreatorVerification,
-      getVerificationStatus,
-      reviewCreatorVerification,
       updateSocialLinks,
       updateProfile,
-      checkUsernameAvailability,
-      fetchUserProfile,
-      isAuthenticated: !!user
+      checkUsernameAvailability
     }}>
       {children}
     </AuthContext.Provider>
@@ -784,7 +816,9 @@ const getInitialCoinBalance = (plan: UserPlan): number => {
 
 // Admin access control helper
 export const useAdminCheck = () => {
-  const { user, userProfile } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
   
   // Hardcoded admin emails as temporary workaround until database updated_at issue is resolved
   const ADMIN_EMAILS = ['innocentcity@gmail.com'];

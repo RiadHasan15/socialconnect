@@ -1,5 +1,31 @@
 export type ThemeMode = "light" | "dark" | "auto";
 
+const THEME_STORAGE_KEY = "theme-preference";
+
+/**
+ * Save theme preference to localStorage
+ */
+function saveThemePreference(theme: ThemeMode): void {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (error) {
+    console.warn("Failed to save theme preference:", error);
+  }
+}
+
+/**
+ * Load theme preference from localStorage
+ */
+function loadThemePreference(): ThemeMode | null {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved as ThemeMode | null;
+  } catch (error) {
+    console.warn("Failed to load theme preference:", error);
+    return null;
+  }
+}
+
 /**
  * Switch to dark mode by adding the "dark" class to document.body.
  */
@@ -10,6 +36,7 @@ export function switchToDarkMode(): void {
     currentMediaQuery = null;
   }
   document.body.classList.add("dark");
+  saveThemePreference("dark");
 }
 
 /**
@@ -22,6 +49,7 @@ export function switchToLightMode(): void {
     currentMediaQuery = null;
   }
   document.body.classList.remove("dark");
+  saveThemePreference("light");
 }
 
 function updateTheme(darkPreferred: boolean): void {
@@ -49,6 +77,25 @@ export function switchToAutoMode(): void {
   };
   currentMediaQuery = mediaQuery;
   updateTheme(mediaQuery.matches);
+  saveThemePreference("auto");
+}
+
+/**
+ * Initialize theme on page load based on saved preference
+ */
+export function initializeTheme(): void {
+  const savedTheme = loadThemePreference();
+  
+  if (savedTheme === "dark") {
+    switchToDarkMode();
+  } else if (savedTheme === "light") {
+    switchToLightMode();
+  } else if (savedTheme === "auto") {
+    switchToAutoMode();
+  } else {
+    // No saved preference, default to light mode
+    switchToLightMode();
+  }
 }
 
 /**

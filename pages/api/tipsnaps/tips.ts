@@ -53,7 +53,7 @@ async function getTipSnapTips(req: NextApiRequest, res: NextApiResponse, context
 
     if (error) {
       console.error('Error fetching TipSnap tips:', error);
-      return ApiResponseHandler.serverError(res, 'Failed to fetch tips');
+      return ApiResponseHandler.error(res, 'Failed to fetch tips');
     }
 
     const finalPagination = calculatePagination(
@@ -62,10 +62,13 @@ async function getTipSnapTips(req: NextApiRequest, res: NextApiResponse, context
       count || 0
     );
 
-    return ApiResponseHandler.paginated(res, tips || [], finalPagination);
+    return ApiResponseHandler.success(res, {
+      tips: tips || [],
+      pagination: finalPagination
+    });
   } catch (error) {
     console.error('Error in getTipSnapTips:', error);
-    return ApiResponseHandler.serverError(res, 'Internal server error');
+    return ApiResponseHandler.error(res, 'Internal server error');
   }
 }
 
@@ -133,7 +136,7 @@ async function sendTipSnapTip(req: NextApiRequest, res: NextApiResponse, context
 
     if (tipError) {
       console.error('Error creating tip:', tipError);
-      return ApiResponseHandler.serverError(res, 'Failed to send tip');
+      return ApiResponseHandler.error(res, 'Failed to send tip');
     }
 
     // Update sender's coin balance
@@ -144,7 +147,7 @@ async function sendTipSnapTip(req: NextApiRequest, res: NextApiResponse, context
 
     if (senderUpdateError) {
       console.error('Error updating sender balance:', senderUpdateError);
-      return ApiResponseHandler.serverError(res, 'Failed to update coin balance');
+      return ApiResponseHandler.error(res, 'Failed to update coin balance');
     }
 
     // Update recipient's coin balance
@@ -156,7 +159,7 @@ async function sendTipSnapTip(req: NextApiRequest, res: NextApiResponse, context
 
     if (recipientError || !recipientProfile) {
       console.error('Error fetching recipient profile:', recipientError);
-      return ApiResponseHandler.serverError(res, 'Failed to update recipient balance');
+      return ApiResponseHandler.error(res, 'Failed to update recipient balance');
     }
 
     const { error: recipientUpdateError } = await supabase
@@ -166,7 +169,7 @@ async function sendTipSnapTip(req: NextApiRequest, res: NextApiResponse, context
 
     if (recipientUpdateError) {
       console.error('Error updating recipient balance:', recipientUpdateError);
-      return ApiResponseHandler.serverError(res, 'Failed to update recipient balance');
+      return ApiResponseHandler.error(res, 'Failed to update recipient balance');
     }
 
     // Update TipSnap tips count
@@ -212,10 +215,10 @@ async function sendTipSnapTip(req: NextApiRequest, res: NextApiResponse, context
       // Don't fail the request for this, just log it
     }
 
-    return ApiResponseHandler.created(res, tip, 'Tip sent successfully');
+    return ApiResponseHandler.success(res, { tip, message: 'Tip sent successfully' }, 201);
   } catch (error) {
     console.error('Error in sendTipSnapTip:', error);
-    return ApiResponseHandler.serverError(res, 'Internal server error');
+    return ApiResponseHandler.error(res, 'Internal server error');
   }
 }
 
@@ -274,7 +277,7 @@ async function getUserTipHistory(req: NextApiRequest, res: NextApiResponse, cont
 
     if (error) {
       console.error('Error fetching tip history:', error);
-      return ApiResponseHandler.serverError(res, 'Failed to fetch tip history');
+      return ApiResponseHandler.error(res, 'Failed to fetch tip history');
     }
 
     const finalPagination = calculatePagination(
@@ -283,10 +286,13 @@ async function getUserTipHistory(req: NextApiRequest, res: NextApiResponse, cont
       count || 0
     );
 
-    return ApiResponseHandler.paginated(res, tips || [], finalPagination);
+    return ApiResponseHandler.success(res, {
+      tips: tips || [],
+      pagination: finalPagination
+    });
   } catch (error) {
     console.error('Error in getUserTipHistory:', error);
-    return ApiResponseHandler.serverError(res, 'Internal server error');
+    return ApiResponseHandler.error(res, 'Internal server error');
   }
 }
 
@@ -307,11 +313,7 @@ const handler = withApiMiddleware(
         return ApiResponseHandler.error(res, 'Method not allowed', 405);
     }
   },
-  {
-    ...middlewareConfigs.financial, // Use financial rate limiting
-    validateInput: endpointSchemas.createTip.body.optional(), // Only validate on POST
-    allowedMethods: ['GET', 'POST']
-  }
+  middlewareConfigs.auth // Require authentication
 );
 
 export default handler;

@@ -1,5 +1,6 @@
 import { EncryptionService } from './encryptionService';
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 
 export interface SecureCookieConfig {
   name: string;

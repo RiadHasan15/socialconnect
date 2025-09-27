@@ -23,6 +23,7 @@ export interface AdminUser {
   subscription_revenue: number;
   coin_balance: number;
   creator_mode_status: 'off' | 'pending' | 'approved';
+  monthly_subscription_price?: number | null;
 }
 
 export interface AdminCreator {
@@ -186,7 +187,7 @@ class AdminDataService {
         .gte('created_at', sixtyDaysAgo.toISOString())
         .lt('created_at', thirtyDaysAgo.toISOString());
 
-      const userGrowth = previousUsers > 0 ? ((currentUsers - previousUsers) / previousUsers) * 100 : 0;
+      const userGrowth = previousUsers && previousUsers > 0 && currentUsers ? ((currentUsers - previousUsers) / previousUsers) * 100 : 0;
 
       // Calculate revenue growth (last 30 days vs previous 30 days)
       const currentRevenue = revenueData?.reduce((sum, t) => {
@@ -221,7 +222,7 @@ class AdminDataService {
         .gte('created_at', sixtyDaysAgo.toISOString())
         .lt('created_at', thirtyDaysAgo.toISOString());
 
-      const subscriptionGrowth = previousSubscriptions > 0 ? ((currentSubscriptions - previousSubscriptions) / previousSubscriptions) * 100 : 0;
+      const subscriptionGrowth = previousSubscriptions && previousSubscriptions > 0 && currentSubscriptions ? ((currentSubscriptions - previousSubscriptions) / previousSubscriptions) * 100 : 0;
 
       // Calculate churn rate (cancelled subscriptions in last 30 days / total active subscriptions)
       const { count: cancelledSubscriptions } = await supabase
@@ -230,7 +231,7 @@ class AdminDataService {
         .eq('status', 'cancelled')
         .gte('updated_at', thirtyDaysAgo.toISOString());
 
-      const churnRate = activeSubscriptions > 0 ? (cancelledSubscriptions / activeSubscriptions) * 100 : 0;
+      const churnRate = activeSubscriptions && activeSubscriptions > 0 && cancelledSubscriptions ? (cancelledSubscriptions / activeSubscriptions) * 100 : 0;
 
       return {
         totalUsers: totalUsers || 0,
@@ -783,7 +784,7 @@ class AdminDataService {
       const eliteCount = planCounts.elite || 0;
 
       // Only include categories that have users
-      const distribution = [];
+      const distribution: Array<{ name: string; value: number; color: string; percentage: number }> = [];
       
       if (freeCount > 0) {
         distribution.push({

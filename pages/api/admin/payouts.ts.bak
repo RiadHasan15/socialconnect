@@ -1,9 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { requireAdmin, AuthenticatedUser } from '../../helpers/apiAuth';
-import { withErrorHandling, withRateLimit, withValidation, withAuditLogging, withIPBlocking, withCSRFProtection, withSessionTimeout } from '../../helpers/apiUtils';
+import { requireAdmin, AuthenticatedUser } from '../../../helpers/apiAuth';
+import { withErrorHandling, withRateLimit, withValidation, withAuditLogging, withIPBlocking, withCSRFProtection, withSessionTimeout } from '../../../helpers/apiUtils';
 import { z } from 'zod';
-import { supabaseServer } from '../../helpers/supabaseServer';
-import { insertLedgerEntry } from '../../helpers/payments/ledger';
+import { supabaseServer } from '../../../helpers/supabaseServer';
+import { insertLedgerEntry } from '../../../helpers/payments/ledger';
 
 const schema = z.object({
   creator_id: z.string().uuid(),
@@ -166,4 +166,5 @@ withErrorHandling(async function handler(req: NextApiRequest, res: NextApiRespon
     const message = err instanceof Error ? err.message : 'Unknown error';
     return res.status(500).json({ error: message });
   }
-})))))));
+})))))
+)));

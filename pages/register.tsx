@@ -59,7 +59,8 @@ export default function RegisterPage() {
     },
   });
 
-  const { signUp, signInWithGoogle, error: authError, isLoading: authLoading } = useAuth();
+  const authContext = useAuth();
+  const { signUp, signInWithGoogle, error: authError, isLoading: authLoading } = authContext || {};
 
   // Username validation with debouncing
   useEffect(() => {
@@ -127,6 +128,9 @@ export default function RegisterPage() {
     
     setIsLoading(true);
     try {
+      if (!signUp) {
+        throw new Error('Authentication service is not available');
+      }
       const { data: signUpData, error: signUpError } = await signUp(data.email, data.password);
       console.log('[REGISTER] signUp() response:', { signUpData, signUpError });
       if (!signUpError && signUpData?.user) {
@@ -153,6 +157,9 @@ export default function RegisterPage() {
   const handleGoogleSignUp = async () => {
     setGoogleLoading(true);
     try {
+      if (!signInWithGoogle) {
+        throw new Error('Google authentication is not available');
+      }
       const { error } = await signInWithGoogle();
       if (error) {
         console.error('Google sign-up error:', error);
@@ -287,7 +294,7 @@ export default function RegisterPage() {
                     />
                   </div>
                   {(form.errors.email || authError) && (
-                    <span className={styles.error}>{form.errors.email || authError}</span>
+                    <span className={styles.error}>{(typeof form.errors.email === 'string' ? form.errors.email : '') || (typeof authError === 'string' ? authError : '')}</span>
                   )}
                 </div>
 

@@ -21,7 +21,8 @@ import styles from "./explore.module.css";
 
 const ExplorePage = () => {
   const router = useRouter();
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth || {};
   const [filter, setFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCreator, setSelectedCreator] = useState<any | null>(null);
@@ -311,9 +312,9 @@ const ExplorePage = () => {
               <h3>No creators found</h3>
               <p>
                 {locationData.selectedCity 
-                  ? `No creators found in ${LocationService.formatLocation(locationData.selectedCountry, locationData.selectedCity)}`
+                  ? `No creators found in ${LocationService.formatLocation(locationData.selectedCountry || undefined, locationData.selectedCity || undefined)}`
                   : locationData.selectedCountry
-                  ? `No creators found in ${LocationService.formatLocation(locationData.selectedCountry)}`
+                  ? `No creators found in ${LocationService.formatLocation(locationData.selectedCountry || undefined)}`
                   : 'No creators found matching your filters. Try adjusting your search criteria or check back later for new creators!'
                 }
               </p>

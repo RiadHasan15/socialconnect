@@ -47,7 +47,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Calculate total coins received from notifications
     let totalCoins = 0;
-    const tipBreakdown = [];
+    const tipBreakdown: Array<{coins: number, content: any, created_at: any}> = [];
     
     for (const notification of notifications || []) {
       // Extract amount from content (e.g., "Mriamfamous tipped you $25" or "Mriamfamous tipped you £0.24")

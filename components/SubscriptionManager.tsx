@@ -45,7 +45,10 @@ interface UserSubscription {
 }
 
 const UserSubscriptions = () => {
-  const { user, unsubscribeFromCreator } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
+  const unsubscribeFromCreator = auth?.unsubscribeFromCreator;
   const [subscriptions, setSubscriptions] = useState<UserSubscription[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCancelling, setIsCancelling] = useState<string | null>(null);
@@ -59,6 +62,7 @@ const UserSubscriptions = () => {
   }, [user]);
 
   const loadSubscriptions = async () => {
+    if (!user?.id) return;
     try {
       setIsLoading(true);
       const subscriptionsData = await SubscriptionDataService.getUserSubscriptions(user.id);
@@ -92,7 +96,7 @@ const UserSubscriptions = () => {
   };
 
   const handleConfirmCancel = async () => {
-    if (!selectedSubscription) return;
+    if (!selectedSubscription || !unsubscribeFromCreator) return;
 
     setIsCancelling(selectedSubscription.creatorId);
     try {
@@ -258,14 +262,16 @@ const UserSubscriptions = () => {
 };
 
 const CreatorDashboard = () => {
-  const { user, userProfile } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
 
   if (!user || !isUserCreator(user, userProfile)) {
     return <p>You are not a creator.</p>;
   }
 
   // Dummy data for analytics
-  const totalSubscribers = Math.round((user.subscriptionRevenue || 0) / (user.monthlySubscriptionPrice || 9.99));
+  const totalSubscribers = Math.round((userProfile?.subscription_revenue || 0) / (userProfile?.monthly_subscription_price || 9.99));
   const monthlyChange = 15; // Dummy percentage
 
   return (
@@ -286,7 +292,7 @@ const CreatorDashboard = () => {
             <DollarSign className={styles.statIcon} />
             <h4 className={styles.statTitle}>Monthly Revenue</h4>
           </div>
-          <p className={styles.statValue}>£{(user.subscriptionRevenue || 0).toFixed(2)}</p>
+          <p className={styles.statValue}>£{(userProfile?.subscription_revenue || 0).toFixed(2)}</p>
           <p className={styles.statChange}>from {totalSubscribers} subscribers</p>
         </div>
         <div className={styles.statCard}>
@@ -294,7 +300,7 @@ const CreatorDashboard = () => {
             <DollarSign className={styles.statIcon} />
             <h4 className={styles.statTitle}>Your Price</h4>
           </div>
-          <p className={styles.statValue}>£{(user.monthlySubscriptionPrice || 0).toFixed(2)}</p>
+          <p className={styles.statValue}>£{(userProfile?.monthly_subscription_price || 0).toFixed(2)}</p>
           <Button variant="outline" size="sm" className={styles.editButton}>Edit Price</Button>
         </div>
       </div>
@@ -307,25 +313,27 @@ const CreatorDashboard = () => {
 };
 
 export const SubscriptionManager = () => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
 
   return (
     <div className={styles.managerContainer}>
       <Tabs defaultValue="subscriptions" className={styles.tabs}>
         <TabsList>
           <TabsTrigger value="subscriptions">My Subscriptions</TabsTrigger>
-          {user?.isCreator && <TabsTrigger value="dashboard">Creator Dashboard</TabsTrigger>}
-          {user?.isCreator && <TabsTrigger value="subscribers">Subscriber Management</TabsTrigger>}
+          {isUserCreator(user ?? null, userProfile) && <TabsTrigger value="dashboard">Creator Dashboard</TabsTrigger>}
+          {isUserCreator(user ?? null, userProfile) && <TabsTrigger value="subscribers">Subscriber Management</TabsTrigger>}
         </TabsList>
         <TabsContent value="subscriptions" className={styles.tabContent}>
           <UserSubscriptions />
         </TabsContent>
-        {user?.isCreator && (
+        {isUserCreator(user ?? null, userProfile) && (
           <TabsContent value="dashboard" className={styles.tabContent}>
             <CreatorDashboard />
           </TabsContent>
         )}
-        {user?.isCreator && (
+        {isUserCreator(user ?? null, userProfile) && (
           <TabsContent value="subscribers" className={styles.tabContent}>
             <SubscriberManagement />
           </TabsContent>

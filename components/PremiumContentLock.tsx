@@ -34,7 +34,9 @@ export const PremiumContentLock = ({
   showPreview = true,
   className
 }: PremiumContentLockProps) => {
-  const { user, checkSubscription } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const checkSubscription = auth?.checkSubscription;
   const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
@@ -46,7 +48,7 @@ export const PremiumContentLock = ({
   }, [user, creator]);
 
   const checkSubscriptionStatus = async () => {
-    if (!user) return;
+    if (!user || !checkSubscription) return;
     const result = await checkSubscription(creator.id);
     setIsSubscribed(result.isSubscribed);
   };

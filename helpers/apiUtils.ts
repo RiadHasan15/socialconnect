@@ -218,9 +218,9 @@ export function withCSRFProtection(handler: NextApiHandler): NextApiHandler {
       return handler(req, res);
     }
     
-    const origin = req.headers.origin;
+    const origin = req.headers.origin as string | undefined;
     const referer = req.headers.referer;
-    const host = req.headers.host;
+    const host = req.headers.host as string | undefined;
     
     // Allow same-origin requests
     const allowedOrigins = [
@@ -236,9 +236,19 @@ export function withCSRFProtection(handler: NextApiHandler): NextApiHandler {
       return res.status(403).json({ error: 'CSRF protection: Invalid origin' });
     }
     
-    if (referer && !allowedOrigins.some(allowed => referer.startsWith(allowed))) {
-      console.warn(`[CSRF] Blocked request with referer: ${referer}`);
-      return res.status(403).json({ error: 'CSRF protection: Invalid referer' });
+    if (referer && typeof referer === 'string') {
+      const refererValue = referer as string;
+      let isValidReferer = false;
+      for (const allowed of allowedOrigins) {
+        if ((refererValue as string).startsWith(allowed as string)) {
+          isValidReferer = true;
+          break;
+        }
+      }
+      if (!isValidReferer) {
+        console.warn(`[CSRF] Blocked request with referer: ${refererValue}`);
+        return res.status(403).json({ error: 'CSRF protection: Invalid referer' });
+      }
     }
     
     return handler(req, res);

@@ -5,7 +5,8 @@ import { useAuth } from '../helpers/useAuth';
 import styles from './landing.module.css';
 
 export default function LandingPage() {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth || {};
 
   return (
     <>

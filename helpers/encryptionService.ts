@@ -21,7 +21,7 @@ export class EncryptionService {
   static encrypt(data: string, key: string): { encrypted: string; iv: string; tag: string } {
     const keyBuffer = Buffer.from(key, 'base64');
     const iv = crypto.randomBytes(this.IV_LENGTH);
-    const cipher = crypto.createCipher(this.ALGORITHM, keyBuffer);
+    const cipher = crypto.createCipheriv(this.ALGORITHM, keyBuffer, iv);
     cipher.setAAD(Buffer.from('socialconnect', 'utf8')); // Additional authenticated data
 
     let encrypted = cipher.update(data, 'utf8', 'base64');
@@ -42,7 +42,7 @@ export class EncryptionService {
     const iv = Buffer.from(encryptedData.iv, 'base64');
     const tag = Buffer.from(encryptedData.tag, 'base64');
     
-    const decipher = crypto.createDecipher(this.ALGORITHM, keyBuffer);
+    const decipher = crypto.createDecipheriv(this.ALGORITHM, keyBuffer, iv);
     decipher.setAAD(Buffer.from('socialconnect', 'utf8'));
     decipher.setAuthTag(tag);
 
@@ -105,7 +105,7 @@ export class EncryptionService {
   static encryptFile(fileBuffer: Buffer, key: string): { encrypted: Buffer; iv: string; tag: string } {
     const keyBuffer = Buffer.from(key, 'base64');
     const iv = crypto.randomBytes(this.IV_LENGTH);
-    const cipher = crypto.createCipher(this.ALGORITHM, keyBuffer);
+    const cipher = crypto.createCipheriv(this.ALGORITHM, keyBuffer, iv);
     cipher.setAAD(Buffer.from('socialconnect-file', 'utf8'));
 
     const encrypted = Buffer.concat([cipher.update(fileBuffer), cipher.final()]);
@@ -124,7 +124,7 @@ export class EncryptionService {
     const ivBuffer = Buffer.from(iv, 'base64');
     const tagBuffer = Buffer.from(tag, 'base64');
     
-    const decipher = crypto.createDecipher(this.ALGORITHM, keyBuffer);
+    const decipher = crypto.createDecipheriv(this.ALGORITHM, keyBuffer, ivBuffer);
     decipher.setAAD(Buffer.from('socialconnect-file', 'utf8'));
     decipher.setAuthTag(tagBuffer);
 

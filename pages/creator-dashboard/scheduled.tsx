@@ -16,9 +16,10 @@ import styles from './scheduled.module.css';
 
 export default function CreatorScheduledPage() {
   const router = useRouter();
-  const { user, userProfile, isLoading } = useAuth();
+  const auth = useAuth();
+  const { user, userProfile, isLoading } = auth || {};
 
-  const planBadge = user ? getUserPlanBadge(user.plan) : null;
+  const planBadge = userProfile ? getUserPlanBadge(userProfile.plan) : null;
 
   if (isLoading) {
     return <ScheduledPageSkeleton />;
@@ -74,7 +75,7 @@ export default function CreatorScheduledPage() {
                 {planBadge && (
                   <Badge 
                     variant={planBadge.variant}
-                    className={user.plan === "elite" ? styles.eliteBadge : ""}
+                    className={userProfile?.plan === "elite" ? styles.eliteBadge : ""}
                   >
                     {planBadge.label}
                   </Badge>

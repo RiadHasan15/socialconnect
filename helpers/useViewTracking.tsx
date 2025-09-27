@@ -12,7 +12,8 @@ import { useAuth } from './useAuth';
  * Hook for tracking profile views
  */
 export const useProfileViewTracking = (profileUserId: string) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [stats, setStats] = useState<ProfileViewStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +78,8 @@ export const useProfileViewTracking = (profileUserId: string) => {
  * Hook for tracking photo views
  */
 export const usePhotoViewTracking = (photoUrl: string, photoOwnerId: string) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [stats, setStats] = useState<PhotoViewStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

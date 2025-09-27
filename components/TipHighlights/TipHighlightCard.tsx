@@ -35,7 +35,8 @@ const TipHighlightCard: React.FC<TipHighlightCardProps> = ({
   onDeleted,
   onUpdated
 }) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [showMenu, setShowMenu] = useState(false);
   // Likes/comments/tips are not used for TipHighlights per spec
   const [isLoading, setIsLoading] = useState(false);

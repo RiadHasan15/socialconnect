@@ -593,7 +593,7 @@ export const AdminBannerManagement: React.FC<AdminBannerManagementProps> = () =>
                   <div className={styles.bannerControls}>
                     <Button 
                       size="sm" 
-                      variant={banner.is_featured ? "default" : "outline"}
+                      variant={banner.is_featured ? "primary" : "outline"}
                       onClick={() => toggleFeatured(banner)}
                     >
                       <Star size={14} />
@@ -601,7 +601,7 @@ export const AdminBannerManagement: React.FC<AdminBannerManagementProps> = () =>
                     </Button>
                     <Button 
                       size="sm" 
-                      variant={banner.is_active ? "outline" : "default"}
+                      variant={banner.is_active ? "outline" : "primary"}
                       onClick={() => toggleActive(banner)}
                     >
                       {banner.is_active ? 'Deactivate' : 'Activate'}

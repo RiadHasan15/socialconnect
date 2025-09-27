@@ -9,7 +9,7 @@ if (!stripeSecretKey) {
 
 export const stripe = stripeSecretKey
   ? new Stripe(stripeSecretKey, {
-      apiVersion: '2024-06-20',
+      apiVersion: '2022-11-15',
     })
   : (null as unknown as Stripe);
 

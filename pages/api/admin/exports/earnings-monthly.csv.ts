@@ -3,11 +3,20 @@ import { requireAdmin } from '../../../../helpers/apiAuth';
 import { supabaseServer } from '../../../../helpers/supabaseServer';
 
 export default requireAdmin(async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'GET') return res.status(405).end('Method not allowed');
-  if (!supabaseServer) return res.status(500).end('Server not configured');
+  if (req.method !== 'GET') {
+    res.status(405).end('Method not allowed');
+    return;
+  }
+  if (!supabaseServer) {
+    res.status(500).end('Server not configured');
+    return;
+  }
 
   const { month } = req.query as { month?: string }; // yyyy-mm
-  if (!month) return res.status(400).end('month (yyyy-mm) is required');
+  if (!month) {
+    res.status(400).end('month (yyyy-mm) is required');
+    return;
+  }
   const start = `${month}-01T00:00:00Z`;
   const end = new Date(new Date(start).getUTCFullYear(), new Date(start).getUTCMonth() + 1, 0);
   const endIso = new Date(Date.UTC(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59)).toISOString();
@@ -17,7 +26,10 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
     .select('creator_id, type, amount, currency, created_at')
     .gte('created_at', start)
     .lte('created_at', endIso);
-  if (error) return res.status(400).end(error.message);
+  if (error) {
+    res.status(400).end(error.message);
+    return;
+  }
 
   const byCreator: Record<string, { gross: number; refunds: number; net: number; currency: string }> = {};
   for (const r of data || []) {

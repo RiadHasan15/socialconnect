@@ -25,7 +25,8 @@ export const usePaywall = ({
   contentId, 
   enabled = true 
 }: UsePaywallOptions): UsePaywallResult => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [paywallResult, setPaywallResult] = useState<PaywallCheckResult>({
@@ -75,7 +76,8 @@ export const useBatchPaywall = ({
   contents, 
   enabled = true 
 }: UseBatchPaywallOptions): UseBatchPaywallResult => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [accessStatus, setAccessStatus] = useState<{ [key: string]: PaywallCheckResult }>({});

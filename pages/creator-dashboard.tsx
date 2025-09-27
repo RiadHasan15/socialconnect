@@ -28,7 +28,8 @@ import styles from './creator-dashboard.module.css';
 
 export default function CreatorDashboard() {
   const router = useRouter();
-  const { user, userProfile, isLoading } = useAuth();
+  const auth = useAuth();
+  const { user, userProfile, isLoading } = auth || {};
   // Use userProfile.id if available, otherwise fall back to user.id
   const creatorId = userProfile?.id || user?.id || '';
   const { analytics, loading: analyticsLoading } = useCreatorAnalytics(creatorId);
@@ -56,7 +57,7 @@ export default function CreatorDashboard() {
     premiumPosts: 0
   };
 
-  const planBadge = user ? getUserPlanBadge(user.plan) : null;
+  const planBadge = userProfile ? getUserPlanBadge(userProfile.plan) : null;
 
   if (isLoading || analyticsLoading) {
     return <CreatorDashboardSkeleton />;
@@ -112,12 +113,12 @@ export default function CreatorDashboard() {
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <div className={styles.profileInfo}>
-            <h1 className={styles.welcomeTitle}>Welcome back, {user.displayName}</h1>
+            <h1 className={styles.welcomeTitle}>Welcome back, {userProfile?.display_name || userProfile?.username || 'Creator'}</h1>
             <div className={styles.creatorMeta}>
               {planBadge && (
                 <Badge 
                   variant={planBadge.variant}
-                  className={user.plan === "elite" ? styles.eliteBadge : ""}
+                  className={userProfile?.plan === "elite" ? styles.eliteBadge : ""}
                 >
                   {planBadge.label}
                 </Badge>

@@ -39,8 +39,9 @@ interface MediaFile {
 const EditPostPage = () => {
   const router = useRouter();
   const { id } = router.query;
-  const { user, userProfile } = useAuth();
-  const canCreatePremium = user ? getFeatureAvailability(user.plan, "create_premium") : false;
+  const auth = useAuth();
+  const { user, userProfile } = auth || {};
+  const canCreatePremium = userProfile ? getFeatureAvailability(userProfile.plan, "create_premium") : false;
   
   const [uploadTab, setUploadTab] = useState<"upload" | "embed">("upload");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,7 +56,7 @@ const EditPostPage = () => {
   const [formData, setFormData] = useState({
     caption: "",
     embedUrl: "",
-    pricingType: "free" as const,
+    pricingType: "free" as "free" | "subscription" | "payPerPost",
     payPerPostPrice: undefined as number | undefined,
     hashtags: [] as string[],
     location: "",

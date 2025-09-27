@@ -14,7 +14,7 @@ async function getFeedConfig(req: NextApiRequest, res: NextApiResponse, context:
 
     if (error) {
       console.error('Error fetching feed config:', error);
-      return ApiResponseHandler.serverError(res, 'Failed to fetch feed configuration');
+      return ApiResponseHandler.error(res, 'Failed to fetch feed configuration');
     }
 
     // Convert array to object for easier access
@@ -33,7 +33,7 @@ async function getFeedConfig(req: NextApiRequest, res: NextApiResponse, context:
     });
   } catch (error) {
     console.error('Error in getFeedConfig:', error);
-    return ApiResponseHandler.serverError(res, 'Internal server error');
+    return ApiResponseHandler.error(res, 'Internal server error');
   }
 }
 
@@ -123,7 +123,7 @@ async function resetFeedConfig(req: NextApiRequest, res: NextApiResponse, contex
     });
   } catch (error) {
     console.error('Error resetting feed config:', error);
-    return ApiResponseHandler.serverError(res, 'Failed to reset configuration');
+    return ApiResponseHandler.error(res, 'Failed to reset configuration');
   }
 }
 
@@ -145,8 +145,7 @@ const handler = withApiMiddleware(
     }
   },
   {
-    ...middlewareConfigs.admin, // Admin only access
-    allowedMethods: ['GET', 'PUT', 'POST']
+    ...middlewareConfigs.admin // Admin only access
   }
 );
 

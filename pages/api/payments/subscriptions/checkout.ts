@@ -16,7 +16,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse, user: Authenti
 
     const stripeSecretKey = process.env.STRIPE_SECRET_KEY as string | undefined;
     if (!stripeSecretKey) return res.status(500).json({ error: 'Stripe not configured' });
-    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2024-06-20' });
+    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2022-11-15' });
 
     const proto = (req.headers['x-forwarded-proto'] as string) || 'http';
     const host = req.headers.host;

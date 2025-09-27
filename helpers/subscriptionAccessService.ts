@@ -402,17 +402,20 @@ class SubscriptionAccessService {
         return total + (sub.amount || 0);
       }, 0) || 0;
 
+      // Get creator's post IDs first
+      const { data: creatorPosts } = await supabase
+        .from('posts')
+        .select('id')
+        .eq('user_id', creatorId);
+
+      const creatorPostIds = creatorPosts?.map(post => post.id) || [];
+
       // Get top posts by subscription access
       const { data: accessLogs } = await supabase
         .from('premium_post_audit_log')
         .select('post_id')
         .eq('action', 'access')
-        .in('post_id', 
-          supabase
-            .from('posts')
-            .select('id')
-            .eq('user_id', creatorId)
-        );
+        .in('post_id', creatorPostIds);
 
       const postAccessCounts = accessLogs?.reduce((acc, item) => {
         acc[item.post_id] = (acc[item.post_id] || 0) + 1;

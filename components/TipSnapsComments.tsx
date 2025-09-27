@@ -33,7 +33,8 @@ export default function TipSnapsComments({
   onCommentsCountChange,
   onReportComment
 }: TipSnapsCommentsProps) {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [comments, setComments] = useState<CommentWithReplies[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
@@ -408,13 +409,13 @@ export default function TipSnapsComments({
         )}
         
         {/* Show replies button */}
-        {!isReply && comment.comments_count > 0 && !comment.showReplies && (
+        {!isReply && comment.replies && comment.replies.length > 0 && !comment.showReplies && (
           <button
             className={styles.showRepliesButton}
             onClick={() => loadReplies(comment.id)}
           >
             <MessageCircle size={14} />
-            View {comment.comments_count} {comment.comments_count === 1 ? 'reply' : 'replies'}
+            View {comment.replies.length} {comment.replies.length === 1 ? 'reply' : 'replies'}
           </button>
         )}
         

@@ -9,7 +9,8 @@ export class TwoFactorService {
 
   // Generate a random TOTP secret
   static generateSecret(): string {
-    return crypto.randomBytes(20).toString('base32');
+    // Use base64url encoding (without padding) as it's more compatible
+    return crypto.randomBytes(20).toString('base64url');
   }
 
   // Generate QR code data URL for Google Authenticator
@@ -20,7 +21,7 @@ export class TwoFactorService {
 
   // Generate TOTP code from secret
   static generateTOTPCode(secret: string, timeStep: number = Math.floor(Date.now() / 1000 / 30)): string {
-    const key = Buffer.from(secret, 'base32');
+    const key = Buffer.from(secret, 'base64url');
     const timeBuffer = Buffer.alloc(8);
     timeBuffer.writeUInt32BE(0, 0);
     timeBuffer.writeUInt32BE(timeStep, 4);

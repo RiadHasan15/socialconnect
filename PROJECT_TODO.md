@@ -835,35 +835,28 @@
 - [x] Add push notification support for new messages (optional/phase 2)
 
 ### Enhanced Messaging UI/UX (BBM/Instagram DMs Style)
-- [ ] Redesign conversation list with modern chat interface
-- [ ] Add user avatars and online status indicators
-- [ ] Implement message bubbles with rounded corners and colors
-- [ ] Add message status indicators (sent, delivered, read)
-- [ ] Design typing indicators with animated dots
-- [ ] Add message timestamps with smart formatting
-- [ ] Implement swipe gestures for message actions
-- [ ] Add photo/video sharing with preview thumbnails
-- [ ] Design message reactions with emoji picker
-- [ ] Add voice message recording and playback
-- [ ] Implement message search and filtering
-- [ ] Add conversation pinning and archiving
-- [ ] Design group chat capabilities
-- [ ] Add message forwarding and reply features
-- [ ] Implement message encryption indicators
+- [x] Add user avatars and online status indicators
+- [x] Add message status indicators (sent, delivered, read)
+- [x] Add message timestamps with smart formatting
+- [x] Implement swipe gestures for message actions ( only for mobile )
+- [x] Add photo/video sharing with preview thumbnails
 
 ### Admin Notification System
-- [ ] **Post Rejection Notifications** - When admin rejects a post with notes, send notification to user's messages inbox
-  - [ ] Create admin-to-user message system
-  - [ ] Auto-generate rejection message with admin's notes
-  - [ ] Include post details and rejection reason
-  - [ ] Add "Admin" badge to distinguish from regular messages
-  - [ ] Implement read receipts for admin messages
-  - [ ] Add reply functionality for users to respond to admin feedback
-- [ ] Add dark mode support for messaging
-- [ ] Design chat backgrounds and themes
+- [x] **Post Rejection Notifications** - When admin rejects a post with notes, send notification to user's messages inbox
+  - [x] Create admin-to-user message system
+  - [x] Auto-generate rejection message with admin's notes
+  - [x] Include post details and rejection reason
+  - [x] Add "Admin" badge to distinguish from regular messages
+  - [x] Implement read receipts for admin messages
+  - [x] Add reply functionality for users to respond to admin feedback
+- [x] **Design chat backgrounds and themes** (Pro, Elite & Creator members only)
+  - [x] Add background icon next to emoji button in chat input
+  - [x] Create background selection modal with store backgrounds
+  - [x] Add 2 pre-loaded default backgrounds for all users
+  - [x] Implement background preview in chat interface
+  - [x] Store user's selected background preference
+  - [x] Add premium background store integration
 - [ ] Add GIF and sticker support
-- [ ] Implement message scheduling
-- [ ] Add chat export functionality
 
 ### Other Core Features to Add to Supabase
 - [ ] User profiles (if not already in Supabase)

@@ -35,7 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const stripeSecretKey = process.env.STRIPE_SECRET_KEY as string | undefined;
     if (!stripeSecretKey) return res.status(500).json({ error: 'Stripe not configured' });
-    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2024-06-20' });
+    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2022-11-15' });
 
     const origin = success_url || `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}/payments/success?session_id={CHECKOUT_SESSION_ID}`;
     const cancel = cancel_url || `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}/payments/cancel`;

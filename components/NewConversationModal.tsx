@@ -23,7 +23,8 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   onStartConversation
 }) => {
   console.log('NewConversationModal rendered, isOpen:', isOpen);
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [mutualFollowers, setMutualFollowers] = useState<User[]>([]);
   const [searchResults, setSearchResults] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState('');

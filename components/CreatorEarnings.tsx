@@ -23,7 +23,8 @@ interface TipEntry {
 }
 
 export const CreatorEarnings = () => {
-  const { user, userProfile } = useAuth();
+  const auth = useAuth();
+  const { user, userProfile } = auth || {};
   // Use userProfile.id if available, otherwise fall back to user.id (same as creator dashboard)
   const creatorId = userProfile?.id || user?.id || '';
   const [tips, setTips] = useState<TipEntry[]>([]);
@@ -67,7 +68,7 @@ export const CreatorEarnings = () => {
       // Get sender information for each tip
       const tipsWithSenders = await Promise.all(
         (ledgerEntries || []).map(async (entry) => {
-          let sender = null;
+          let sender: any = null;
           if (entry.metadata?.sender_id) {
             const { data: senderData } = await supabase
               .from('profiles')

@@ -18,7 +18,8 @@ const TipHighlightUpload: React.FC<TipHighlightUploadProps> = ({
   onSuccess,
   categories
 }) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 

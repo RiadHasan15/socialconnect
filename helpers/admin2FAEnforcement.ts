@@ -58,7 +58,7 @@ export class Admin2FAEnforcement {
 
       if (error || !admins) return [];
 
-      const adminsWithout2FA = [];
+      const adminsWithout2FA: any[] = [];
       for (const admin of admins) {
         const has2FA = await TwoFactorService.is2FAEnabled(admin.id);
         if (!has2FA) {

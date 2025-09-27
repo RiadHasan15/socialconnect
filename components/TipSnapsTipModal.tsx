@@ -36,7 +36,8 @@ export default function TipSnapsTipModal({
   tipSnap,
   onTipSent
 }: TipSnapsTipModalProps) {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState('');
   const [message, setMessage] = useState('');

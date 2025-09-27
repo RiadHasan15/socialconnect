@@ -68,7 +68,8 @@ interface BulkPricingToolsProps {
 }
 
 export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [posts, setPosts] = useState<Post[]>([]);
   const [filteredPosts, setFilteredPosts] = useState<Post[]>([]);
   const [selectedPosts, setSelectedPosts] = useState<Set<string>>(new Set());
@@ -253,7 +254,7 @@ export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) =
     setIsSaving(true);
     try {
       const selectedPostsData = filteredPosts.filter(post => selectedPosts.has(post.id));
-      const updates = [];
+      const updates: any[] = [];
 
       for (const post of selectedPostsData) {
         let newPrice = 0;
@@ -347,21 +348,21 @@ export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) =
           </div>
           <div className={styles.filters}>
             <Button
-              variant={filterType === "all" ? "default" : "outline"}
+              variant={filterType === "all" ? "primary" : "outline"}
               size="sm"
               onClick={() => setFilterType("all")}
             >
               All ({posts.length})
             </Button>
             <Button
-              variant={filterType === "free" ? "default" : "outline"}
+              variant={filterType === "free" ? "primary" : "outline"}
               size="sm"
               onClick={() => setFilterType("free")}
             >
               Free ({posts.filter(p => !p.is_premium).length})
             </Button>
             <Button
-              variant={filterType === "premium" ? "default" : "outline"}
+              variant={filterType === "premium" ? "primary" : "outline"}
               size="sm"
               onClick={() => setFilterType("premium")}
             >

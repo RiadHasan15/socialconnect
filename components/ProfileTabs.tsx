@@ -29,7 +29,7 @@ interface User {
 
 interface ProfileTabsProps {
   user: User;
-  currentUser: ReturnType<typeof useAuth>['user'];
+  currentUser: any;
   className?: string;
 }
 

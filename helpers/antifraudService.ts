@@ -190,6 +190,7 @@ async function checkVelocityRisk(userId: string): Promise<{ risk_score: number; 
   let riskScore = 0;
   
   try {
+    const FRAUD_RULES = await loadFraudRules();
     // Check coins credited in last hour
     const { data: hourlyCoins } = await supabaseServer
       .from('ledger_entries')

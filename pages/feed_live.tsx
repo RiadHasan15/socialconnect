@@ -55,12 +55,13 @@ const tipSnaps = [
 ];
 
 export default function FeedPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const auth = useAuth();
+  const { user, isLoading: authLoading } = auth || {};
   
   // State management
-  const [filter, setFilter] = useState<"all" | "premium" | "pro" | "elite">("all");
+  const [filter, setFilter] = useState<"all" | "free" | "pro" | "elite">("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedTipSnap, setSelectedTipSnap] = useState(null);
+  const [selectedTipSnap, setSelectedTipSnap] = useState<any>(null);
   const [isCreatorCarouselExpanded, setIsCreatorCarouselExpanded] = useState(false);
   
   // Live data state

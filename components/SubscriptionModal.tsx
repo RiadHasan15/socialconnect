@@ -34,15 +34,20 @@ export const SubscriptionModal = ({
   onOpenChange,
   onSubscriptionSuccess,
 }: SubscriptionModalProps) => {
-  const { user, subscribeToCreator, spendCoins } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
+  const subscribeToCreator = auth?.subscribeToCreator;
+  const spendCoins = auth?.spendCoins;
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'coins' | 'card'>('coins');
 
   const handleSubscribe = async () => {
+    if (!spendCoins || !subscribeToCreator) return;
     setIsSubscribing(true);
     try {
       if (paymentMethod === 'coins') {
-        if (!user || user.coinBalance < creator.monthlyPrice) {
+        if (!user || !userProfile || (userProfile.coin_balance < creator.monthlyPrice)) {
           toast.error('Insufficient coin balance.');
           setIsSubscribing(false);
           return;
@@ -69,10 +74,12 @@ export const SubscriptionModal = ({
           // Send subscription notification to creator
           try {
             const { NotificationService } = await import('../helpers/notificationService');
-            await NotificationService.createSubscriptionNotification(
+            await NotificationService.createNotification(
               String(creator.id),
-              user.username || user.email?.split('@')[0] || 'Someone',
-              `subscription-${Date.now()}-${user.id}-${creator.id}`
+              'subscription',
+              'New Subscription',
+              `You have a new subscriber: ${userProfile?.username || user.email?.split('@')[0] || 'Someone'}`,
+              { subscriptionId: `subscription-${Date.now()}-${user.id}-${creator.id}` }
             );
           } catch (notificationError) {
             console.warn('Failed to send subscription notification:', notificationError);
@@ -136,7 +143,7 @@ export const SubscriptionModal = ({
               <Coins className={styles.paymentIcon} />
               <span>Pay with Coins</span>
               <span className={styles.balance}>
-                (Balance: {user && typeof user.coinBalance === 'number' ? user.coinBalance.toFixed(0) : 0})
+                (Balance: {userProfile && typeof userProfile.coin_balance === 'number' ? userProfile.coin_balance.toFixed(0) : 0})
               </span>
             </button>
             <button

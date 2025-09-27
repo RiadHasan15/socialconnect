@@ -32,7 +32,8 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
   const [isSearching, setIsSearching] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
 
   // Load recent searches from localStorage on mount
   useEffect(() => {

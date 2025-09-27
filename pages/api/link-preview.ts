@@ -181,13 +181,13 @@ async function generateInstagramPreview(url: string): Promise<LinkPreviewData> {
     console.log('Instagram page HTML length:', html.length);
 
     // Extract Instagram-specific metadata
-    let thumbnailUrl = null;
+    let thumbnailUrl: string | null = null;
     let title = 'Instagram Post';
     let authorName = 'Instagram User';
     let description = '';
 
     // Method 1: Look for Instagram's JSON-LD structured data
-    const jsonLdMatch = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
     if (jsonLdMatch) {
       try {
         const jsonLd = JSON.parse(jsonLdMatch[1]);
@@ -211,7 +211,7 @@ async function generateInstagramPreview(url: string): Promise<LinkPreviewData> {
 
     // Method 2: Look for Instagram's internal image URLs in script tags
     if (!thumbnailUrl) {
-      const scriptMatches = html.match(/<script[^>]*>.*?https:\/\/[^"]*instagram[^"]*\.(?:jpg|jpeg|png|webp).*?<\/script>/gis);
+      const scriptMatches = html.match(/<script[^>]*>[\s\S]*?https:\/\/[^"]*instagram[^"]*\.(?:jpg|jpeg|png|webp)[\s\S]*?<\/script>/gi);
       if (scriptMatches) {
         for (const script of scriptMatches) {
           const imageMatch = script.match(/https:\/\/[^"]*instagram[^"]*\.(?:jpg|jpeg|png|webp)/i);
@@ -384,7 +384,7 @@ async function generateGenericPreview(url: string, linkType: LinkPreviewData['ty
     const siteName = ogSiteName || extractDomainName(url);
 
     // Extract author information
-    let author = null;
+    let author: string | null = null;
     const authorMeta = extractMetaContent(html, 'article:author') || 
                       extractMetaContent(html, 'author') ||
                       extractMetaContent(html, 'twitter:creator');

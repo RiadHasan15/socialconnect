@@ -56,7 +56,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Update each notification
     let updatedCount = 0;
-    const updateResults = [];
+    const updateResults: Array<{id: any, success: boolean, error?: any, original?: any, updated?: any}> = [];
 
     for (const notification of notifications) {
       try {

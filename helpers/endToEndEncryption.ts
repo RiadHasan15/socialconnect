@@ -1,3 +1,4 @@
+import * as crypto from 'crypto';
 import { EncryptionService } from './encryptionService';
 import { supabaseServer } from './supabaseServer';
 
@@ -58,6 +59,7 @@ export class EndToEndEncryption {
   // Encrypt message for recipient
   static async encryptMessage(content: string, recipientId: string, senderId: string): Promise<{
     encryptedContent: string;
+    encryptedMessageKey: string;
     senderKeyId: string;
     recipientKeyId: string;
   }> {
@@ -81,6 +83,7 @@ export class EndToEndEncryption {
 
     return {
       encryptedContent: JSON.stringify(encryptedContent),
+      encryptedMessageKey: encryptedMessageKey.toString('base64'),
       senderKeyId: senderId,
       recipientKeyId: recipientId
     };
@@ -90,6 +93,7 @@ export class EndToEndEncryption {
   static async decryptMessage(
     encryptedMessage: {
       encryptedContent: string;
+      encryptedMessageKey: string;
       senderKeyId: string;
       recipientKeyId: string;
     },
@@ -171,11 +175,18 @@ export class EndToEndEncryption {
     if (error || !messages) return [];
 
     // Decrypt messages
-    const decryptedMessages = [];
+    const decryptedMessages: Array<{
+      id: any;
+      senderId: any;
+      recipientId: any;
+      content: string;
+      createdAt: any;
+    }> = [];
     for (const message of messages) {
       try {
         const content = await this.decryptMessage({
           encryptedContent: message.encrypted_content,
+          encryptedMessageKey: message.encrypted_message_key,
           senderKeyId: message.sender_key_id,
           recipientKeyId: message.recipient_key_id
         }, userId, masterKey);

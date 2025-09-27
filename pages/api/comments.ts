@@ -149,11 +149,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           // Import NotificationService dynamically to avoid circular imports
           const { NotificationService } = await import('../../helpers/notificationService');
           
-          await NotificationService.createCommentNotification(
+          await NotificationService.createNotification(
             postData.user_id,
-            profile?.display_name || profile?.username || 'Someone',
-            postId,
-            data.id
+            'comment',
+            'New Comment',
+            `${profile?.display_name || profile?.username || 'Someone'} commented on your post`,
+            { postId, commentId: data.id }
           );
         }
       } catch (notificationError) {

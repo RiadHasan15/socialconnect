@@ -23,7 +23,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Car
 import { Alert, AlertDescription } from './Alert';
 import { Badge } from './Badge';
 import { usePlatformFee, useFeeHistory } from '../helpers/usePlatformFee';
-import { FeeCalculationResult } from '../helpers/platformFeeService';
 import styles from './PlatformFeeManager.module.css';
 
 interface FeePreviewProps {

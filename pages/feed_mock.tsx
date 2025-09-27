@@ -331,9 +331,10 @@ const suggestedCreators = [
 ];
 
 export default function FeedPage() {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth || {};
   const [filter, setFilter] = useState("all");
-  const [selectedTipSnap, setSelectedTipSnap] = useState(null);
+  const [selectedTipSnap, setSelectedTipSnap] = useState<any>(null);
   const [followingUsers, setFollowingUsers] = useState(new Set());
   
   // Pagination state

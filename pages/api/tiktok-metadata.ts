@@ -94,7 +94,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         console.log('Instagram page HTML length:', pageHtml.length);
         
         // Extract thumbnail URL from Instagram page using multiple methods
-        let thumbnailUrl = null;
+        let thumbnailUrl: string | null = null;
         let title = 'Instagram Post';
         let authorName = 'Instagram User';
         
@@ -125,7 +125,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         
         // Method 4: Try to extract from JSON-LD structured data
         if (!thumbnailUrl) {
-          const jsonLdMatch = pageHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+          const jsonLdMatch = pageHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
           if (jsonLdMatch) {
             try {
               const jsonData = JSON.parse(jsonLdMatch[1]);

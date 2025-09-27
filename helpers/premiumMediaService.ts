@@ -368,16 +368,21 @@ class PremiumMediaService {
     topPosts: Array<{ postId: string; accessCount: number }>;
   }> {
     try {
+      const { data: creatorPosts } = await supabase
+        .from('posts')
+        .select('id')
+        .eq('user_id', creatorId);
+      
+      const postIds = creatorPosts?.map(p => p.id) || [];
+      
       let query = supabase
         .from('premium_post_audit_log')
         .select('post_id, user_id, created_at')
-        .eq('action', 'access')
-        .in('post_id', 
-          supabase
-            .from('posts')
-            .select('id')
-            .eq('user_id', creatorId)
-        );
+        .eq('action', 'access');
+      
+      if (postIds.length > 0) {
+        query = query.in('post_id', postIds);
+      }
 
       if (startDate) {
         query = query.gte('created_at', startDate);

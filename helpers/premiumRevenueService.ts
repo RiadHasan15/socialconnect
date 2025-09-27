@@ -60,7 +60,7 @@ class PremiumRevenueService {
       // Get post details
       const { data: post, error: postError } = await supabase
         .from('posts')
-        .select('id, user_id, pay_per_post_price, is_premium')
+        .select('id, user_id, pay_per_post_price, is_premium, tips_amount')
         .eq('id', postId)
         .single();
 
@@ -419,15 +419,20 @@ class PremiumRevenueService {
   }> {
     try {
       // Get all creators with premium posts
+      const { data: premiumPosts } = await supabase
+        .from('posts')
+        .select('user_id')
+        .eq('is_premium', true);
+      
+      const creatorIds = [...new Set(premiumPosts?.map(p => p.user_id) || [])];
+      
       let creatorsQuery = supabase
         .from('profiles')
-        .select('id')
-        .in('id', 
-          supabase
-            .from('posts')
-            .select('user_id')
-            .eq('is_premium', true)
-        );
+        .select('id');
+      
+      if (creatorIds.length > 0) {
+        creatorsQuery = creatorsQuery.in('id', creatorIds);
+      }
 
       if (startDate) {
         creatorsQuery = creatorsQuery.gte('created_at', startDate);

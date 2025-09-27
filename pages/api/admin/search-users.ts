@@ -6,21 +6,19 @@ import { z } from 'zod';
 
 const schema = z.object({ query: z.string().min(2) });
 
-export default withRateLimit({ windowMs: 60_000, max: 60 })(
-withIPBlocking(
-withCSRFProtection(
-withSessionTimeout()(
-withAuditLogging(
-requireAdmin(
-withValidation(schema)(
-withErrorHandling(async (req: NextApiRequest, res: NextApiResponse, user) => {
+export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, user) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-
-    const { query } = (req as any).validated as z.infer<typeof schema>;
+    // Validate request body
+    const validation = schema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({ error: 'Invalid request body' });
+    }
+    
+    const { query } = validation.data;
 
     console.log('🔍 Admin searching for users:', query);
 
@@ -51,4 +49,4 @@ withErrorHandling(async (req: NextApiRequest, res: NextApiResponse, user) => {
       details: error instanceof Error ? error.message : 'Unknown error' 
     });
   }
-})))))));
+});

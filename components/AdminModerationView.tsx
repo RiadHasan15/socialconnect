@@ -395,7 +395,7 @@ export default function AdminModerationView({ className }: AdminModerationViewPr
                 
                 <div className={styles.reporterColumn}>
                   <div className={styles.reporterCell}>
-                    <Avatar size="sm">
+                    <Avatar>
                       <AvatarImage src="" />
                       <AvatarFallback>
                         {report.reporter_username?.charAt(0) || 'U'}

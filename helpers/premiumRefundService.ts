@@ -489,7 +489,7 @@ class PremiumRefundService {
     try {
       let query = supabase
         .from('premium_refunds')
-        .select('refund_amount, status, created_at');
+        .select('refund_amount, status, created_at, currency');
 
       if (startDate) {
         query = query.gte('created_at', startDate);

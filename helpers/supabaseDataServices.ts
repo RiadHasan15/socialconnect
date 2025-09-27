@@ -862,10 +862,12 @@ class ProfileDataService {
           
           // Import NotificationService dynamically to avoid circular imports
           const { NotificationService } = await import('./notificationService');
-          await NotificationService.createFollowNotification(
+          await NotificationService.createNotification(
             followingId,
-            followerName,
-            `${followerId}-${followingId}` // Use a composite ID for follow notifications
+            'follow',
+            'New Follower',
+            `${followerName} started following you`,
+            { followerId }
           );
         }
       } catch (notificationError) {
@@ -1190,11 +1192,13 @@ class PostInteractionService {
           // Import NotificationService dynamically
           const { NotificationService } = await import('./notificationService');
           
-          await NotificationService.createCommentNotification(
+          const commenterName = commenterProfile?.display_name || commenterProfile?.username || 'Someone';
+          await NotificationService.createNotification(
             postData.user_id,
-            commenterProfile?.display_name || commenterProfile?.username || 'Someone',
-            postId,
-            comment.id
+            'comment',
+            'New Comment',
+            `${commenterName} commented on your post`,
+            { postId, commentId: comment.id }
           );
         }
       } catch (notificationError) {
@@ -1335,11 +1339,12 @@ class PostInteractionService {
 
         const buyerName = buyerProfile?.display_name || buyerProfile?.username || 'Someone';
         
-        await NotificationService.createPremiumPostPurchaseNotification(
+        await NotificationService.createNotification(
           post.user_id,
-          buyerName,
-          post.pay_per_post_price,
-          `premium-purchase-${Date.now()}-${userId}-${postId}`
+          'subscription',
+          'Premium Post Purchase',
+          `${buyerName} purchased your premium post for $${post.pay_per_post_price}`,
+          { postId, amount: post.pay_per_post_price, buyerId: userId }
         );
       } catch (notificationError) {
         console.warn('Failed to send premium post purchase notification:', notificationError);

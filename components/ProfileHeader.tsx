@@ -54,7 +54,7 @@ interface User {
 
 interface ProfileHeaderProps {
   user: User;
-  currentUser: ReturnType<typeof useAuth>['user'];
+  currentUser: any;
   className?: string;
   lastSeen?: string;
   isOnline?: boolean;
@@ -80,7 +80,10 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   const [creatorBalance, setCreatorBalance] = useState(user.subscription_revenue || 0);
   const [profileCoinBalance, setProfileCoinBalance] = useState(user.coin_balance || 0);
   
-  const { subscribeToCreator, unsubscribeFromCreator, checkSubscription } = useAuth();
+  const auth = useAuth();
+  const subscribeToCreator = auth?.subscribeToCreator;
+  const unsubscribeFromCreator = auth?.unsubscribeFromCreator;
+  const checkSubscription = auth?.checkSubscription;
   const planBadge = getUserPlanBadge(user.plan);
   
   // Both IDs should be strings now
@@ -146,8 +149,17 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   };
   
   // Check subscription status
-  const subscriptionStatus = checkSubscription(user.id);
-  const isSubscribed = subscriptionStatus.isSubscribed;
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  
+  useEffect(() => {
+    const checkSub = async () => {
+      if (checkSubscription && currentUser) {
+        const result = await checkSubscription(user.id);
+        setIsSubscribed(result.isSubscribed);
+      }
+    };
+    checkSub();
+  }, [checkSubscription, currentUser, user.id]);
   const basePrice = user.monthly_subscription_price || 0;
   const discountedPrice = activeSale ? Math.max(0, basePrice * (1 - (activeSale.discount_percent / 100))) : null;
 
@@ -335,6 +347,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   };
 
   const handleUnsubscribe = async () => {
+    if (!unsubscribeFromCreator) return;
     setIsUnsubscribing(true);
     try {
       const result = await unsubscribeFromCreator(user.id);
@@ -533,20 +546,22 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
               </div>
               {isCreator && (
                 <div className={styles.creatorStats}>
-                  <div className={styles.subscriberStats}>
-                    <div className={styles.subscriberButton}>
-                      <div className={styles.subscriberButtonTop}>
-                        <Users size={16} />
-                        <span>Subscribers</span>
-                      </div>
-                      <div className={styles.subscriberButtonBottom}>
-                        <span className={styles.subscriberNumberInButton}>{user.subscriberCount || 0}</span>
-                        <span className={styles.subscriberPercentageInButton}>
-                          ({((user.subscriberCount || 0) / Math.max(1, (user.subscriberCount || 0) + 10) * 100).toFixed(1)}%)
-                        </span>
+                  {user.subscriberCount && user.subscriberCount > 0 && (
+                    <div className={styles.subscriberStats}>
+                      <div className={styles.subscriberButton}>
+                        <div className={styles.subscriberButtonTop}>
+                          <Users size={16} />
+                          <span>Subscribers</span>
+                        </div>
+                        <div className={styles.subscriberButtonBottom}>
+                          <span className={styles.subscriberNumberInButton}>{user.subscriberCount}</span>
+                          <span className={styles.subscriberPercentageInButton}>
+                            ({((user.subscriberCount) / Math.max(1, (user.subscriberCount) + 10) * 100).toFixed(1)}%)
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                   <div className={styles.earningsDisplay}>
                     <span className={styles.earningsIcon}>£</span>
                     <span className={styles.earningsText}>{creatorBalance.toFixed(2)}</span>
@@ -673,7 +688,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
         
         {socialLinks.length > 0 && (
           <div className={styles.socials}>
-            {socialLinks.map(link => (
+            {socialLinks.map(link => link && (
               <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" className={link.className}>
                 {link.icon}
               </a>

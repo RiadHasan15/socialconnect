@@ -3,8 +3,14 @@ import { requireAdmin } from '../../../../helpers/apiAuth';
 import { supabaseServer } from '../../../../helpers/supabaseServer';
 
 export default requireAdmin(async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'GET') return res.status(405).end('Method not allowed');
-  if (!supabaseServer) return res.status(500).end('Server not configured');
+  if (req.method !== 'GET') {
+    res.status(405).end('Method not allowed');
+    return;
+  }
+  if (!supabaseServer) {
+    res.status(500).end('Server not configured');
+    return;
+  }
 
   const { start, end } = req.query as { start?: string; end?: string };
 
@@ -16,7 +22,10 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
   if (end) q = q.lte('created_at', end);
 
   const { data, error } = await q;
-  if (error) return res.status(400).end(error.message);
+  if (error) {
+    res.status(400).end(error.message);
+    return;
+  }
 
   const headers = ['ID','Creator ID','Amount','Currency','Method','PayPal Txn','Status','Notes','Created By','Created At'];
   const rows = (data || []).map(r => [

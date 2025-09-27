@@ -32,10 +32,23 @@ export const ThemeModeSwitch = ({
 }: ThemeModeSwitchProps) => {
   const [currentMode, setCurrentMode] = useState<ThemeMode>("light");
 
-  // Initialize theme on component mount
+  // Initialize theme on component mount and listen for changes
   useEffect(() => {
     const initialMode = getCurrentThemeMode();
     setCurrentMode(initialMode);
+
+    // Listen for theme changes (e.g., from other components or page refreshes)
+    const observer = new MutationObserver(() => {
+      const currentMode = getCurrentThemeMode();
+      setCurrentMode(currentMode);
+    });
+
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   const applyThemeMode = (mode: ThemeMode) => {

@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { requireAdmin } from '../../../../helpers/apiAuth';
-import { supabaseServer } from '../../../../helpers/supabaseServer';
+import { requireAdmin } from '../../../../../helpers/apiAuth';
+import { supabaseServer } from '../../../../../helpers/supabaseServer';
 
 export default requireAdmin(async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {

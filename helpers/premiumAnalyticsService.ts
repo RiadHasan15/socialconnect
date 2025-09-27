@@ -512,12 +512,15 @@ class PremiumAnalyticsService {
         .gte('created_at', oneHourAgo);
       
       if (creatorId) {
-        activeUsersQuery = activeUsersQuery.in('post_id', 
-          supabase
-            .from('posts')
-            .select('id')
-            .eq('user_id', creatorId)
-        );
+        const { data: creatorPosts } = await supabase
+          .from('posts')
+          .select('id')
+          .eq('user_id', creatorId);
+        
+        const postIds = creatorPosts?.map(p => p.id) || [];
+        if (postIds.length > 0) {
+          activeUsersQuery = activeUsersQuery.in('post_id', postIds);
+        }
       }
       
       const { data: recentViews } = await activeUsersQuery;
@@ -532,12 +535,15 @@ class PremiumAnalyticsService {
         .gte('created_at', oneDayAgo);
       
       if (creatorId) {
-        recentPurchasesQuery = recentPurchasesQuery.in('post_id', 
-          supabase
-            .from('posts')
-            .select('id')
-            .eq('user_id', creatorId)
-        );
+        const { data: creatorPosts } = await supabase
+          .from('posts')
+          .select('id')
+          .eq('user_id', creatorId);
+        
+        const postIds = creatorPosts?.map(p => p.id) || [];
+        if (postIds.length > 0) {
+          recentPurchasesQuery = recentPurchasesQuery.in('post_id', postIds);
+        }
       }
       
       const { data: recentPurchases } = await recentPurchasesQuery;
@@ -558,12 +564,15 @@ class PremiumAnalyticsService {
         .gte('created_at', oneDayAgo);
       
       if (creatorId) {
-        trendingPostsQuery = trendingPostsQuery.in('post_id', 
-          supabase
-            .from('posts')
-            .select('id')
-            .eq('user_id', creatorId)
-        );
+        const { data: creatorPosts } = await supabase
+          .from('posts')
+          .select('id')
+          .eq('user_id', creatorId);
+        
+        const postIds = creatorPosts?.map(p => p.id) || [];
+        if (postIds.length > 0) {
+          trendingPostsQuery = trendingPostsQuery.in('post_id', postIds);
+        }
       }
       
       const { data: trendingViews } = await trendingPostsQuery;

@@ -18,7 +18,8 @@ interface PostViewPageProps {}
 const PostViewPage = () => {
   const router = useRouter();
   const { id } = router.query;
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth || {};
   const [post, setPost] = useState<SupabasePost | null>(null);
   const [creator, setCreator] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -191,9 +192,8 @@ const PostViewPage = () => {
               <div className={styles.creatorName}>
                 <span className={styles.displayName}>{creator.display_name || creator.username}</span>
                 <span className={styles.username}>@{creator.username}</span>
-                {planBadge && (
+                {planBadge && planBadge.label && (
                   <Badge variant={planBadge.variant} className={styles.planBadge}>
-                    {planBadge.icon}
                     {planBadge.label}
                   </Badge>
                 )}

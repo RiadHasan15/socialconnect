@@ -63,8 +63,8 @@ export default function ProfilePage() {
   return (
     <>
       <Head>
-        <title>{user?.displayName || user?.username || 'Profile'} - Tip</title>
-        <meta name="description" content={`View ${user?.displayName || user?.username || 'this user'}'s profile on Tip`} />
+        <title>{user?.full_name || user?.username || 'Profile'} - Tip</title>
+        <meta name="description" content={`View ${user?.full_name || user?.username || 'this user'}'s profile on Tip`} />
       </Head>
       <UserProfile user={user as any} />
     </>

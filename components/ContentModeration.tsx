@@ -316,9 +316,9 @@ export const ContentModeration: React.FC = () => {
         >
           <FileWarning size={16} />
           Moderation Queue
-          {stats && stats.pendingReports > 0 && (
+          {stats && stats.flagged > 0 && (
             <Badge variant="destructive" className={styles.tabBadge}>
-              {stats.pendingReports}
+              {stats.flagged}
             </Badge>
           )}
         </Button>
@@ -351,8 +351,8 @@ export const ContentModeration: React.FC = () => {
                 <FileWarning size={20} />
               </div>
               <div className={styles.statInfo}>
-                <div className={styles.statValue}>{stats.pendingReports}</div>
-                <div className={styles.statLabel}>Pending Reports</div>
+                <div className={styles.statValue}>{stats.flagged}</div>
+                <div className={styles.statLabel}>Flagged</div>
               </div>
             </CardContent>
           </Card>
@@ -363,8 +363,8 @@ export const ContentModeration: React.FC = () => {
                 <Check size={20} />
               </div>
               <div className={styles.statInfo}>
-                <div className={styles.statValue}>{stats.resolvedReports}</div>
-                <div className={styles.statLabel}>Resolved</div>
+                <div className={styles.statValue}>{stats.approved}</div>
+                <div className={styles.statLabel}>Approved</div>
               </div>
             </CardContent>
           </Card>
@@ -375,8 +375,8 @@ export const ContentModeration: React.FC = () => {
                 <Clock size={20} />
               </div>
               <div className={styles.statInfo}>
-                <div className={styles.statValue}>{stats.reportsThisWeek}</div>
-                <div className={styles.statLabel}>This Week</div>
+                <div className={styles.statValue}>{stats.totalModerated}</div>
+                <div className={styles.statLabel}>Total Moderated</div>
               </div>
             </CardContent>
           </Card>
@@ -387,8 +387,8 @@ export const ContentModeration: React.FC = () => {
                 <RefreshCw size={20} />
               </div>
               <div className={styles.statInfo}>
-                <div className={styles.statValue}>{stats.averageResolutionTime.toFixed(1)}h</div>
-                <div className={styles.statLabel}>Avg. Resolution</div>
+                <div className={styles.statValue}>{stats.removed}</div>
+                <div className={styles.statLabel}>Removed</div>
               </div>
             </CardContent>
           </Card>

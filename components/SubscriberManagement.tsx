@@ -48,7 +48,9 @@ interface SubscriberStats {
 }
 
 export const SubscriberManagement = () => {
-  const { user, userProfile } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [filteredSubscribers, setFilteredSubscribers] = useState<Subscriber[]>([]);
   const [stats, setStats] = useState<SubscriberStats | null>(null);
@@ -61,10 +63,10 @@ export const SubscriberManagement = () => {
     console.log('🔍 SubscriberManagement useEffect:', { 
       user: user?.id, 
       userProfile: userProfile?.id, 
-      isCreator: isUserCreator(user, userProfile) 
+      isCreator: isUserCreator(user ?? null, userProfile) 
     });
     
-    if (isUserCreator(user, userProfile)) {
+    if (isUserCreator(user ?? null, userProfile)) {
       loadSubscribers();
       loadStats();
     }
@@ -277,7 +279,7 @@ export const SubscriberManagement = () => {
     }
   };
 
-  if (!user?.isCreator) {
+  if (!isUserCreator(user ?? null, userProfile)) {
     return (
       <div className={styles.errorState}>
         <Users size={48} />

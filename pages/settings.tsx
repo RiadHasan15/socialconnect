@@ -64,7 +64,7 @@ type SocialLinksFormValues = z.infer<typeof socialLinksSchema>;
 type CreatorSettingsFormValues = z.infer<typeof creatorSettingsSchema>;
 
 export default function SettingsPage() {
-  const { user, userProfile, updateCreatorPricing, updateSocialLinks, updateProfile, checkUsernameAvailability } = useAuth();
+  const { user, userProfile, updateCreatorPricing, updateSocialLinks, updateProfile, checkUsernameAvailability } = useAuth() || {};
   const [isCreatorMode, setIsCreatorMode] = useState(userProfile?.is_creator || false);
   
   // Get real creator statistics
@@ -133,6 +133,10 @@ export default function SettingsPage() {
       
       // Check if username is available before submitting
       if (data.username !== userProfile?.username) {
+        if (!checkUsernameAvailability) {
+          toast.error("Username validation service is not available");
+          return;
+        }
         const availabilityCheck = await checkUsernameAvailability(data.username);
         if (!availabilityCheck.available) {
           toast.error("Username is already taken. Please choose a different username.");
@@ -140,6 +144,10 @@ export default function SettingsPage() {
         }
       }
 
+      if (!updateProfile) {
+        toast.error("Profile update service is not available");
+        return;
+      }
       const result = await updateProfile(data);
       
       if (result.success) {
@@ -192,10 +200,10 @@ export default function SettingsPage() {
         monthlySubscriptionPrice: userProfile.monthly_subscription_price || 9.99,
         creatorBio: userProfile.bio || "",
         isVerifiedCreator: false,
-        enableSubscriptions: isUserCreator(user, userProfile) || false,
+        enableSubscriptions: isUserCreator(user || null, userProfile) || false,
       });
       
-      setIsCreatorMode(isUserCreator(user, userProfile) || false);
+      setIsCreatorMode(isUserCreator(user || null, userProfile) || false);
     }
   }, [userProfile, profileForm, socialLinksForm, creatorSettingsForm]);
 
@@ -222,6 +230,7 @@ export default function SettingsPage() {
     // Debounce the API call
     const timeoutId = setTimeout(async () => {
       try {
+        if (!checkUsernameAvailability) return;
         const result = await checkUsernameAvailability(username);
         setUsernameStatus({
           checking: false,
@@ -242,6 +251,10 @@ export default function SettingsPage() {
 
   const onSocialLinksSubmit = async (data: SocialLinksFormValues) => {
     try {
+      if (!updateSocialLinks) {
+        toast.error("Social links update service is not available");
+        return;
+      }
       const result = await updateSocialLinks(data);
       if (result.success) {
         toast.success("Social links updated successfully!");
@@ -258,6 +271,10 @@ export default function SettingsPage() {
     setIsUpdatingPricing(true);
     try {
       // Update subscription price
+      if (!updateCreatorPricing) {
+        toast.error("Creator pricing update service is not available");
+        return;
+      }
       const pricingResult = await updateCreatorPricing(data.monthlySubscriptionPrice);
       if (!pricingResult.success) {
         toast.error(pricingResult.message);
@@ -266,6 +283,10 @@ export default function SettingsPage() {
 
       // Update creator bio if it changed
       if (data.creatorBio !== userProfile?.bio) {
+        if (!updateProfile) {
+          toast.error("Profile update service is not available");
+          return;
+        }
         const bioResult = await updateProfile({
           displayName: userProfile?.display_name || "",
           username: userProfile?.username || "",
@@ -506,6 +527,7 @@ export default function SettingsPage() {
             onUpdate={async (updatedLinks) => {
               try {
                 console.log('Settings: Updating social links with:', updatedLinks);
+                if (!updateSocialLinks) return;
                 const result = await updateSocialLinks(updatedLinks);
                 console.log('Settings: Update result:', result);
                 
@@ -594,7 +616,7 @@ export default function SettingsPage() {
                     <div className={styles.statContent}>
                       <p className={styles.statLabel}>Growth Rate</p>
                       <p className={styles.statValue}>
-                        {statsLoading ? '...' : `${creatorStats?.growthRate >= 0 ? '+' : ''}${creatorStats?.growthRate?.toFixed(1) || 0}%`}
+                        {statsLoading ? '...' : `${(creatorStats?.growthRate ?? 0) >= 0 ? '+' : ''}${(creatorStats?.growthRate ?? 0).toFixed(1)}%`}
                       </p>
                     </div>
                   </div>

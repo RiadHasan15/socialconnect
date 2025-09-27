@@ -22,7 +22,8 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, signInWithGoogle, error: authError, isLoading: authLoading } = useAuth();
+  const auth = useAuth() as any;
+  const { signIn, signInWithGoogle, error: authError, isLoading: authLoading } = auth || {};
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -39,7 +40,7 @@ export default function LoginPage() {
     console.log('[LOGIN] Form submitted:', data);
     setIsLoading(true);
     try {
-      const { error: loginError, data: loginData } = await login(data.email, data.password);
+      const { error: loginError, data: loginData } = await signIn!(data.email, data.password);
       console.log('[LOGIN] login() response:', { loginError, loginData });
       if (!loginError && (loginData?.user || loginData?.session)) {
         console.log('[LOGIN] Success! Redirecting to /feed');
@@ -121,7 +122,7 @@ export default function LoginPage() {
                   />
                 </div>
                 {(form.errors.email || authError) && (
-                  <span className={styles.error}>{form.errors.email || authError}</span>
+                  <span className={styles.error}>{String(form.errors.email || authError || '')}</span>
                 )}
               </div>
 

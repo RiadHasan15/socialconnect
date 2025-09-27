@@ -22,7 +22,7 @@ export async function notifyPaymentSuccess(data: PaymentNotificationData): Promi
   
   await NotificationService.createNotification(
     data.user_id,
-    'premium_purchase',
+    'subscription',
     '✅ Payment successful',
     `Your payment of ${amount} has been processed successfully.`,
     {
@@ -45,7 +45,7 @@ export async function notifyPaymentFailed(data: PaymentNotificationData & { reas
   
   await NotificationService.createNotification(
     data.user_id,
-    'premium_purchase',
+    'subscription',
     '❌ Payment failed',
     `Your payment of ${amount} could not be processed. ${data.reason || 'Please try again.'}`,
     {
@@ -68,7 +68,7 @@ export async function notifyCoinsCredited(data: PaymentNotificationData & { coin
   if (data.hold_required) {
     await NotificationService.createNotification(
       data.user_id,
-      'premium_purchase',
+      'subscription',
       '🔒 Coins under review',
       `${data.coins} coins have been credited but are temporarily held for security review. They will be available after verification.`,
       {
@@ -82,7 +82,7 @@ export async function notifyCoinsCredited(data: PaymentNotificationData & { coin
   } else {
     await NotificationService.createNotification(
       data.user_id,
-      'premium_purchase',
+      'subscription',
       '✅ Coins credited',
       `${data.coins} coins have been added to your wallet.`,
       {
@@ -106,7 +106,7 @@ export async function notifySubscriptionActive(data: PaymentNotificationData & {
   
   await NotificationService.createNotification(
     data.user_id,
-    'subscription_status',
+    'subscription',
     '🎉 Subscription activated',
     `Your ${planName} to ${creatorName} is now active. Enjoy exclusive content!`,
     {
@@ -130,7 +130,7 @@ export async function notifySubscriptionExpired(data: PaymentNotificationData & 
   
   await NotificationService.createNotification(
     data.user_id,
-    'subscription_status',
+    'subscription',
     '⏰ Subscription expired',
     `Your ${planName} to ${creatorName} has expired. Renew to continue accessing exclusive content.`,
     {
@@ -152,7 +152,7 @@ export async function notifyCreatorEarnings(data: PaymentNotificationData & { ne
   
   await NotificationService.createNotification(
     data.creator_id,
-    'creator_earnings',
+    'tip',
     '💰 New earnings',
     `You earned ${netAmount} (${grossAmount} gross) from a fan.`,
     {
@@ -176,7 +176,7 @@ export async function notifyCreatorPayout(data: PaymentNotificationData & { payo
   
   await NotificationService.createNotification(
     data.creator_id,
-    'creator_payout',
+    'tip',
     '💸 Payout processed',
     `${amount} has been sent to your ${data.method} account.`,
     {
@@ -211,7 +211,7 @@ export async function notifyAdminDispute(data: PaymentNotificationData & { dispu
     for (const admin of admins) {
       await NotificationService.createNotification(
         admin.id,
-        'admin_alert',
+        'verification',
         '⚠️ Dispute opened',
         `A ${amount} payment dispute has been opened. Reason: ${data.reason}`,
         {
@@ -252,7 +252,7 @@ export async function notifyAdminPayoutError(data: PaymentNotificationData & { e
     for (const admin of admins) {
       await NotificationService.createNotification(
         admin.id,
-        'admin_alert',
+        'verification',
         '🚨 Payout error',
         `Failed to process ${amount} payout to creator. Error: ${data.error_message}`,
         {
@@ -291,7 +291,7 @@ export async function notifyAdminHighRisk(data: PaymentNotificationData & { risk
     for (const admin of admins) {
       await NotificationService.createNotification(
         admin.id,
-        'admin_alert',
+        'verification',
         '🔍 High-risk transaction',
         `High-risk ${amount} transaction detected. Risk score: ${data.risk_score}. Reasons: ${data.reasons.join(', ')}`,
         {

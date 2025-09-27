@@ -16,7 +16,8 @@ const TipHighlightsSection: React.FC<TipHighlightsSectionProps> = ({
   userId, 
   isOwner = false 
 }) => {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
   const [highlights, setHighlights] = useState<TipHighlight[]>([]);
   const [categories, setCategories] = useState<TipHighlightCategory[]>([]);
   const [loading, setLoading] = useState(true);

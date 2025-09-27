@@ -31,7 +31,9 @@ export const TipSnapUploader: React.FC<TipSnapUploaderProps> = ({
   onClose,
   isOpen
 }) => {
-  const { user, userProfile } = useAuth();
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
   const [isUploading, setIsUploading] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -186,7 +188,6 @@ export const TipSnapUploader: React.FC<TipSnapUploaderProps> = ({
               placeholder="https://www.tiktok.com/@user/video/..."
               value={importUrl}
               onChange={(e) => setImportUrl(e.target.value)}
-              icon={<Link2 size={16} />}
             />
             
             <div className={styles.supportedPlatforms}>
@@ -275,7 +276,6 @@ export const TipSnapUploader: React.FC<TipSnapUploaderProps> = ({
             <Button
               onClick={handleImportSubmit}
               disabled={isUploading || !title.trim() || !importUrl.trim()}
-              loading={isUploading}
             >
               {isUploading ? 'Creating...' : 'Create TipSnap'}
             </Button>

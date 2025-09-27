@@ -316,7 +316,7 @@ export class CreatorAnalyticsService {
         type: t.type,
         amount: t.amount,
         created_at: t.created_at,
-        from_user: t.profiles?.username || 'Unknown'
+        from_user: t.profiles?.[0]?.username || 'Unknown'
       }));
     } catch (error) {
       console.error('Error in getRecentTransactions:', error);
