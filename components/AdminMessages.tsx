@@ -32,27 +32,26 @@ import styles from './ContentModeration.module.css';
 
 interface AdminMessage {
   id: string;
-  type: 'refund_request' | 'content_report' | 'user_report' | 'general';
-  title: string;
+  report_id: string;
+  sender_id: string;
   message: string;
-  user_id: string;
-  post_id?: string;
-  refund_request_id?: string;
-  status: 'unread' | 'read' | 'resolved';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  admin_response?: string;
-  responded_by?: string;
-  responded_at?: string;
+  is_internal: boolean;
   created_at: string;
-  updated_at: string;
+  content_reports: {
+    id: string;
+    target_type: string;
+    target_id: string;
+    reason: string;
+    notes: string | null;
+    status: 'pending' | 'reviewed' | 'actioned' | 'dismissed';
+    priority: 'low' | 'medium' | 'high' | 'urgent';
+    created_at: string;
+    updated_at: string;
+  };
   user_profile?: {
     username: string;
     display_name: string;
     avatar_url: string;
-  };
-  post?: {
-    id: string;
-    caption: string;
   };
 }
 
@@ -81,21 +80,23 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
     setAdminResponse('');
   };
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'refund_request': return <DollarSign size={18} className="text-orange-500" />;
-      case 'content_report': return <X size={18} className="text-red-500" />;
-      case 'user_report': return <AlertTriangle size={18} className="text-red-500" />;
-      default: return <MessageSquare size={18} className="text-blue-500" />;
+  const getTypeIcon = (targetType: string) => {
+    switch (targetType) {
+      case 'post': return <FileText size={18} className="text-blue-500" />;
+      case 'comment': return <MessageSquare size={18} className="text-green-500" />;
+      case 'message': return <MessageSquare size={18} className="text-purple-500" />;
+      case 'profile': return <User size={18} className="text-orange-500" />;
+      default: return <AlertTriangle size={18} className="text-red-500" />;
     }
   };
 
-  const getTypeLabel = (type: string) => {
-    switch (type) {
-      case 'refund_request': return 'Refund Request';
-      case 'content_report': return 'Content Report';
-      case 'user_report': return 'User Report';
-      default: return 'General';
+  const getTypeLabel = (targetType: string) => {
+    switch (targetType) {
+      case 'post': return 'Post Report';
+      case 'comment': return 'Comment Report';
+      case 'message': return 'Message Report';
+      case 'profile': return 'Profile Report';
+      default: return 'Content Report';
     }
   };
 
@@ -111,12 +112,14 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case 'unread':
+      case 'pending':
         return 'outline';
-      case 'read':
+      case 'reviewed':
         return 'secondary';
-      case 'resolved':
+      case 'actioned':
         return 'default';
+      case 'dismissed':
+        return 'destructive';
       default:
         return 'outline';
     }
@@ -141,11 +144,11 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
             <div className={styles.postInfo}>
               <h4 className={styles.postTitle}>{message.title}</h4>
               <div className="flex items-center space-x-2">
-                <Badge variant={getStatusBadgeVariant(message.status)}>
-                  {message.status.toUpperCase()}
+                <Badge variant={getStatusBadgeVariant(message.content_reports.status)}>
+                  {message.content_reports.status.toUpperCase()}
                 </Badge>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(message.priority)}`}>
-                  {message.priority}
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(message.content_reports.priority)}`}>
+                  {message.content_reports.priority}
                 </span>
               </div>
             </div>
@@ -168,9 +171,9 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
         <div className={styles.itemDetails}>
           <div className={styles.reportInfo}>
             <div className="flex items-center space-x-2 mb-2">
-              {getTypeIcon(message.type)}
+              {getTypeIcon(message.content_reports.target_type)}
               <span className="text-sm font-medium text-gray-700">
-                {getTypeLabel(message.type)}
+                {getTypeLabel(message.content_reports.target_type)}
               </span>
             </div>
             <p className={styles.reportDescription}>
@@ -286,14 +289,27 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
       
       let query = supabase
         .from('admin_messages')
-        .select('*')
+        .select(`
+          *,
+          content_reports!inner(
+            id,
+            target_type,
+            target_id,
+            reason,
+            notes,
+            status,
+            priority,
+            created_at,
+            updated_at
+          )
+        `)
         .order('created_at', { ascending: false });
 
       if (filter !== 'all') {
         if (filter === 'unread') {
-          query = query.eq('status', 'unread');
+          query = query.eq('content_reports.status', 'pending');
         } else {
-          query = query.eq('type', filter);
+          query = query.eq('content_reports.target_type', filter);
         }
       }
 
@@ -308,8 +324,7 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
         return;
       }
 
-      const userIds = [...new Set(messagesData.map(msg => msg.user_id).filter(Boolean))];
-      const postIds = [...new Set(messagesData.map(msg => msg.post_id).filter(Boolean))];
+      const userIds = [...new Set(messagesData.map(msg => msg.sender_id).filter(Boolean))];
 
       let userProfiles: any[] = [];
       if (userIds.length > 0) {
@@ -323,25 +338,11 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
         }
       }
 
-      let posts: any[] = [];
-      if (postIds.length > 0) {
-        const { data: postsData, error: postsError } = await supabase
-          .from('posts')
-          .select('id, caption')
-          .in('id', postIds);
-
-        if (!postsError) {
-          posts = postsData || [];
-        }
-      }
-
       const profilesMap = new Map(userProfiles.map(profile => [profile.id, profile]));
-      const postsMap = new Map(posts.map(post => [post.id, post]));
 
       const enrichedMessages: AdminMessage[] = messagesData.map(msg => ({
         ...msg,
-        user_profile: msg.user_id ? profilesMap.get(msg.user_id) : undefined,
-        post: msg.post_id ? postsMap.get(msg.post_id) : undefined,
+        user_profile: msg.sender_id ? profilesMap.get(msg.sender_id) : undefined,
       }));
 
       setMessages(enrichedMessages);

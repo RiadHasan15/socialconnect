@@ -332,6 +332,88 @@ export interface Database {
           updated_at?: string
         }
       }
+      admin_messages: {
+        Row: {
+          id: string
+          report_id: string
+          sender_id: string
+          message: string
+          is_internal: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          report_id: string
+          sender_id: string
+          message: string
+          is_internal?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          report_id?: string
+          sender_id?: string
+          message?: string
+          is_internal?: boolean
+          created_at?: string
+        }
+      }
+      content_reports: {
+        Row: {
+          id: string
+          reporter_id: string
+          target_type: 'post' | 'comment' | 'message' | 'conversation' | 'profile' | 'tipsnap_comment'
+          target_id: string
+          reason: 'spam' | 'harassment' | 'hate_speech' | 'violence' | 'nudity' | 'fake_news' | 'copyright' | 'impersonation' | 'scam' | 'inappropriate_content' | 'other'
+          notes: string | null
+          screenshot_url: string | null
+          status: 'pending' | 'reviewed' | 'actioned' | 'dismissed'
+          priority: 'low' | 'medium' | 'high' | 'urgent'
+          assigned_to: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          action_taken: string | null
+          action_details: Json | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          reporter_id: string
+          target_type: 'post' | 'comment' | 'message' | 'conversation' | 'profile' | 'tipsnap_comment'
+          target_id: string
+          reason: 'spam' | 'harassment' | 'hate_speech' | 'violence' | 'nudity' | 'fake_news' | 'copyright' | 'impersonation' | 'scam' | 'inappropriate_content' | 'other'
+          notes?: string | null
+          screenshot_url?: string | null
+          status?: 'pending' | 'reviewed' | 'actioned' | 'dismissed'
+          priority?: 'low' | 'medium' | 'high' | 'urgent'
+          assigned_to?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          action_taken?: string | null
+          action_details?: Json | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          reporter_id?: string
+          target_type?: 'post' | 'comment' | 'message' | 'conversation' | 'profile' | 'tipsnap_comment'
+          target_id?: string
+          reason?: 'spam' | 'harassment' | 'hate_speech' | 'violence' | 'nudity' | 'fake_news' | 'copyright' | 'impersonation' | 'scam' | 'inappropriate_content' | 'other'
+          notes?: string | null
+          screenshot_url?: string | null
+          status?: 'pending' | 'reviewed' | 'actioned' | 'dismissed'
+          priority?: 'low' | 'medium' | 'high' | 'urgent'
+          assigned_to?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          action_taken?: string | null
+          action_details?: Json | null
+          created_at?: string
+          updated_at?: string
+        }
+      }
     }
     Views: {
       [_ in never]: never
