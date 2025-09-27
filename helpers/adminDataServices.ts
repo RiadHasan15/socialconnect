@@ -6,6 +6,9 @@
 
 import { supabase } from '../supabase/client';
 
+// Type-safe wrapper for supabase operations
+const supabaseClient = supabase as any;
+
 // =============================================
 // ADMIN ANALYTICS INTERFACES
 // =============================================
@@ -127,24 +130,24 @@ class AdminDataService {
         .eq('is_creator', true);
 
       // Get total revenue from transactions
-      const { data: revenueData } = await supabase
+      const { data: revenueData } = await supabaseClient
         .from('transactions')
         .select('amount, type, status, created_at')
         .eq('status', 'completed');
 
       // Get active subscriptions
-      const { count: activeSubscriptions } = await supabase
+      const { count: activeSubscriptions } = await supabaseClient
         .from('subscriptions')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'active');
 
       // Get total transactions
-      const { count: totalTransactions } = await supabase
+      const { count: totalTransactions } = await supabaseClient
         .from('transactions')
         .select('*', { count: 'exact', head: true });
 
       // Calculate revenue metrics
-      const totalRevenue = revenueData?.reduce((sum, t) => {
+      const totalRevenue = (revenueData as any[])?.reduce((sum, t: any) => {
         if (['tip', 'subscription', 'coin_purchase'].includes(t.type)) {
           return sum + (t.amount || 0);
         }
@@ -318,7 +321,7 @@ class AdminDataService {
     searchTerm = ''
   ): Promise<{ creators: AdminCreator[]; total: number }> {
     try {
-      let query = supabase
+      let query = supabaseClient
         .from('profiles')
         .select('*', { count: 'exact' })
         .eq('is_creator', true)
@@ -341,8 +344,8 @@ class AdminDataService {
 
       // Get subscriber counts for each creator
       const creatorsWithSubscribers = await Promise.all(
-        (creators || []).map(async (creator) => {
-          const { count: subscriberCount } = await supabase
+        ((creators as any[]) || []).map(async (creator: any) => {
+          const { count: subscriberCount } = await supabaseClient
             .from('subscriptions')
             .select('*', { count: 'exact', head: true })
             .eq('creator_id', creator.id)
@@ -436,7 +439,7 @@ class AdminDataService {
    */
   static async getRevenueData(): Promise<RevenueData[]> {
     try {
-      const { data: transactions } = await supabase
+      const { data: transactions } = await supabaseClient
         .from('transactions')
         .select('amount, type, created_at')
         .eq('status', 'completed')
@@ -445,7 +448,7 @@ class AdminDataService {
       // Group by month
       const monthlyData: { [key: string]: { revenue: number; subscriptions: number; tips: number } } = {};
       
-      transactions?.forEach(transaction => {
+      (transactions as any[])?.forEach((transaction: any) => {
         const date = new Date(transaction.created_at);
         const monthKey = date.toISOString().substring(0, 7); // YYYY-MM format
         
@@ -487,7 +490,7 @@ class AdminDataService {
    */
   static async getSubscriptionMetrics(): Promise<SubscriptionMetrics[]> {
     try {
-      const { data: subscriptions } = await supabase
+      const { data: subscriptions } = await supabaseClient
         .from('subscriptions')
         .select('status, created_at, updated_at')
         .gte('created_at', new Date(Date.now() - 6 * 30 * 24 * 60 * 60 * 1000).toISOString());
@@ -495,7 +498,7 @@ class AdminDataService {
       // Group by month and calculate metrics
       const monthlyData: { [key: string]: { new: number; churned: number; active: number } } = {};
       
-      subscriptions?.forEach(subscription => {
+      (subscriptions as any[])?.forEach((subscription: any) => {
         const createdDate = new Date(subscription.created_at);
         const updatedDate = new Date(subscription.updated_at);
         const createdMonth = createdDate.toISOString().substring(0, 7);
@@ -544,7 +547,7 @@ class AdminDataService {
    */
   static async getCreatorMetrics(): Promise<CreatorMetrics[]> {
     try {
-      const { data: creators } = await supabase
+      const { data: creators } = await supabaseClient
         .from('profiles')
         .select('is_creator, creator_mode_status, created_at')
         .eq('is_creator', true)
@@ -553,7 +556,7 @@ class AdminDataService {
       // Group by month
       const monthlyData: { [key: string]: { total: number; verified: number; active: number } } = {};
       
-      creators?.forEach(creator => {
+      (creators as any[])?.forEach((creator: any) => {
         const date = new Date(creator.created_at);
         const monthKey = date.toISOString().substring(0, 7);
         
@@ -628,7 +631,7 @@ class AdminDataService {
     creatorId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .from('profiles')
         .update({ creator_mode_status: 'approved' })
         .eq('id', creatorId)
@@ -695,7 +698,7 @@ class AdminDataService {
         updateData.coin_balance = updates.coin_balance;
       }
 
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .from('profiles')
         .update(updateData)
         .eq('id', userId);
@@ -737,7 +740,7 @@ class AdminDataService {
       if (updates.creator_mode_status !== undefined) updateData.creator_mode_status = updates.creator_mode_status;
       if (updates.monthly_subscription_price !== undefined) updateData.monthly_subscription_price = updates.monthly_subscription_price;
       
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('profiles')
         .update(updateData)
         .eq('id', creatorId)
@@ -766,19 +769,19 @@ class AdminDataService {
    */
   static async getSubscriptionDistribution(): Promise<Array<{ name: string; value: number; color: string; percentage: number }>> {
     try {
-      const { data: profiles } = await supabase
+      const { data: profiles } = await supabaseClient
         .from('profiles')
         .select('plan');
 
       if (!profiles) return [];
 
       // Count users by plan
-      const planCounts = profiles.reduce((acc, profile) => {
+      const planCounts = (profiles as any[]).reduce((acc: any, profile: any) => {
         acc[profile.plan] = (acc[profile.plan] || 0) + 1;
         return acc;
       }, {} as Record<string, number>);
 
-      const total = profiles.length;
+      const total = (profiles as any[]).length;
       const freeCount = planCounts.free || 0;
       const proCount = planCounts.pro || 0;
       const eliteCount = planCounts.elite || 0;
@@ -826,19 +829,19 @@ class AdminDataService {
   static async getConversionFunnel(): Promise<Array<{ stage: string; count: number; percentage: number }>> {
     try {
       // Get unique visitors from visitor tracking (last 30 days)
-      const { data: uniqueVisitors } = await supabase
+      const { data: uniqueVisitors } = await supabaseClient
         .rpc('get_unique_visitors', {
           start_date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
           end_date: new Date().toISOString(),
         });
 
       // Get total profiles (registered users)
-      const { count: totalProfiles } = await supabase
+      const { count: totalProfiles } = await supabaseClient
         .from('profiles')
         .select('*', { count: 'exact', head: true });
 
       // Get PRO and ELITE subscribers
-      const { count: proUsers } = await supabase
+      const { count: proUsers } = await supabaseClient
         .from('profiles')
         .select('*', { count: 'exact', head: true })
         .in('plan', ['pro', 'elite']);

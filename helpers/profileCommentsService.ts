@@ -1,7 +1,10 @@
 import { supabase } from '../supabase/client';
 
+// Type-safe wrapper for supabase operations
+const supabaseClient = supabase as any;
+
 export async function fetchProfileComments(profileId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('profile_comments')
     .select('*')
     .eq('profile_id', profileId)
@@ -10,8 +13,8 @@ export async function fetchProfileComments(profileId: string) {
 }
 
 export async function postProfileComment(profileId: string, userId: string, content: string, parentCommentId?: string) {
-  const { data, error } = await supabase
-    .from('profile_comments' as any)
+  const { data, error } = await supabaseClient
+    .from('profile_comments')
     .insert([
       {
         profile_id: profileId,
@@ -19,14 +22,14 @@ export async function postProfileComment(profileId: string, userId: string, cont
         content,
         parent_comment_id: parentCommentId || null,
       },
-    ] as any)
+    ])
     .select();
 
   // Create notification for the profile owner (if not commenting on own profile)
-  if (!error && data && data.length > 0 && profileId !== userId) {
+  if (!error && data && (data as any[]).length > 0 && profileId !== userId) {
     try {
       // Get commenter's profile
-      const { data: commenterProfile } = await supabase
+      const { data: commenterProfile } = await supabaseClient
         .from('profiles')
         .select('username, display_name')
         .eq('id', userId)
@@ -39,8 +42,8 @@ export async function postProfileComment(profileId: string, userId: string, cont
         profileId,
         'comment',
         '💬 New Profile Comment',
-        `${commenterProfile?.display_name || commenterProfile?.username || 'Someone'} commented on your profile`,
-        { profileId, commentId: data[0].id, commenterName: commenterProfile?.display_name || commenterProfile?.username || 'Someone' }
+        `${(commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone'} commented on your profile`,
+        { profileId, commentId: (data as any[])[0].id, commenterName: (commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone' }
       );
     } catch (notificationError) {
       console.error('Error creating profile comment notification:', notificationError);

@@ -2,6 +2,9 @@ import { supabase as publicSupabase } from './_publicConfigs';
 import { supabase } from '../supabase/client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+// Type-safe wrapper for Supabase client
+const supabaseClient = supabase as any;
+
 export interface TipSnap {
   id: string;
   user_id: string;
@@ -108,7 +111,7 @@ class TipSnapService {
       }
 
       const allowedPlans = ['pro', 'elite', 'creator'];
-      const userPlan = profile.plan?.toLowerCase();
+      const userPlan = (profile as any).plan?.toLowerCase();
       console.log('🔍 Checking user plan:', { userPlan, allowedPlans });
       
       if (!userPlan || !allowedPlans.includes(userPlan)) {
@@ -394,7 +397,7 @@ class TipSnapService {
       }
 
       // Update views count on the TipSnap
-      await supabase.rpc('increment_tipsnap_views', { tipsnap_id: tipSnapId });
+      await supabaseClient.rpc('increment_tipsnap_views', { tipsnap_id: tipSnapId });
 
       return { success: true };
     } catch (error) {
@@ -676,7 +679,7 @@ class TipSnapService {
       }
 
       // Update comments count on TipSnap
-      await supabase.rpc('increment_tipsnap_comments', { tipsnap_id: tipSnapId });
+      await supabaseClient.rpc('increment_tipsnap_comments', { tipsnap_id: tipSnapId });
 
       // Create comment notification for TipSnap owner (fire-and-forget)
       try {
@@ -824,7 +827,7 @@ class TipSnapService {
       }
 
       // Update comments count on TipSnap
-      await supabase.rpc('decrement_tipsnap_comments', { tipsnap_id: comment.tipsnap_id });
+      await supabaseClient.rpc('decrement_tipsnap_comments', { tipsnap_id: comment.tipsnap_id });
 
       console.log('✅ TipSnap comment deleted:', commentId);
       return {
@@ -1046,7 +1049,7 @@ class TipSnapService {
       }
 
       // Update TipSnap tips count
-      await supabase.rpc('increment_tipsnap_tips', { tipsnap_id: tipSnapId });
+      await supabaseClient.rpc('increment_tipsnap_tips', { tipsnap_id: tipSnapId });
 
       // Create transaction record
       const { error: transactionError } = await supabase

@@ -73,7 +73,7 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
     setIsSearching(true);
     try {
       // Search users in Supabase
-      const { data: profiles, error } = await supabase
+      const { data: profiles, error } = await (supabase as any)
         .from('profiles')
         .select(`
           id,
@@ -96,7 +96,7 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
       }
 
       // Transform Supabase data to SearchResult format
-      const results: SearchResult[] = (profiles || []).map(profile => ({
+      const results: SearchResult[] = ((profiles as any) || []).map((profile: any) => ({
         id: profile.id,
         username: profile.username || '',
         display_name: profile.display_name || '',

@@ -68,7 +68,7 @@ export const BannerSettings = ({ currentBannerUrl, userPlan, userId, onBannerUpd
       setIsUploading(true);
       
       // Update the profile with the template URL
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('profiles')
         .update({ banner_url: template.url })
         .eq('id', userId);
@@ -136,7 +136,7 @@ export const BannerSettings = ({ currentBannerUrl, userPlan, userId, onBannerUpd
         .getPublicUrl(fileName);
 
       // Update profile with new banner URL
-      const { error: updateError } = await supabase
+      const { error: updateError } = await (supabase as any)
         .from('profiles')
         .update({ banner_url: publicUrl })
         .eq('id', userId);
@@ -165,7 +165,7 @@ export const BannerSettings = ({ currentBannerUrl, userPlan, userId, onBannerUpd
     try {
       setIsUploading(true);
       
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('profiles')
         .update({ banner_url: null })
         .eq('id', userId);

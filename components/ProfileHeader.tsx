@@ -96,7 +96,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
     
     try {
       console.log('🔍 Fetching creator balance for user:', user.id);
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('creator_balances')
         .select('available_amount, currency')
         .eq('creator_id', user.id)
@@ -105,7 +105,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
       console.log('📊 Creator balance query result:', { data, error });
       
       if (!error && data) {
-        const balanceInPounds = (data.available_amount / 100).toFixed(2);
+        const balanceInPounds = ((data as any).available_amount / 100).toFixed(2);
         setCreatorBalance(parseFloat(balanceInPounds));
         console.log('🔄 Creator balance updated to:', balanceInPounds, 'GBP');
       } else if (error) {
@@ -123,15 +123,15 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
     if (!isOwnProfile) return;
     
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('profiles')
         .select('coin_balance')
         .eq('id', user.id)
         .single();
       
       if (!error && data) {
-        setProfileCoinBalance(data.coin_balance || 0);
-        console.log('🪙 Profile coin balance updated to:', data.coin_balance);
+        setProfileCoinBalance((data as any).coin_balance || 0);
+        console.log('🪙 Profile coin balance updated to:', (data as any).coin_balance);
       }
     } catch (error) {
       console.error('Error fetching profile coin balance:', error);

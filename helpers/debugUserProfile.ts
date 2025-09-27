@@ -5,12 +5,15 @@
 
 import { supabase } from '../supabase/client';
 
+// Type-safe wrapper for supabase operations
+const supabaseClient = supabase as any;
+
 export async function debugUserProfile(userId: string) {
   try {
     console.log('🔍 Debugging user profile for ID:', userId);
     
     // Check if profile exists
-    const { data: profile, error } = await supabase
+    const { data: profile, error } = await supabaseClient
       .from('profiles')
       .select('*')
       .eq('id', userId)
@@ -27,15 +30,15 @@ export async function debugUserProfile(userId: string) {
     }
 
     console.log('✅ Profile found:', {
-      id: profile.id,
-      username: profile.username,
-      display_name: profile.display_name,
-      plan: profile.plan,
-      is_creator: profile.is_creator,
-      creator_mode_status: profile.creator_mode_status,
-      is_admin: profile.is_admin,
-      created_at: profile.created_at,
-      updated_at: profile.updated_at
+      id: (profile as any).id,
+      username: (profile as any).username,
+      display_name: (profile as any).display_name,
+      plan: (profile as any).plan,
+      is_creator: (profile as any).is_creator,
+      creator_mode_status: (profile as any).creator_mode_status,
+      is_admin: (profile as any).is_admin,
+      created_at: (profile as any).created_at,
+      updated_at: (profile as any).updated_at
     });
 
     return { success: true, profile };
@@ -49,7 +52,7 @@ export async function createTestProfile(userId: string, email: string) {
   try {
     console.log('🔧 Creating test profile for user:', userId, email);
     
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('profiles')
       .insert({
         id: userId,

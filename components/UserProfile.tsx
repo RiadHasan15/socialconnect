@@ -179,7 +179,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const trackPhotoView = async (photoUrl: string, photoOwnerId: string) => {
     try {
       // Use the existing increment_photo_view_count function
-      const { error } = await supabase.rpc('increment_photo_view_count', {
+      const { error } = await (supabase as any).rpc('increment_photo_view_count', {
         p_user_id: photoOwnerId,
         p_photo_url: photoUrl
       });
@@ -657,13 +657,13 @@ export const UserProfile = ({ user }: UserProfileProps) => {
         return;
       }
       try {
-        const { data, error } = await supabase
+        const { data, error } = await (supabase as any)
           .from('profiles')
           .select('plan')
           .eq('id', user.id)
           .single();
-        if (!cancelled && data?.plan) {
-          setProfilePlan(String(data.plan).toLowerCase());
+        if (!cancelled && (data as any)?.plan) {
+          setProfilePlan(String((data as any).plan).toLowerCase());
         }
       } catch {}
     };

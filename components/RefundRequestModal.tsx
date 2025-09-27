@@ -93,7 +93,7 @@ export const RefundRequestModal: React.FC<RefundRequestModalProps> = ({
       }
 
       // Create refund request
-      const { data: refundRequest, error: refundError } = await supabase
+      const { data: refundRequest, error: refundError } = await (supabase as any)
         .from('refund_requests')
         .insert({
           user_id: user.id,
@@ -112,7 +112,7 @@ export const RefundRequestModal: React.FC<RefundRequestModalProps> = ({
       }
 
       // Create admin message
-      const { error: messageError } = await supabase
+      const { error: messageError } = await (supabase as any)
         .from('admin_messages')
         .insert({
           type: 'refund_request',
@@ -120,7 +120,7 @@ export const RefundRequestModal: React.FC<RefundRequestModalProps> = ({
           message: `User ${user.email} has requested a refund for post "${postTitle}".\n\nReason: ${reason}\nAmount: $${amountPaid}\nScreenshot: ${screenshotUrl}`,
           user_id: user.id,
           post_id: postId,
-          refund_request_id: refundRequest.id,
+          refund_request_id: (refundRequest as any).id,
           priority: 'high'
         });
 

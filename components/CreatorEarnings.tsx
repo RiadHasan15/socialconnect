@@ -44,7 +44,7 @@ export const CreatorEarnings = () => {
       console.log('🔍 CreatorEarnings: Fetching tips for creatorId:', creatorId);
       
       // Fetch tips from ledger_entries table
-      const { data: ledgerEntries, error } = await supabase
+      const { data: ledgerEntries, error } = await (supabase as any)
         .from('ledger_entries')
         .select(`
           id,

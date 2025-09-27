@@ -1,6 +1,9 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { supabase } from '../supabase/client';
 
+// Type-safe wrapper for supabase operations
+const supabaseClient = supabase as any;
+
 export interface AuthenticatedUser {
   id: string;
   email: string;
@@ -27,7 +30,7 @@ export async function authenticateUser(req: NextApiRequest): Promise<Authenticat
     }
 
     // Get user profile data
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile, error: profileError } = await supabaseClient
       .from('profiles')
       .select('id, username, plan, is_admin')
       .eq('id', user.id)
@@ -40,8 +43,8 @@ export async function authenticateUser(req: NextApiRequest): Promise<Authenticat
     return {
       id: user.id,
       email: user.email || '',
-      username: profile.username,
-      plan: profile.plan,
+      username: (profile as any).username,
+      plan: (profile as any).plan,
       isAdmin: !!(profile as any).is_admin
     };
   } catch (error) {

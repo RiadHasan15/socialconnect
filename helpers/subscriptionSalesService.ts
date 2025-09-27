@@ -15,7 +15,8 @@ export interface SubscriptionSale {
 
 export class SubscriptionSalesService {
   static async getActiveSale(creatorId: string): Promise<SubscriptionSale | null> {
-    const { data, error } = await supabase
+    const supabaseClient = supabase as any;
+    const { data, error } = await supabaseClient
       .from('subscription_sales')
       .select('*')
       .eq('creator_id', creatorId)
@@ -39,7 +40,8 @@ export class SubscriptionSalesService {
       end_at: sale.end_at,
       is_active: sale.is_active ?? true
     };
-    const { data, error } = await supabase
+    const supabaseClient = supabase as any;
+    const { data, error } = await supabaseClient
       .from('subscription_sales')
       .upsert(payload, { onConflict: 'id' })
       .select()
@@ -81,9 +83,10 @@ export class SubscriptionSalesService {
 
     // Insert in chunks to avoid payload limits
     const chunkSize = 500;
+    const supabaseClient = supabase as any;
     for (let i = 0; i < rows.length; i += chunkSize) {
       const chunk = rows.slice(i, i + chunkSize);
-      await supabase.from('notifications').insert(chunk as any);
+      await supabaseClient.from('notifications').insert(chunk as any);
     }
   }
 }

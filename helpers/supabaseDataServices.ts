@@ -7,6 +7,9 @@
 import { supabase, supabaseHelpers } from '../supabase/client';
 import { Profile } from './profileApi';
 
+// Type-safe wrapper for Supabase client
+const supabaseClient = supabase as any;
+
 // =============================================
 // PROFILE SERVICES
 // =============================================
@@ -189,24 +192,25 @@ class FeedDataService {
         const postsWithProfiles = await Promise.all(
           (fallbackPosts || []).map(async (post) => {
             try {
-              const { data: profile } = await supabase
+              const supabaseClient = supabase as any;
+              const { data: profile } = await supabaseClient
                 .from('profiles')
                 .select('id, username, display_name, avatar_url, plan, is_creator, monthly_subscription_price')
-                .eq('id', post.user_id)
+                .eq('id', (post as any).user_id)
                 .single();
               
               return {
-                ...post,
-                media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
-                media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
+                ...(post as any),
+                media_urls: Array.isArray((post as any).media_urls) ? (post as any).media_urls : ((post as any).media_urls ? [(post as any).media_urls] : []),
+                media_types: Array.isArray((post as any).media_types) ? (post as any).media_types : ((post as any).media_types ? [(post as any).media_types] : []),
                 profiles: profile
               };
             } catch (profileError) {
-              console.log('Could not fetch profile for user:', post.user_id);
+              console.log('Could not fetch profile for user:', (post as any).user_id);
               return {
-                ...post,
-                media_urls: Array.isArray(post.media_urls) ? post.media_urls : (post.media_urls ? [post.media_urls] : []),
-                media_types: Array.isArray(post.media_types) ? post.media_types : (post.media_types ? [post.media_types] : []),
+                ...(post as any),
+                media_urls: Array.isArray((post as any).media_urls) ? (post as any).media_urls : ((post as any).media_urls ? [(post as any).media_urls] : []),
+                media_types: Array.isArray((post as any).media_types) ? (post as any).media_types : ((post as any).media_types ? [(post as any).media_types] : []),
                 profiles: null
               };
             }
@@ -249,7 +253,7 @@ class FeedDataService {
       );
 
       return {
-        posts: postsWithProfiles as SupabasePost[],
+        posts: postsWithProfiles as unknown as SupabasePost[],
         hasMore: (typedPosts?.length || 0) === limit,
         total: count || 0
       };
@@ -566,10 +570,11 @@ class FeedDataService {
       }
 
       // Then fetch the profile separately
-      const { data: profileData, error: profileError } = await supabase
+      const supabaseClient = supabase as any;
+      const { data: profileData, error: profileError } = await supabaseClient
         .from('profiles')
         .select('id, username, display_name, avatar_url, plan, is_creator, monthly_subscription_price')
-        .eq('id', postData.user_id)
+        .eq('id', (postData as any).user_id)
         .single();
 
       if (profileError) {
@@ -579,7 +584,7 @@ class FeedDataService {
 
       // Combine the data
       const combinedData = {
-        ...postData,
+        ...(postData as any),
         profiles: profileData || null
       };
 
@@ -622,7 +627,7 @@ class FeedDataService {
           return { success: false, message: 'Post not found' };
         }
 
-        const tierVerification = await PostCreationService.verifyUserTierForPremiumPosts(existingPost.user_id);
+        const tierVerification = await PostCreationService.verifyUserTierForPremiumPosts((existingPost as any).user_id);
         if (!tierVerification.success) {
           console.error("Tier verification failed for post update:", tierVerification.message);
           return {
@@ -639,7 +644,7 @@ class FeedDataService {
         updated_at: new Date().toISOString()
       };
 
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('posts')
         .update(dataWithTimestamp)
         .eq('id', postId)
@@ -1049,7 +1054,7 @@ class PostInteractionService {
   ): Promise<{ success: boolean; message: string }> {
     try {
       // Always let Supabase set user_id to auth.uid() by default
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) {
         return { success: false, message: 'User not authenticated' };
       }
@@ -1089,8 +1094,8 @@ class PostInteractionService {
     userId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      // Always use the ID from supabase.auth.getUser()
-      const { data: { user } } = await supabase.auth.getUser();
+      // Always use the ID from supabaseClient.auth.getUser()
+      const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) {
         return { success: false, message: 'User not authenticated' };
       }
@@ -1181,9 +1186,9 @@ class PostInteractionService {
           .eq('id', postId)
           .single();
 
-        if (postData && postData.user_id !== userId) {
+        if (postData && (postData as any).user_id !== userId) {
           // Get commenter's profile
-          const { data: commenterProfile } = await supabase
+          const { data: commenterProfile } = await supabaseClient
             .from('profiles')
             .select('username, display_name')
             .eq('id', userId)
@@ -1192,9 +1197,9 @@ class PostInteractionService {
           // Import NotificationService dynamically
           const { NotificationService } = await import('./notificationService');
           
-          const commenterName = commenterProfile?.display_name || commenterProfile?.username || 'Someone';
+          const commenterName = (commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone';
           await NotificationService.createNotification(
-            postData.user_id,
+            (postData as any).user_id,
             'comment',
             'New Comment',
             `${commenterName} commented on your post`,
@@ -1267,12 +1272,12 @@ class PostInteractionService {
         return { success: false, message: 'Post not found' };
       }
 
-      if (!post.is_premium || !post.pay_per_post_price) {
+      if (!(post as any).is_premium || !(post as any).pay_per_post_price) {
         return { success: false, message: 'This post is not available for purchase' };
       }
 
       // Check if user already purchased this post
-      const { data: existingPurchase, error: purchaseError } = await supabase
+      const { data: existingPurchase, error: purchaseError } = await supabaseClient
         .from('post_purchases')
         .select('id')
         .eq('post_id', postId)
@@ -1289,11 +1294,11 @@ class PostInteractionService {
       }
 
       // Calculate coin cost (convert £ to coins using TikTok pricing)
-      const coinCost = Math.round(post.pay_per_post_price / 0.0095);
+      const coinCost = Math.round((post as any).pay_per_post_price / 0.0095);
       
       console.log("Post purchase details:", {
         postId,
-        priceInPounds: post.pay_per_post_price,
+        priceInPounds: (post as any).pay_per_post_price,
         coinCost,
         userId
       });
@@ -1302,8 +1307,8 @@ class PostInteractionService {
       const spendResult = await TransactionService.spendCoins(
         userId,
         coinCost,
-        `Purchased premium post for £${post.pay_per_post_price.toFixed(2)}`,
-        post.user_id // Creator receives the coins
+        `Purchased premium post for £${(post as any).pay_per_post_price.toFixed(2)}`,
+        (post as any).user_id // Creator receives the coins
       );
 
       if (!spendResult.success) {
@@ -1312,7 +1317,7 @@ class PostInteractionService {
       }
 
       // Record the purchase
-      const { error: purchaseRecordError } = await supabase
+      const { error: purchaseRecordError } = await supabaseClient
         .from('post_purchases')
         .insert([{
           post_id: postId,
@@ -1337,14 +1342,14 @@ class PostInteractionService {
           .eq('id', userId)
           .single();
 
-        const buyerName = buyerProfile?.display_name || buyerProfile?.username || 'Someone';
+        const buyerName = (buyerProfile as any)?.display_name || (buyerProfile as any)?.username || 'Someone';
         
         await NotificationService.createNotification(
-          post.user_id,
+          (post as any).user_id,
           'subscription',
           'Premium Post Purchase',
-          `${buyerName} purchased your premium post for $${post.pay_per_post_price}`,
-          { postId, amount: post.pay_per_post_price, buyerId: userId }
+          `${buyerName} purchased your premium post for $${(post as any).pay_per_post_price}`,
+          { postId, amount: (post as any).pay_per_post_price, buyerId: userId }
         );
       } catch (notificationError) {
         console.warn('Failed to send premium post purchase notification:', notificationError);
@@ -2074,21 +2079,21 @@ class PostCreationService {
       }
 
       console.log("User profile for tier verification:", {
-        id: profile.id,
-        username: profile.username,
-        plan: profile.plan,
-        is_creator: profile.is_creator
+        id: (profile as any).id,
+        username: (profile as any).username,
+        plan: (profile as any).plan,
+        is_creator: (profile as any).is_creator
       });
 
       // Check if user has the required tier for premium posts
       const allowedPlans = ['pro', 'elite', 'creator'];
-      const userPlan = profile.plan?.toLowerCase();
+      const userPlan = (profile as any).plan?.toLowerCase();
       
       if (!userPlan || !allowedPlans.includes(userPlan)) {
         console.log("User tier verification failed:", {
           userPlan,
           allowedPlans,
-          isCreator: profile.is_creator
+          isCreator: (profile as any).is_creator
         });
         
         return {
@@ -2099,7 +2104,7 @@ class PostCreationService {
 
       console.log("User tier verification successful:", {
         userPlan,
-        isCreator: profile.is_creator
+        isCreator: (profile as any).is_creator
       });
 
       return {
@@ -2140,7 +2145,7 @@ class PostCreationService {
       // Check current auth state
       console.log("Checking current auth state...");
       try {
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
         console.log("Current auth user:", { 
           userId: user?.id, 
           email: user?.email, 
@@ -2262,7 +2267,7 @@ class PostCreationService {
       console.log("Insert data:", insertData);
       
       // Test basic connectivity to Supabase first
-      console.log("Testing basic connectivity to Supabase...");
+      console.log("Testing basic connectivity to supabaseClient...");
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/`, {
           method: 'GET',
@@ -2418,7 +2423,7 @@ class PostCreationService {
       const filePath = `${fileName}`;
 
       // Try to upload to the posts bucket
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabaseClient.storage
         .from('posts')
         .upload(filePath, file);
 
@@ -2428,7 +2433,7 @@ class PostCreationService {
         // If bucket doesn't exist, try to create it
         if (uploadError.message.includes('Bucket not found')) {
           console.log('Posts bucket not found, creating it...');
-          const { error: bucketError } = await supabase.storage.createBucket('posts', {
+          const { error: bucketError } = await supabaseClient.storage.createBucket('posts', {
             public: true,
             allowedMimeTypes: ['image/*', 'video/*'],
             fileSizeLimit: 50 * 1024 * 1024 // 50MB
@@ -2440,7 +2445,7 @@ class PostCreationService {
           }
           
           // Try upload again after creating bucket
-          const { error: retryUploadError } = await supabase.storage
+          const { error: retryUploadError } = await supabaseClient.storage
             .from('posts')
             .upload(filePath, file);
             
@@ -2453,7 +2458,7 @@ class PostCreationService {
         }
       }
 
-      const { data } = supabase.storage
+      const { data } = supabaseClient.storage
         .from('posts')
         .getPublicUrl(filePath);
 

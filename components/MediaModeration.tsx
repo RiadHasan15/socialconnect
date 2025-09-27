@@ -94,7 +94,7 @@ export const MediaModeration = () => {
       setLoading(true);
       
       // First, get the media moderation records
-      let query = supabase
+      let query = (supabase as any)
         .from('media_moderation')
         .select(`
           id,
@@ -128,7 +128,7 @@ export const MediaModeration = () => {
       const postIds = [...new Set(mediaData.map(item => item.post_id))];
       
       // Fetch posts data
-      const { data: postsData, error: postsError } = await supabase
+      const { data: postsData, error: postsError } = await (supabase as any)
         .from('posts')
         .select(`
           id,
@@ -143,7 +143,7 @@ export const MediaModeration = () => {
       const userIds = [...new Set(postsData?.map(post => post.user_id) || [])];
       
       // Fetch user profiles
-      const { data: profilesData, error: profilesError } = await supabase
+      const { data: profilesData, error: profilesError } = await (supabase as any)
         .from('profiles')
         .select(`
           id,
@@ -155,13 +155,13 @@ export const MediaModeration = () => {
 
       if (profilesError) throw profilesError;
 
-      // Create lookup maps
-      const postsMap = new Map(postsData?.map(post => [post.id, post]) || []);
-      const profilesMap = new Map(profilesData?.map(profile => [profile.id, profile]) || []);
+      // Create lookup maps with type assertions
+      const postsMap = new Map((postsData as any)?.map((post: any) => [post.id, post]) || []);
+      const profilesMap = new Map((profilesData as any)?.map((profile: any) => [profile.id, profile]) || []);
 
       // Transform the data to match our interface
-      const transformedMedia: MediaItem[] = mediaData.map(item => {
-        const post = postsMap.get(item.post_id);
+      const transformedMedia: MediaItem[] = (mediaData as any).map((item: any) => {
+        const post = postsMap.get(item.post_id) as any;
         const profile = post ? profilesMap.get(post.user_id) : null;
         
         return {
@@ -201,18 +201,18 @@ export const MediaModeration = () => {
 
   const fetchStats = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('media_moderation')
         .select('moderation_status');
 
       if (error) throw error;
 
       const stats = {
-        totalMedia: data?.length || 0,
-        pendingReview: data?.filter(item => item.moderation_status === 'pending').length || 0,
-        approved: data?.filter(item => item.moderation_status === 'approved').length || 0,
-        rejected: data?.filter(item => item.moderation_status === 'rejected').length || 0,
-        flagged: data?.filter(item => item.moderation_status === 'flagged').length || 0
+        totalMedia: (data as any)?.length || 0,
+        pendingReview: (data as any)?.filter((item: any) => item.moderation_status === 'pending').length || 0,
+        approved: (data as any)?.filter((item: any) => item.moderation_status === 'approved').length || 0,
+        rejected: (data as any)?.filter((item: any) => item.moderation_status === 'rejected').length || 0,
+        flagged: (data as any)?.filter((item: any) => item.moderation_status === 'flagged').length || 0
       };
 
       setStats(stats);
@@ -232,7 +232,7 @@ export const MediaModeration = () => {
       }
 
       // Update the media moderation record in the database
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('media_moderation')
         .update({
           moderation_status: action === 'approve' ? 'approved' : 'rejected',
@@ -247,7 +247,7 @@ export const MediaModeration = () => {
       // If media is rejected, hide the post from public view
       if (action === 'reject') {
         // Get the post ID to hide the post
-        const { data: mediaItem } = await supabase
+        const { data: mediaItem } = await (supabase as any)
           .from('media_moderation')
           .select('post_id')
           .eq('id', mediaId)
@@ -255,7 +255,7 @@ export const MediaModeration = () => {
 
         if (mediaItem) {
           // Hide the post by setting it as private or adding a moderation flag
-          const { error: hideError } = await supabase
+          const { error: hideError } = await (supabase as any)
             .from('posts')
             .update({ 
               is_private: true,
@@ -272,7 +272,7 @@ export const MediaModeration = () => {
         }
       } else if (action === 'approve') {
         // If media is approved, ensure the post is visible
-        const { data: mediaItem } = await supabase
+        const { data: mediaItem } = await (supabase as any)
           .from('media_moderation')
           .select('post_id')
           .eq('id', mediaId)
@@ -280,7 +280,7 @@ export const MediaModeration = () => {
 
         if (mediaItem) {
           // Make sure the post is visible
-          const { error: showError } = await supabase
+          const { error: showError } = await (supabase as any)
             .from('posts')
             .update({ 
               is_private: false,

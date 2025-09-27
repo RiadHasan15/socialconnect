@@ -55,7 +55,7 @@ export default function SafetyNetReviews() {
       const { supabase } = await import('../supabase/client');
       
       // Fetch safety net reviews
-      const { data: postsData, error: postsError } = await supabase
+      const { data: postsData, error: postsError } = await (supabase as any)
         .from('safety_net_reviews')
         .select('*')
         .order('created_at', { ascending: false })
@@ -63,20 +63,20 @@ export default function SafetyNetReviews() {
 
       if (postsError) throw postsError;
 
-      setPosts(postsData || []);
+      setPosts((postsData as any) || []);
 
       // Calculate stats
-      const flaggedPosts = postsData?.filter(post => !post.auto_approved) || [];
-      const newUserPosts = flaggedPosts.filter(post => 
+      const flaggedPosts = (postsData as any)?.filter((post: any) => !post.auto_approved) || [];
+      const newUserPosts = flaggedPosts.filter((post: any) => 
         post.safety_net_reason?.includes('New user')
       ).length;
-      const rapidPostingPosts = flaggedPosts.filter(post => 
+      const rapidPostingPosts = flaggedPosts.filter((post: any) => 
         post.safety_net_reason?.includes('Rapid posting')
       ).length;
 
       setStats({
         total_flagged: flaggedPosts.length,
-        auto_approved: postsData?.filter(post => post.auto_approved).length || 0,
+        auto_approved: (postsData as any)?.filter((post: any) => post.auto_approved).length || 0,
         pending_review: flaggedPosts.length,
         new_users: newUserPosts,
         rapid_posting: rapidPostingPosts
@@ -95,7 +95,7 @@ export default function SafetyNetReviews() {
       const { supabase } = await import('../supabase/client');
       
       // Update post moderation status
-      const { error: postError } = await supabase
+      const { error: postError } = await (supabase as any)
         .from('posts')
         .update({
           moderation_status: action === 'approve' ? 'approved' : 'rejected',
@@ -107,7 +107,7 @@ export default function SafetyNetReviews() {
       if (postError) throw postError;
 
       // Update media moderation records
-      const { error: mediaError } = await supabase
+      const { error: mediaError } = await (supabase as any)
         .from('media_moderation')
         .update({
           moderation_status: action === 'approve' ? 'approved' : 'rejected',

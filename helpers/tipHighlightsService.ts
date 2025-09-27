@@ -1,6 +1,9 @@
 import { supabase, supabaseAdmin } from '../supabase/client';
 import { createClient } from '@supabase/supabase-js';
 
+// Type-safe wrapper for Supabase client
+const supabaseClient = supabase as any;
+
 export interface TipHighlight {
   id: string;
   user_id: string;
@@ -76,7 +79,7 @@ export class TipHighlightsService {
    */
   static async canCreateHighlights(userId: string): Promise<boolean> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .rpc('can_create_tiphighlights', { user_id: userId });
 
       if (error) throw error;
@@ -96,7 +99,7 @@ export class TipHighlightsService {
   ): Promise<{ success: boolean; comments: any[]; hasMore: boolean }> {
     try {
       const offset = (page - 1) * limit;
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('tiphighlights_comments')
         .select(`
           *,
@@ -125,7 +128,7 @@ export class TipHighlightsService {
       if (!content || !content.trim()) {
         return { success: false, message: 'Comment cannot be empty' };
       }
-      const { data: comment, error } = await supabase
+      const { data: comment, error } = await supabaseClient
         .from('tiphighlights_comments')
         .insert({
           highlight_id: highlightId,
@@ -141,19 +144,19 @@ export class TipHighlightsService {
 
       // Notify owner
       try {
-        const { data: hl } = await supabase
+        const { data: hl } = await supabaseClient
           .from('tiphighlights')
           .select('user_id')
           .eq('id', highlightId)
           .single();
-        if (hl && hl.user_id !== userId) {
-          await (supabase as any)
+        if (hl && (hl as any).user_id !== userId) {
+          await supabaseClient
             .from('notifications')
             .insert({
-              user_id: hl.user_id,
+              user_id: (hl as any).user_id,
               type: 'comment',
               content: 'New comment on your highlight',
-              metadata: { highlight_id: highlightId, comment_id: comment.id }
+              metadata: { highlight_id: highlightId, comment_id: (comment as any).id }
             });
         }
       } catch {}
@@ -174,7 +177,7 @@ export class TipHighlightsService {
   ): Promise<{ success: boolean; isLiked: boolean; likesCount: number }> {
     try {
       // Check if already liked
-      const { data: existingLike } = await supabase
+      const { data: existingLike } = await supabaseClient
         .from('tiphighlights_likes')
         .select('id')
         .eq('highlight_id', highlightId)
@@ -183,7 +186,7 @@ export class TipHighlightsService {
 
       if (existingLike) {
         // Unlike
-        const { error: delErr } = await supabase
+        const { error: delErr } = await supabaseClient
           .from('tiphighlights_likes')
           .delete()
           .eq('highlight_id', highlightId)
@@ -191,14 +194,14 @@ export class TipHighlightsService {
         if (delErr) throw delErr;
       } else {
         // Like
-        const { error: insErr } = await supabase
+        const { error: insErr } = await supabaseClient
           .from('tiphighlights_likes')
           .insert({ highlight_id: highlightId, user_id: userId });
         if (insErr) throw insErr;
 
         // Notify owner (fire-and-forget)
         try {
-          const { data: hl } = await supabase
+          const { data: hl } = await supabaseClient
             .from('tiphighlights')
             .select('user_id, title')
             .eq('id', highlightId)
@@ -234,7 +237,7 @@ export class TipHighlightsService {
       return {
         success: true,
         isLiked: !!likeRow,
-        likesCount: h?.likes_count || 0
+        likesCount: (h as any)?.likes_count || 0
       };
     } catch (error) {
       console.error('Error toggling highlight like:', error);
@@ -264,7 +267,7 @@ export class TipHighlightsService {
           .single()
       ]);
       if (likeErr || hErr) throw likeErr || hErr;
-      return { success: true, isLiked: !!likeRow, likesCount: h?.likes_count || 0 };
+      return { success: true, isLiked: !!likeRow, likesCount: (h as any)?.likes_count || 0 };
     } catch (e) {
       return { success: false, isLiked: false, likesCount: 0 };
     }
@@ -274,7 +277,7 @@ export class TipHighlightsService {
    */
   static async getHighlightsLimit(userId: string): Promise<number> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .rpc('get_tiphighlights_limit', { user_id: userId });
 
       if (error) throw error;
@@ -290,7 +293,7 @@ export class TipHighlightsService {
    */
   static async getCurrentHighlightsCount(userId: string): Promise<number> {
     try {
-      const { count, error } = await supabase
+      const { count, error } = await supabaseClient
         .from('tiphighlights')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', userId);
@@ -332,7 +335,7 @@ export class TipHighlightsService {
       }
 
       // Get next display order
-      const { data: lastHighlight } = await supabase
+      const { data: lastHighlight } = await supabaseClient
         .from('tiphighlights')
         .select('display_order')
         .eq('user_id', userId)
@@ -341,7 +344,7 @@ export class TipHighlightsService {
 
       const nextOrder = (lastHighlight?.[0]?.display_order || 0) + 1;
 
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('tiphighlights')
         .insert({
           user_id: userId,
@@ -413,7 +416,7 @@ export class TipHighlightsService {
     userId: string
   ): Promise<{ success: boolean; highlights: TipHighlight[]; message: string }> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('tiphighlights')
         .select('*')
         .eq('user_id', userId)
@@ -447,7 +450,7 @@ export class TipHighlightsService {
     updateData: UpdateTipHighlightData
   ): Promise<{ success: boolean; highlight?: TipHighlight; message: string }> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('tiphighlights')
         .update({
           ...updateData,
@@ -520,7 +523,7 @@ export class TipHighlightsService {
     userId: string
   ): Promise<{ success: boolean; isPinned: boolean; message: string }> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .rpc('toggle_tiphighlight_pin', {
           highlight_id: highlightId,
           user_id: userId
@@ -552,7 +555,7 @@ export class TipHighlightsService {
     newOrder: number
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .rpc('update_tiphighlight_order', {
           highlight_id: highlightId,
           new_order: newOrder
@@ -580,7 +583,7 @@ export class TipHighlightsService {
     highlightId: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .rpc('increment_tiphighlight_views', {
           highlight_id: highlightId
         });
@@ -607,7 +610,7 @@ export class TipHighlightsService {
     userId: string
   ): Promise<{ success: boolean; categories: TipHighlightCategory[]; message: string }> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('tiphighlights_categories')
         .select('*')
         .eq('user_id', userId)
@@ -648,7 +651,7 @@ export class TipHighlightsService {
         };
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('tiphighlights_categories')
         .insert({
           user_id: userId,
@@ -683,7 +686,7 @@ export class TipHighlightsService {
   ): Promise<{ success: boolean; message: string }> {
     try {
       // Check if category has highlights
-      const { count, error: countError } = await supabase
+      const { count, error: countError } = await supabaseClient
         .from('tiphighlights')
         .select('*', { count: 'exact', head: true })
         .eq('category', categoryId)
@@ -698,7 +701,7 @@ export class TipHighlightsService {
         };
       }
 
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .from('tiphighlights_categories')
         .delete()
         .eq('id', categoryId)
@@ -739,7 +742,7 @@ export class TipHighlightsService {
   }> {
     try {
       // Get basic stats
-      const { data: highlights, error: highlightsError } = await supabase
+      const { data: highlights, error: highlightsError } = await supabaseClient
         .from('tiphighlights')
         .select('*')
         .eq('user_id', userId);

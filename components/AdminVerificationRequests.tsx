@@ -66,7 +66,7 @@ export const AdminVerificationRequests = () => {
       setActionLoading(requestId);
       
       // Update verification status
-      const { error: verificationError } = await supabase
+      const { error: verificationError } = await (supabase as any)
         .from('creator_verifications')
         .update({
           status: action === 'approve' ? 'approved' : 'denied',
@@ -78,7 +78,7 @@ export const AdminVerificationRequests = () => {
       if (verificationError) throw verificationError;
 
       // Update user profile
-      const { error: profileError } = await supabase
+      const { error: profileError } = await (supabase as any)
         .from('profiles')
         .update({
           creator_mode_status: action === 'approve' ? 'approved' : 'off',
@@ -89,7 +89,7 @@ export const AdminVerificationRequests = () => {
       if (profileError) throw profileError;
 
       // Create notification for user
-      const { error: notificationError } = await supabase
+      const { error: notificationError } = await (supabase as any)
         .from('notifications')
         .insert({
           user_id: userId,

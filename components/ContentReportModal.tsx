@@ -103,7 +103,7 @@ export const ContentReportModal: React.FC<ContentReportModalProps> = ({
       }
 
       // Create content report
-      const { data: contentReport, error: reportError } = await supabase
+      const { data: contentReport, error: reportError } = await (supabase as any)
         .from('content_reports')
         .insert({
           reporter_id: user.id,
@@ -121,7 +121,7 @@ export const ContentReportModal: React.FC<ContentReportModalProps> = ({
       }
 
       // Create admin message
-      const { error: messageError } = await supabase
+      const { error: messageError } = await (supabase as any)
         .from('admin_messages')
         .insert({
           type: 'content_report',

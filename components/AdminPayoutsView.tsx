@@ -73,7 +73,7 @@ export const AdminPayoutsView: React.FC = () => {
 
       // Load withdrawal limits/quota for this creator
       try {
-        const { data: limitsData, error: limitsError } = await supabase
+        const { data: limitsData, error: limitsError } = await (supabase as any)
           .rpc('get_effective_withdrawal_limits', { p_user_id: data.creator.id });
         if (limitsError) {
           // Non-fatal for the page; show inline message later
@@ -97,15 +97,16 @@ export const AdminPayoutsView: React.FC = () => {
         const rows: any[] = [];
         for (const id of creatorIds) {
           const [limitsRes, profileRes] = await Promise.all([
-            supabase.rpc('get_effective_withdrawal_limits', { p_user_id: id }),
+            (supabase as any).rpc('get_effective_withdrawal_limits', { p_user_id: id }),
             supabase.from('profiles').select('id, username, display_name, plan').eq('id', id).single(),
           ]);
           const lim = Array.isArray(limitsRes.data) ? limitsRes.data[0] : limitsRes.data;
+          const profile = profileRes.data as any;
           rows.push({
             id,
-            username: profileRes.data?.username,
-            display_name: profileRes.data?.display_name,
-            plan: profileRes.data?.plan,
+            username: profile?.username,
+            display_name: profile?.display_name,
+            plan: profile?.plan,
             weekly_remaining: lim?._error ? null : (lim?.remaining_week_minor ?? null),
             monthly_remaining: lim?._error ? null : (lim?.remaining_month_minor ?? null),
             currency: lim?.currency || 'GBP',

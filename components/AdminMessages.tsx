@@ -142,7 +142,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
         <div className={styles.itemHeader}>
           <div className={styles.itemInfo}>
             <div className={styles.postInfo}>
-              <h4 className={styles.postTitle}>{message.title}</h4>
+              <h4 className={styles.postTitle}>{getTypeLabel(message.content_reports.target_type)} - {message.content_reports.reason}</h4>
               <div className="flex items-center space-x-2">
                 <Badge variant={getStatusBadgeVariant(message.content_reports.status)}>
                   {message.content_reports.status.toUpperCase()}
@@ -205,14 +205,14 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
             </div>
           )}
 
-          {message.post && (
+          {message.content_reports.notes && (
             <div className={styles.postContext}>
               <div className="flex items-center space-x-2 mb-1">
                 <FileText size={14} className="text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">Related Post</span>
+                <span className="text-sm font-medium text-gray-700">Report Notes</span>
               </div>
               <p className="text-sm text-gray-600 line-clamp-2">
-                {message.post.caption}
+                {message.content_reports.notes}
               </p>
             </div>
           )}
@@ -253,19 +253,6 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
           </div>
         )}
 
-        {message.admin_response && (
-          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-            <h5 className="text-sm font-semibold text-green-900 mb-1">Admin Response</h5>
-            <p className="text-sm text-green-800 whitespace-pre-wrap">
-              {message.admin_response}
-            </p>
-            {message.responded_at && (
-              <p className="text-xs text-green-600 mt-1">
-                Responded on {new Date(message.responded_at).toLocaleString()}
-              </p>
-            )}
-          </div>
-        )}
       </CardContent>
     </Card>
   );
@@ -324,7 +311,28 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
         return;
       }
 
-      const userIds = [...new Set(messagesData.map(msg => msg.sender_id).filter(Boolean))];
+      // Type assertion to help TypeScript understand the joined data structure
+      const typedMessagesData = messagesData as Array<{
+        id: string;
+        report_id: string;
+        sender_id: string;
+        message: string;
+        is_internal: boolean;
+        created_at: string;
+        content_reports: {
+          id: string;
+          target_type: 'post' | 'comment' | 'message' | 'conversation' | 'profile' | 'tipsnap_comment';
+          target_id: string;
+          reason: 'spam' | 'harassment' | 'hate_speech' | 'violence' | 'nudity' | 'fake_news' | 'copyright' | 'impersonation' | 'scam' | 'inappropriate_content' | 'other';
+          notes: string | null;
+          status: 'pending' | 'reviewed' | 'actioned' | 'dismissed';
+          priority: 'low' | 'medium' | 'high' | 'urgent';
+          created_at: string;
+          updated_at: string;
+        };
+      }>;
+
+      const userIds = [...new Set(typedMessagesData.map(msg => msg.sender_id).filter(Boolean))];
 
       let userProfiles: any[] = [];
       if (userIds.length > 0) {
@@ -340,7 +348,7 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
 
       const profilesMap = new Map(userProfiles.map(profile => [profile.id, profile]));
 
-      const enrichedMessages: AdminMessage[] = messagesData.map(msg => ({
+      const enrichedMessages: AdminMessage[] = typedMessagesData.map(msg => ({
         ...msg,
         user_profile: msg.sender_id ? profilesMap.get(msg.sender_id) : undefined,
       }));
@@ -356,16 +364,30 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
 
   const handleMarkRead = async (messageId: string) => {
     try {
-      const { error } = await supabase
-        .from('admin_messages')
-        .update({ status: 'read' })
-        .eq('id', messageId);
+      // Find the message to get the report_id
+      const message = messages.find(msg => msg.id === messageId);
+      if (!message) throw new Error('Message not found');
+
+      // Update the status in the content_reports table
+      const { error } = await (supabase as any)
+        .from('content_reports')
+        .update({ status: 'reviewed' })
+        .eq('id', message.report_id);
 
       if (error) throw error;
 
+      // Update local state
       setMessages(prev => prev.map(msg => 
-        msg.id === messageId ? { ...msg, status: 'read' as const } : msg
+        msg.id === messageId ? { 
+          ...msg, 
+          content_reports: { 
+            ...msg.content_reports, 
+            status: 'reviewed' as const 
+          } 
+        } : msg
       ));
+      
+      toast.success('Message marked as reviewed');
     } catch (error) {
       console.error('Error marking message as read:', error);
       toast.error('Failed to mark message as read');
@@ -378,25 +400,31 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
 
-      const { error } = await supabase
-        .from('admin_messages')
+      // Find the message to get the report_id
+      const message = messages.find(msg => msg.id === messageId);
+      if (!message) throw new Error('Message not found');
+
+      // Update the status in the content_reports table
+      const { error } = await (supabase as any)
+        .from('content_reports')
         .update({ 
-          status: 'resolved',
-          admin_response: response,
-          responded_by: user.id,
-          responded_at: new Date().toISOString()
+          status: 'actioned',
+          action_taken: response,
+          reviewed_by: user.id,
+          reviewed_at: new Date().toISOString()
         })
-        .eq('id', messageId);
+        .eq('id', message.report_id);
 
       if (error) throw error;
 
+      // Update local state
       setMessages(prev => prev.map(msg => 
         msg.id === messageId ? { 
           ...msg, 
-          status: 'resolved' as const,
-          admin_response: response,
-          responded_by: user.id,
-          responded_at: new Date().toISOString()
+          content_reports: { 
+            ...msg.content_reports, 
+            status: 'actioned' as const 
+          } 
         } : msg
       ));
 
@@ -409,10 +437,9 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
     }
   };
 
-  const unreadCount = messages.filter(msg => msg.status === 'unread').length;
-  const resolvedCount = messages.filter(msg => msg.status === 'resolved').length;
-  const refundCount = messages.filter(msg => msg.type === 'refund_request').length;
-  const reportCount = messages.filter(msg => msg.type === 'content_report').length;
+  const unreadCount = messages.filter(msg => msg.content_reports.status === 'pending').length;
+  const resolvedCount = messages.filter(msg => msg.content_reports.status === 'actioned').length;
+  const reportCount = messages.filter(msg => msg.content_reports.target_type === 'post').length;
 
   if (loading) {
     return (
@@ -525,8 +552,8 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
               <DollarSign size={20} />
             </div>
             <div className={styles.statInfo}>
-              <div className={styles.statValue}>{refundCount}</div>
-              <div className={styles.statLabel}>Refund Requests</div>
+              <div className={styles.statValue}>{messages.length}</div>
+              <div className={styles.statLabel}>Total Messages</div>
             </div>
           </CardContent>
         </Card>

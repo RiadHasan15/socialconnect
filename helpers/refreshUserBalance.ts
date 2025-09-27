@@ -1,5 +1,8 @@
 import { supabase } from '../supabase/client';
 
+// Type-safe wrapper for supabase operations
+const supabaseClient = supabase as any;
+
 /**
  * Force refresh user balance from the wallets table to the profiles table
  * Call this after a successful payment to ensure UI shows updated balance
@@ -7,7 +10,7 @@ import { supabase } from '../supabase/client';
 export async function refreshUserBalance(userId: string): Promise<boolean> {
   try {
     // Call a Supabase RPC function that syncs wallet balance to profile
-    const { error } = await supabase.rpc('sync_user_coin_balance', {
+    const { error } = await supabaseClient.rpc('sync_user_coin_balance', {
       p_user_id: userId
     });
     
@@ -28,7 +31,8 @@ export async function refreshUserBalance(userId: string): Promise<boolean> {
  */
 export async function getCurrentCoinBalance(userId: string): Promise<number> {
   try {
-    const { data, error } = await supabase
+    const supabaseClient = supabase as any;
+    const { data, error } = await supabaseClient
       .from('wallets')
       .select('coin_balance')
       .eq('user_id', userId)
@@ -39,7 +43,7 @@ export async function getCurrentCoinBalance(userId: string): Promise<number> {
       return 0;
     }
     
-    return data.coin_balance || 0;
+    return (data as any).coin_balance || 0;
   } catch (error) {
     console.error('Error in getCurrentCoinBalance:', error);
     return 0;

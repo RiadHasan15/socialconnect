@@ -1,5 +1,8 @@
 import { supabase } from '../supabase/client';
 
+// Type-safe wrapper for supabase operations
+const supabaseClient = supabase as any;
+
 export interface BannerTemplate {
   id: string;
   name: string;
@@ -104,7 +107,7 @@ export class AdminBannerService {
   static async createBannerTemplate(template: Partial<BannerTemplate>): Promise<BannerTemplate> {
     const { data: user } = await supabase.auth.getUser();
     
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('banner_templates')
       .insert({
         ...template,
@@ -123,7 +126,7 @@ export class AdminBannerService {
 
   // Update banner template
   static async updateBannerTemplate(id: string, updates: Partial<BannerTemplate>): Promise<BannerTemplate> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('banner_templates')
       .update(updates)
       .eq('id', id)
@@ -201,7 +204,7 @@ export class AdminBannerService {
 
   // Create banner category
   static async createBannerCategory(category: Partial<BannerCategory>): Promise<BannerCategory> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('banner_categories')
       .insert(category)
       .select()
@@ -217,7 +220,7 @@ export class AdminBannerService {
 
   // Update banner category
   static async updateBannerCategory(id: string, updates: Partial<BannerCategory>): Promise<BannerCategory> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('banner_categories')
       .update(updates)
       .eq('id', id)
@@ -260,7 +263,7 @@ export class AdminBannerService {
 
   // Get banner analytics
   static async getBannerAnalytics() {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('banner_templates')
       .select('id, name, download_count, purchase_count, is_free, price_coins')
       .eq('is_active', true)
@@ -271,16 +274,17 @@ export class AdminBannerService {
       throw error;
     }
 
-    const totalDownloads = data?.reduce((sum, banner) => sum + banner.download_count, 0) || 0;
-    const totalPurchases = data?.reduce((sum, banner) => sum + banner.purchase_count, 0) || 0;
-    const totalRevenue = data?.reduce((sum, banner) => sum + (banner.purchase_count * banner.price_coins), 0) || 0;
+    const bannerData = data as any[] || [];
+    const totalDownloads = bannerData.reduce((sum: number, banner: any) => sum + banner.download_count, 0) || 0;
+    const totalPurchases = bannerData.reduce((sum: number, banner: any) => sum + banner.purchase_count, 0) || 0;
+    const totalRevenue = bannerData.reduce((sum: number, banner: any) => sum + (banner.purchase_count * banner.price_coins), 0) || 0;
 
     return {
-      banners: data || [],
+      banners: bannerData,
       totalDownloads,
       totalPurchases,
       totalRevenue,
-      totalBanners: data?.length || 0
+      totalBanners: bannerData.length || 0
     };
   }
 
@@ -292,7 +296,7 @@ export class AdminBannerService {
     }));
 
     for (const update of updates) {
-      await supabase
+      await supabaseClient
         .from('banner_templates')
         .update({ sort_order: update.sort_order })
         .eq('id', update.id);

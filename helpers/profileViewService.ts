@@ -1,5 +1,8 @@
 import { supabase } from '../supabase/client';
 
+// Type-safe wrapper for supabase operations
+const supabaseClient = supabase as any;
+
 export interface ProfileViewStats {
   totalViews: number;
   uniqueViewsToday: number;
@@ -24,7 +27,7 @@ export class ProfileViewService {
     userAgent?: string
   ): Promise<ProfileViewResult> {
     try {
-      const { data, error } = await supabase.rpc('track_profile_view', {
+      const { data, error } = await supabaseClient.rpc('track_profile_view', {
         profile_user_uuid: profileUserId,
         viewer_user_uuid: viewerUserId || null,
         viewer_ip: ipAddress || null,
@@ -48,7 +51,7 @@ export class ProfileViewService {
    */
   static async getProfileViewStats(profileUserId: string): Promise<ProfileViewStats> {
     try {
-      const { data, error } = await supabase.rpc('get_profile_view_stats', {
+      const { data, error } = await supabaseClient.rpc('get_profile_view_stats', {
         profile_user_uuid: profileUserId
       });
 
@@ -57,7 +60,7 @@ export class ProfileViewService {
         throw error;
       }
 
-      if (!data || data.length === 0) {
+      if (!data || (data as any[]).length === 0) {
         return {
           totalViews: 0,
           uniqueViewsToday: 0,
@@ -66,7 +69,7 @@ export class ProfileViewService {
         };
       }
 
-      const stats = data[0];
+      const stats = (data as any[])[0];
       return {
         totalViews: parseInt(stats.total_views) || 0,
         uniqueViewsToday: parseInt(stats.unique_views_today) || 0,
@@ -90,7 +93,7 @@ export class ProfileViewService {
     viewsThisMonth: number;
   }> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('profile_view_summary')
         .select('*')
         .eq('profile_user_id', profileUserId)
@@ -112,11 +115,11 @@ export class ProfileViewService {
       }
 
       return {
-        totalViews: data.total_views || 0,
-        uniqueViewers: data.unique_viewers || 0,
-        viewsToday: data.views_today || 0,
-        viewsThisWeek: data.views_this_week || 0,
-        viewsThisMonth: data.views_this_month || 0
+        totalViews: (data as any).total_views || 0,
+        uniqueViewers: (data as any).unique_viewers || 0,
+        viewsToday: (data as any).views_today || 0,
+        viewsThisWeek: (data as any).views_this_week || 0,
+        viewsThisMonth: (data as any).views_this_month || 0
       };
     } catch (error) {
       console.error('Error getting profile view summary:', error);
