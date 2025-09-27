@@ -94,18 +94,18 @@ export default function CreatorSubscribersPage() {
 
         // Transform subscription data
         const transformedSubscribers = (subscriptions || []).map(sub => {
-          const profile = Array.isArray(sub.profiles) ? sub.profiles[0] : sub.profiles;
+          const profile = Array.isArray((sub as any).profiles) ? (sub as any).profiles[0] : (sub as any).profiles;
           return {
-            id: sub.id,
-            subscriberId: sub.subscriber_id,
-            username: profile?.username || 'Unknown',
-            displayName: profile?.display_name || 'Unknown User',
-            email: profile?.email || '',
-            avatarUrl: profile?.avatar_url || '',
-            plan: profile?.plan || 'free',
-            monthlyPrice: sub.price,
-            status: sub.status,
-            subscriptionDate: sub.started_at
+            id: (sub as any).id,
+            subscriberId: (sub as any).subscriber_id,
+            username: (profile as any)?.username || 'Unknown',
+            displayName: (profile as any)?.display_name || 'Unknown User',
+            email: (profile as any)?.email || '',
+            avatarUrl: (profile as any)?.avatar_url || '',
+            plan: (profile as any)?.plan || 'free',
+            monthlyPrice: (sub as any).price,
+            status: (sub as any).status,
+            subscriptionDate: (sub as any).started_at
           };
         });
 

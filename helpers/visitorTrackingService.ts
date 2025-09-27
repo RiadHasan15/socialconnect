@@ -136,19 +136,19 @@ class VisitorTrackingService {
 
       if (existingSession) {
         // Update existing session
-        await supabase
+        await (supabase as any)
           .from('visitor_sessions')
           .update({
             user_id: userId,
             last_visit_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
-          })
+          } as any)
           .eq('session_id', this.sessionId);
       } else {
         // Insert new session
-        await supabase
+        await (supabase as any)
           .from('visitor_sessions')
-          .insert(visitorData);
+          .insert(visitorData as any);
       }
     } catch (error) {
       console.error('Error tracking visitor:', error);
@@ -172,9 +172,9 @@ class VisitorTrackingService {
         ...utmParams,
       };
 
-      await supabase
+      await (supabase as any)
         .from('page_views')
-        .insert(pageViewData);
+        .insert(pageViewData as any);
 
       // Reset session start time for next page view
       this.sessionStartTime = Date.now();
@@ -194,9 +194,9 @@ class VisitorTrackingService {
         event_data: eventData,
       };
 
-      await supabase
+      await (supabase as any)
         .from('conversion_events')
-        .insert(conversionData);
+        .insert(conversionData as any);
     } catch (error) {
       console.error('Error tracking conversion:', error);
     }
@@ -208,11 +208,11 @@ class VisitorTrackingService {
       const start = startDate || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000); // 30 days ago
       const end = endDate || new Date();
 
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .rpc('get_unique_visitors', {
           start_date: start.toISOString(),
           end_date: end.toISOString(),
-        });
+        } as any);
 
       if (error) throw error;
       return data || 0;
@@ -227,11 +227,11 @@ class VisitorTrackingService {
       const start = startDate || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000); // 30 days ago
       const end = endDate || new Date();
 
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .rpc('get_page_views', {
           start_date: start.toISOString(),
           end_date: end.toISOString(),
-        });
+        } as any);
 
       if (error) throw error;
       return data || 0;

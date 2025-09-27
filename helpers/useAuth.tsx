@@ -329,7 +329,7 @@ export function AuthProvider({ children }) {
             .single();
           
           if (refreshedProfile) {
-            setUserProfile(prev => prev ? { ...prev, coin_balance: refreshedProfile.coin_balance } : prev);
+            setUserProfile(prev => prev ? { ...prev, coin_balance: (refreshedProfile as any).coin_balance } : prev);
           }
         } catch (error) {
           console.error('Error refreshing user profile:', error);
@@ -436,10 +436,10 @@ export function AuthProvider({ children }) {
   // Get verification status
   const getVerificationStatus = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('creator_verifications')
         .select('*')
-        .eq('user_id', user?.id)
+        .eq('user_id', (user as any)?.id)
         .order('created_at', { ascending: false })
         .limit(1)
         .single();
@@ -610,9 +610,9 @@ export function AuthProvider({ children }) {
       
       // Try the update with retry mechanism
       const { data: updateResult, error: updateError } = await retryOperation(async () => {
-        const result = await supabase
+        const result = await (supabase as any)
           .from('profiles')
-          .update(updateData)
+          .update(updateData as any)
           .eq('id', user.id)
           .select();
         

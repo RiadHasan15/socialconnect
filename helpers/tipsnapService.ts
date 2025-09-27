@@ -163,8 +163,8 @@ class TipSnapService {
         };
       }
 
-      const { data: tipsnap, error } = await supabaseClient
-        .from('tipsnaps')
+      const { data: tipsnap, error } = await (supabaseClient
+        .from('tipsnaps') as any)
         .insert({
           user_id: userId,
           title: tipSnapData.title,
@@ -256,8 +256,8 @@ class TipSnapService {
 
       // Process the data to include like status
       const processedTipSnaps = tipsnaps?.map(tipsnap => ({
-        ...tipsnap,
-        is_liked: Array.isArray(tipsnap.is_liked) ? tipsnap.is_liked.length > 0 : false
+        ...(tipsnap as any),
+        is_liked: Array.isArray((tipsnap as any).is_liked) ? (tipsnap as any).is_liked.length > 0 : false
       })) || [];
 
       // Check if there are more TipSnaps
@@ -316,12 +316,12 @@ class TipSnapService {
         return {
           success: true,
           isLiked: false,
-          likesCount: tipsnap?.likes_count || 0
+          likesCount: (tipsnap as any)?.likes_count || 0
         };
       } else {
         // Like
-        const { error } = await supabase
-          .from('tipsnaps_likes')
+        const { error } = await (supabaseClient
+          .from('tipsnaps_likes') as any)
           .insert({
             tipsnap_id: tipSnapId,
             user_id: userId
@@ -339,11 +339,11 @@ class TipSnapService {
             .select('user_id, title')
             .eq('id', tipSnapId)
             .single();
-          if (tipsnapOwner && tipsnapOwner.user_id !== userId) {
-            await supabase
-              .from('notifications')
+          if (tipsnapOwner && (tipsnapOwner as any).user_id !== userId) {
+            await (supabaseClient
+              .from('notifications') as any)
               .insert({
-                user_id: tipsnapOwner.user_id,
+                user_id: (tipsnapOwner as any).user_id,
                 type: 'like',
                 content: 'Someone liked your TipSnap',
                 metadata: { tipsnap_id: tipSnapId }
@@ -363,7 +363,7 @@ class TipSnapService {
         return {
           success: true,
           isLiked: true,
-          likesCount: tipsnap?.likes_count || 0
+          likesCount: (tipsnap as any)?.likes_count || 0
         };
       }
     } catch (error) {
@@ -382,8 +382,8 @@ class TipSnapService {
     watchedToEnd?: boolean
   ): Promise<{ success: boolean }> {
     try {
-      const { error } = await supabase
-        .from('tipsnaps_views')
+      const { error } = await (supabaseClient
+        .from('tipsnaps_views') as any)
         .insert({
           tipsnap_id: tipSnapId,
           user_id: userId,
@@ -445,7 +445,7 @@ class TipSnapService {
 
       return {
         success: true,
-        tipsnap: { ...tipsnap, is_liked: isLiked } as TipSnap
+        tipsnap: { ...(tipsnap as any), is_liked: isLiked } as TipSnap
       };
     } catch (error) {
       console.error('❌ Error in getTipSnapById:', error);
@@ -570,8 +570,8 @@ class TipSnapService {
 
       // Process the data to include like status
       const processedComments = comments?.map(comment => ({
-        ...comment,
-        is_liked: Array.isArray(comment.is_liked) ? comment.is_liked.length > 0 : false
+        ...(comment as any),
+        is_liked: Array.isArray((comment as any).is_liked) ? (comment as any).is_liked.length > 0 : false
       })) || [];
 
       // Check if there are more comments
@@ -631,7 +631,7 @@ class TipSnapService {
       }
 
       // Check if it's a private TipSnap (only creator can comment)
-      if (tipsnap.is_private && tipsnap.user_id !== userId) {
+      if ((tipsnap as any).is_private && (tipsnap as any).user_id !== userId) {
         return {
           success: false,
           message: 'Cannot comment on private TipSnap'
@@ -656,8 +656,8 @@ class TipSnapService {
       }
 
       // Create the comment
-      const { data: comment, error: commentError } = await supabase
-        .from('tipsnaps_comments')
+      const { data: comment, error: commentError } = await (supabaseClient
+        .from('tipsnaps_comments') as any)
         .insert({
           tipsnap_id: tipSnapId,
           user_id: userId,
@@ -683,14 +683,14 @@ class TipSnapService {
 
       // Create comment notification for TipSnap owner (fire-and-forget)
       try {
-        if (tipsnap.user_id !== userId) {
-          await supabase
-            .from('notifications')
+        if ((tipsnap as any).user_id !== userId) {
+          await (supabaseClient
+            .from('notifications') as any)
             .insert({
-              user_id: tipsnap.user_id,
+              user_id: (tipsnap as any).user_id,
               type: 'comment',
               content: 'New comment on your TipSnap',
-              metadata: { tipsnap_id: tipSnapId, comment_id: comment.id }
+              metadata: { tipsnap_id: tipSnapId, comment_id: (comment as any).id }
             });
         }
       } catch (notifyErr) {
@@ -738,8 +738,8 @@ class TipSnapService {
         };
       }
 
-      const { data: comment, error: commentError } = await supabase
-        .from('tipsnaps_comments')
+      const { data: comment, error: commentError } = await (supabaseClient
+        .from('tipsnaps_comments') as any)
         .update({
           content: content.trim(),
           updated_at: new Date().toISOString()
@@ -805,7 +805,7 @@ class TipSnapService {
         };
       }
 
-      if (comment.user_id !== userId) {
+      if ((comment as any).user_id !== userId) {
         return {
           success: false,
           message: 'Not authorized to delete this comment'
@@ -827,7 +827,7 @@ class TipSnapService {
       }
 
       // Update comments count on TipSnap
-      await supabaseClient.rpc('decrement_tipsnap_comments', { tipsnap_id: comment.tipsnap_id });
+      await supabaseClient.rpc('decrement_tipsnap_comments', { tipsnap_id: (comment as any).tipsnap_id });
 
       console.log('✅ TipSnap comment deleted:', commentId);
       return {
@@ -884,12 +884,12 @@ class TipSnapService {
         return {
           success: true,
           isLiked: false,
-          likesCount: comment?.likes_count || 0
+          likesCount: (comment as any)?.likes_count || 0
         };
       } else {
         // Like
-        const { error } = await supabase
-          .from('tipsnaps_comment_likes')
+        const { error } = await (supabaseClient
+          .from('tipsnaps_comment_likes') as any)
           .insert({
             comment_id: commentId,
             user_id: userId
@@ -910,7 +910,7 @@ class TipSnapService {
         return {
           success: true,
           isLiked: true,
-          likesCount: comment?.likes_count || 0
+          likesCount: (comment as any)?.likes_count || 0
         };
       }
     } catch (error) {
@@ -954,7 +954,7 @@ class TipSnapService {
       }
 
       // Don't allow tipping yourself
-      if (tipsnap.user_id === userId) {
+      if ((tipsnap as any).user_id === userId) {
         return {
           success: false,
           message: 'You cannot tip your own TipSnap'
@@ -975,7 +975,7 @@ class TipSnapService {
         };
       }
 
-      if (profile.coin_balance < amount) {
+      if ((profile as any).coin_balance < amount) {
         return {
           success: false,
           message: 'Insufficient coin balance'
@@ -983,12 +983,12 @@ class TipSnapService {
       }
 
       // Create tip record
-      const { data: tip, error: tipError } = await supabase
-        .from('tipsnaps_tips')
+      const { data: tip, error: tipError } = await (supabaseClient
+        .from('tipsnaps_tips') as any)
         .insert({
           tipsnap_id: tipSnapId,
           sender_id: userId,
-          recipient_id: tipsnap.user_id,
+          recipient_id: (tipsnap as any).user_id,
           amount,
           message: message?.trim() || null
         })
@@ -1007,9 +1007,9 @@ class TipSnapService {
       }
 
       // Update sender's coin balance
-      const { error: senderUpdateError } = await supabase
-        .from('profiles')
-        .update({ coin_balance: profile.coin_balance - amount })
+      const { error: senderUpdateError } = await (supabaseClient
+        .from('profiles') as any)
+        .update({ coin_balance: (profile as any).coin_balance - amount })
         .eq('id', userId);
 
       if (senderUpdateError) {
@@ -1021,10 +1021,10 @@ class TipSnapService {
       }
 
       // Update recipient's coin balance
-      const { data: recipientProfile, error: recipientError } = await supabase
+      const { data: recipientProfile, error: recipientError } = await supabaseClient
         .from('profiles')
         .select('coin_balance')
-        .eq('id', tipsnap.user_id)
+        .eq('id', (tipsnap as any).user_id)
         .single();
 
       if (recipientError || !recipientProfile) {
@@ -1035,10 +1035,10 @@ class TipSnapService {
         };
       }
 
-      const { error: recipientUpdateError } = await supabase
-        .from('profiles')
-        .update({ coin_balance: recipientProfile.coin_balance + amount })
-        .eq('id', tipsnap.user_id);
+      const { error: recipientUpdateError } = await (supabaseClient
+        .from('profiles') as any)
+        .update({ coin_balance: (recipientProfile as any).coin_balance + amount })
+        .eq('id', (tipsnap as any).user_id);
 
       if (recipientUpdateError) {
         console.error('❌ Error updating recipient balance:', recipientUpdateError);
@@ -1052,16 +1052,16 @@ class TipSnapService {
       await supabaseClient.rpc('increment_tipsnap_tips', { tipsnap_id: tipSnapId });
 
       // Create transaction record
-      const { error: transactionError } = await supabase
-        .from('transactions')
+      const { error: transactionError } = await (supabaseClient
+        .from('transactions') as any)
         .insert({
           sender_id: userId,
-          recipient_id: tipsnap.user_id,
+          recipient_id: (tipsnap as any).user_id,
           amount,
           type: 'tip',
           metadata: {
             tipsnap_id: tipSnapId,
-            tipsnap_title: tipsnap.title,
+            tipsnap_title: (tipsnap as any).title,
             message: message?.trim()
           }
         });
@@ -1072,15 +1072,15 @@ class TipSnapService {
       }
 
       // Create notification for recipient
-      const { error: notificationError } = await supabase
-        .from('notifications')
+      const { error: notificationError } = await (supabaseClient
+        .from('notifications') as any)
         .insert({
-          user_id: tipsnap.user_id,
+          user_id: (tipsnap as any).user_id,
           type: 'tip',
-          content: `You received a £${amount} tip on your TipSnap "${tipsnap.title}"`,
+          content: `You received a £${amount} tip on your TipSnap "${(tipsnap as any).title}"`,
           metadata: {
             tipsnap_id: tipSnapId,
-            tip_id: tip.id,
+            tip_id: (tip as any).id,
             sender_id: userId,
             amount
           }
@@ -1247,7 +1247,7 @@ class TipSnapService {
 
       const offset = (page - 1) * limit;
 
-      const { data: tipSnaps, error } = await supabase
+      const { data: tipSnaps, error } = await (supabaseClient as any)
         .rpc('get_prioritized_tipsnaps_feed', {
           user_id: null, // Global feed
           page_limit: limit,
@@ -1290,7 +1290,7 @@ class TipSnapService {
 
       const offset = (page - 1) * limit;
 
-      const { data: tipSnaps, error } = await supabase
+      const { data: tipSnaps, error } = await (supabaseClient as any)
         .rpc('get_personalized_tipsnaps_feed', {
           user_id: userId,
           page_limit: limit,
@@ -1331,7 +1331,7 @@ class TipSnapService {
 
       const offset = (page - 1) * limit;
 
-      const { data: tipSnaps, error } = await supabase
+      const { data: tipSnaps, error } = await (supabaseClient as any)
         .rpc('get_trending_tipsnaps', {
           page_limit: limit,
           page_offset: offset,
@@ -1367,7 +1367,7 @@ class TipSnapService {
     try {
       console.log('📊 Fetching creator feed analytics:', { creatorId, timePeriodDays });
 
-      const { data: analytics, error } = await supabase
+      const { data: analytics, error } = await (supabaseClient as any)
         .rpc('get_creator_feed_analytics', {
           creator_id: creatorId,
           time_period_days: timePeriodDays

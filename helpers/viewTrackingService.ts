@@ -34,13 +34,13 @@ export class ViewTrackingService {
       // Get client IP and user agent (if available)
       const userAgent = typeof window !== 'undefined' ? window.navigator.userAgent : null;
       
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .rpc('track_profile_view', {
           profile_user_uuid: profileUserId,
           viewer_user_uuid: viewerUserId || null,
           viewer_ip: null, // We'll let the database handle IP tracking
           viewer_user_agent: userAgent
-        });
+        } as any);
 
       if (error) {
         console.error('Error tracking profile view:', error);
@@ -75,14 +75,14 @@ export class ViewTrackingService {
       // Get client IP and user agent (if available)
       const userAgent = typeof window !== 'undefined' ? window.navigator.userAgent : null;
       
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .rpc('track_photo_view', {
           photo_url_param: photoUrl,
           photo_owner_uuid: photoOwnerId,
           viewer_user_uuid: viewerUserId || null,
           viewer_ip: null, // We'll let the database handle IP tracking
           viewer_user_agent: userAgent
-        });
+        } as any);
 
       if (error) {
         console.error('Error tracking photo view:', error);
@@ -111,10 +111,10 @@ export class ViewTrackingService {
    */
   static async getProfileViewStats(profileUserId: string): Promise<ProfileViewStats | null> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .rpc('get_profile_view_stats', {
           profile_user_uuid: profileUserId
-        });
+        } as any);
 
       if (error) {
         console.error('Error fetching profile view stats:', error);
@@ -150,10 +150,10 @@ export class ViewTrackingService {
    */
   static async getPhotoViewStats(photoUrl: string): Promise<PhotoViewStats | null> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .rpc('get_photo_view_stats', {
           photo_url_param: photoUrl
-        });
+        } as any);
 
       if (error) {
         console.error('Error fetching photo view stats:', error);
@@ -214,10 +214,10 @@ export class ViewTrackingService {
 
       return {
         profileUserId,
-        totalViews: data.total_views || 0,
-        uniqueViewsToday: data.views_today || 0,
-        uniqueViewsThisWeek: data.views_this_week || 0,
-        uniqueViewsThisMonth: data.views_this_month || 0
+        totalViews: (data as any).total_views || 0,
+        uniqueViewsToday: (data as any).views_today || 0,
+        uniqueViewsThisWeek: (data as any).views_this_week || 0,
+        uniqueViewsThisMonth: (data as any).views_this_month || 0
       };
     } catch (error) {
       console.error('Error in getProfileViewSummary:', error);
@@ -254,11 +254,11 @@ export class ViewTrackingService {
 
       return {
         photoUrl,
-        photoOwnerId: data.photo_owner_id || '',
-        totalViews: data.total_views || 0,
-        uniqueViewsToday: data.views_today || 0,
-        uniqueViewsThisWeek: data.views_this_week || 0,
-        uniqueViewsThisMonth: data.views_this_month || 0
+        photoOwnerId: (data as any).photo_owner_id || '',
+        totalViews: (data as any).total_views || 0,
+        uniqueViewsToday: (data as any).views_today || 0,
+        uniqueViewsThisWeek: (data as any).views_this_week || 0,
+        uniqueViewsThisMonth: (data as any).views_this_month || 0
       };
     } catch (error) {
       console.error('Error in getPhotoViewSummary:', error);

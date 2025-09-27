@@ -15,8 +15,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
   try {
     // Call the purchase_banner RPC function
-    const { data, error } = await supabase
-      .rpc('purchase_banner', { banner_id: bannerId });
+    const { data, error } = await (supabase as any)
+      .rpc('purchase_banner', { banner_id: bannerId } as any);
 
     if (error) {
       console.error('Error purchasing banner:', error);

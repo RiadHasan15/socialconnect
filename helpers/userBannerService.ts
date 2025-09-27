@@ -40,7 +40,7 @@ export class UserBannerService {
           .select('plan, is_creator')
           .eq('id', userId)
           .single();
-        userPlan = (profile?.plan as string | undefined)?.toLowerCase();
+        userPlan = ((profile as any)?.plan as string | undefined)?.toLowerCase();
       }
 
       // Fetch active banners
@@ -76,7 +76,7 @@ export class UserBannerService {
           // Non-fatal: treat as no purchases if RLS blocks for some reason
           console.warn('[UserBannerService] Purchases fetch warning:', purchasesError.message);
         } else if (purchases) {
-          purchasedIds = new Set(purchases.map(p => p.banner_id));
+          purchasedIds = new Set(purchases.map(p => (p as any).banner_id));
         }
       }
 
@@ -100,7 +100,7 @@ export class UserBannerService {
       return (banners || []).map(b => ({
         ...(b as any),
         hasAccess: hasAccess(b),
-        isPurchased: purchasedIds.has(b.id),
+        isPurchased: purchasedIds.has((b as any).id),
       })) as unknown as UserBannerTemplate[];
     } catch (error) {
       console.error('Error fetching user banners:', error);
@@ -135,7 +135,7 @@ export class UserBannerService {
   // Track banner download
   static async trackDownload(bannerId: string): Promise<void> {
     try {
-      await supabase.rpc('track_banner_download', { banner_id: bannerId });
+      await (supabase as any).rpc('track_banner_download', { banner_id: bannerId } as any);
     } catch (error) {
       console.error('Error tracking banner download:', error);
       // Don't throw error for tracking, as it's not critical
@@ -166,9 +166,9 @@ export class UserBannerService {
       throw new Error('User not authenticated');
     }
 
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('profiles')
-      .update({ banner_url: bannerUrl })
+      .update({ banner_url: bannerUrl } as any)
       .eq('id', user.user.id);
 
     if (error) {
@@ -185,13 +185,11 @@ export class UserBannerService {
       return false;
     }
 
-    const { data, error } = await supabase
-      .rpc('get_user_banner_access', { 
-        user_id: user.user.id, 
-        banner_id: bannerId 
-      });
-
-    if (error) {
+    const { data, error } = await (supabase as any)
+      .rpc('get_user_banner_access', {
+        user_id: user.user.id,
+        banner_id: bannerId
+      } as any);    if (error) {
       console.error('Error checking banner access:', error);
       return false;
     }
@@ -221,7 +219,7 @@ export class UserBannerService {
     }
 
     return data?.map(purchase => ({
-      ...purchase.banner,
+      ...(purchase as any).banner,
       hasAccess: true,
       isPurchased: true
     } as unknown as UserBannerTemplate)) || [];

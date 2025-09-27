@@ -40,18 +40,18 @@ async function handler(req: NextApiRequest, res: NextApiResponse, { user }: any)
         return res.status(500).json({ error: 'Failed to fetch user purchases' });
       }
 
-      const purchasedBannerIds = new Set(purchases?.map(p => p.banner_id) || []);
+      const purchasedBannerIds = new Set(purchases?.map(p => (p as any).banner_id) || []);
 
       // Add access information to each banner
       const bannersWithAccess = banners?.map(banner => {
-        const hasAccess = banner.is_free || 
-                         purchasedBannerIds.has(banner.id) ||
-                         checkAccessLevel(user, banner.access_level);
+        const hasAccess = (banner as any).is_free || 
+                         purchasedBannerIds.has((banner as any).id) ||
+                         checkAccessLevel(user, (banner as any).access_level);
 
         return {
-          ...banner,
+          ...(banner as any),
           hasAccess,
-          isPurchased: purchasedBannerIds.has(banner.id)
+          isPurchased: purchasedBannerIds.has((banner as any).id)
         };
       });
 

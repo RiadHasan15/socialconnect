@@ -19,7 +19,7 @@ export class XSSPrevention {
       } else {
         // Server-side
         const { window } = new JSDOM('');
-        this.domPurify = DOMPurify(window);
+        this.domPurify = DOMPurify(window as any);
       }
     }
     return this.domPurify;

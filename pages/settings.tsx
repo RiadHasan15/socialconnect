@@ -430,7 +430,7 @@ export default function SettingsPage() {
                         
                         // Create verification record in database
                         const { supabase } = await import('../supabase/client');
-                        const { error: verificationError } = await supabase
+                        const { error: verificationError } = await (supabase as any)
                           .from('creator_verifications')
                           .insert({
                             user_id: user.id,
@@ -438,19 +438,19 @@ export default function SettingsPage() {
                             submitted_at: new Date().toISOString(),
                             verification_documents: [fileUrl],
                             personal_info: {
-                              full_name: userProfile?.display_name || userProfile?.username,
+                              full_name: (userProfile as any)?.display_name || (userProfile as any)?.username,
                               email: user.email
                             }
-                          });
+                          } as any);
                         
                         if (verificationError) {
                           throw verificationError;
                         }
                         
                         // Update user's creator mode status to pending
-                        const { error: profileError } = await supabase
+                        const { error: profileError } = await (supabase as any)
                           .from('profiles')
-                          .update({ creator_mode_status: 'pending' })
+                          .update({ creator_mode_status: 'pending' } as any)
                           .eq('id', user.id);
                         
                         if (profileError) {
@@ -458,19 +458,19 @@ export default function SettingsPage() {
                         }
                         
                         // Send notification to admins
-                        const { error: notificationError } = await supabase
+                        const { error: notificationError } = await (supabase as any)
                           .from('notifications')
                           .insert({
                             user_id: user.id,
                             type: 'verification',
                             title: 'New Verification Request',
-                            content: `${userProfile?.display_name || userProfile?.username} has submitted a verification request`,
+                            content: `${(userProfile as any)?.display_name || (userProfile as any)?.username} has submitted a verification request`,
                             data: {
                               verification_id: user.id,
-                              user_name: userProfile?.display_name || userProfile?.username,
+                              user_name: (userProfile as any)?.display_name || (userProfile as any)?.username,
                               file_url: fileUrl
                             }
-                          });
+                          } as any);
                         
                         if (notificationError) {
                           console.error('Error creating notification:', notificationError);
