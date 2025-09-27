@@ -169,7 +169,7 @@ export const Footer = ({ className }: FooterProps) => {
         {/* Bottom section */}
         <div className={styles.bottomSection}>
           <div className={styles.copyright}>
-            <p>&copy; 2024 Tip. All rights reserved.</p>
+            <p>&copy; 2025 Tip. All rights reserved.</p>
           </div>
           <nav className={styles.legalLinks}>
             <Link href="/privacy" className={styles.legalLink}>
