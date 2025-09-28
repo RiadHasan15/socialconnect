@@ -11,11 +11,18 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,
-    flowType: 'pkce'
+    flowType: 'pkce',
+    storageKey: 'sb-kycpcmsfvawtvmtjseat-auth-token',
+    storage: typeof window !== 'undefined' ? window.localStorage : undefined
   },
   realtime: {
     params: {
       eventsPerSecond: 10
+    }
+  },
+  global: {
+    headers: {
+      'X-Client-Info': 'supabase-js-web'
     }
   }
 })

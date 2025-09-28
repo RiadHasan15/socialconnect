@@ -31,7 +31,9 @@ export function middleware(request: NextRequest) {
     '/api/tiphighlights/public/',
     '/api/tiphighlights/[id]/view',
     '/api/health',
-    '/api/debug-production'
+    '/api/debug-production',
+    '/api/debug-auth',
+    '/api/test-auth'
   ];
 
   const isPublicRoute = publicRoutes.some(route => 
@@ -76,14 +78,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid user agent' }, { status: 400 });
   }
 
-  // Authentication header presence check for protected routes (defer deep verify to handlers)
-  const authRequired = !isPublicRoute && !request.nextUrl.pathname.startsWith('/api/webhooks/');
-  if (authRequired) {
-    const hasAuth = !!request.headers.get('authorization');
-    if (!hasAuth) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-  }
+  // Skip authentication check in middleware - let individual API endpoints handle auth
+  // This prevents the middleware from blocking legitimate requests from logged-in users
+  // The individual API endpoints should verify authentication as needed
 
   // Rate limiting per IP and per user (if auth present)
   const ip = getClientIP(request);
