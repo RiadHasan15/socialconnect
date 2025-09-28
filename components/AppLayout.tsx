@@ -31,7 +31,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
   const auth = useAuth();
-  const { user, userProfile, signOut, isLoading } = auth || {};
+  const { user, userProfile, signOut, isLoading, isLoggingOut } = auth || {};
   const { isAdmin } = useAdminCheck();
   const [mounted, setMounted] = useState(false);
 
@@ -260,10 +260,10 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                           // Logout failed
                         }
                       }}
-                      disabled={isLoading}
+                      disabled={isLoggingOut}
                     >
                       <LogOut size={16} className={styles.menuIcon} />
-                      {isLoading ? 'Logging out...' : 'Logout'}
+                      {isLoggingOut ? 'Logging out...' : 'Logout'}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

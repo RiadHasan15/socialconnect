@@ -11,6 +11,7 @@ interface AuthContextType {
   user: User | null;
   userProfile: any;
   isLoading: boolean;
+  isLoggingOut: boolean;
   error: string | null;
   signIn: (email: string, password: string) => Promise<any>;
   signUp: (email: string, password: string) => Promise<any>;
@@ -42,6 +43,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -294,7 +296,7 @@ export function AuthProvider({ children }) {
   // Supabase logout
   const logout = async () => {
     try {
-      setIsLoading(true);
+      setIsLoggingOut(true);
       setError(null);
       
       // Immediately clear user state for instant UI feedback
@@ -308,14 +310,14 @@ export function AuthProvider({ children }) {
         setError(error.message);
       }
       
-      setIsLoading(false);
+      setIsLoggingOut(false);
       
       // Force redirect to homepage
       window.location.href = '/';
     } catch (error) {
       console.error('Logout error:', error);
       setError('Failed to logout');
-      setIsLoading(false);
+      setIsLoggingOut(false);
       // Still redirect even if there's an error
       window.location.href = '/';
     }
@@ -754,6 +756,7 @@ export function AuthProvider({ children }) {
       user, 
       userProfile,
       isLoading: !mounted || isLoading, // Keep loading until mounted AND auth is resolved
+      isLoggingOut,
       error, 
       signUp, 
       signIn: login, 
