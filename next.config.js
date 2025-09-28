@@ -3,7 +3,12 @@ const nextConfig = {
   reactStrictMode: true,
   experimental: {
     serverActions: {
-      allowedOrigins: ['localhost:3000', '*.vercel.app', 'tipzoapp.com', 'www.tipzoapp.com']
+      allowedOrigins: [
+        ...(process.env.NODE_ENV === 'development' ? ['localhost:3000'] : []),
+        '*.vercel.app', 
+        'tipzoapp.com', 
+        'www.tipzoapp.com'
+      ]
     }
   },
   async headers() {
