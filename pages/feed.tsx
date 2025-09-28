@@ -35,19 +35,13 @@ export default function FeedPage() {
 
   // Load feed data
   useEffect(() => {
-    // Only load feed if not loading auth state
-    if (!authLoading) {
-      loadFeedData();
-    }
-  }, [filter, currentPage, authLoading]);
+    loadFeedData();
+  }, [filter, currentPage]);
 
   // Load creators carousel
   useEffect(() => {
-    // Only load creators if not loading auth state
-    if (!authLoading) {
-      loadCreators();
-    }
-  }, [authLoading]);
+    loadCreators();
+  }, []);
 
   // Set up real-time subscriptions
   useEffect(() => {
@@ -215,8 +209,8 @@ export default function FeedPage() {
     };
   };
 
-  // Show loading state while auth is loading
-  if (authLoading) {
+  // Show loading state only if both auth AND feed are loading
+  if (authLoading && isLoadingFeed) {
     return (
       <div className={styles.container}>
         <div className={styles.loadingState}>

@@ -289,9 +289,9 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             <p className={styles.paywallSubtext}>
               Get access to exclusive content and support your favorite creator
             </p>
-            {creator.monthlySubscriptionPrice && (
+            {(creator.monthlySubscriptionPrice || 0) > 0 && (
               <p className={styles.pricingText}>
-                ${creator.monthlySubscriptionPrice.toFixed(2)}/month
+                ${creator.monthlySubscriptionPrice?.toFixed(2)}/month
               </p>
             )}
             <Button 
@@ -316,9 +316,9 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             <p className={styles.paywallSubtext}>
               Unlock this exclusive post
             </p>
-            {post.postPrice && (
+            {(post.postPrice || 0) > 0 && (
               <p className={styles.pricingText}>
-                £{post.postPrice.toFixed(2)}
+                £{post.postPrice?.toFixed(2)}
               </p>
             )}
             <Button 
@@ -718,7 +718,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         }}
       />
 
-      {creator.monthlySubscriptionPrice && creator.monthlySubscriptionPrice > 0 && (
+      {(creator.monthlySubscriptionPrice || 0) > 0 && (
         <SubscriptionModal
           creator={{
             id: creator.id,
