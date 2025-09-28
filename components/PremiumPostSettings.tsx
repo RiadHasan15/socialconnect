@@ -27,7 +27,7 @@ import { Switch } from "./Switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs";
 import { Badge } from "./Badge";
 import { toast } from "sonner";
-import { supabase } from "../helpers/_publicConfigs";
+import { supabase } from "../supabase/client";
 import { useAuth } from "../helpers/useAuth";
 import styles from "./PremiumPostSettings.module.css";
 

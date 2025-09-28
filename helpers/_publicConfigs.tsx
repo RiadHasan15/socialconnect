@@ -1,9 +1,1 @@
-// NOTE: this file is generated and should not be manually modified
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-console.log('Supabase URL:', supabaseUrl); // Debug log
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// This file should not create a Supabase client. Use '../supabase/client' for all browser/client-side Supabase usage.

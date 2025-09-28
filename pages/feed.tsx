@@ -33,10 +33,13 @@ export default function FeedPage() {
   
   const postsPerPage = 6;
 
-  // Load feed data
+  // Load feed data only when auth is ready and user is available
   useEffect(() => {
-    loadFeedData();
-  }, [filter, currentPage]);
+    if (!authLoading && user) {
+      loadFeedData();
+    }
+    // If not ready, do nothing (spinner will show)
+  }, [authLoading, user, filter, currentPage]);
 
   // Load creators carousel
   useEffect(() => {
@@ -209,8 +212,8 @@ export default function FeedPage() {
     };
   };
 
-  // Show loading state only if both auth AND feed are loading
-  if (authLoading && isLoadingFeed) {
+  // Show loading state if auth is loading or user is not ready
+  if (authLoading || !user) {
     return (
       <div className={styles.container}>
         <div className={styles.loadingState}>
