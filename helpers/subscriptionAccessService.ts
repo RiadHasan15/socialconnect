@@ -91,7 +91,8 @@ class SubscriptionAccessService {
       }
 
       // Check user's subscription to the creator
-      const { data: subscription, error: subscriptionError } = await supabase
+
+      const { data: subscriptions, error: subscriptionError } = await supabase
         .from('subscriptions')
         .select(`
           id,
@@ -101,8 +102,9 @@ class SubscriptionAccessService {
           subscription_tier
         `)
         .eq('subscriber_id', userId)
-        .eq('creator_id', post.user_id)
-        .single();
+        .eq('creator_id', post.user_id);
+
+      const subscription = Array.isArray(subscriptions) && subscriptions.length > 0 ? subscriptions[0] : null;
 
       if (subscriptionError && subscriptionError.code !== 'PGRST116') {
         console.error('Error checking subscription:', subscriptionError);
