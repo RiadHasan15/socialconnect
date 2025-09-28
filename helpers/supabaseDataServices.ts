@@ -933,7 +933,7 @@ class SubscriptionDataService {
         .eq('subscriber_id', subscriberId)
         .eq('creator_id', creatorId)
         .eq('status', 'active')
-        .single();
+        .maybeSingle();
 
       if (error && error.code !== 'PGRST116') {
         console.error('Error checking subscription:', error);

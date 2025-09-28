@@ -1,4 +1,6 @@
 import '../global.css';
+
+// DEBUG: Log Supabase env variables at runtime
 import { AppLayout } from '../components/AppLayout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';

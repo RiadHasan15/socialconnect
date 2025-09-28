@@ -43,7 +43,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .eq('subscriber_id', user_id)
       .eq('creator_id', creator_id)
       .eq('status', 'active')
-      .single();
+      .maybeSingle();
 
     if (existingSubscription) {
       return res.status(400).json({ error: 'You are already subscribed to this creator' });
