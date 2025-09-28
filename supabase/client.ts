@@ -12,7 +12,8 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     detectSessionInUrl: true,
     flowType: 'pkce',
-    storageKey: 'sb-kycpcmsfvawtvmtjseat-auth-token'
+    storageKey: 'sb-kycpcmsfvawtvmtjseat-auth-token',
+    debug: process.env.NODE_ENV === 'development'
   },
   realtime: {
     params: {

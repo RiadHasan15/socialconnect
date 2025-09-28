@@ -34,7 +34,8 @@ export function middleware(request: NextRequest) {
     '/api/debug-production',
     '/api/debug-auth',
     '/api/test-auth',
-    '/api/auth-debug'
+    '/api/auth-debug',
+    '/api/test-login'
   ];
 
   const isPublicRoute = publicRoutes.some(route => 

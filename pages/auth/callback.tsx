@@ -9,10 +9,17 @@ export default function AuthCallback() {
     const handleAuthCallback = async () => {
       try {
         console.log('🔄 Auth callback started');
+        console.log('📍 Current URL:', window.location.href);
+        console.log('🔍 URL params:', router.query);
         
-        // Wait a moment for OAuth flow to complete
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        // Handle OAuth code exchange if present
+        const hashFragment = window.location.hash;
+        const urlParams = new URLSearchParams(window.location.search);
         
+        console.log('📋 Hash fragment:', hashFragment);
+        console.log('📋 URL params:', Object.fromEntries(urlParams));
+        
+        // Let Supabase handle the OAuth callback automatically
         const { data, error } = await supabase.auth.getSession();
         
         if (error) {

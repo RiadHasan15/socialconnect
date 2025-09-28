@@ -252,14 +252,27 @@ export function AuthProvider({ children }) {
   const signInWithGoogle = async () => {
     setIsLoading(true);
     setError(null);
+    
+    console.log('🔄 Starting Google OAuth with redirect to:', `${window.location.origin}/auth/callback`);
+    
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+        }
       }
     });
+    
+    console.log('📡 Google OAuth result:', { data, error });
+    
     setIsLoading(false);
-    if (error) setError(error.message);
+    if (error) {
+      console.error('❌ Google OAuth error:', error);
+      setError(error.message);
+    }
     return { data, error };
   };
 
