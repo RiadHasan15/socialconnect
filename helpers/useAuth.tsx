@@ -100,62 +100,56 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Supabase session management - only run after component is mounted
+  // Robust Supabase session management
   useEffect(() => {
     if (!mounted) return;
 
-    let isInitialCheckDone = false;
+    let unsub: any = null;
+    let isMounted = true;
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('🔄 useAuth: Auth state change:', event, session?.user?.email);
+    // Helper to set user/profile from session
+    const setSessionUser = async (session) => {
       if (session?.user) {
         setUser(session.user);
         try {
-          // Mark user online
           await (supabase.rpc as any)('set_user_activity', {
             p_user_id: session.user.id,
             p_is_online: true
           });
         } catch {}
-        // Fetch full user profile
-        console.log('👤 useAuth: Fetching profile for authenticated user...');
         const profile = await fetchUserProfile(session.user.id);
         setUserProfile(profile);
       } else {
-        console.log('❌ useAuth: No session - clearing user state');
         setUser(null);
         setUserProfile(null);
       }
-      
-      // Only set loading false if this isn't part of the initial check
-      if (isInitialCheckDone) {
+    };
+
+    // On mount, restore session from storage and refresh tokens if needed
+    (async () => {
+      setIsLoading(true);
+      const { data, error } = await supabase.auth.getSession();
+      if (isMounted) {
+        if (data?.session) {
+          await setSessionUser(data.session);
+        } else {
+          setUser(null);
+          setUserProfile(null);
+        }
         setIsLoading(false);
       }
-    });
-    
-    // Initial check - only run once after mounting
-    console.log('🔍 useAuth: Initial auth check...');
-    supabase.auth.getUser().then(async ({ data, error }) => {
-      if (data?.user) {
-        console.log('👤 useAuth: Initial user found:', data.user.email);
-        setUser(data.user);
-        try {
-          await (supabase.rpc as any)('set_user_activity', {
-            p_user_id: data.user.id,
-            p_is_online: true
-          });
-        } catch {}
-        const profile = await fetchUserProfile(data.user.id);
-        setUserProfile(profile);
-      } else {
-        console.log('❌ useAuth: No initial user found');
-      }
-      isInitialCheckDone = true;
+    })();
+
+    // Listen for auth state changes (login, logout, token refresh)
+    unsub = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('🔄 useAuth: Auth state change:', event, session?.user?.email);
+      await setSessionUser(session);
       setIsLoading(false);
     });
-    
+
     return () => {
-      authListener.subscription.unsubscribe();
+      isMounted = false;
+      if (unsub && unsub.subscription) unsub.subscription.unsubscribe();
     };
   }, [mounted]);
 
