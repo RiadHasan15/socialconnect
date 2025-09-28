@@ -43,6 +43,12 @@ export function AuthProvider({ children }) {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  // Handle hydration
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Fetch user profile data from Supabase
   const fetchUserProfile = async (userId) => {
@@ -92,8 +98,12 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Supabase session management
+  // Supabase session management - only run after component is mounted
   useEffect(() => {
+    if (!mounted) return;
+
+    let isInitialCheckDone = false;
+
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('🔄 useAuth: Auth state change:', event, session?.user?.email);
       if (session?.user) {
@@ -114,10 +124,14 @@ export function AuthProvider({ children }) {
         setUser(null);
         setUserProfile(null);
       }
-      setIsLoading(false);
+      
+      // Only set loading false if this isn't part of the initial check
+      if (isInitialCheckDone) {
+        setIsLoading(false);
+      }
     });
     
-    // Initial check
+    // Initial check - only run once after mounting
     console.log('🔍 useAuth: Initial auth check...');
     supabase.auth.getUser().then(async ({ data, error }) => {
       if (data?.user) {
@@ -134,13 +148,14 @@ export function AuthProvider({ children }) {
       } else {
         console.log('❌ useAuth: No initial user found');
       }
+      isInitialCheckDone = true;
       setIsLoading(false);
     });
     
     return () => {
       authListener.subscription.unsubscribe();
     };
-  }, []);
+  }, [mounted]);
 
   // Heartbeat activity ping
   useEffect(() => {
@@ -738,7 +753,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider value={{ 
       user, 
       userProfile,
-      isLoading, 
+      isLoading: !mounted || isLoading, // Keep loading until mounted AND auth is resolved
       error, 
       signUp, 
       signIn: login, 

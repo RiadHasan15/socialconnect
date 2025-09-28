@@ -7,6 +7,7 @@ import { AuthProvider } from '../helpers/useAuth';
 import { SonnerToaster } from '../components/SonnerToaster';
 import { useVisitorTracking } from '../helpers/useVisitorTracking';
 import { initializeTheme } from '../helpers/themeMode';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 // Component to handle visitor tracking
 function VisitorTracker() {
@@ -27,18 +28,20 @@ export default function MyApp({ Component, pageProps }) {
   const isLanding = router.pathname === '/';
 
   return (
-    <AuthProvider>
-      <QueryClientProvider client={queryClient}>
-        <VisitorTracker />
-        {isLanding ? (
-          <Component {...pageProps} />
-        ) : (
-          <AppLayout>
+    <ErrorBoundary>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
+          <VisitorTracker />
+          {isLanding ? (
             <Component {...pageProps} />
-          </AppLayout>
-        )}
-        <SonnerToaster />
-      </QueryClientProvider>
-    </AuthProvider>
+          ) : (
+            <AppLayout>
+              <Component {...pageProps} />
+            </AppLayout>
+          )}
+          <SonnerToaster />
+        </QueryClientProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 } 
