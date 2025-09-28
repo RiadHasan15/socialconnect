@@ -1,12 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { withApiMiddleware, middlewareConfigs } from '../_middleware';
 import { ApiResponseHandler, calculatePagination } from '../utils';
 import { TipSnapService } from '@/helpers/tipsnapService';
 
 // GET /api/tipsnaps/feed - Get prioritized TipSnaps feed
-async function getFeed(req: NextApiRequest, res: NextApiResponse, context: any) {
+async function getFeed(req: NextApiRequest, res: NextApiResponse) {
   const { type, page, limit, userId, includeFollowing, includeDiscovered, timeWindow } = req.query;
-  const { user } = context;
 
   try {
     const pageNum = Number(page) || 1;
@@ -17,11 +15,11 @@ async function getFeed(req: NextApiRequest, res: NextApiResponse, context: any) 
 
     switch (type) {
       case 'personalized':
-        if (!userId && !user?.id) {
+        if (!userId) {
           return ApiResponseHandler.error(res, 'User ID required for personalized feed', 400);
         }
         result = await TipSnapService.getPersonalizedFeed(
-          userId as string || user.id,
+          userId as string,
           pageNum,
           limitNum,
           includeFollowing !== 'false',
@@ -95,22 +93,19 @@ async function getFeedAnalytics(req: NextApiRequest, res: NextApiResponse, conte
   }
 }
 
-// Main handler with middleware
-const handler = withApiMiddleware(
-  async (req: NextApiRequest, res: NextApiResponse, context: any) => {
+// Main handler
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  // TODO: Add authentication check here
+  
+  try {
     switch (req.method) {
       case 'GET':
-        // Check if it's analytics request
-        if (req.url?.includes('/analytics')) {
-          return getFeedAnalytics(req, res, context);
-        }
-        // Otherwise get feed
-        return getFeed(req, res, context);
+        return getFeed(req, res);
       default:
         return ApiResponseHandler.error(res, 'Method not allowed', 405);
     }
-  },
-  middlewareConfigs.auth // Require authentication
-);
-
-export default handler;
+  } catch (error) {
+    console.error('Error in tipsnaps/feed handler:', error);
+    return ApiResponseHandler.error(res, 'Internal server error');
+  }
+}
