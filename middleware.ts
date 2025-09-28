@@ -30,7 +30,8 @@ export function middleware(request: NextRequest) {
     '/api/auth/',
     '/api/tiphighlights/public/',
     '/api/tiphighlights/[id]/view',
-    '/api/health'
+    '/api/health',
+    '/api/debug-production'
   ];
 
   const isPublicRoute = publicRoutes.some(route => 
