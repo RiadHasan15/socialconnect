@@ -1,8 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { supabase } from '../supabase/client';
-
-// Type-safe wrapper for supabase operations
-const supabaseClient = supabase as any;
+import { createServerSupabaseClient } from './supabaseServer';
 
 export interface AuthenticatedUser {
   id: string;
@@ -14,23 +11,18 @@ export interface AuthenticatedUser {
 
 export async function authenticateUser(req: NextApiRequest): Promise<AuthenticatedUser | null> {
   try {
-    // Get the authorization header
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return null;
-    }
-
-    const token = authHeader.substring(7);
+    // Create a Supabase client that can read cookies
+    const supabase = createServerSupabaseClient(req);
     
-    // Verify the JWT token with Supabase
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    // Try to get the user directly (this will use the token from headers/cookies)
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
     
-    if (error || !user) {
+    if (userError || !user) {
       return null;
     }
 
     // Get user profile data
-    const { data: profile, error: profileError } = await supabaseClient
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('id, username, plan, is_admin')
       .eq('id', user.id)
