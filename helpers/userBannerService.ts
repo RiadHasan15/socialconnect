@@ -155,7 +155,13 @@ export class UserBannerService {
       throw error;
     }
 
-    return data || [];
+    return (data || []).map((c) => ({
+      ...c,
+      description: c.description ?? undefined,
+      icon: c.icon ?? undefined,
+      sort_order: c.sort_order ?? 0,
+      created_at: c.created_at ?? undefined
+    }));
   }
 
   // Apply banner to user profile

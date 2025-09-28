@@ -50,7 +50,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
           )
         `)
         .eq('follower_id', user.id)
-        .limit(50); // Get more to filter for mutuals
+        .limit(50) as { data: { following_id: string }[] | null, error: any };
 
       if (followingError) {
         console.error('Error fetching following:', followingError);

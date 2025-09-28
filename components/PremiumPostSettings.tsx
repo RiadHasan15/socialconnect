@@ -166,12 +166,13 @@ export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClos
     setIsLoading(true);
     try {
       // Load default pricing settings
+
       const { data: defaultSettings } = await supabase
         .from('creator_settings')
         .select('*')
         .eq('user_id', user.id)
         .eq('setting_type', 'default_pricing')
-        .single();
+        .single() as { data: { default_pay_per_post_price?: number; enable_default_pricing?: boolean } | null };
 
       if (defaultSettings) {
         defaultPricingForm.setValue("defaultPayPerPostPrice", defaultSettings.default_pay_per_post_price || 2.99);
@@ -186,7 +187,12 @@ export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClos
         .order('created_at', { ascending: false });
 
       if (templates) {
-        setPricingTemplates(templates);
+        setPricingTemplates(
+          templates.map((t: any) => ({
+            ...t,
+            description: t.description === null ? undefined : t.description,
+          }))
+        );
       }
 
       // Load auto-pricing rules
@@ -197,7 +203,16 @@ export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClos
         .order('created_at', { ascending: false });
 
       if (rules) {
-        setAutoPricingRules(rules);
+        setAutoPricingRules(
+          rules.map((r: any) => ({
+            ...r,
+            enabled: r.enabled === null ? false : r.enabled,
+            length_multiplier: r.length_multiplier === null ? undefined : r.length_multiplier,
+            max_length: r.max_length === null ? undefined : r.max_length,
+            media_count_multiplier: r.media_count_multiplier === null ? undefined : r.media_count_multiplier,
+            min_length: r.min_length === null ? undefined : r.min_length,
+          }))
+        );
       }
 
       // Load revenue goals
@@ -208,7 +223,14 @@ export const PremiumPostSettings: React.FC<PremiumPostSettingsProps> = ({ onClos
         .single();
 
       if (goals) {
-        setRevenueGoals(goals);
+        setRevenueGoals({
+          ...goals,
+          monthly_goal: goals.monthly_goal === null ? 0 : goals.monthly_goal,
+          yearly_goal: goals.yearly_goal === null ? 0 : goals.yearly_goal,
+          current_monthly_revenue: goals.current_monthly_revenue === null ? 0 : goals.current_monthly_revenue,
+          current_yearly_revenue: goals.current_yearly_revenue === null ? 0 : goals.current_yearly_revenue,
+          enable_notifications: goals.enable_notifications === null ? false : goals.enable_notifications,
+        });
         revenueGoalForm.setValue("monthlyGoal", goals.monthly_goal || 0);
         revenueGoalForm.setValue("yearlyGoal", goals.yearly_goal || 0);
         revenueGoalForm.setValue("enableNotifications", goals.enable_notifications || true);

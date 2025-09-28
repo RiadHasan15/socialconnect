@@ -56,7 +56,7 @@ export async function postProfileComment(profileId: string, userId: string, cont
 
 export async function deleteProfileComment(commentId: string, userId: string) {
   const { error } = await supabase
-    .from('profile_comments')
+    .from('profile_comments' as any)
     .delete()
     .eq('id', commentId)
     .eq('user_id', userId);

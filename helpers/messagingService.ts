@@ -1,4 +1,4 @@
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 import { notificationService, NotificationService } from './notificationService';
 
 export interface Message {
@@ -52,8 +52,8 @@ export class MessagingService {
   static async getOrCreateConversation(user1Id: string, user2Id: string): Promise<string> {
     try {
       const { data, error } = await supabase.rpc('get_or_create_conversation', {
-        user1_id: user1Id,
-        user2_id: user2Id
+        p_user1_id: user1Id,
+        p_user2_id: user2Id
       });
 
       if (error) {
@@ -80,18 +80,27 @@ export class MessagingService {
     attachmentFilename?: string,
     attachmentSize?: number
   ): Promise<Message> {
+
+    if (!conversationId || !senderId || !content) {
+      throw new Error('conversationId, senderId, and content are required');
+    }
     try {
+      if (!conversationId || !senderId || !content) {
+        throw new Error('conversationId, senderId, and content are required');
+      }
+      const insertObj: any = {
+        conversation_id: conversationId,
+        sender_id: senderId,
+        content,
+        message_type: messageType,
+      };
+      if (attachmentUrl) insertObj.attachment_url = attachmentUrl;
+      if (attachmentFilename) insertObj.attachment_filename = attachmentFilename;
+      if (typeof attachmentSize !== 'undefined') insertObj.attachment_size = attachmentSize;
+
       const { data, error } = await supabase
         .from('messages')
-        .insert({
-          conversation_id: conversationId,
-          sender_id: senderId,
-          content,
-          message_type: messageType,
-          attachment_url: attachmentUrl,
-          attachment_filename: attachmentFilename,
-          attachment_size: attachmentSize
-        })
+        .insert(insertObj)
         .select(`
           *,
           sender:profiles!messages_sender_id_fkey (
@@ -109,9 +118,16 @@ export class MessagingService {
       }
 
       // Send notification to recipient (if not the sender)
-      await this.sendNotificationToRecipient(data, conversationId, senderId);
-
-      return data;
+      const safeMessage = {
+        ...data,
+        message_type: (data as any).message_type || messageType,
+        is_spam: (data as any).is_spam === null || typeof (data as any).is_spam === 'undefined' ? false : (data as any).is_spam,
+        created_at: (data as any).created_at ?? '',
+        read_at: (data as any).read_at === null ? undefined : (data as any).read_at,
+        sender: data.sender ? { ...data.sender, avatar_url: data.sender.avatar_url === null ? '' : data.sender.avatar_url } : undefined,
+      };
+      await this.sendNotificationToRecipient(safeMessage, conversationId, senderId);
+      return safeMessage;
     } catch (error) {
       console.error('Error in sendMessage:', error);
       throw error;
@@ -311,7 +327,40 @@ export class MessagingService {
         })
       );
 
-      return conversationsWithDetails;
+      // Map last_message_id: null to undefined for Conversation type
+      return conversationsWithDetails.map(conv => ({
+        ...conv,
+        last_message_id: conv.last_message_id === null ? undefined : conv.last_message_id,
+        created_at: conv.created_at === null ? '' : conv.created_at,
+        updated_at: conv.updated_at === null ? '' : conv.updated_at,
+        last_message: Array.isArray(conv.last_message) && conv.last_message.length > 0
+          ? (() => {
+              const msg = conv.last_message[0];
+              return {
+                id: typeof msg.id === 'string' ? msg.id : '',
+                conversation_id: typeof msg.conversation_id === 'string' ? msg.conversation_id : '',
+                sender_id: typeof msg.sender_id === 'string' ? msg.sender_id : '',
+                message_type: 'text',
+                is_spam: msg.is_spam === null || typeof msg.is_spam === 'undefined' ? false : Boolean(msg.is_spam),
+                created_at: typeof msg.created_at === 'string' ? msg.created_at : '',
+                content: typeof msg.content === 'string' ? msg.content : undefined,
+                read_at: typeof msg.read_at === 'string' ? msg.read_at : undefined,
+                sender: msg.sender ? {
+                  id: typeof msg.sender.id === 'string' ? msg.sender.id : '',
+                  username: typeof msg.sender.username === 'string' ? msg.sender.username : '',
+                  display_name: typeof msg.sender.display_name === 'string' ? msg.sender.display_name : '',
+                  avatar_url: typeof msg.sender.avatar_url === 'string' ? msg.sender.avatar_url : '',
+                } : undefined,
+              };
+            })()
+          : undefined,
+        other_participant: conv.other_participant === null
+          ? undefined
+          : {
+              ...conv.other_participant,
+              avatar_url: conv.other_participant.avatar_url === null ? '' : conv.other_participant.avatar_url,
+            },
+      }));
     } catch (error) {
       console.error('Error in getUserConversations:', error);
       throw error;
@@ -356,7 +405,11 @@ export class MessagingService {
       // Mark messages as read
       await this.markMessagesAsRead(conversationId, userId);
 
-      return data || [];
+      // Ensure each message has message_type (fallback to empty string if missing)
+      return (data || []).map((msg: any) => ({
+        ...msg,
+        message_type: typeof msg.message_type === 'string' ? msg.message_type : '',
+      }));
     } catch (error) {
       console.error('Error in getConversationMessages:', error);
       throw error;
@@ -393,7 +446,11 @@ export class MessagingService {
         throw error;
       }
 
-      return data || [];
+      // Ensure each message has message_type (fallback to empty string if missing)
+      return (data || []).map((msg: any) => ({
+        ...msg,
+        message_type: typeof msg.message_type === 'string' ? msg.message_type : '',
+      }));
     } catch (error) {
       console.error('Error in getSpamMessages:', error);
       throw error;

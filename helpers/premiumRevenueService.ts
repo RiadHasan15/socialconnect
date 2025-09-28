@@ -1,4 +1,4 @@
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 
 /**
  * Premium Revenue Service

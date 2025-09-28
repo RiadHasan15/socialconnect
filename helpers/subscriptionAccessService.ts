@@ -1,4 +1,4 @@
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 
 /**
  * Subscription Access Service
@@ -121,55 +121,73 @@ class SubscriptionAccessService {
         };
       }
 
+      // Defensive: check subscription has expected properties (not a SelectQueryError)
+      if (
+        typeof subscription !== 'object' ||
+        subscription === null ||
+        Array.isArray(subscription) ||
+        typeof (subscription as any).status === 'undefined' ||
+        typeof (subscription as any).id === 'undefined' ||
+        typeof (subscription as any).expires_at === 'undefined' ||
+        typeof (subscription as any).plan === 'undefined'
+      ) {
+        return {
+          hasAccess: false,
+          message: 'Subscription record is invalid (schema mismatch)',
+          subscriptionType: 'none'
+        };
+      }
+      // Type assertion: subscription is now the expected type
+      type SubscriptionRow = { id: string; status: string; expires_at: string; plan: string; subscription_tier?: string };
+      const safeSubscription = subscription as SubscriptionRow;
+
       // Check subscription status
-      if (subscription.status !== 'active') {
+  if (safeSubscription.status !== 'active') {
         return {
           hasAccess: false,
           message: 'Your subscription is not active',
           subscriptionType: 'expired',
           subscriptionDetails: {
-            id: subscription.id,
-            status: subscription.status,
-            expiresAt: subscription.expires_at,
-            plan: subscription.plan
+            id: safeSubscription.id,
+            status: safeSubscription.status,
+            expiresAt: safeSubscription.expires_at,
+            plan: safeSubscription.plan
           }
         };
       }
 
       // Check if subscription has expired
-      if (subscription.expires_at && new Date(subscription.expires_at) < new Date()) {
+  if (safeSubscription.expires_at && new Date(safeSubscription.expires_at) < new Date()) {
         return {
           hasAccess: false,
           message: 'Your subscription has expired',
           subscriptionType: 'expired',
           subscriptionDetails: {
-            id: subscription.id,
-            status: subscription.status,
-            expiresAt: subscription.expires_at,
-            plan: subscription.plan
+            id: safeSubscription.id,
+            status: safeSubscription.status,
+            expiresAt: safeSubscription.expires_at,
+            plan: safeSubscription.plan
           }
         };
       }
 
       // Check subscription tier compatibility
       if (post.subscription_tier && post.subscription_tier !== 'all') {
-        const userTier = subscription.subscription_tier || 'basic';
+        const userTier = safeSubscription.subscription_tier || 'basic';
         const requiredTier = post.subscription_tier;
-        
         const tierLevels = { basic: 1, premium: 2 };
         const userTierLevel = tierLevels[userTier as keyof typeof tierLevels] || 0;
         const requiredTierLevel = tierLevels[requiredTier as keyof typeof tierLevels] || 0;
-        
         if (userTierLevel < requiredTierLevel) {
           return {
             hasAccess: false,
             message: `This content requires a ${requiredTier} subscription`,
             subscriptionType: 'active',
             subscriptionDetails: {
-              id: subscription.id,
-              status: subscription.status,
-              expiresAt: subscription.expires_at,
-              plan: subscription.plan
+              id: safeSubscription.id,
+              status: safeSubscription.status,
+              expiresAt: safeSubscription.expires_at,
+              plan: safeSubscription.plan
             }
           };
         }
@@ -180,10 +198,10 @@ class SubscriptionAccessService {
         message: 'Access granted via subscription',
         subscriptionType: 'active',
         subscriptionDetails: {
-          id: subscription.id,
-          status: subscription.status,
-          expiresAt: subscription.expires_at,
-          plan: subscription.plan
+          id: safeSubscription.id,
+          status: safeSubscription.status,
+          expiresAt: safeSubscription.expires_at,
+          plan: safeSubscription.plan
         }
       };
     } catch (error) {
@@ -233,8 +251,8 @@ class SubscriptionAccessService {
       if (!post.is_premium) {
         return {
           hasPreview: true,
-          previewContent: post.content_text,
-          previewMediaUrls: post.media_urls,
+    previewContent: post.content_text === null ? undefined : post.content_text,
+    previewMediaUrls: post.media_urls === null ? undefined : post.media_urls,
           message: 'Full content available'
         };
       }
@@ -243,8 +261,8 @@ class SubscriptionAccessService {
       if (post.user_id === userId) {
         return {
           hasPreview: true,
-          previewContent: post.content_text,
-          previewMediaUrls: post.media_urls,
+    previewContent: post.content_text === null ? undefined : post.content_text,
+    previewMediaUrls: post.media_urls === null ? undefined : post.media_urls,
           message: 'Full content available (owner)'
         };
       }
@@ -254,8 +272,8 @@ class SubscriptionAccessService {
       if (subscriptionAccess.hasAccess) {
         return {
           hasPreview: true,
-          previewContent: post.content_text,
-          previewMediaUrls: post.media_urls,
+    previewContent: post.content_text === null ? undefined : post.content_text,
+    previewMediaUrls: post.media_urls === null ? undefined : post.media_urls,
           message: 'Full content available via subscription'
         };
       }
@@ -399,7 +417,7 @@ class SubscriptionAccessService {
       const expiredSubscribers = subscriptions?.filter(sub => sub.status === 'expired').length || 0;
       
       const subscriptionRevenue = subscriptions?.reduce((total, sub) => {
-        return total + (sub.amount || 0);
+  return total + (sub.price || 0);
       }, 0) || 0;
 
       // Get creator's post IDs first
@@ -418,7 +436,9 @@ class SubscriptionAccessService {
         .in('post_id', creatorPostIds);
 
       const postAccessCounts = accessLogs?.reduce((acc, item) => {
-        acc[item.post_id] = (acc[item.post_id] || 0) + 1;
+        if (item.post_id !== null) {
+          acc[item.post_id] = (acc[item.post_id] || 0) + 1;
+        }
         return acc;
       }, {} as Record<string, number>) || {};
 

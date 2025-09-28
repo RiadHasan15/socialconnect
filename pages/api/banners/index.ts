@@ -15,7 +15,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse, { user }: any)
         .order('created_at', { ascending: false });
 
       if (category && category !== 'all') {
-        query = query.eq('category', category);
+        const categoryValue = Array.isArray(category) ? category[0] : category;
+        query = query.eq('category', categoryValue);
       }
 
       if (featured === 'true') {

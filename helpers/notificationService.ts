@@ -3,7 +3,7 @@
  * Handles browser notifications for new messages
  */
 
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 
 export interface NotificationPermission {
   granted: boolean;
@@ -249,8 +249,8 @@ class NotificationService {
         content: notification.content,
         data: notification.data || {},
         read: !!notification.read_at,
-        created_at: notification.created_at,
-        read_at: notification.read_at
+        created_at: notification.created_at === null ? '' : notification.created_at,
+        read_at: notification.read_at === null ? undefined : notification.read_at
       }));
 
       // Get total count

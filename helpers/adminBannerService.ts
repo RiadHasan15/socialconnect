@@ -66,7 +66,10 @@ export class AdminBannerService {
       throw error;
     }
 
-    return data || [];
+    return (data || []).map((item: any) => ({
+      ...item,
+      description: item.description === null ? undefined : item.description,
+    }));
   }
 
   // Get banner templates by category
@@ -84,7 +87,10 @@ export class AdminBannerService {
       throw error;
     }
 
-    return data || [];
+    return (data || []).map((item: any) => ({
+      ...item,
+      description: item.description === null ? undefined : item.description,
+    }));
   }
 
   // Get single banner template
@@ -99,8 +105,20 @@ export class AdminBannerService {
       console.error('Error fetching banner template:', error);
       return null;
     }
-
-    return data;
+    if (!data) return null;
+    return {
+      ...data,
+      description: data.description === null ? undefined : data.description,
+      thumbnail_url: data.thumbnail_url === null ? undefined : data.thumbnail_url,
+      price_coins: data.price_coins === null ? 0 : data.price_coins,
+      access_level: data.access_level as 'all' | 'pro' | 'elite' | 'creator',
+      created_by: data.created_by === null ? undefined : data.created_by,
+      sort_order: data.sort_order === null ? 0 : data.sort_order,
+      download_count: data.download_count === null ? 0 : data.download_count,
+      purchase_count: data.purchase_count === null ? 0 : data.purchase_count,
+      created_at: data.created_at === null ? '' : data.created_at,
+      updated_at: data.updated_at === null ? '' : data.updated_at,
+    };
   }
 
   // Create new banner template
@@ -121,7 +139,11 @@ export class AdminBannerService {
       throw error;
     }
 
-    return data;
+    if (!data) return data;
+    return {
+      ...data,
+      description: data.description === null ? undefined : data.description,
+    };
   }
 
   // Update banner template
@@ -199,7 +221,10 @@ export class AdminBannerService {
       throw error;
     }
 
-    return data || [];
+    return (data || []).map((item: any) => ({
+      ...item,
+      description: item.description === null ? undefined : item.description,
+    }));
   }
 
   // Create banner category
@@ -258,7 +283,10 @@ export class AdminBannerService {
       throw error;
     }
 
-    return data || [];
+    return (data || []).map((item: any) => ({
+      ...item,
+      purchased_at: item.purchased_at === null ? '' : item.purchased_at,
+    }));
   }
 
   // Get banner analytics

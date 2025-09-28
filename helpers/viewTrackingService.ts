@@ -231,7 +231,7 @@ export class ViewTrackingService {
   static async getPhotoViewSummary(photoUrl: string): Promise<PhotoViewStats | null> {
     try {
       const { data, error } = await supabase
-        .from('photo_view_summary')
+        .from('photo_view_summary' as any)
         .select('*')
         .eq('photo_url', photoUrl)
         .single();

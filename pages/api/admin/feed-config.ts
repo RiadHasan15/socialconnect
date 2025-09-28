@@ -7,7 +7,7 @@ async function getFeedConfig(req: NextApiRequest, res: NextApiResponse) {
 
   try {
     const { data: config, error } = await supabase
-      .from('feed_configuration')
+      .from('feed_configuration' as any)
       .select('*')
       .order('config_key');
 

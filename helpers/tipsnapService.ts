@@ -1,4 +1,3 @@
-import { supabase as publicSupabase } from './_publicConfigs';
 import { supabase } from '../supabase/client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 

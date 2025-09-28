@@ -425,7 +425,11 @@ class AdminDataService {
       }
 
       return {
-        transactions: (transactions || []) as AdminTransaction[],
+        transactions: (transactions || []).map((tx: any) => ({
+          ...tx,
+          sender: tx.sender && typeof tx.sender === 'object' && 'id' in tx.sender ? tx.sender : undefined,
+          recipient: tx.recipient && typeof tx.recipient === 'object' && 'id' in tx.recipient ? tx.recipient : undefined,
+        })),
         total: count || 0
       };
     } catch (error) {

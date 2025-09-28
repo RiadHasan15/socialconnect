@@ -6,7 +6,7 @@ import { useRouter } from "next/router";
 import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Hash, MapPin, Clock, Smartphone, Eye } from "lucide-react";
 import * as z from "zod";
 import { toast } from "sonner";
-import { supabase } from "../../helpers/_publicConfigs";
+import { supabase } from "../../supabase/client";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Badge } from "../../components/Badge";

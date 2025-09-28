@@ -118,11 +118,12 @@ export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) =
     setIsLoading(true);
     try {
       // Load user's posts
+
       const { data: postsData, error: postsError } = await supabase
         .from('posts')
         .select('*')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false }) as { data: Post[] | null, error: any };
 
       if (postsError) throw postsError;
 
@@ -132,7 +133,7 @@ export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) =
           content_type: post.is_premium 
             ? (post.pay_per_post_price ? "pay-per-post" : "subscription")
             : "free"
-        }));
+        })) as Post[];
         setPosts(formattedPosts);
       }
 
@@ -144,7 +145,12 @@ export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) =
         .order('created_at', { ascending: false });
 
       if (templatesError) throw templatesError;
-      if (templatesData) setPricingTemplates(templatesData);
+      if (templatesData) setPricingTemplates(
+        templatesData.map((t: any) => ({
+          ...t,
+          description: t.description === null ? undefined : t.description,
+        }))
+      );
 
       // Load auto-pricing rules
       const { data: rulesData, error: rulesError } = await supabase
@@ -155,7 +161,15 @@ export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) =
         .order('created_at', { ascending: false });
 
       if (rulesError) throw rulesError;
-      if (rulesData) setAutoPricingRules(rulesData);
+      if (rulesData) setAutoPricingRules(
+        rulesData.map((r: any) => ({
+          ...r,
+          length_multiplier: r.length_multiplier === null ? undefined : r.length_multiplier,
+          max_length: r.max_length === null ? undefined : r.max_length,
+          media_count_multiplier: r.media_count_multiplier === null ? undefined : r.media_count_multiplier,
+          min_length: r.min_length === null ? undefined : r.min_length,
+        }))
+      );
 
     } catch (error) {
       console.error('Error loading bulk pricing data:', error);
@@ -284,7 +298,7 @@ export const BulkPricingTools: React.FC<BulkPricingToolsProps> = ({ onClose }) =
       // Batch update posts
       const { error } = await supabase
         .from('posts')
-        .upsert(updates);
+  .upsert(updates as unknown as never);
 
       if (error) throw error;
 

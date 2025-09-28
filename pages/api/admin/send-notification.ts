@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { supabase } from '../../../helpers/_publicConfigs';
+import { supabase } from '../../../supabase/client';
 import { AdminMessageService } from '../../../helpers/adminMessageService';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

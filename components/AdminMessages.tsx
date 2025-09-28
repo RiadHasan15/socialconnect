@@ -27,27 +27,46 @@ import { Alert, AlertDescription } from './Alert';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Skeleton } from './Skeleton';
 import { supabase } from '../supabase/client';
+import { Database } from '../supabase/database.types';
 import { toast } from 'sonner';
 import styles from './ContentModeration.module.css';
 
 interface AdminMessage {
   id: string;
-  report_id: string;
-  sender_id: string;
-  message: string;
-  is_internal: boolean;
+  admin_response: string | null;
   created_at: string;
-  content_reports: {
-    id: string;
-    target_type: string;
-    target_id: string;
-    reason: string;
-    notes: string | null;
-    status: 'pending' | 'reviewed' | 'actioned' | 'dismissed';
-    priority: 'low' | 'medium' | 'high' | 'urgent';
+  message: string;
+  post_id: string | null;
+  priority: string | null;
+  refund_request_id: string | null;
+  responded_at: string | null;
+  responded_by: string | null;
+  status: string | null;
+  title: string;
+  type: string;
+  updated_at: string;
+  user_id: string | null;
+  content_reports: Array<{
+    action_details: any;
+    action_taken: string | null;
+    admin_notes: string | null;
+    assigned_to: string | null;
     created_at: string;
+    description: string | null;
+    id: string;
+    notes: string | null;
+    post_id: string;
+    priority: string | null;
+    reason: string;
+    reporter_id: string;
+    reviewed_at: string | null;
+    reviewed_by: string | null;
+    screenshot_url: string | null;
+    status: string | null;
+    target_id: string | null;
+    target_type: string | null;
     updated_at: string;
-  };
+  }>;
   user_profile?: {
     username: string;
     display_name: string;
@@ -142,13 +161,13 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
         <div className={styles.itemHeader}>
           <div className={styles.itemInfo}>
             <div className={styles.postInfo}>
-              <h4 className={styles.postTitle}>{getTypeLabel(message.content_reports.target_type)} - {message.content_reports.reason}</h4>
+              <h4 className={styles.postTitle}>{getTypeLabel(message.content_reports[0]?.target_type || "")} - {message.content_reports[0]?.reason || ""}</h4>
               <div className="flex items-center space-x-2">
-                <Badge variant={getStatusBadgeVariant(message.content_reports.status)}>
-                  {message.content_reports.status.toUpperCase()}
+                <Badge variant={getStatusBadgeVariant(message.content_reports[0]?.status || "")}> 
+                  {(message.content_reports[0]?.status || "").toUpperCase()}
                 </Badge>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(message.content_reports.priority)}`}>
-                  {message.content_reports.priority}
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(message.content_reports[0]?.priority || "")}`}>
+                  {message.content_reports[0]?.priority || ""}
                 </span>
               </div>
             </div>
@@ -171,9 +190,9 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
         <div className={styles.itemDetails}>
           <div className={styles.reportInfo}>
             <div className="flex items-center space-x-2 mb-2">
-              {getTypeIcon(message.content_reports.target_type)}
+              {getTypeIcon(message.content_reports[0]?.target_type || "")}
               <span className="text-sm font-medium text-gray-700">
-                {getTypeLabel(message.content_reports.target_type)}
+                {getTypeLabel(message.content_reports[0]?.target_type || "")}
               </span>
             </div>
             <p className={styles.reportDescription}>
@@ -205,14 +224,14 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
             </div>
           )}
 
-          {message.content_reports.notes && (
+          {message.content_reports[0]?.notes && (
             <div className={styles.postContext}>
               <div className="flex items-center space-x-2 mb-1">
                 <FileText size={14} className="text-gray-500" />
                 <span className="text-sm font-medium text-gray-700">Report Notes</span>
               </div>
               <p className="text-sm text-gray-600 line-clamp-2">
-                {message.content_reports.notes}
+                {message.content_reports[0]?.notes}
               </p>
             </div>
           )}
@@ -311,28 +330,17 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
         return;
       }
 
-      // Type assertion to help TypeScript understand the joined data structure
-      const typedMessagesData = messagesData as Array<{
-        id: string;
-        report_id: string;
-        sender_id: string;
-        message: string;
-        is_internal: boolean;
-        created_at: string;
-        content_reports: {
-          id: string;
-          target_type: 'post' | 'comment' | 'message' | 'conversation' | 'profile' | 'tipsnap_comment';
-          target_id: string;
-          reason: 'spam' | 'harassment' | 'hate_speech' | 'violence' | 'nudity' | 'fake_news' | 'copyright' | 'impersonation' | 'scam' | 'inappropriate_content' | 'other';
-          notes: string | null;
-          status: 'pending' | 'reviewed' | 'actioned' | 'dismissed';
-          priority: 'low' | 'medium' | 'high' | 'urgent';
-          created_at: string;
-          updated_at: string;
-        };
-      }>;
+      // Use generated Supabase types for strict type safety
+      type AdminMessageRow = Database['public']['Tables']['admin_messages']['Row'];
+      type ContentReportRow = Database['public']['Tables']['content_reports']['Row'];
+      // The join result will be a combination of admin_messages and content_reports[]
+      // Defensive: ensure content_reports is always an array
+      const typedMessagesData = (messagesData as Array<AdminMessageRow & { content_reports: unknown }>).map(msg => ({
+        ...msg,
+        content_reports: Array.isArray((msg as any).content_reports) ? (msg as any).content_reports : [],
+      }));
 
-      const userIds = [...new Set(typedMessagesData.map(msg => msg.sender_id).filter(Boolean))];
+  const userIds = [...new Set(typedMessagesData.map(msg => msg.user_id).filter((id): id is string => !!id))];
 
       let userProfiles: any[] = [];
       if (userIds.length > 0) {
@@ -350,7 +358,8 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
 
       const enrichedMessages: AdminMessage[] = typedMessagesData.map(msg => ({
         ...msg,
-        user_profile: msg.sender_id ? profilesMap.get(msg.sender_id) : undefined,
+        user_profile: msg.user_id ? profilesMap.get(msg.user_id) : undefined,
+        content_reports: Array.isArray(msg.content_reports) ? msg.content_reports : [],
       }));
 
       setMessages(enrichedMessages);
@@ -372,7 +381,7 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
       const { error } = await (supabase as any)
         .from('content_reports')
         .update({ status: 'reviewed' })
-        .eq('id', message.report_id);
+        .eq('id', message.content_reports[0]?.id);
 
       if (error) throw error;
 
@@ -413,7 +422,7 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
           reviewed_by: user.id,
           reviewed_at: new Date().toISOString()
         })
-        .eq('id', message.report_id);
+        .eq('id', message.content_reports[0]?.id);
 
       if (error) throw error;
 
@@ -437,9 +446,9 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
     }
   };
 
-  const unreadCount = messages.filter(msg => msg.content_reports.status === 'pending').length;
-  const resolvedCount = messages.filter(msg => msg.content_reports.status === 'actioned').length;
-  const reportCount = messages.filter(msg => msg.content_reports.target_type === 'post').length;
+  const unreadCount = messages.filter(msg => msg.content_reports[0]?.status === 'pending').length;
+  const resolvedCount = messages.filter(msg => msg.content_reports[0]?.status === 'actioned').length;
+  const reportCount = messages.filter(msg => msg.content_reports[0]?.target_type === 'post').length;
 
   if (loading) {
     return (

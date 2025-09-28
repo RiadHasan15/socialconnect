@@ -1,4 +1,4 @@
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 
 export interface ScheduledPost {
   id: string;
@@ -118,10 +118,10 @@ export class PremiumSchedulingService {
 
       // Fetch the created scheduled post record
       const { data: scheduledPost, error: fetchError } = await supabase
-        .from('scheduled_posts')
-        .select('*')
-        .eq('post_id', postId)
-        .single();
+  .from('scheduled_posts' as any)
+  .select('id, post_id, user_id, scheduled_at, status, publish_attempts, last_attempt_at, error_message, created_at, updated_at')
+  .eq('post_id', postId)
+  .single();
 
       if (fetchError) {
         console.error('Error fetching scheduled post:', fetchError);
@@ -131,6 +131,19 @@ export class PremiumSchedulingService {
         };
       }
 
+      if (
+        typeof scheduledPost !== 'object' ||
+        scheduledPost === null ||
+        Array.isArray(scheduledPost) ||
+        typeof (scheduledPost as any).id === 'undefined' ||
+        typeof (scheduledPost as any).post_id === 'undefined' ||
+        typeof (scheduledPost as any).user_id === 'undefined'
+      ) {
+        return {
+          success: false,
+          message: 'Scheduled post record is invalid (schema mismatch)',
+        };
+      }
       return {
         success: true,
         message: 'Post scheduled successfully!',
@@ -152,19 +165,8 @@ export class PremiumSchedulingService {
   static async getScheduledPosts(userId: string): Promise<{ success: boolean; scheduledPosts?: ScheduledPost[]; message?: string }> {
     try {
       const { data, error } = await supabase
-        .from('scheduled_posts')
-        .select(`
-          *,
-          posts (
-            id,
-            caption,
-            pay_per_post_price,
-            is_premium,
-            scheduled_at,
-            offer_type,
-            discount_percentage
-          )
-        `)
+        .from('scheduled_posts' as any)
+        .select('id, post_id, user_id, scheduled_at, status, publish_attempts, last_attempt_at, error_message, created_at, updated_at, posts(id, caption, pay_per_post_price, is_premium, scheduled_at, offer_type, discount_percentage)')
         .eq('user_id', userId)
         .order('scheduled_at', { ascending: true });
 
@@ -178,7 +180,15 @@ export class PremiumSchedulingService {
 
       return {
         success: true,
-        scheduledPosts: data as ScheduledPost[]
+        scheduledPosts: (Array.isArray(data)
+          ? data.filter(post =>
+              typeof post === 'object' &&
+              post !== null &&
+              typeof (post as any).id !== 'undefined' &&
+              typeof (post as any).post_id !== 'undefined' &&
+              typeof (post as any).user_id !== 'undefined'
+            ) as ScheduledPost[]
+          : [])
       };
 
     } catch (error) {
@@ -215,7 +225,7 @@ export class PremiumSchedulingService {
 
       // Update scheduled_posts status
       const { error: statusError } = await supabase
-        .from('scheduled_posts')
+  .from('scheduled_posts' as any)
         .update({
           status: 'cancelled',
           updated_at: new Date().toISOString()
@@ -250,16 +260,8 @@ export class PremiumSchedulingService {
   static async getActiveOffers(userId: string): Promise<{ success: boolean; offers?: TimeLimitedOffer[]; message?: string }> {
     try {
       const { data, error } = await supabase
-        .from('time_limited_offers')
-        .select(`
-          *,
-          posts (
-            id,
-            caption,
-            pay_per_post_price,
-            is_premium
-          )
-        `)
+          .from('time_limited_offers' as any)
+          .select('id, post_id, user_id, offer_type, original_price, discounted_price, discount_percentage, starts_at, ends_at, status, purchases_count, revenue_generated, created_at, updated_at, posts(id, caption, pay_per_post_price, is_premium, scheduled_at)')
         .eq('user_id', userId)
         .eq('status', 'active')
         .order('ends_at', { ascending: true });
@@ -274,7 +276,15 @@ export class PremiumSchedulingService {
 
       return {
         success: true,
-        offers: data as TimeLimitedOffer[]
+        offers: (Array.isArray(data)
+          ? data.filter(offer =>
+              typeof offer === 'object' &&
+              offer !== null &&
+              typeof (offer as any).id !== 'undefined' &&
+              typeof (offer as any).post_id !== 'undefined' &&
+              typeof (offer as any).user_id !== 'undefined'
+            ) as TimeLimitedOffer[]
+          : [])
       };
 
     } catch (error) {
@@ -293,7 +303,7 @@ export class PremiumSchedulingService {
     try {
       // Get the offer details
       const { data: offer, error: fetchError } = await supabase
-        .from('time_limited_offers')
+  .from('time_limited_offers' as any)
         .select('post_id, original_price')
         .eq('id', offerId)
         .eq('user_id', userId)
@@ -308,15 +318,29 @@ export class PremiumSchedulingService {
       }
 
       // Restore original price in posts table
+
+      if (
+        typeof offer !== 'object' ||
+        offer === null ||
+        Array.isArray(offer) ||
+        typeof (offer as any).original_price === 'undefined' ||
+        typeof (offer as any).post_id === 'undefined'
+      ) {
+        return {
+          success: false,
+          message: 'Offer record is invalid (schema mismatch)',
+        };
+      }
+
       const { error: updateError } = await supabase
         .from('posts')
         .update({
-          pay_per_post_price: offer.original_price,
+          pay_per_post_price: (offer as any).original_price,
           is_offer_active: false,
           offer_type: 'none',
           offer_ends_at: null
         })
-        .eq('id', offer.post_id)
+        .eq('id', (offer as any).post_id)
         .eq('user_id', userId);
 
       if (updateError) {
@@ -329,7 +353,7 @@ export class PremiumSchedulingService {
 
       // Update offer status
       const { error: statusError } = await supabase
-        .from('time_limited_offers')
+  .from('time_limited_offers' as any)
         .update({
           status: 'cancelled',
           updated_at: new Date().toISOString()
@@ -365,7 +389,7 @@ export class PremiumSchedulingService {
     try {
       // Get total offers created
       const { data: totalOffers, error: offersError } = await supabase
-        .from('time_limited_offers')
+  .from('time_limited_offers' as any)
         .select('id, revenue_generated, purchases_count')
         .eq('user_id', userId);
 
@@ -379,12 +403,40 @@ export class PremiumSchedulingService {
 
       // Calculate analytics
       const analytics = {
-        totalOffers: totalOffers?.length || 0,
-        totalRevenue: totalOffers?.reduce((sum, offer) => sum + (offer.revenue_generated || 0), 0) || 0,
-        totalPurchases: totalOffers?.reduce((sum, offer) => sum + (offer.purchases_count || 0), 0) || 0,
-        averageRevenuePerOffer: totalOffers?.length > 0 
-          ? totalOffers.reduce((sum, offer) => sum + (offer.revenue_generated || 0), 0) / totalOffers.length 
-          : 0
+        totalOffers: Array.isArray(totalOffers)
+          ? totalOffers.filter(offer =>
+              typeof offer === 'object' &&
+              offer !== null &&
+              typeof (offer as any).id !== 'undefined' &&
+              typeof (offer as any).revenue_generated !== 'undefined'
+            ).length
+          : 0,
+        totalRevenue: Array.isArray(totalOffers)
+          ? totalOffers.filter(offer =>
+              typeof offer === 'object' &&
+              offer !== null &&
+              typeof (offer as any).revenue_generated !== 'undefined'
+            ).reduce((sum, offer) => sum + ((offer as any).revenue_generated || 0), 0)
+          : 0,
+        totalPurchases: Array.isArray(totalOffers)
+          ? totalOffers.filter(offer =>
+              typeof offer === 'object' &&
+              offer !== null &&
+              typeof (offer as any).purchases_count !== 'undefined'
+            ).reduce((sum, offer) => sum + ((offer as any).purchases_count || 0), 0)
+          : 0,
+        averageRevenuePerOffer: Array.isArray(totalOffers) && totalOffers.length > 0
+          ? totalOffers.filter(offer =>
+              typeof offer === 'object' &&
+              offer !== null &&
+              typeof (offer as any).revenue_generated !== 'undefined'
+            ).reduce((sum, offer) => sum + ((offer as any).revenue_generated || 0), 0) /
+            totalOffers.filter(offer =>
+              typeof offer === 'object' &&
+              offer !== null &&
+              typeof (offer as any).revenue_generated !== 'undefined'
+            ).length
+          : 0,
       };
 
       return {
@@ -407,7 +459,7 @@ export class PremiumSchedulingService {
   static async processScheduledPosts(): Promise<{ success: boolean; processed: number; message?: string }> {
     try {
       // Call the database function to publish scheduled posts
-      const { data, error } = await supabase.rpc('publish_scheduled_posts');
+  const { data, error } = await supabase.rpc('publish_scheduled_posts' as any);
 
       if (error) {
         console.error('Error processing scheduled posts:', error);
@@ -440,13 +492,13 @@ export class PremiumSchedulingService {
   static async processTimeLimitedOffers(): Promise<{ success: boolean; processed: number; message?: string }> {
     try {
       // Start offers that should begin
-      const { error: startError } = await supabase.rpc('start_time_limited_offers');
+  const { error: startError } = await supabase.rpc('start_time_limited_offers' as any);
       if (startError) {
         console.error('Error starting offers:', startError);
       }
 
       // Expire offers that should end
-      const { error: expireError } = await supabase.rpc('expire_time_limited_offers');
+  const { error: expireError } = await supabase.rpc('expire_time_limited_offers' as any);
       if (expireError) {
         console.error('Error expiring offers:', expireError);
       }
@@ -482,7 +534,7 @@ export class PremiumSchedulingService {
 
       // Record the purchase
       const { error: purchaseError } = await supabase
-        .from('offer_purchases')
+  .from('offer_purchases' as any)
         .insert({
           offer_id: offerId,
           post_id: postId,
@@ -502,16 +554,28 @@ export class PremiumSchedulingService {
 
       // Update offer statistics - fetch current values first
       const { data: currentOffer } = await supabase
-        .from('time_limited_offers')
+        .from('time_limited_offers' as any)
         .select('purchases_count, revenue_generated')
         .eq('id', offerId)
         .single();
 
+      let purchasesCount = 0;
+      let revenueGenerated = 0;
+      if (
+        typeof currentOffer === 'object' &&
+        currentOffer !== null &&
+        typeof (currentOffer as any).purchases_count !== 'undefined' &&
+        typeof (currentOffer as any).revenue_generated !== 'undefined'
+      ) {
+        purchasesCount = (currentOffer as any).purchases_count;
+        revenueGenerated = (currentOffer as any).revenue_generated;
+      }
+
       const { error: updateError } = await supabase
-        .from('time_limited_offers')
+        .from('time_limited_offers' as any)
         .update({
-          purchases_count: (currentOffer?.purchases_count || 0) + 1,
-          revenue_generated: (currentOffer?.revenue_generated || 0) + discountedPrice,
+          purchases_count: purchasesCount + 1,
+          revenue_generated: revenueGenerated + discountedPrice,
           updated_at: new Date().toISOString()
         })
         .eq('id', offerId);

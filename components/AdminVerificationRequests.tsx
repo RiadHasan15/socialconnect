@@ -52,7 +52,12 @@ export const AdminVerificationRequests = () => {
         .order('submitted_at', { ascending: false });
 
       if (error) throw error;
-      setRequests(data || []);
+      setRequests(
+        (data || []).map((item: any) => ({
+          ...item,
+          status: item.status as 'pending' | 'approved' | 'denied',
+        }))
+      );
     } catch (error) {
       console.error('Error fetching verification requests:', error);
       toast.error('Failed to load verification requests');

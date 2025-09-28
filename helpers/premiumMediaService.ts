@@ -1,4 +1,4 @@
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 
 /**
  * Premium Media Service
@@ -404,7 +404,9 @@ class PremiumMediaService {
       
       // Calculate top posts by access count
       const postAccessCounts = data?.reduce((acc, item) => {
-        acc[item.post_id] = (acc[item.post_id] || 0) + 1;
+        if (item.post_id !== null) {
+          acc[item.post_id] = (acc[item.post_id] || 0) + 1;
+        }
         return acc;
       }, {} as Record<string, number>) || {};
 

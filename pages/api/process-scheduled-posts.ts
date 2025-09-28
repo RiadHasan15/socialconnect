@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { supabase } from '../../helpers/_publicConfigs';
+import { supabase } from '../../supabase/client';
 
 /**
  * API endpoint for processing scheduled posts and time-limited offers
@@ -65,7 +65,7 @@ export default async function handler(
 
     // Process scheduled posts
     try {
-      const { error: postsError } = await supabase.rpc('publish_scheduled_posts');
+  const { error: postsError } = await supabase.rpc('publish_scheduled_posts' as any);
       
       if (postsError) {
         console.error('❌ Error processing scheduled posts:', postsError);
@@ -73,7 +73,7 @@ export default async function handler(
       } else {
         // Get count of posts that were processed
         const { data: scheduledCount } = await supabase
-          .from('scheduled_posts')
+          .from('scheduled_posts' as any)
           .select('id', { count: 'exact' })
           .eq('status', 'pending')
           .lt('scheduled_at', new Date().toISOString());
@@ -89,14 +89,14 @@ export default async function handler(
     // Process time-limited offers
     try {
       // Start offers that should begin
-      const { error: startError } = await supabase.rpc('start_time_limited_offers');
+  const { error: startError } = await supabase.rpc('start_time_limited_offers' as any);
       if (startError) {
         console.error('❌ Error starting offers:', startError);
         errors.push(`Starting offers: ${startError.message}`);
       }
 
       // Expire offers that should end
-      const { error: expireError } = await supabase.rpc('expire_time_limited_offers');
+  const { error: expireError } = await supabase.rpc('expire_time_limited_offers' as any);
       if (expireError) {
         console.error('❌ Error expiring offers:', expireError);
         errors.push(`Expiring offers: ${expireError.message}`);
@@ -104,7 +104,7 @@ export default async function handler(
 
       // Get count of active offers
       const { data: activeOffers } = await supabase
-        .from('time_limited_offers')
+        .from('time_limited_offers' as any)
         .select('id', { count: 'exact' })
         .eq('status', 'active');
       
@@ -123,14 +123,14 @@ export default async function handler(
 
         // Clean up old published scheduled posts
         await supabase
-          .from('scheduled_posts')
+          .from('scheduled_posts' as any)
           .delete()
           .eq('status', 'published')
           .lt('updated_at', thirtyDaysAgo.toISOString());
 
         // Clean up old expired offers
         await supabase
-          .from('time_limited_offers')
+          .from('time_limited_offers' as any)
           .delete()
           .eq('status', 'expired')
           .lt('updated_at', thirtyDaysAgo.toISOString());

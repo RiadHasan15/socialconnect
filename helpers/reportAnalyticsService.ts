@@ -58,8 +58,8 @@ export class ReportAnalyticsService {
 
       // Get report actions
       const { data: actions } = await supabase
-        .from('report_actions')
-        .select('*');
+  .from('report_actions' as any)
+  .select('id, report_id, action_type, moderator_id, created_at, notes');
 
       return this.calculateAnalytics(reports, actions || []);
     } catch (error) {

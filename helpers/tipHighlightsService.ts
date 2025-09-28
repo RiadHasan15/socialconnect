@@ -396,7 +396,35 @@ export class TipHighlightsService {
 
       return {
         success: true,
-        highlights: data || [],
+        highlights: (data || []).map(h => ({
+          ...h,
+          description: h.description ?? undefined,
+          thumbnail_url: h.thumbnail_url ?? undefined,
+          duration: h.duration ?? undefined,
+          file_size: h.file_size ?? undefined,
+          video_format: h.video_format ?? undefined,
+          aspect_ratio: h.aspect_ratio ?? undefined,
+          resolution: h.resolution ?? undefined,
+          file_name: h.file_name ?? undefined,
+          original_source: h.original_source ?? undefined,
+          source_platform: h.source_platform ?? undefined,
+          expiration_date: h.expiration_date ?? undefined,
+          category: h.category ?? '',
+          id: h.id ?? '',
+          user_id: h.user_id ?? '',
+          title: h.title ?? '',
+          is_pinned: !!h.is_pinned,
+          is_private: !!h.is_private,
+          is_featured: !!h.is_featured,
+          display_order: h.display_order ?? 0,
+          likes_count: h.likes_count ?? 0,
+          views_count: h.views_count ?? 0,
+          comments_count: h.comments_count ?? 0,
+          tips_received: h.tips_received ?? 0,
+          created_at: h.created_at ?? '',
+          updated_at: h.updated_at ?? '',
+          video_url: h.video_url ?? ''
+        })),
         message: 'Highlights retrieved successfully'
       };
     } catch (error) {

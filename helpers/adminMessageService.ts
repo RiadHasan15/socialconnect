@@ -1,4 +1,4 @@
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 import { MessagingService } from './messagingService';
 
 export interface AdminMessage {

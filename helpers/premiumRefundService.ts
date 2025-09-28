@@ -1,4 +1,4 @@
-import { supabase } from './_publicConfigs';
+import { supabase } from '../supabase/client';
 
 /**
  * Premium Refund Service
@@ -204,10 +204,28 @@ class PremiumRefundService {
         };
       }
 
-      // Convert coins to GBP if necessary
-      const refundAmountInGBP = refund.currency === 'COINS' 
-        ? refund.refund_amount * 0.0095 
-        : refund.refund_amount;
+      // Defensive: check refund has expected properties (not a SelectQueryError)
+      if (
+        typeof refund !== 'object' ||
+        refund === null ||
+        Array.isArray(refund) ||
+        typeof (refund as any).currency === 'undefined' ||
+        typeof (refund as any).refund_amount === 'undefined' ||
+        typeof (refund as any).user_id === 'undefined' ||
+        typeof (refund as any).id === 'undefined'
+      ) {
+        return {
+          success: false,
+          message: 'Refund record is invalid (schema mismatch)'
+        };
+      }
+      // Type assertion: refund is now the expected type
+      type RefundRow = { id: string; purchase_id: string; user_id: string; refund_amount: number; currency: string };
+      const safeRefund = refund as RefundRow;
+
+      const refundAmountInGBP = safeRefund.currency === 'COINS' 
+        ? safeRefund.refund_amount * 0.0095 
+        : safeRefund.refund_amount;
 
       // TODO: Integrate with actual payment processor for refund
       // For now, we'll just update the refund status
@@ -230,19 +248,19 @@ class PremiumRefundService {
       }
 
       // Add coins back to user's balance
-      if (refund.currency === 'COINS') {
-        // TODO: Implement coin refund logic
-        console.log(`Refunding ${refund.refund_amount} coins to user ${refund.user_id}`);
+  if (safeRefund.currency === 'COINS') {
+  // TODO: Implement coin refund logic
+  console.log(`Refunding ${safeRefund.refund_amount} coins to user ${safeRefund.user_id}`);
       }
 
       // Log the refund transaction
-      await this.logRefundTransaction(refund);
+        await this.logRefundTransaction(safeRefund);
 
       return {
-        success: true,
-        message: 'Refund processed successfully',
-        refundId: refund.id,
-        refundAmount: refundAmountInGBP
+  success: true,
+  message: 'Refund processed successfully',
+  refundId: safeRefund.id,
+  refundAmount: refundAmountInGBP
       };
     } catch (error) {
       console.error('Error in executeRefund:', error);
@@ -375,9 +393,9 @@ class PremiumRefundService {
         amount: refund.refund_amount,
         currency: refund.currency,
         reason: refund.reason,
-        status: refund.status,
+        status: refund.status === null ? '' : refund.status,
         createdAt: refund.created_at,
-        processedAt: refund.processed_at
+        processedAt: refund.processed_at === null ? undefined : refund.processed_at
       })) || [];
     } catch (error) {
       console.error('Error in getUserRefundHistory:', error);
@@ -426,9 +444,9 @@ class PremiumRefundService {
         postId: dispute.post_id,
         reason: dispute.reason,
         category: dispute.category,
-        status: dispute.status,
+        status: dispute.status === null ? '' : dispute.status,
         createdAt: dispute.created_at,
-        resolvedAt: dispute.resolved_at
+        resolvedAt: dispute.resolved_at === null ? undefined : dispute.resolved_at
       })) || [];
     } catch (error) {
       console.error('Error in getUserDisputeHistory:', error);
