@@ -9,7 +9,9 @@ const userRequestCounters = new Map<string, { count: number; windowStart: number
 const allowedOrigins = new Set<string>([
   process.env.NEXT_PUBLIC_SITE_URL || '',
   'http://localhost:3000',
-  'https://localhost:3000'
+  'https://localhost:3000',
+  'https://www.tipzoapp.com',
+  'https://tipzoapp.com'
 ].filter(Boolean));
 
 const blockedCountries = new Set<string>(
