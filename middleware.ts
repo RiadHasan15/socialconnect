@@ -33,7 +33,8 @@ export function middleware(request: NextRequest) {
     '/api/health',
     '/api/debug-production',
     '/api/debug-auth',
-    '/api/test-auth'
+    '/api/test-auth',
+    '/api/auth-debug'
   ];
 
   const isPublicRoute = publicRoutes.some(route => 
