@@ -8,10 +8,11 @@ const userRequestCounters = new Map<string, { count: number; windowStart: number
 // Simple allowlist/denylist (extendable)
 const allowedOrigins = new Set<string>([
   process.env.NEXT_PUBLIC_SITE_URL || '',
-  'http://localhost:3000',
-  'https://localhost:3000',
+  process.env.NEXT_PUBLIC_APP_URL || '',
   'https://www.tipzoapp.com',
-  'https://tipzoapp.com'
+  'https://tipzoapp.com',
+  // Only allow localhost in development
+  ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3000', 'https://localhost:3000'] : [])
 ].filter(Boolean));
 
 const blockedCountries = new Set<string>(

@@ -227,8 +227,9 @@ export function withCSRFProtection(handler: NextApiHandler): NextApiHandler {
       `http://${host}`,
       `https://${host}`,
       process.env.NEXT_PUBLIC_SITE_URL,
-      'http://localhost:3000',
-      'https://localhost:3000'
+      process.env.NEXT_PUBLIC_APP_URL,
+      // Only allow localhost in development
+      ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3000', 'https://localhost:3000'] : [])
     ].filter(Boolean);
     
     if (origin && !allowedOrigins.includes(origin)) {
