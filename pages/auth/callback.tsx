@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { supabase } from '../../helpers/_publicConfigs';
+import { supabase } from '../../supabase/client';
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -58,7 +58,7 @@ export default function AuthCallback() {
               console.log('📝 Generated username:', username);
               
               // Create profile for new OAuth user
-              const { error: insertError } = await supabase.from('profiles').insert([
+              const { error: insertError } = await (supabase as any).from('profiles').insert([
                 {
                   id: user.id,
                   email: user.email,
@@ -78,7 +78,7 @@ export default function AuthCallback() {
                   profession: [],
                   is_18_content_creator: null,
                   created_at: new Date().toISOString()
-                },
+                }
               ]);
 
               if (insertError) {

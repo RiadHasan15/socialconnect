@@ -7,14 +7,49 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    // Check if we can get the current user session
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    // Get auth token from cookies or authorization header
+    let authToken: string | null = null;
+    const authHeader = req.headers.authorization;
+    const cookies = req.headers.cookie || '';
+    
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      authToken = authHeader.substring(7);
+    } else {
+      // Extract Supabase session from cookies
+      const supabaseCookieMatch = cookies.match(/sb-kycpcmsfvawtvmtjseat-auth-token=([^;]+)/);
+      if (supabaseCookieMatch) {
+        try {
+          const sessionData = JSON.parse(decodeURIComponent(supabaseCookieMatch[1]));
+          authToken = sessionData.access_token;
+        } catch (e) {
+          // Failed to parse session cookie
+        }
+      }
+    }
+    
+    // Check if we can get the current user session with the token
+    let user: any = null;
+    let userError: any = null;
+    
+    if (authToken) {
+      try {
+        const { data, error } = await supabase.auth.getUser(authToken);
+        user = data.user;
+        userError = error;
+      } catch (err: any) {
+        userError = { message: err.message };
+      }
+    } else {
+      userError = { message: 'No auth token found' };
+    }
     
     let authTest = {
       hasUser: !!user,
       userId: user?.id || null,
       email: user?.email || null,
-      error: userError?.message || null
+      error: userError?.message || null,
+      authToken: authToken ? 'present' : 'missing',
+      cookiesFound: cookies.includes('sb-kycpcmsfvawtvmtjseat-auth-token') ? 'yes' : 'no'
     };
 
     // Check if we can query the profiles table with the current user session
