@@ -107,6 +107,15 @@ export const AdminPurchasesView: React.FC = () => {
           if (response.status === 401) {
             throw new Error('Authentication failed. Please log in again.');
           }
+          if (response.status === 403) {
+            // Try to get the detailed error message
+            try {
+              const errorData = await response.json();
+              throw new Error(errorData.message || 'Access denied. Admin privileges required.');
+            } catch {
+              throw new Error('Access denied. Admin privileges required.');
+            }
+          }
           throw new Error(`Failed to fetch: ${response.status}`);
         }
         
@@ -122,6 +131,15 @@ export const AdminPurchasesView: React.FC = () => {
       if (!response.ok) {
         if (response.status === 401) {
           throw new Error('Authentication failed. Please log in again.');
+        }
+        if (response.status === 403) {
+          // Try to get the detailed error message
+          try {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Access denied. Admin privileges required.');
+          } catch {
+            throw new Error('Access denied. Admin privileges required.');
+          }
         }
         throw new Error(`Failed to fetch: ${response.status}`);
       }
