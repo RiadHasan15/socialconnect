@@ -246,7 +246,17 @@ export class ContentAccessControlService {
       .eq('status', 'active')
       .single();
 
-    if (!subscription) {
+
+
+    // Defensive: check if subscription is a valid object and not an error
+    if (
+      !subscription ||
+      typeof subscription !== 'object' ||
+      Array.isArray(subscription) ||
+      'code' in subscription ||
+      'message' in subscription ||
+      !('expires_at' in subscription)
+    ) {
       return {
         hasAccess: false,
         accessType: 'subscription',
@@ -255,8 +265,11 @@ export class ContentAccessControlService {
       };
     }
 
+    // At this point, subscription is the expected type
+    const typedSubscription = subscription as { expires_at?: string; plan?: string };
+
     // Check if subscription has expired
-    if (subscription.expires_at && new Date(subscription.expires_at) < new Date()) {
+    if (typedSubscription.expires_at && new Date(typedSubscription.expires_at) < new Date()) {
       return {
         hasAccess: false,
         accessType: 'subscription',

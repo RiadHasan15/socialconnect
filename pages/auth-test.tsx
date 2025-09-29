@@ -19,7 +19,7 @@ export default function AuthTest() {
       addLog('🔄 Starting Google OAuth test...');
       
       // Import Supabase client
-      const { supabase } = await import('../supabase/client');
+        const supabase = (await import('../utils/supabase/client')).default;
       
       addLog('📡 Supabase client loaded');
       
@@ -52,7 +52,7 @@ export default function AuthTest() {
 
   const checkAuthStatus = async () => {
     try {
-      const { supabase } = await import('../supabase/client');
+        const supabase = (await import('../utils/supabase/client')).default;
       
       const { data: session } = await supabase.auth.getSession();
       const { data: user } = await supabase.auth.getUser();
@@ -71,7 +71,7 @@ export default function AuthTest() {
 
   const clearSession = async () => {
     try {
-      const { supabase } = await import('../supabase/client');
+        const supabase = (await import('../utils/supabase/client')).default;
       await supabase.auth.signOut();
       addLog('🚪 Session cleared');
     } catch (err: any) {
