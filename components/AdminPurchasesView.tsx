@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
 import styles from './AdminPurchasesView.module.css';
 import supabase from '../utils/supabase/client';
+import { useAuth } from '../helpers/useAuth';
 
 interface LedgerEntry {
   id: string;
@@ -38,6 +39,7 @@ interface PurchasesResponse {
 }
 
 export const AdminPurchasesView: React.FC = () => {
+  const auth = useAuth();
   const [data, setData] = useState<PurchasesResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +63,11 @@ export const AdminPurchasesView: React.FC = () => {
     if (resetPage) setPage(1);
 
     try {
+      // Check if user is authenticated first
+      if (!auth?.user) {
+        throw new Error('Not authenticated. Please log in again.');
+      }
+
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: limit.toString(),
@@ -74,13 +81,48 @@ export const AdminPurchasesView: React.FC = () => {
       if (startDate) params.append('start', startDate);
       if (endDate) params.append('end', endDate);
 
-      const { data: sessionData } = await supabase.auth.getSession();
+      // Get fresh session data
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        throw new Error(`Session error: ${sessionError.message}`);
+      }
+      
       const token = sessionData?.session?.access_token;
+      
+      if (!token) {
+        // Try to refresh the session
+        const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
+        if (refreshError || !refreshData?.session?.access_token) {
+          throw new Error('Session expired. Please log in again.');
+        }
+        // Use the refreshed token
+        const refreshedToken = refreshData.session.access_token;
+        
+        const response = await fetch(`/api/admin/ledger?${params}`, {
+          headers: { Authorization: `Bearer ${refreshedToken}` },
+        });
+        
+        if (!response.ok) {
+          if (response.status === 401) {
+            throw new Error('Authentication failed. Please log in again.');
+          }
+          throw new Error(`Failed to fetch: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        setData(result);
+        return;
+      }
 
       const response = await fetch(`/api/admin/ledger?${params}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        headers: { Authorization: `Bearer ${token}` },
       });
+      
       if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('Authentication failed. Please log in again.');
+        }
         throw new Error(`Failed to fetch: ${response.status}`);
       }
       
@@ -123,8 +165,11 @@ export const AdminPurchasesView: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchLedger();
-  }, [page]);
+    // Only fetch when auth is ready and user is authenticated
+    if (auth?.isAuthReady && auth?.user) {
+      fetchLedger();
+    }
+  }, [page, auth?.isAuthReady, auth?.user]);
 
   const formatAmount = (amount: number, currency: string) => {
     return `${currency === 'GBP' ? '£' : '$'}${(amount / 100).toFixed(2)}`;
@@ -138,6 +183,32 @@ export const AdminPurchasesView: React.FC = () => {
     if (!profile) return '—';
     return profile.display_name || profile.username;
   };
+
+  // Show loading state while auth is initializing
+  if (!auth?.isAuthReady) {
+    return (
+      <div className={styles.container}>
+        <Card>
+          <CardContent className={styles.loadingState}>
+            <div>Loading authentication...</div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Show error if user is not authenticated
+  if (!auth?.user) {
+    return (
+      <div className={styles.container}>
+        <Card>
+          <CardContent className={styles.errorState}>
+            <div>Please log in to access this feature.</div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
