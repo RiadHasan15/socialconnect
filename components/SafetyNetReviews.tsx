@@ -52,7 +52,7 @@ export default function SafetyNetReviews() {
       setLoading(true);
       
       // Import Supabase client
-      const { supabase } = await import('../supabase/client');
+  const supabase = (await import('../utils/supabase/client')).default;
       
       // Fetch safety net reviews
       const { data: postsData, error: postsError } = await (supabase as any)
@@ -92,7 +92,7 @@ export default function SafetyNetReviews() {
 
   const handleModerationAction = async (postId: string, action: 'approve' | 'reject') => {
     try {
-      const { supabase } = await import('../supabase/client');
+  const supabase = (await import('../utils/supabase/client')).default;
       
       // Update post moderation status
       const { error: postError } = await (supabase as any)
