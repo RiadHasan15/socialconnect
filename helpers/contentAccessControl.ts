@@ -388,15 +388,20 @@ export class ContentAccessControlService {
         continue;
       }
 
-      // Check subscription
-      const subscription = subscriptions?.find(s => s.creator_id === item.creatorId);
-      if (subscription && (!subscription.expires_at || new Date(subscription.expires_at) > new Date())) {
-        results[item.id] = {
-          hasAccess: true,
-          accessType: 'subscription',
-          reason: 'Active subscription found'
-        };
-        continue;
+      // Check subscription - ensure subscriptions is a valid array
+      if (Array.isArray(subscriptions)) {
+        const subscription = subscriptions.find(s => 
+          s && typeof s === 'object' && 'creator_id' in s && (s as any).creator_id === item.creatorId
+        ) as { creator_id: string; expires_at?: string } | undefined;
+        
+        if (subscription && (!subscription.expires_at || new Date(subscription.expires_at) > new Date())) {
+          results[item.id] = {
+            hasAccess: true,
+            accessType: 'subscription',
+            reason: 'Active subscription found'
+          };
+          continue;
+        }
       }
 
       // Check purchase
