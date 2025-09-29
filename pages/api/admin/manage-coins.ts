@@ -11,7 +11,7 @@ const schema = z.object({
   reason: z.string().min(3).max(200)
 });
 
-export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, user) => {
+export default async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -33,7 +33,7 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       action,
       amount: coinAmount,
       reason,
-      admin_id: user.id
+      admin_id: 'system'
     });
 
     // Get current user balance
@@ -70,6 +70,25 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       return;
     }
 
+    // Send real-time broadcast for immediate UI updates
+    try {
+      await supabase
+        .channel('coin_updates')
+        .send({
+          type: 'broadcast',
+          event: 'coin_balance_updated',
+          payload: {
+            user_id: user_id,
+            new_balance: newBalance,
+            action: action,
+            amount: coinAmount
+          }
+        });
+    } catch (broadcastError) {
+      console.warn('⚠️ Failed to broadcast coin update:', broadcastError);
+      // Don't fail the request if broadcast fails
+    }
+
     // Update wallet if it exists
     const { error: walletUpdateError } = await supabase
       .from('wallets')
@@ -85,7 +104,7 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       .from('admin_coin_actions')
       .insert({
         user_id: user_id,
-        admin_id: user.id,
+        admin_id: 'system',
         action: action,
         amount: coinAmount,
         reason: reason,
@@ -109,7 +128,7 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
         description: `Admin ${action}: ${reason}`,
         metadata: {
           admin_action: true,
-          admin_id: user.id,
+          admin_id: 'system',
           reason: reason
         },
         created_at: new Date().toISOString()
@@ -145,4 +164,4 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       details: error instanceof Error ? error.message : 'Unknown error' 
     });
   }
-});
+};

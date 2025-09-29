@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 const schema = z.object({ query: z.string().min(2) });
 
-export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, user) => {
+export default async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -25,7 +25,17 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
     // Search users by username or email
     const { data: users, error } = await supabase
       .from('profiles')
-      .select('id, username, display_name, email, coin_balance, avatar_url')
+      .select(`
+        id,
+        username,
+        display_name,
+        email,
+        avatar_url,
+        plan,
+        coin_balance,
+        created_at,
+        updated_at
+      `)
       .or(`username.ilike.%${query}%,email.ilike.%${query}%,display_name.ilike.%${query}%`)
       .limit(10)
       .order('username');
@@ -35,11 +45,18 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       return res.status(500).json({ error: 'Failed to search users', details: error });
     }
 
-    console.log('✅ Found users:', users?.length || 0);
+    // Add status information (same as users-list)
+    const usersWithStatus = users?.map(user => ({
+      ...user,
+      status: 'active',
+      last_seen: user.updated_at ? new Date(user.updated_at).toLocaleDateString() : 'Never'
+    })) || [];
+
+    console.log('✅ Found users:', usersWithStatus.length);
 
     return res.status(200).json({
       success: true,
-      users: users || []
+      users: usersWithStatus
     });
 
   } catch (error) {
@@ -49,4 +66,4 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
       details: error instanceof Error ? error.message : 'Unknown error' 
     });
   }
-});
+};

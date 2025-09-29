@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { Input } from './Input';
 import { Badge } from './Badge';
 import supabase from '../utils/supabase/client';
+import { useAuth } from '../helpers/useAuth';
 import styles from './AdminCoinManagement.module.css';
 
 interface UserProfile {
@@ -186,6 +187,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
 };
 
 export const AdminCoinManagement = () => {
+  const auth = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(false);
@@ -198,14 +200,18 @@ export const AdminCoinManagement = () => {
     // If no query, load recent users; otherwise search
     const isInitialLoad = !query || query.length < 2;
 
+    console.log('[COIN MANAGEMENT] Starting search, query:', query, 'isInitialLoad:', isInitialLoad);
     setLoading(true);
+    
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
+      console.log('[COIN MANAGEMENT] Auth token present:', !!token);
 
       let response;
       
       if (isInitialLoad) {
+        console.log('[COIN MANAGEMENT] Calling users-list API...');
         // Load recent users for initial display
         response = await fetch('/api/admin/users-list', {
           method: 'GET',
@@ -215,6 +221,7 @@ export const AdminCoinManagement = () => {
           }
         });
       } else {
+        console.log('[COIN MANAGEMENT] Calling search-users API...');
         // Search users
         response = await fetch('/api/admin/search-users', {
           method: 'POST',
@@ -226,15 +233,21 @@ export const AdminCoinManagement = () => {
         });
       }
 
+      console.log('[COIN MANAGEMENT] Response status:', response.status);
+
       if (response.ok) {
         const data = await response.json();
+        console.log('[COIN MANAGEMENT] API Response:', data);
+        console.log('[COIN MANAGEMENT] Users array:', data.users);
+        console.log('[COIN MANAGEMENT] Users length:', data.users?.length);
         setUsers(data.users || []);
       } else {
-        console.error('Failed to load users');
+        const errorData = await response.json().catch(() => ({}));
+        console.error('[COIN MANAGEMENT] API Error:', response.status, errorData);
         setUsers([]);
       }
     } catch (error) {
-      console.error('Error loading users:', error);
+      console.error('[COIN MANAGEMENT] Exception:', error);
       setUsers([]);
     } finally {
       setLoading(false);
@@ -269,6 +282,11 @@ export const AdminCoinManagement = () => {
         type: 'success',
         text: `Successfully updated coins for ${selectedUser.username}`
       });
+      
+      // If the current user's coins were updated, refresh their profile
+      if (auth?.user && selectedUser.id === auth.user.id && auth.refreshUserProfile) {
+        auth.refreshUserProfile();
+      }
     }
     setIsModalOpen(false);
     setSelectedUser(null);
@@ -277,6 +295,11 @@ export const AdminCoinManagement = () => {
   const filteredUsers = users.filter(user => 
     planFilter === 'all' || (user.plan || 'free').toLowerCase() === planFilter
   );
+
+  console.log('[COIN MANAGEMENT] Total users:', users.length);
+  console.log('[COIN MANAGEMENT] Filtered users:', filteredUsers.length);
+  console.log('[COIN MANAGEMENT] Plan filter:', planFilter);
+  console.log('[COIN MANAGEMENT] Sample user:', users[0]);
 
   const getPlanBadgeVariant = (plan: string) => {
     switch (plan?.toLowerCase()) {

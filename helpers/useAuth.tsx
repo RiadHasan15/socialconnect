@@ -40,7 +40,7 @@ export interface AuthContextType {
   subscribeToCreator: (creatorId: string, creatorUsername: string, monthlyPrice: number) => Promise<{ success: boolean; message: string }>;
   unsubscribeFromCreator: (creatorId: string) => Promise<{ success: boolean; message: string }>;
   fetchUserProfile: (userId: string) => Promise<any>;
-// (removed stray closing brace)
+  refreshUserProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -59,6 +59,50 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Real-time coin balance subscription
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const subscription = supabase
+      .channel('profile_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${user.id}`,
+        },
+        (payload) => {
+          console.log('[REALTIME] Profile updated:', payload);
+          if (payload.new && 'coin_balance' in payload.new) {
+            setUserProfile(prev => prev ? { 
+              ...prev, 
+              coin_balance: payload.new.coin_balance 
+            } : prev);
+          }
+        }
+      )
+      .on(
+        'broadcast',
+        { event: 'coin_balance_updated' },
+        (payload) => {
+          console.log('[REALTIME] Coin balance broadcast:', payload);
+          if (payload.payload.user_id === user.id) {
+            setUserProfile(prev => prev ? {
+              ...prev,
+              coin_balance: payload.payload.new_balance
+            } : prev);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [user?.id]);
 
   // Auth state listener - this sets isAuthReady and handles session changes
   useEffect(() => {
@@ -751,6 +795,19 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Method to refresh user profile data
+  const refreshUserProfile = async (): Promise<void> => {
+    if (!user?.id) return;
+    
+    try {
+      const profile = await fetchUserProfile(user.id);
+      if (profile) {
+        setUserProfile(profile);
+      }
+    } catch (error) {
+      console.error('Error refreshing user profile:', error);
+    }
+  };
 
   return (
     <AuthContext.Provider value={{
@@ -774,6 +831,7 @@ export function AuthProvider({ children }) {
       subscribeToCreator,
       unsubscribeFromCreator,
       fetchUserProfile,
+      refreshUserProfile,
     }}>
       {children}
     </AuthContext.Provider>
