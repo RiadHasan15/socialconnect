@@ -17,6 +17,8 @@ import { SearchModal } from "./SearchModal";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { Footer } from "./Footer";
 import { MessagingService } from "../helpers/messagingService";
+import { MobileHeader } from "./MobileHeader";
+import { MobileBottomNav } from "./MobileBottomNav";
 import styles from "./AppLayout.module.css";
 
 interface AppLayoutProps {
@@ -137,7 +139,16 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
 
   return (
     <div className={styles.layout}>
-      <header className={styles.header}>
+      {/* Mobile Header - Instagram Style */}
+      {isMobile && user && (
+        <MobileHeader 
+          unreadMessageCount={unreadMessageCount}
+          onMenuOpen={() => setIsMenuOpen(true)}
+        />
+      )}
+
+      {/* Desktop Header */}
+      <header className={`${styles.header} ${isMobile ? styles.desktopOnly : ''}`}>
         <div className={styles.headerContent}>
           <Link href="/" className={styles.logo}>
             <img src="/tiplogo.png" alt="Tip" className={styles.logoImage} />
@@ -360,11 +371,23 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
         </div>
       </header>
 
-      <main className={`${styles.main} ${className}`}>
+      <main className={`${styles.main} ${isMobile && user ? styles.mobileMain : ''} ${className}`}>
         {children}
       </main>
 
-      <Footer />
+      {/* Footer - Hidden on mobile when user is logged in */}
+      <div className={`${isMobile && user ? styles.desktopOnly : ''}`}>
+        <Footer />
+      </div>
+
+      {/* Mobile Bottom Navigation - Instagram Style */}
+      {isMobile && user && (
+        <MobileBottomNav 
+          unreadMessageCount={unreadMessageCount}
+          onCreatePost={handleCreatePost}
+          onSearchOpen={() => setIsSearchModalOpen(true)}
+        />
+      )}
 
       {/* Search Modal */}
       <SearchModal 

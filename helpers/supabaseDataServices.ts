@@ -849,10 +849,10 @@ class ProfileDataService {
 
       // Create follow notification for the user being followed
       try {
-        // Get follower's name for the notification
+        // Get follower's profile for the notification
         const { data: followerData } = await (supabase as any)
           .from('profiles')
-          .select('display_name, username')
+          .select('display_name, username, avatar_url')
           .eq('id', followerId)
           .single();
 
@@ -860,6 +860,7 @@ class ProfileDataService {
         const typedFollowerData = followerData as {
           display_name: string | null;
           username: string;
+          avatar_url: string | null;
         } | null;
 
         if (typedFollowerData) {
@@ -872,7 +873,12 @@ class ProfileDataService {
             'follow',
             'New Follower',
             `${followerName} started following you`,
-            { followerId }
+            { followerId },
+            {
+              username: typedFollowerData.username,
+              display_name: typedFollowerData.display_name || typedFollowerData.username,
+              avatar_url: typedFollowerData.avatar_url || ''
+            }
           );
         }
       } catch (notificationError) {
@@ -1190,7 +1196,7 @@ class PostInteractionService {
           // Get commenter's profile
           const { data: commenterProfile } = await supabaseClient
             .from('profiles')
-            .select('username, display_name')
+            .select('username, display_name, avatar_url')
             .eq('id', userId)
             .single();
 
@@ -1203,7 +1209,12 @@ class PostInteractionService {
             'comment',
             'New Comment',
             `${commenterName} commented on your post`,
-            { postId, commentId: comment.id }
+            { postId, commentId: comment.id },
+            commenterProfile ? {
+              username: (commenterProfile as any).username,
+              display_name: (commenterProfile as any).display_name || (commenterProfile as any).username,
+              avatar_url: (commenterProfile as any).avatar_url || ''
+            } : undefined
           );
         }
       } catch (notificationError) {

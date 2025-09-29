@@ -313,6 +313,7 @@
 @media (max-width: 768px) {
   .container {
     padding: 0 var(--spacing-3);
+    padding-bottom: 100px; /* Extra space for mobile bottom navigation */
   }
 
   .title {

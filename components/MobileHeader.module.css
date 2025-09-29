@@ -1,0 +1,245 @@
+/* Logo image for mobile header */
+.logoImage {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+/* Mobile Header - Instagram Style */
+.mobileHeader {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background-color: var(--card);
+  border-bottom: 0.5px solid var(--border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background-color: rgba(255, 255, 255, 0.9);
+  padding-top: env(safe-area-inset-top, 0);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .mobileHeader {
+  background-color: rgba(0, 0, 0, 0.9);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  height: 60px;
+  max-width: 100%;
+}
+
+/* Logo Section */
+.logoSection {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.logoLink {
+  text-decoration: none;
+  color: inherit;
+}
+
+.logoText {
+  font-family: var(--font-family-cursive, 'Inter');
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+  background: var(--premium-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: block;
+}
+
+/* Page Title */
+.pageTitle {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.titleText {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* Header Actions */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.actionButton:hover {
+  background-color: rgba(var(--muted), 0.1);
+  transform: scale(1.05);
+}
+
+.actionButton:active {
+  transform: scale(0.95);
+  background-color: rgba(var(--muted), 0.2);
+}
+
+/* Message Icon with Badge */
+.messageIconContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.messageBadge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  background-color: #ff3040;
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid var(--card);
+  box-sizing: border-box;
+}
+
+/* Notification Overlay */
+.notificationOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+
+.notificationPanel {
+  background-color: var(--card);
+  border-radius: 16px;
+  margin: 0 16px;
+  max-width: 400px;
+  width: 100%;
+  max-height: 70vh;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  animation: slideInFromTop 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInFromTop {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 375px) {
+  .headerContent {
+    padding: 10px 12px;
+    height: 56px;
+  }
+  
+  .logoText {
+    font-size: 1.375rem;
+  }
+  
+  .titleText {
+    font-size: 1.125rem;
+  }
+  
+  .actionButton {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .headerActions {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 320px) {
+  .headerContent {
+    padding: 8px 10px;
+    height: 52px;
+  }
+  
+  .logoText {
+    font-size: 1.25rem;
+  }
+  
+  .titleText {
+    font-size: 1rem;
+  }
+  
+  .actionButton {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Hide on desktop */
+@media (min-width: 768px) {
+  .mobileHeader {
+    display: none;
+  }
+}
+
+/* Safe area padding for iPhone */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .mobileHeader {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+}
+
+/* Header animation states */
+.mobileHeader.scrolled {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mobileHeader.hidden {
+  transform: translateY(-100%);
+}
+
+/* Premium gradient for special elements */
+.logoText.premium {
+  background: var(--premium-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

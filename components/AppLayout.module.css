@@ -7,6 +7,19 @@
   overflow-x: hidden;
 }
 
+/* Hide desktop elements on mobile */
+@media (max-width: 767px) {
+  .desktopOnly {
+    display: none !important;
+  }
+}
+
+/* Mobile-specific main content */
+.mobileMain {
+  padding-bottom: 80px; /* Space for bottom navigation */
+  min-height: calc(100vh - 60px - 80px); /* Viewport height minus header and bottom nav */
+}
+
 .header {
   position: sticky;
   top: 0;

@@ -32,6 +32,11 @@ export interface Notification {
   read: boolean;
   created_at: string;
   read_at?: string;
+  sender_profile?: {
+    username: string;
+    display_name: string;
+    avatar_url: string;
+  };
 }
 
 class NotificationService {
@@ -250,7 +255,12 @@ class NotificationService {
         data: notification.data || {},
         read: !!notification.read_at,
         created_at: notification.created_at === null ? '' : notification.created_at,
-        read_at: notification.read_at === null ? undefined : notification.read_at
+        read_at: notification.read_at === null ? undefined : notification.read_at,
+        sender_profile: (notification.data && typeof notification.data === 'object' && !Array.isArray(notification.data) && 'sender' in notification.data) ? {
+          username: (notification.data.sender as any)?.username || '',
+          display_name: (notification.data.sender as any)?.display_name || '',
+          avatar_url: (notification.data.sender as any)?.avatar_url || ''
+        } : undefined
       }));
 
       // Get total count
@@ -348,9 +358,20 @@ class NotificationService {
     type: 'tip' | 'subscription' | 'follow' | 'like' | 'comment' | 'message' | 'verification',
     title: string,
     content: string,
-    data: any = {}
+    data: any = {},
+    senderProfile?: {
+      username: string;
+      display_name: string;
+      avatar_url: string;
+    }
   ): Promise<boolean> {
     try {
+      // Include sender profile in data if provided
+      const notificationData = senderProfile ? {
+        ...data,
+        sender: senderProfile
+      } : data;
+
       const { error } = await supabase
         .from('notifications')
         .insert({
@@ -358,7 +379,7 @@ class NotificationService {
           type,
           title,
           content,
-          data
+          data: notificationData
         });
 
       if (error) {

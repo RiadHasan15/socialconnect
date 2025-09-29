@@ -274,7 +274,21 @@ export function NotificationPanel() {
                   className={`${styles.item} ${!notification.read_at ? styles.unread : ''}`}
                 >
                   <div className={styles.icon}>
-                    {getNotificationIcon(notification.type)}
+                    {notification.sender_profile?.avatar_url ? (
+                      <Avatar className={styles.senderAvatar}>
+                        <AvatarImage 
+                          src={notification.sender_profile.avatar_url} 
+                          alt={notification.sender_profile.display_name || notification.sender_profile.username}
+                        />
+                        <AvatarFallback>
+                          {(notification.sender_profile.display_name || notification.sender_profile.username || '?').charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <div className={styles.emojiIcon}>
+                        {getNotificationIcon(notification.type)}
+                      </div>
+                    )}
                   </div>
                   
                   <div className={styles.notificationContent}>
