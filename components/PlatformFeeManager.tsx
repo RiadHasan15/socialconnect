@@ -93,18 +93,18 @@ const ImpactAnalysis: React.FC<ImpactAnalysisProps> = ({ currentFee, newFee }) =
       <div className={styles.analysisGrid}>
         <div className={styles.analysisItem}>
           <div className={styles.analysisLabel}>Current Revenue</div>
-          <div className={styles.analysisValue}>£{analysis.currentRevenue.toFixed(2)}</div>
+          <div className={styles.analysisValue}>£{(analysis.currentRevenue ?? 0).toFixed(2)}</div>
         </div>
         <div className={styles.analysisItem}>
           <div className={styles.analysisLabel}>Projected Revenue</div>
-          <div className={styles.analysisValue}>£{analysis.projectedRevenue.toFixed(2)}</div>
+          <div className={styles.analysisValue}>£{(analysis.projectedRevenue ?? 0).toFixed(2)}</div>
         </div>
         <div className={styles.analysisItem}>
           <div className={styles.analysisLabel}>Revenue Change</div>
           <div className={`${styles.analysisValue} ${isIncrease ? styles.increase : isDecrease ? styles.decrease : ''}`}>
-            {isIncrease ? '+' : ''}£{analysis.revenueChange.toFixed(2)}
+            {isIncrease ? '+' : ''}£{(analysis.revenueChange ?? 0).toFixed(2)}
             <span className={styles.percentage}>
-              ({isIncrease ? '+' : ''}{analysis.percentageChange.toFixed(1)}%)
+              ({isIncrease ? '+' : ''}{(analysis.percentageChange ?? 0).toFixed(1)}%)
             </span>
           </div>
         </div>

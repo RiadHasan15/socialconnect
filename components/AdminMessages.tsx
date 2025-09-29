@@ -29,7 +29,8 @@ import { Skeleton } from './Skeleton';
 import supabase from '../utils/supabase/client';
 import { Database } from '../supabase/database.types';
 import { toast } from 'sonner';
-import styles from './ContentModeration.module.css';
+import { useAuth } from '../helpers/useAuth';
+import styles from './AdminMessages.module.css';
 
 interface AdminMessage {
   id: string;
@@ -278,6 +279,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message, onResolve, onMarkRea
 };
 
 export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) => {
+  const auth = useAuth();
   const [messages, setMessages] = useState<AdminMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -285,62 +287,70 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchMessages();
-  }, [filter]);
+    if (auth?.isAuthReady && auth?.user) {
+      fetchMessages();
+    }
+  }, [filter, auth?.isAuthReady, auth?.user]);
 
   const fetchMessages = async () => {
     try {
       setLoading(true);
       setError(null);
       
+      // Check authentication first
+      if (!auth?.user) {
+        setError('Authentication required');
+        return;
+      }
+
+      // Get session token for API calls
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      
+      // Try fetching via API endpoint instead of direct Supabase call
+      if (token) {
+        const response = await fetch('/api/admin/content-reports', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setMessages(data.reports || []);
+          return;
+        }
+      }
+      
+      // Fallback to direct Supabase query
       let query = supabase
-        .from('admin_messages')
+        .from('content_reports')
         .select(`
-          *,
-          content_reports!inner(
-            id,
-            target_type,
-            target_id,
-            reason,
-            notes,
-            status,
-            priority,
-            created_at,
-            updated_at
-          )
+          *
         `)
         .order('created_at', { ascending: false });
 
       if (filter !== 'all') {
         if (filter === 'unread') {
-          query = query.eq('content_reports.status', 'pending');
+          query = query.eq('status', 'pending');
+        } else if (filter === 'content_report') {
+          // Just get all content reports
         } else {
-          query = query.eq('content_reports.target_type', filter);
+          query = query.eq('target_type', filter);
         }
       }
 
-      const { data: messagesData, error: messagesError } = await query;
+      const { data: reportsData, error: reportsError } = await query;
 
-      if (messagesError) {
-        throw messagesError;
+      if (reportsError) {
+        throw reportsError;
       }
 
-      if (!messagesData || messagesData.length === 0) {
+      if (!reportsData || reportsData.length === 0) {
         setMessages([]);
         return;
       }
 
-      // Use generated Supabase types for strict type safety
-      type AdminMessageRow = Database['public']['Tables']['admin_messages']['Row'];
-      type ContentReportRow = Database['public']['Tables']['content_reports']['Row'];
-      // The join result will be a combination of admin_messages and content_reports[]
-      // Defensive: ensure content_reports is always an array
-      const typedMessagesData = (messagesData as Array<AdminMessageRow & { content_reports: unknown }>).map(msg => ({
-        ...msg,
-        content_reports: Array.isArray((msg as any).content_reports) ? (msg as any).content_reports : [],
-      }));
-
-  const userIds = [...new Set(typedMessagesData.map(msg => msg.user_id).filter((id): id is string => !!id))];
+      // Convert content reports to AdminMessage format
+      const userIds = [...new Set(reportsData.map(report => report.reporter_id).filter((id): id is string => !!id))];
 
       let userProfiles: any[] = [];
       if (userIds.length > 0) {
@@ -356,10 +366,24 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
 
       const profilesMap = new Map(userProfiles.map(profile => [profile.id, profile]));
 
-      const enrichedMessages: AdminMessage[] = typedMessagesData.map(msg => ({
-        ...msg,
-        user_profile: msg.user_id ? profilesMap.get(msg.user_id) : undefined,
-        content_reports: Array.isArray(msg.content_reports) ? msg.content_reports : [],
+      // Transform content reports into AdminMessage format
+      const enrichedMessages: AdminMessage[] = reportsData.map(report => ({
+        id: report.id,
+        admin_response: report.admin_notes,
+        created_at: report.created_at,
+        message: report.description || 'No description provided',
+        post_id: report.target_type === 'post' ? report.target_id : null,
+        priority: report.priority,
+        refund_request_id: null,
+        responded_at: report.reviewed_at,
+        responded_by: report.reviewed_by,
+        status: report.status,
+        title: `${report.reason} - ${report.target_type}`,
+        type: 'content_report',
+        updated_at: report.updated_at,
+        user_id: report.reporter_id,
+        content_reports: [report],
+        user_profile: report.reporter_id ? profilesMap.get(report.reporter_id) : undefined,
       }));
 
       setMessages(enrichedMessages);
@@ -523,10 +547,25 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ className = '' }) 
       </div>
 
       {error && (
-        <Alert className={styles.alert}>
-          <AlertTriangle size={16} />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
+        <div className="mb-6">
+          <Alert className="border-red-200 bg-red-50">
+            <AlertTriangle className="h-4 w-4 text-red-600" />
+            <AlertDescription className="text-red-800">
+              <div className="font-medium">{error}</div>
+              <div className="mt-2 text-sm">
+                This might be due to missing permissions or database issues. 
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="ml-2 h-6 text-xs"
+                  onClick={fetchMessages}
+                >
+                  Try Again
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        </div>
       )}
 
       {/* Stats Cards */}
