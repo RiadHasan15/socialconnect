@@ -139,7 +139,9 @@ export class PremiumContentProtectionService {
         p_content_type: contentType
       });
 
-      if (!accessCheck?.hasAccess) {
+      // Type guard for accessCheck result
+      const typedAccessCheck = accessCheck as { hasAccess?: boolean } | null;
+      if (!typedAccessCheck?.hasAccess) {
         return { valid: false, reason: 'Access revoked' };
       }
 
@@ -367,19 +369,36 @@ export class PremiumContentProtectionService {
   ): Promise<{ allowed: boolean; reason?: string }> {
     try {
       // Get content details to check sharing restrictions
-      let contentTable = '';
+      let content: any = null;
+      
       switch (contentType) {
-        case 'post': contentTable = 'posts'; break;
-        case 'highlight': contentTable = 'tiphighlights'; break;
-        case 'tipsnap': contentTable = 'tipsnaps'; break;
-        default: return { allowed: false, reason: 'Invalid content type' };
+        case 'post':
+          const { data: postData } = await this.supabaseClient
+            .from('posts')
+            .select('is_premium, sharing_allowed, download_allowed')
+            .eq('id', contentId)
+            .single();
+          content = postData;
+          break;
+        case 'highlight':
+          const { data: highlightData } = await this.supabaseClient
+            .from('tiphighlights')
+            .select('is_premium, sharing_allowed, download_allowed')
+            .eq('id', contentId)
+            .single();
+          content = highlightData;
+          break;
+        case 'tipsnap':
+          const { data: tipsnapData } = await this.supabaseClient
+            .from('tipsnaps')
+            .select('is_premium, sharing_allowed, download_allowed')
+            .eq('id', contentId)
+            .single();
+          content = tipsnapData;
+          break;
+        default:
+          return { allowed: false, reason: 'Invalid content type' };
       }
-
-      const { data: content } = await this.supabaseClient
-        .from(contentTable)
-        .select('is_premium, sharing_allowed, download_allowed')
-        .eq('id', contentId)
-        .single();
 
       if (!content) {
         return { allowed: false, reason: 'Content not found' };
@@ -404,7 +423,9 @@ export class PremiumContentProtectionService {
           p_content_type: contentType
         });
 
-        if (!hasAccess?.hasAccess) {
+        // Type guard for hasAccess result
+        const typedHasAccess = hasAccess as { hasAccess?: boolean } | null;
+        if (!typedHasAccess?.hasAccess) {
           return { allowed: false, reason: 'No access to premium content' };
         }
 
