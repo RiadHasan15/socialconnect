@@ -425,11 +425,20 @@ export default function SettingsPage() {
                       
                       try {
                         // Upload verification document to Supabase storage
-                        const { supabaseHelpers } = await import('../supabase/client');
-                        const fileUrl = await supabaseHelpers.storage.uploadVerificationDoc(user.id, verificationFile);
-                        
+                        const supabase = (await import('../utils/supabase/client')).default;
+                        const filePath = `verification_docs/${user.id}/${Date.now()}_${verificationFile.name}`;
+                        const { error: uploadError } = await supabase.storage
+                          .from('verification_docs')
+                          .upload(filePath, verificationFile, { upsert: true });
+                        if (uploadError) throw uploadError;
+
+                        // Get public URL for the uploaded file
+                        const { data: publicUrlData } = supabase.storage
+                          .from('verification_docs')
+                          .getPublicUrl(filePath);
+                        const fileUrl = publicUrlData?.publicUrl || '';
+
                         // Create verification record in database
-                        const { supabase } = await import('../supabase/client');
                         const { error: verificationError } = await (supabase as any)
                           .from('creator_verifications')
                           .insert({
@@ -442,7 +451,6 @@ export default function SettingsPage() {
                               email: user.email
                             }
                           } as any);
-                        
                         if (verificationError) {
                           throw verificationError;
                         }
@@ -786,7 +794,7 @@ export default function SettingsPage() {
             <Switch 
               checked={!userProfile?.show_last_seen}
               onCheckedChange={async (hide) => {
-                const { supabase } = await import('../supabase/client');
+                const supabase = (await import('../utils/supabase/client')).default;
                 const { error } = await (supabase as any)
                   .from('profiles')
                   .update({ show_last_seen: !hide, updated_at: new Date().toISOString() })
