@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useAuth } from '../helpers/useAuth';
 import styles from './landing.module.css';
 
 export default function LandingPage() {
+  const router = useRouter();
   const auth = useAuth();
   const { user } = auth || {};
+
+
 
   return (
     <>

@@ -4,7 +4,7 @@
  * Handles subscription status, pay-per-post purchases, and content unlock logic
  */
 
-import { createClient } from '@supabase/supabase-js';
+import supabase from '../utils/supabase/client';
 
 export interface ContentAccessResult {
   hasAccess: boolean;
@@ -24,10 +24,7 @@ export interface ContentAccessRequest {
 }
 
 export class ContentAccessControlService {
-  private static supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
+  private static supabaseClient = supabase;
 
   /**
    * Main content access verification function
@@ -148,7 +145,7 @@ export class ContentAccessControlService {
     switch (contentType) {
       case 'post':
         tableName = 'posts';
-        query = this.supabase
+        query = this.supabaseClient
           .from('posts')
           .select(`
             id,
@@ -165,7 +162,7 @@ export class ContentAccessControlService {
 
       case 'highlight':
         tableName = 'tiphighlights';
-        query = this.supabase
+        query = this.supabaseClient
           .from('tiphighlights')
           .select(`
             id,
@@ -182,7 +179,7 @@ export class ContentAccessControlService {
 
       case 'tipsnap':
         tableName = 'tipsnaps';
-        query = this.supabase
+        query = this.supabaseClient
           .from('tipsnaps')
           .select(`
             id,
@@ -224,7 +221,7 @@ export class ContentAccessControlService {
    * Check if user has admin status
    */
   private static async checkAdminStatus(userId: string): Promise<boolean> {
-    const { data: userProfile } = await this.supabase
+    const { data: userProfile } = await this.supabaseClient
       .from('profiles')
       .select('is_admin')
       .eq('id', userId)
@@ -241,7 +238,7 @@ export class ContentAccessControlService {
     creatorId: string,
     requiredTier?: string
   ): Promise<ContentAccessResult> {
-    const { data: subscription } = await this.supabase
+    const { data: subscription } = await this.supabaseClient
       .from('subscriptions')
       .select('id, status, plan, expires_at, created_at')
       .eq('subscriber_id', userId)
@@ -294,7 +291,7 @@ export class ContentAccessControlService {
     contentId: string,
     contentType: string
   ): Promise<ContentAccessResult> {
-    const { data: purchase } = await this.supabase
+    const { data: purchase } = await this.supabaseClient
       .from('content_purchases')
       .select('id, amount, created_at, expires_at')
       .eq('user_id', userId)
@@ -342,14 +339,14 @@ export class ContentAccessControlService {
     const results: Record<string, ContentAccessResult> = {};
 
     // Get user's active subscriptions
-    const { data: subscriptions } = await this.supabase
+    const { data: subscriptions } = await this.supabaseClient
       .from('subscriptions')
       .select('creator_id, plan, expires_at')
       .eq('subscriber_id', userId)
       .eq('status', 'active');
 
     // Get user's purchases
-    const { data: purchases } = await this.supabase
+    const { data: purchases } = await this.supabaseClient
       .from('content_purchases')
       .select('content_id, content_type')
       .eq('user_id', userId)
@@ -423,7 +420,7 @@ export class ContentAccessControlService {
     transactionId: string
   ): Promise<{ success: boolean; purchaseId?: string; error?: string }> {
     try {
-      const { data: purchase, error } = await this.supabase
+      const { data: purchase, error } = await this.supabaseClient
         .from('content_purchases')
         .insert({
           user_id: userId,
@@ -471,7 +468,7 @@ export class ContentAccessControlService {
     userAgent?: string
   ): Promise<void> {
     try {
-      await this.supabase.from('content_access_logs').insert({
+      await this.supabaseClient.from('content_access_logs').insert({
         user_id: userId,
         content_id: contentId,
         content_type: contentType,
@@ -514,7 +511,7 @@ export class ContentAccessControlService {
         break;
     }
 
-    const { data: logs } = await this.supabase
+    const { data: logs } = await this.supabaseClient
       .from('content_access_logs')
       .select('access_granted, access_type')
       .gte('created_at', startDate.toISOString())

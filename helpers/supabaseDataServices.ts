@@ -4,8 +4,9 @@
  * Created: August 29, 2025
  */
 
-import { supabase, supabaseHelpers } from '../supabase/client';
-import { Profile } from './profileApi';
+import supabase from '../utils/supabase/client';
+import type { Database } from '../supabase/database.types';
+type Profile = Database['public']['Tables']['profiles']['Row'];
 
 // Type-safe wrapper for Supabase client
 const supabaseClient = supabase as any;

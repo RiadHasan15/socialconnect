@@ -15,7 +15,7 @@ export interface CoinTransaction {
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { UserPlan } from "./UserPlanUtils";
-import { supabase, supabaseHelpers } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { SubscriptionDataService, TransactionService } from './supabaseDataServices';
 import { User } from '@supabase/supabase-js';
 
@@ -60,6 +60,114 @@ export function AuthProvider({ children }) {
     setMounted(true);
   }, []);
 
+  // Auth state listener - this sets isAuthReady and handles session changes
+  useEffect(() => {
+    let isMounted = true;
+
+    const initializeAuth = async () => {
+      try {
+        // Get initial session
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (isMounted) {
+          if (session?.user) {
+            setUser(session.user);
+            // Fetch user profile asynchronously (don't block auth ready state)
+            fetchUserProfile(session.user.id).then(profile => {
+              if (isMounted) setUserProfile(profile);
+            });
+          } else {
+            setUser(null);
+            setUserProfile(null);
+          }
+          setIsAuthReady(true);
+          setIsLoading(false);
+        }
+      } catch (error) {
+        console.error('[AUTH INIT] Error:', error);
+        if (isMounted) {
+          setIsAuthReady(true);
+          setIsLoading(false);
+        }
+      }
+    };
+
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('[AUTH STATE CHANGE]', event, session?.user?.id);
+      
+      if (isMounted) {
+        if (session?.user) {
+          setUser(session.user);
+          // Fetch user profile asynchronously
+          fetchUserProfile(session.user.id).then(profile => {
+            if (isMounted) setUserProfile(profile);
+          });
+        } else {
+          setUser(null);
+          setUserProfile(null);
+        }
+        setIsAuthReady(true);
+        setIsLoading(false);
+      }
+    });
+
+    initializeAuth();
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Cross-tab session synchronization
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Listen for storage changes (when session changes in another tab)
+    const handleStorageChange = async (e: StorageEvent) => {
+      if (e.key?.startsWith('sb-kycpcmsfvawtvmtjseat-auth-token')) {
+        console.log('[AUTH] Session changed in another tab, refreshing...');
+        // Session changed in another tab, refresh our session
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          setUser(session.user);
+          const profile = await fetchUserProfile(session.user.id);
+          setUserProfile(profile);
+        } else {
+          setUser(null);
+          setUserProfile(null);
+        }
+      }
+    };
+
+    // Listen for tab visibility changes (when user switches back to this tab)
+    const handleVisibilityChange = async () => {
+      if (!document.hidden) {
+        console.log('[AUTH] Tab became visible, refreshing session...');
+        // Tab became visible, refresh session to ensure it's still valid
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user && !user) {
+          // Session exists but we don't have it - sync it
+          setUser(session.user);
+          const profile = await fetchUserProfile(session.user.id);
+          setUserProfile(profile);
+        } else if (!session?.user && user) {
+          // No session but we think we're logged in - clear it
+          setUser(null);
+          setUserProfile(null);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [user]); // Re-run when user changes
 
   // Fetch user profile data from Supabase
   const fetchUserProfile = async (userId) => {
@@ -148,18 +256,32 @@ export function AuthProvider({ children }) {
     setIsLoading(true);
     setError(null);
     
-    console.log('🔄 Starting Google OAuth with redirect to:', `${window.location.origin}/auth/callback`);
+    // Ensure we use the current origin for redirect (works for both dev and production)
+    const currentOrigin = window.location.origin;
+    const redirectUrl = `${currentOrigin}/auth/callback`;
+    
+    console.log('🔄 Starting Google OAuth with redirect to:', redirectUrl);
+    console.log('🌍 Current origin:', currentOrigin);
+    console.log('🔗 Current location:', window.location.href);
+    console.log('🔍 Environment check:', {
+      SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      NODE_ENV: process.env.NODE_ENV
+    });
     
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: redirectUrl,
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
-        }
+        },
+        skipBrowserRedirect: false
       }
     });
+    
+    console.log('🔗 Redirect URL being used:', redirectUrl);
+    console.log('🔗 Expected redirect:', `${currentOrigin}/auth/callback`);
     
     console.log('📡 Google OAuth result:', { data, error });
     

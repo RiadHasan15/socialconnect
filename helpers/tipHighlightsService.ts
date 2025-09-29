@@ -1,5 +1,4 @@
-import { supabase, supabaseAdmin } from '../supabase/client';
-import { createClient } from '@supabase/supabase-js';
+import supabase from '../utils/supabase/client';
 
 // Type-safe wrapper for Supabase client
 const supabaseClient = supabase as any;
@@ -514,12 +513,8 @@ export class TipHighlightsService {
     accessToken?: string
   ): Promise<{ success: boolean; message: string }> {
     try {
-      // Use a per-request client with the caller's JWT so auth.uid() is available
-      const client = accessToken
-        ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL as string, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string, {
-            global: { headers: { Authorization: `Bearer ${accessToken}` } }
-          })
-        : supabase;
+      // Use the main client (auth should already be handled by the browser client)
+      const client = supabase;
 
       const { data, error } = await (client.rpc as any)('delete_tiphighlight', {
         highlight_id: highlightId

@@ -14,7 +14,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Lock, Crown, Calendar, CreditCard, Play, X, Plus, Camera, ChevronLeft, ChevronRight, Home, Video } from "lucide-react";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUtils";
-import { Profile } from "../supabase/client";
+import type { Database } from '../supabase/database.types';
+type Profile = Database['public']['Tables']['profiles']['Row'];
 import { FeedDataService, SupabasePost } from "../helpers/supabaseDataServices";
 import supabase from '../utils/supabase/client';
 import { toast } from "sonner";

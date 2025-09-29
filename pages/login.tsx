@@ -30,7 +30,9 @@ export default function LoginPage() {
 
   // Redirect authenticated users to /feed
   React.useEffect(() => {
+    console.log('[LOGIN REDIRECT DEBUG]', { isAuthReady, user });
     if (isAuthReady && user) {
+      console.log('[LOGIN REDIRECT] Authenticated, redirecting to /feed');
       router.replace('/feed');
     }
   }, [isAuthReady, user, router]);
@@ -81,6 +83,12 @@ export default function LoginPage() {
     }
   };
 
+  if (!isAuthReady) {
+    // Optionally, show a loading spinner here
+    return null;
+  }
+
+  // ...existing code for the login form and page...
   return (
     <>
       <Head>

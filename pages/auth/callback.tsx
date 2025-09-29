@@ -6,11 +6,18 @@ export default function AuthCallback() {
   const router = useRouter();
 
   useEffect(() => {
+    let processed = false; // Prevent double execution in StrictMode
+    
     const handleAuthCallback = async () => {
+      if (processed) return;
+      processed = true;
       try {
         console.log('🔄 Auth callback started');
         console.log('📍 Current URL:', window.location.href);
+        console.log('🌍 Origin:', window.location.origin);
         console.log('🔍 URL params:', router.query);
+        console.log('🔍 URL search params:', window.location.search);
+        console.log('🔍 URL hash:', window.location.hash);
         
         // Handle OAuth code exchange if present
         const hashFragment = window.location.hash;
@@ -19,17 +26,26 @@ export default function AuthCallback() {
         console.log('📋 Hash fragment:', hashFragment);
         console.log('📋 URL params:', Object.fromEntries(urlParams));
         
-        // Let Supabase handle the OAuth callback automatically
-        const { data, error } = await supabase.auth.getSession();
+        // Handle OAuth callback - check for code parameter and exchange it
+        const code = urlParams.get('code');
         
-        if (error) {
-          console.error('❌ Auth callback error:', error);
+        console.log('🔑 OAuth callback detected, code:', code);
+
+        // Wait briefly for Supabase to process the OAuth callback
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Now try to get the session
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        console.log('[AUTH CALLBACK DEBUG] getSession result:', { sessionData, sessionError });
+
+        if (sessionError) {
+          console.error('❌ Auth callback error:', sessionError);
           router.push('/login?error=auth_failed');
           return;
         }
 
-        if (data?.session?.user) {
-          const user = data.session.user;
+        const user = sessionData?.session?.user;
+        if (user) {
           console.log('✅ User session found:', {
             id: user.id,
             email: user.email,
@@ -102,14 +118,9 @@ export default function AuthCallback() {
             // Continue anyway
           }
 
-          // Successful authentication - redirect to feed or intended page
-          console.log('🚀 Redirecting authenticated user...');
-          const redirectTo = router.query.redirectTo as string || '/feed';
-          
-          // Use window.location for a hard redirect to ensure the auth state is properly updated
-          setTimeout(() => {
-            window.location.href = redirectTo;
-          }, 500);
+          // Successful authentication - redirect to feed immediately
+          console.log('🚀 Authentication successful! Redirecting to /feed...');
+          router.push('/feed');
         } else {
           console.log('❌ No session found - redirecting to login');
           // No session found - redirect to login

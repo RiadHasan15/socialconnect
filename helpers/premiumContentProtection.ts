@@ -4,7 +4,7 @@
  * Provides comprehensive protection for premium content and media files
  */
 
-import { createClient } from '@supabase/supabase-js';
+import supabase from '../utils/supabase/client';
 import crypto from 'crypto';
 
 export interface MediaProtectionOptions {
@@ -39,10 +39,7 @@ export interface SecureMediaResult {
 }
 
 export class PremiumContentProtectionService {
-  private static supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
+  private static supabaseClient = supabase;
 
   private static readonly ENCRYPTION_ALGORITHM = 'aes-256-gcm';
   private static readonly MASTER_KEY = process.env.CONTENT_ENCRYPTION_MASTER_KEY || 'default-master-key-change-in-production';
@@ -136,7 +133,7 @@ export class PremiumContentProtectionService {
       }
 
       // Additional verification - check if user still has access
-      const { data: accessCheck } = await this.supabase.rpc('check_content_access', {
+      const { data: accessCheck } = await this.supabaseClient.rpc('check_content_access', {
         p_user_id: userId,
         p_content_id: contentId,
         p_content_type: contentType
@@ -180,7 +177,7 @@ export class PremiumContentProtectionService {
       // Store encryption key in database (encrypted with master key)
       const encryptedKey = this.encryptWithMasterKey(encryptionKey);
       
-      await this.supabase.from('content_encryption_keys').upsert({
+      await this.supabaseClient.from('content_encryption_keys').upsert({
         content_id: contentId,
         content_type: contentType,
         encryption_key: encryptedKey,
@@ -205,7 +202,7 @@ export class PremiumContentProtectionService {
   ): Promise<Buffer> {
     try {
       // Get encryption key from database
-      const { data: keyData } = await this.supabase
+      const { data: keyData } = await this.supabaseClient
         .from('content_encryption_keys')
         .select('encryption_key, algorithm')
         .eq('content_id', contentId)
@@ -254,7 +251,7 @@ export class PremiumContentProtectionService {
     }
   ): Promise<void> {
     try {
-      await this.supabase.from('content_watermarks').upsert({
+      await this.supabaseClient.from('content_watermarks').upsert({
         content_id: contentId,
         content_type: contentType,
         watermark_type: watermarkOptions.type,
@@ -341,7 +338,7 @@ export class PremiumContentProtectionService {
     userAgent?: string
   ): Promise<void> {
     try {
-      await this.supabase.from('content_sharing_logs').insert({
+      await this.supabaseClient.from('content_sharing_logs').insert({
         content_id: contentId,
         content_type: contentType,
         user_id: userId,
@@ -378,7 +375,7 @@ export class PremiumContentProtectionService {
         default: return { allowed: false, reason: 'Invalid content type' };
       }
 
-      const { data: content } = await this.supabase
+      const { data: content } = await this.supabaseClient
         .from(contentTable)
         .select('is_premium, sharing_allowed, download_allowed')
         .eq('id', contentId)
@@ -401,7 +398,7 @@ export class PremiumContentProtectionService {
       // Premium content has additional restrictions
       if (content.is_premium) {
         // Check if user has purchased/subscribed to the content
-        const { data: hasAccess } = await this.supabase.rpc('check_content_access', {
+        const { data: hasAccess } = await this.supabaseClient.rpc('check_content_access', {
           p_user_id: userId,
           p_content_id: contentId,
           p_content_type: contentType
@@ -480,14 +477,14 @@ export class PremiumContentProtectionService {
   static async cleanupExpiredContent(): Promise<void> {
     try {
       // Clean up expired encryption keys
-      await this.supabase
+      await this.supabaseClient
         .from('content_encryption_keys')
         .delete()
         .lt('expires_at', new Date().toISOString());
 
       // Clean up old access logs (keep last 90 days)
       const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-      await this.supabase
+      await this.supabaseClient
         .from('content_access_logs')
         .delete()
         .lt('created_at', ninetyDaysAgo.toISOString());
