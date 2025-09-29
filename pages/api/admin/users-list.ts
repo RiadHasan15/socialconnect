@@ -21,6 +21,7 @@ export default requireAdmin(async (req: NextApiRequest, res: NextApiResponse, us
                     email,
                     avatar_url,
                     plan,
+                    coin_balance,
                     created_at,
                     updated_at,
                     is_verified,
