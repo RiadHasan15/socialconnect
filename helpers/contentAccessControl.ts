@@ -279,7 +279,7 @@ export class ContentAccessControlService {
     }
 
     // Check tier requirements if specified
-    if (requiredTier && subscription.plan !== requiredTier) {
+    if (requiredTier && typedSubscription.plan !== requiredTier) {
       return {
         hasAccess: false,
         accessType: 'subscription',
@@ -292,7 +292,7 @@ export class ContentAccessControlService {
       hasAccess: true,
       accessType: 'subscription',
       reason: 'Active subscription found',
-      expiresAt: subscription.expires_at ? new Date(subscription.expires_at) : undefined
+      expiresAt: typedSubscription.expires_at ? new Date(typedSubscription.expires_at) : undefined
     };
   }
 

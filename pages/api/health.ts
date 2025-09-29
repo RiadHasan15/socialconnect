@@ -8,7 +8,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const hasServiceKey = !!process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     // Test Supabase connection
-    const { supabase } = await import('../../supabase/client');
+  const supabase = (await import('../../utils/supabase/client')).default;
     const { data: testData, error } = await supabase
       .from('profiles')
       .select('id')
