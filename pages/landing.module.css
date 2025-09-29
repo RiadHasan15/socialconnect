@@ -798,19 +798,265 @@
   
   .heroTitleClean {
     font-size: 2.5rem;
+    line-height: 1.2;
+  }
+  
+  .heroSubtitleClean {
+    font-size: 1rem;
+    line-height: 1.5;
   }
   
   .sectionTitleClean,
   .sectionTitleLargeClean {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
+    line-height: 1.3;
+    text-align: center;
   }
   
   .sectionTitleYellowClean {
     font-size: 2rem;
   }
   
+  .sectionSubtitleClean {
+    font-size: 0.95rem;
+    text-align: center;
+  }
+  
   .footerLinksClean {
     grid-template-columns: 1fr;
+  }
+  
+  /* Mobile-specific adjustments for hero split section */
+  .heroSectionSplit {
+    flex-direction: column;
+    min-height: auto;
+  }
+  
+  .heroSplitLeft,
+  .heroSplitRight {
+    flex: none;
+    padding: 2rem 1rem;
+  }
+  
+  .heroLeftClean {
+    text-align: center;
+  }
+  
+  .heroRightClean {
+    padding: 1rem;
+  }
+  
+  .heroRightClean img {
+    max-width: 100% !important;
+    height: auto;
+  }
+  
+  /* Section spacing adjustments */
+  .sectionBlackClean,
+  .sectionTealClean,
+  .sectionWhiteClean {
+    padding: 3rem 0;
+  }
+  
+  .sectionContentClean {
+    padding: 0 1rem;
+    text-align: center;
+  }
+  
+  .sectionContentFullClean {
+    padding: 0 1rem;
+  }
+  
+  .sectionTextClean,
+  .sectionTextCenterClean {
+    text-align: center;
+  }
+  
+  /* Image adjustments */
+  .phoneMockupClean img,
+  .sectionImageClean img {
+    max-width: 100% !important;
+    height: auto;
+  }
+  
+  /* Button adjustments */
+  .ctaButtonClean,
+  .ctaButtonSecondaryClean {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    display: block;
+    text-align: center;
+    font-size: 1rem;
+    padding: 1rem 2rem;
+  }
+  
+  /* Footer mobile adjustments */
+  .footerClean {
+    padding: 2rem 1rem;
+    margin-bottom: 2rem; /* Extra space for mobile navigation consistency */
+  }
+  
+  .footerContentClean {
+    flex-direction: column;
+    gap: 2rem;
+    text-align: center;
+  }
+  
+  .footerLogoClean {
+    font-size: 1.5rem;
+  }
+  
+  .footerSocialClean {
+    justify-content: center;
+    gap: 1rem;
+  }
+}
+
+/* Mobile Header Styles */
+.mobileHeader {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.mobileHeaderContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.mobileLogo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: #20B2AA;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.mobileLogoImg {
+  width: 32px;
+  height: 32px;
+}
+
+.mobileHeaderActions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.mobileHeaderBtn {
+  background: #20B2AA;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+
+.mobileHeaderBtn:hover {
+  background: #1a9b94;
+}
+
+.mobileHeaderBtnSecondary {
+  background: transparent;
+  color: #20B2AA;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid #20B2AA;
+  transition: all 0.2s;
+}
+
+.mobileHeaderBtnSecondary:hover {
+  background: #20B2AA;
+  color: #fff;
+}
+
+/* Extra small mobile devices */
+@media (max-width: 480px) {
+  .heroTitleClean {
+    font-size: 2rem;
+  }
+  
+  .sectionTitleClean,
+  .sectionTitleLargeClean {
+    font-size: 1.8rem;
+  }
+  
+  .heroSubtitleClean,
+  .sectionSubtitleClean {
+    font-size: 0.9rem;
+  }
+  
+  .heroSplitLeft,
+  .heroSplitRight {
+    padding: 1.5rem 0.75rem;
+  }
+  
+  .sectionBlackClean,
+  .sectionTealClean,
+  .sectionWhiteClean {
+    padding: 2rem 0;
+  }
+  
+  .containerClean {
+    padding: 0 0.75rem;
+  }
+  
+  .ctaButtonClean,
+  .ctaButtonSecondaryClean {
+    font-size: 0.9rem;
+    padding: 0.9rem 1.5rem;
+  }
+  
+  .footerLinksClean {
+    gap: 1.5rem;
+  }
+  
+  .footerLinksClean h4 {
+    font-size: 1rem;
+  }
+  
+  .footerLinksClean a {
+    font-size: 0.9rem;
+  }
+  
+  /* Mobile header adjustments for small screens */
+  .mobileHeaderContent {
+    padding: 0 0.75rem;
+  }
+  
+  .mobileLogo {
+    font-size: 1.25rem;
+  }
+  
+  .mobileLogoImg {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .mobileHeaderBtn,
+  .mobileHeaderBtnSecondary {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.8rem;
+  }
+  
+  .mobileHeaderActions {
+    gap: 0.5rem;
   }
 }
 

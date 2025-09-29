@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -9,6 +9,18 @@ export default function LandingPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user } = auth || {};
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    handleResize(); // Check on mount
+    window.addEventListener('resize', handleResize);
+    
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
 
 
@@ -19,6 +31,34 @@ export default function LandingPage() {
         <meta name="description" content="Tip lets creators share photos, videos, or ideas—and earn real money through tips from fans. No ads. Just appreciation." />
       </Head>
       <div className={styles.landingRoot}>
+      
+      {/* Mobile Header */}
+      {isMobile && (
+        <div className={styles.mobileHeader}>
+          <div className={styles.mobileHeaderContent}>
+            <Link href="/" className={styles.mobileLogo}>
+              <img src="/tiplogo.png" alt="Tip" className={styles.mobileLogoImg} />
+              Tip
+            </Link>
+            <div className={styles.mobileHeaderActions}>
+              {user ? (
+                <Link href="/feed" className={styles.mobileHeaderBtn}>
+                  Feed
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" className={styles.mobileHeaderBtnSecondary}>
+                    Login
+                  </Link>
+                  <Link href="/register" className={styles.mobileHeaderBtn}>
+                    Sign Up
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       {/* 1. Hero Section (Top Banner) - Split Teal/White */}
       <section id="hero" className={styles.heroSectionSplit}>
         <div className={styles.heroSplitLeft}>
