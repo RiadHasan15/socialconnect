@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { TipHighlight, TipHighlightsService } from '../../helpers/tipHighlightsService';
 import { useAuth } from '../../helpers/useAuth';
-import { supabase } from '../../supabase/client';
+import supabase from '../../utils/supabase/client';
 import { Dialog, DialogContent } from '../Dialog';
 import { PaywalledVideo } from '../WithPaywall';
 import { 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 export default function OAuthTest() {
   const [logs, setLogs] = useState<string[]>([]);

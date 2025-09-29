@@ -3,7 +3,7 @@ import { AlertTriangle, Clock, CheckCircle, XCircle, RefreshCw } from 'lucide-re
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
 import { Badge } from './Badge';
 import { Button } from './Button';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import styles from './AdminDisputesCenter.module.css';
 
 interface Dispute {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NextPage } from 'next';
-import { Helmet } from 'react-helmet';
+// ...existing code...
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import { 
@@ -48,49 +48,83 @@ const TipSnapsPage: NextPage = () => {
   // Check if user can create TipSnaps
   const canCreateTipSnaps = userProfile ? canCreatePremiumPosts(userProfile) : false;
 
+
+  // Load on mount
   useEffect(() => {
     loadTipSnaps();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Refetch feed if user logs in after page load
+  const prevUserRef = useRef(user);
+  useEffect(() => {
+    if (user && prevUserRef.current !== user) {
+      loadTipSnaps(1);
+    }
+    prevUserRef.current = user;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
-  const loadTipSnaps = async (pageNum = 1) => {
-    try {
-      setIsLoading(true);
-      // Fail-safe timeout to prevent hanging load
-      const TIMEOUT_MS = 5000;
-      
-      // Use personalized feed if user is logged in, otherwise use global prioritized feed
-      const feedPromise = user 
-        ? TipSnapService.getPersonalizedFeed(user.id, pageNum, 10)
-        : TipSnapService.getPrioritizedFeed(pageNum, 10);
-      
-      const result = await Promise.race([
-        feedPromise,
-        new Promise<{ success: false; tipSnaps: TipSnap[]; hasMore: boolean }>((resolve) =>
-          setTimeout(() => resolve({ success: false, tipSnaps: [], hasMore: false }), TIMEOUT_MS)
-        ),
-      ]);
-      
-      if (result.success) {
-        if (pageNum === 1) {
-          setTipSnaps(result.tipSnaps);
+
+
+  // Robust loadTipSnaps with retry and exponential backoff
+  const loadTipSnaps = async (pageNum = 1, maxAttempts = 3) => {
+    setIsLoading(true);
+    const TIMEOUT_MS = 5000;
+    let didTimeout = false;
+    let timeoutId: NodeJS.Timeout | null = null;
+    let attempt = 0;
+    let lastError: any = null;
+    let result: { success: boolean; tipSnaps: any[]; hasMore: boolean } = { success: false, tipSnaps: [], hasMore: false };
+
+    while (attempt < maxAttempts) {
+      try {
+        // Use personalized feed if user is logged in, otherwise use global prioritized feed
+        const feedPromise = user
+          ? TipSnapService.getPersonalizedFeed(user.id, pageNum, 10)
+          : TipSnapService.getPrioritizedFeed(pageNum, 10);
+
+        // Set up a timeout that only fires if data is not loaded in time
+        const timeoutPromise = new Promise<{ success: boolean; tipSnaps: any[]; hasMore: boolean }>((resolve) => {
+          timeoutId = setTimeout(() => {
+            didTimeout = true;
+            resolve({ success: false, tipSnaps: [], hasMore: false });
+          }, TIMEOUT_MS);
+        });
+
+        result = await Promise.race([
+          feedPromise,
+          timeoutPromise
+        ]);
+
+        if (timeoutId) clearTimeout(timeoutId);
+
+        if (result.success && Array.isArray(result.tipSnaps)) {
+          if (pageNum === 1) {
+            setTipSnaps(result.tipSnaps);
+          } else {
+            setTipSnaps(prev => [...prev, ...result.tipSnaps]);
+          }
+          setHasMore(result.hasMore);
+          setPage(pageNum);
+          setIsLoading(false);
+          return;
+        } else if (didTimeout) {
+          toast.message('Loading TipSnaps is taking longer than expected.');
         } else {
-          setTipSnaps(prev => [...prev, ...result.tipSnaps]);
+          lastError = 'Feed returned no data';
         }
-        setHasMore(result.hasMore);
-        setPage(pageNum);
-      } else {
-        // Show soft warning but still render page without blocking
-        if (pageNum === 1) {
-          setTipSnaps([]);
-        }
-        toast.message('Loading TipSnaps is taking longer than expected.');
+      } catch (error) {
+        lastError = error;
+        console.error('Error loading TipSnaps (attempt', attempt + 1, '):', error);
       }
-    } catch (error) {
-      console.error('Error loading TipSnaps:', error);
-      toast.error('Error loading TipSnaps');
-    } finally {
-      setIsLoading(false);
+      attempt++;
+      // Exponential backoff
+      await new Promise(res => setTimeout(res, 500 * Math.pow(2, attempt)));
+    }
+    setIsLoading(false);
+    if (lastError) {
+      toast.error('Failed to load TipSnaps after several attempts. Please try again.');
     }
   };
 
@@ -243,9 +277,9 @@ const TipSnapsPage: NextPage = () => {
   if (isLoading && tipSnaps.length === 0) {
     return (
       <div className={styles.container}>
-        <Helmet>
+        <Head>
           <title>TipSnaps - SocialConnect</title>
-        </Helmet>
+        </Head>
         <div className={styles.loading}>
           <Smartphone size={48} />
           <h2>Loading TipSnaps...</h2>
@@ -257,13 +291,16 @@ const TipSnapsPage: NextPage = () => {
   if (tipSnaps.length === 0) {
     return (
       <div className={styles.container}>
-        <Helmet>
+        <Head>
           <title>TipSnaps - SocialConnect</title>
-        </Helmet>
+        </Head>
         <div className={styles.emptyState}>
           <Smartphone size={64} />
           <h2>No TipSnaps Yet</h2>
           <p>Be the first to create engaging vertical videos!</p>
+          <Button onClick={() => loadTipSnaps(1)} className={styles.retryButton}>
+            Retry
+          </Button>
           {canCreateTipSnaps ? (
             <Button
               onClick={() => router.push('/post/new?tab=tipsnap')}

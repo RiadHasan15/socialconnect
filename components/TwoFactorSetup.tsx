@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { TwoFactorService } from '../helpers/twoFactorService';
 
 interface TwoFactorSetupProps {

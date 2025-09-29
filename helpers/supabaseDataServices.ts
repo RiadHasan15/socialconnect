@@ -396,10 +396,9 @@ class FeedDataService {
         .from('posts')
         .select('*')
         .eq('user_id', creatorId)
-        .eq('is_private', false)
         .order('created_at', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
 
       if (error) {
         console.error('Error getting featured post for creator:', error);

@@ -26,7 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Car
 import { Alert, AlertDescription } from './Alert';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Skeleton } from './Skeleton';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { Database } from '../supabase/database.types';
 import { toast } from 'sonner';
 import styles from './ContentModeration.module.css';

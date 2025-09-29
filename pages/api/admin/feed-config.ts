@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { ApiResponseHandler } from '../utils';
-import { supabase } from '../../../supabase/client';
+import supabase from '../../../utils/supabase/client';
 
 // GET /api/admin/feed-config - Get feed configuration
 async function getFeedConfig(req: NextApiRequest, res: NextApiResponse) {

@@ -16,7 +16,7 @@ import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUtils";
 import { Profile } from "../supabase/client";
 import { FeedDataService, SupabasePost } from "../helpers/supabaseDataServices";
-import { supabase } from "../supabase/client";
+import supabase from '../utils/supabase/client';
 import { toast } from "sonner";
 import Link from "next/link";
 // Photo views are already implemented in the existing system
@@ -129,7 +129,7 @@ const formatLastSeen = (lastSeenDate: Date): string => {
 export const UserProfile = ({ user }: UserProfileProps) => {
   const router = useRouter();
   const authContext = useAuth();
-  const { user: currentUser, userProfile: currentUserProfile, checkSubscription, subscribeToCreator, unsubscribeFromCreator, fetchUserProfile } = authContext || {};
+  const { user: currentUser, userProfile: currentUserProfile, checkSubscription, subscribeToCreator, unsubscribeFromCreator, fetchUserProfile, isAuthReady } = authContext || {};
   const [activeTab, setActiveTab] = useState("free");
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [selectedHighlight, setSelectedHighlight] = useState<{
@@ -381,8 +381,10 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   };
 
   useEffect(() => {
-    fetchUserPosts();
-  }, [user.id]);
+    if (isAuthReady && user?.id) {
+      fetchUserPosts();
+    }
+  }, [isAuthReady, user?.id]);
 
   // Refresh posts function
   const refreshPosts = () => {

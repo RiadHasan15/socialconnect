@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { Helmet } from "react-helmet";
+import Head from "next/head";
 import { useRouter } from "next/router";
 import { UploadCloud, Link2, Image as ImageIcon, Video, Lock, Globe, DollarSign, Users, Hash, MapPin, Clock, Smartphone, Eye } from "lucide-react";
 import * as z from "zod";
 import { toast } from "sonner";
-import { supabase } from "../../supabase/client";
+import supabase from '../../utils/supabase/client';
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Badge } from "../../components/Badge";
@@ -272,12 +272,10 @@ const NewPostPage = () => {
 
   return (
     <>
-      <Helmet>
+      <Head>
         <title>{isScheduledPost ? 'Schedule Post' : 'New Post'} | Tip</title>
         <meta name="description" content={isScheduledPost ? "Schedule a post for later publication on Tip." : "Create and share a new post on Tip."} />
-      </Helmet>
-
-      {/* TipSnap Uploader Modal */}
+      </Head>
       <TipSnapUploader
         isOpen={showTipSnapUploader}
         onClose={() => setShowTipSnapUploader(false)}

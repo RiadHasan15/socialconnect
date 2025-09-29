@@ -21,7 +21,7 @@ import { Input } from "./Input";
 import { Badge } from "./Badge";
 import { Switch } from "./Switch";
 import { toast } from "sonner";
-import { supabase } from "../supabase/client";
+import supabase from '../utils/supabase/client';
 import { useAuth } from "../helpers/useAuth";
 import styles from "./BulkPricingTools.module.css";
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../helpers/useAuth';
 import { useCreatorAnalytics } from '../../helpers/useCreatorAnalytics';
@@ -75,10 +75,10 @@ export default function CreatorAnalyticsPage() {
 
   return (
     <div className={styles.container}>
-      <Helmet>
+      <Head>
         <title>Creator Analytics - SocialConnect Tip</title>
         <meta name="description" content="Detailed analytics for your creator profile on SocialConnect Tip" />
-      </Helmet>
+      </Head>
 
       <div className={styles.header}>
         <div className={styles.headerContent}>

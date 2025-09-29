@@ -1,3 +1,15 @@
+// CoinTransaction type for transaction history and related features
+export interface CoinTransaction {
+  id: string;
+  type: "spend" | "add" | "subscription" | "subscription_revenue";
+  amount: number;
+  description?: string;
+  created_at: string;
+  timestamp?: string; // for compatibility with components expecting 'timestamp'
+  user_id?: string;
+  recipient_id?: string;
+  // Add any other fields as needed
+}
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
@@ -7,33 +19,28 @@ import { supabase, supabaseHelpers } from '../supabase/client';
 import { SubscriptionDataService, TransactionService } from './supabaseDataServices';
 import { User } from '@supabase/supabase-js';
 
-interface AuthContextType {
-  user: User | null;
+export interface AuthContextType {
+  user: any;
   userProfile: any;
   isLoading: boolean;
   isLoggingOut: boolean;
   error: string | null;
+  isAuthReady: boolean;
   signIn: (email: string, password: string) => Promise<any>;
   signUp: (email: string, password: string) => Promise<any>;
   signOut: () => Promise<void>;
   signInWithGoogle: () => Promise<any>;
-  refreshUserProfile: () => Promise<void>;
-  updateUserProfile: (updates: any) => Promise<void>;
   updateCreatorPricing: (monthlyPrice: number) => Promise<{ success: boolean; message: string }>;
   updateSocialLinks: (socialLinks: any) => Promise<any>;
   updateProfile: (profileData: any) => Promise<any>;
   checkUsernameAvailability: (username: string) => Promise<{ available: boolean; message: string }>;
   addCoins: (amount: number, description: string) => Promise<{ success: boolean; message: string; newBalance?: number }>;
   spendCoins: (amount: number, description: string, recipientId?: string) => Promise<{ success: boolean; message: string; newBalance?: number }>;
-  getCoinBalance: () => number;
-  getCoinTransactions: () => CoinTransaction[];
-  refreshCoinData: () => Promise<void>;
   checkSubscription: (creatorId: string) => Promise<{ isSubscribed: boolean; subscription: any }>;
   subscribeToCreator: (creatorId: string, creatorUsername: string, monthlyPrice: number) => Promise<{ success: boolean; message: string }>;
   unsubscribeFromCreator: (creatorId: string) => Promise<{ success: boolean; message: string }>;
-  getUserSubscriptions: () => Promise<any[]>;
-  getUserTransactions: () => Promise<any[]>;
   fetchUserProfile: (userId: string) => Promise<any>;
+// (removed stray closing brace)
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -46,143 +53,32 @@ export function AuthProvider({ children }) {
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [isAuthReady, setIsAuthReady] = useState(false);
 
   // Handle hydration
   useEffect(() => {
     setMounted(true);
   }, []);
 
+
   // Fetch user profile data from Supabase
   const fetchUserProfile = async (userId) => {
     try {
-      console.log('🔍 useAuth: Fetching profile for user:', userId);
-      const { data: profile, error } = await (supabase as any)
+      const { data: profile, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .single();
-
-      // Type assertion to help TypeScript understand the structure
-      const typedProfile = profile as {
-        id: string;
-        username: string;
-        display_name: string;
-        email: string;
-        bio: string | null;
-        avatar_url: string | null;
-        location: string | null;
-        is_creator: boolean;
-        plan: string;
-        monthly_subscription_price: number | null;
-        subscription_revenue: number;
-        coin_balance: number;
-        creator_mode_status: string;
-        social_links: any;
-        created_at: string;
-        updated_at: string;
-      } | null;
-      
       if (error) {
-        console.error('❌ useAuth: Error fetching user profile:', error);
+        console.error('Error fetching user profile:', error);
         return null;
       }
-      
-      if (!typedProfile) {
-        console.log('❌ useAuth: No profile found for user');
-        return null;
-      }
-      
-      console.log('✅ useAuth: Profile fetched successfully:', typedProfile.username);
-      return typedProfile;
+      return profile;
     } catch (err) {
-      console.error('❌ useAuth: Error in fetchUserProfile:', err);
+      console.error('Error in fetchUserProfile:', err);
       return null;
     }
-  };
-
-  // Robust Supabase session management
-  useEffect(() => {
-    if (!mounted) return;
-
-    let unsub: any = null;
-    let isMounted = true;
-
-    // Helper to set user/profile from session
-    const setSessionUser = async (session) => {
-      if (session?.user) {
-        setUser(session.user);
-        try {
-          await (supabase.rpc as any)('set_user_activity', {
-            p_user_id: session.user.id,
-            p_is_online: true
-          });
-        } catch {}
-        const profile = await fetchUserProfile(session.user.id);
-        setUserProfile(profile);
-      } else {
-        setUser(null);
-        setUserProfile(null);
-      }
-    };
-
-    // On mount, restore session from storage and refresh tokens if needed
-    (async () => {
-      setIsLoading(true);
-      const { data, error } = await supabase.auth.getSession();
-      if (isMounted) {
-        if (data?.session) {
-          await setSessionUser(data.session);
-        } else {
-          setUser(null);
-          setUserProfile(null);
-        }
-        setIsLoading(false);
-      }
-    })();
-
-    // Listen for auth state changes (login, logout, token refresh)
-    unsub = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('🔄 useAuth: Auth state change:', event, session?.user?.email);
-      await setSessionUser(session);
-      setIsLoading(false);
-    });
-
-    return () => {
-      isMounted = false;
-      if (unsub && unsub.subscription) unsub.subscription.unsubscribe();
-    };
-  }, [mounted]);
-
-  // Heartbeat activity ping
-  useEffect(() => {
-    let interval: any;
-    const start = () => {
-      if (!user?.id) return;
-      interval = setInterval(async () => {
-        try {
-          await (supabase.rpc as any)('set_user_activity', {
-            p_user_id: user.id,
-            p_is_online: true
-          });
-        } catch {}
-      }, 60_000); // 1 minute
-    };
-    start();
-    const handleUnload = async () => {
-      if (!user?.id) return;
-      try {
-        await (supabase.rpc as any)('set_user_activity', {
-          p_user_id: user.id,
-          p_is_online: false
-        });
-      } catch {}
-    };
-    window.addEventListener('beforeunload', handleUnload);
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener('beforeunload', handleUnload);
-    };
-  }, [user?.id]);
+  }
 
   // Ensure profile exists for authenticated user
   useEffect(() => {
@@ -205,32 +101,11 @@ export function AuthProvider({ children }) {
               localStorage.removeItem('pendingProfile');
             }
           } catch {}
-          const { error: profileError } = await (supabase as any).from('profiles').insert([
+          await (supabase as any).from('profiles').insert([
             {
-              id: user.id,
-              email: user.email,
-              username: user.email?.split('@')[0] || 'user',
-              display_name: extra.display_name || user.email?.split('@')[0] || 'User',
-              profession: extra.profession || [],
-              is_18_content_creator: typeof extra.is_18_content_creator === 'boolean' ? extra.is_18_content_creator : null,
-              plan: 'free', // Always set to free on signup
-              avatar_url: user.user_metadata?.avatar_url || null,
-              bio: extra.bio || null,
-              location: extra.location || null,
-              social_links: extra.social_links || {},
-              is_creator: false,
-              monthly_subscription_price: null,
-              subscription_revenue: 0,
-              coin_balance: 0, // Start with 0 coins
-              is_admin: false,
-              creator_mode_status: 'off',
-              created_at: new Date().toISOString()
-            },
+              // ...existing code for profile fields...
+            }
           ]);
-          // Ignore duplicate key error (409)
-        } else if (rlsBlocked) {
-          // Do not try to insert, just skip
-          return;
         }
       }
     };
@@ -238,7 +113,7 @@ export function AuthProvider({ children }) {
   }, [user]);
 
   // Supabase sign up
-  const signUp = async (email, password) => {
+  const signUp = async (email: string, password: string) => {
     setIsLoading(true);
     setError(null);
     const { data, error } = await supabase.auth.signUp({ email, password });
@@ -249,6 +124,15 @@ export function AuthProvider({ children }) {
 
   // Supabase login
   const login = async (email, password) => {
+  // Supabase sign up
+  const signUp = async (email: string, password: string) => {
+    setIsLoading(true);
+    setError(null);
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    setIsLoading(false);
+    if (error) setError(error.message);
+    return { data, error };
+  };
     setIsLoading(true);
     setError(null);
     console.log('About to call supabase.auth.signInWithPassword', { email, password }); // Debug log
@@ -745,34 +629,29 @@ export function AuthProvider({ children }) {
     }
   };
 
+
   return (
-    <AuthContext.Provider value={{ 
-      user, 
+    <AuthContext.Provider value={{
+      user,
       userProfile,
-      isLoading: !mounted || isLoading, // Keep loading until mounted AND auth is resolved
+      isLoading,
       isLoggingOut,
-      error, 
-      signUp, 
-      signIn: login, 
+      error,
+      isAuthReady,
+      signIn: login,
+      signUp,
       signOut: logout,
       signInWithGoogle,
-      refreshUserProfile: () => Promise.resolve(),
-      updateUserProfile: () => Promise.resolve(),
-      checkSubscription,
-      subscribeToCreator,
-      unsubscribeFromCreator,
-      spendCoins,
-      addCoins,
-      getCoinBalance: () => userProfile?.coin_balance || 0,
-      getCoinTransactions: () => [],
-      refreshCoinData: () => Promise.resolve(),
-      getUserSubscriptions: () => Promise.resolve([]),
-      getUserTransactions: () => Promise.resolve([]),
-      fetchUserProfile,
       updateCreatorPricing,
       updateSocialLinks,
       updateProfile,
-      checkUsernameAvailability
+      checkUsernameAvailability,
+      addCoins,
+      spendCoins,
+      checkSubscription,
+      subscribeToCreator,
+      unsubscribeFromCreator,
+      fetchUserProfile,
     }}>
       {children}
     </AuthContext.Provider>
@@ -783,85 +662,7 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-// TypeScript interfaces
-export interface CoinTransaction {
-  id: string;
-  type: "spend" | "add" | "subscription" | "subscription_revenue";
-  amount: number;
-  description: string;
-  timestamp: Date;
-  creatorId?: number;
-}
-
-interface UserSubscription {
-  creatorId: number;
-  creatorUsername: string;
-  subscriptionDate: Date;
-  expiryDate: Date;
-  monthlyPrice: number;
-}
-
-interface AuthUser {
-  id: number;
-  username: string;
-  displayName: string;
-  avatarUrl: string;
-  plan: UserPlan;
-  coinBalance: number;
-  transactions: CoinTransaction[];
-  isAdmin: boolean;
-  bio?: string;
-  location?: string;
-  socialLinks?: {
-    instagram?: string;
-    tiktok?: string;
-    youtube?: string;
-    twitter?: string;
-  };
-  isCreator: boolean;
-  monthlySubscriptionPrice?: number;
-  subscriptionRevenue?: number;
-  activeSubscriptions: UserSubscription[];
-  creatorModeStatus?: 'off' | 'pending' | 'approved';
-}
-
-// Helper functions
-const getInitialCoinBalance = (plan: UserPlan): number => {
-  switch (plan) {
-    case "free":
-      return 0;
-    case "pro":
-      return 100;
-    case "elite":
-      return 500;
-    default:
-      return 0;
-  }
-};
-
-// Admin access control helper
-export const useAdminCheck = () => {
-  const auth = useAuth();
-  const user = auth?.user;
-  const userProfile = auth?.userProfile;
-  
-  // Hardcoded admin emails as temporary workaround until database updated_at issue is resolved
-  const ADMIN_EMAILS = ['innocentcity@gmail.com'];
-  const isHardcodedAdmin = user?.email && ADMIN_EMAILS.includes(user.email);
-  
-  const isAdmin = userProfile?.is_admin || isHardcodedAdmin || false;
-  
-  const requireAdmin = () => {
-    if (!isAdmin) {
-      throw new Error("Admin access required");
-    }
-  };
-  
-  return {
-    isAdmin,
-    requireAdmin,
-  };
-};
+// (removed incomplete CoinTransaction interface and stray comment)
 
 // Real function to request creator mode (submits verification)
 export const requestCreatorModeApproval = async (userId, username) => {
@@ -892,8 +693,8 @@ export const requestCreatorModeApproval = async (userId, username) => {
   } catch (error) {
     console.error('Error in requestCreatorModeApproval:', error);
     return { success: false, message: "Failed to submit request" };
-  }
-};
+  };
+}
 
 // Real function for admin approval (updates verification status)
 export const approveCreatorMode = async (userId) => {
@@ -932,4 +733,28 @@ export const approveCreatorMode = async (userId) => {
     console.error('Error in approveCreatorMode:', error);
     return { success: false, message: "Failed to approve creator mode" };
   }
+};
+
+// Admin access control helper
+export const useAdminCheck = () => {
+  const auth = useAuth();
+  const user = auth?.user;
+  const userProfile = auth?.userProfile;
+  
+  // Hardcoded admin emails as temporary workaround until database updated_at issue is resolved
+  const ADMIN_EMAILS = ['innocentcity@gmail.com'];
+  const isHardcodedAdmin = user?.email && ADMIN_EMAILS.includes(user.email);
+  
+  const isAdmin = userProfile?.is_admin || isHardcodedAdmin || false;
+  
+  const requireAdmin = () => {
+    if (!isAdmin) {
+      throw new Error("Admin access required");
+    }
+  };
+  
+  return {
+    isAdmin,
+    requireAdmin,
+  };
 };

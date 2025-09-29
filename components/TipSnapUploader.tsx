@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import { TipSnapService, TipSnapCreateData } from '../helpers/tipsnapService';
 import { useAuth } from '../helpers/useAuth';
 import { canCreatePremiumPosts } from '../helpers/creatorStatusUtils';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import styles from './TipSnapUploader.module.css';
 
 interface TipSnapUploaderProps {

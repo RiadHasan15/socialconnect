@@ -3,7 +3,7 @@
  * Temporary utility to help debug user profile issues
  */
 
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 // Type-safe wrapper for supabase operations
 const supabaseClient = supabase as any;

@@ -5,7 +5,7 @@ import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { Crown, Star, Upload, Image, Check } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "../supabase/client";
+import supabase from '../utils/supabase/client';
 import { UserPlan } from "../helpers/UserPlanUtils";
 import styles from "./BannerSettings.module.css";
 

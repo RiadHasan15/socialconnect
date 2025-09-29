@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Helmet } from "react-helmet";
+import Head from "next/head";
 import Link from "next/link";
 import { Home, Users, Lock, Star, Crown, ChevronLeft, ChevronRight, Play, X, Loader2 } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
@@ -198,11 +198,10 @@ export default function FeedPage() {
 
   return (
     <>
-      <Helmet>
+      <Head>
         <title>Feed | Tip</title>
         <meta name="description" content="Discover amazing content from creators around the world." />
-      </Helmet>
-      
+      </Head>
       <div className={styles.container}>
         {/* Header */}
         <div className={styles.header}>

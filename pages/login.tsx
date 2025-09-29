@@ -11,7 +11,7 @@ import { useForm, Form } from "../components/Form";
 import { AppLayout } from "../components/AppLayout";
 import { useAuth } from "../helpers/useAuth";
 import styles from "./Login.module.css";
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),

@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { TipHighlight, TipHighlightCategory, TipHighlightsService } from '../../helpers/tipHighlightsService';
 import { useAuth } from '../../helpers/useAuth';
-import { supabase } from '../../supabase/client';
+import supabase from '../../utils/supabase/client';
 import { Video, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../Dialog';
 import { toast } from 'sonner';

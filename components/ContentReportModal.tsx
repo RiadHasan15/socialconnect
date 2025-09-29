@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { X, Upload, AlertCircle, CheckCircle } from 'lucide-react';
 import { Button } from './Button';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { toast } from 'sonner';
 
 interface ContentReportModalProps {

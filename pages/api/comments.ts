@@ -1,36 +1,40 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
-import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+import type { NextApiRequest, NextApiResponse } from 'next';
+
+import { createApiRouteClient } from '../../utils/supabase/server';
+
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  if (!token) return res.status(401).json({ error: 'Not authenticated' });
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    global: { headers: { Authorization: `Bearer ${token}` } }
-  });
+  // Use SSR-compliant Supabase client (reads session from cookies)
+  const supabase = await createApiRouteClient(req, res);
+  // Get user from session (cookie-based)
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (!user) return res.status(401).json({ error: 'Not authenticated' });
+  const currentUserId = user.id;
 
   if (req.method === 'GET') {
     // Fetch comments for a post 
     const { postId, parentCommentId } = req.query;
-    if (!postId) return res.status(400).json({ error: 'Missing postId' });
-    
+    // Ensure postId and parentCommentId are strings
+    const postIdStr = Array.isArray(postId) ? postId[0] : postId;
+    const parentCommentIdStr = Array.isArray(parentCommentId) ? parentCommentId[0] : parentCommentId;
+    if (!postIdStr) return res.status(400).json({ error: 'Missing postId' });
+
     try {
       let query = supabase
         .from('post_comments')
         .select('id, user_id, content, created_at, parent_comment_id')
-        .eq('post_id', postId)
+        .eq('post_id', postIdStr)
         .order('created_at', { ascending: true });
 
       // If parentCommentId is provided, fetch replies to that comment
-      if (parentCommentId) {
-        query = query.eq('parent_comment_id', parentCommentId);
+      if (parentCommentIdStr) {
+        query = query.eq('parent_comment_id', parentCommentIdStr);
       } else {
         // Otherwise, fetch only top-level comments (no parent)
         query = query.is('parent_comment_id', null);
       }
-      
+
       const { data, error } = await query;
       
       if (error) {
@@ -39,8 +43,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
       
       // For each comment, fetch the user profile, reply count, and like information
-      const { data: { user } } = await supabase.auth.getUser(token);
-      const currentUserId = user?.id;
+      // currentUserId is already set above
 
       const commentsWithProfiles = await Promise.all(
         (data || []).map(async (comment: any) => {

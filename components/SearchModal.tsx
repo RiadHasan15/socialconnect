@@ -6,7 +6,7 @@ import { X, Search, User, Check } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { useAuth } from "../helpers/useAuth";
-import { supabase } from "../supabase/client";
+import supabase from '../utils/supabase/client';
 import styles from "./SearchModal.module.css";
 
 interface SearchResult {

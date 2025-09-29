@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../helpers/useAuth';
-import { supabase } from '../../supabase/client';
+import supabase from '../../utils/supabase/client';
 import { Button } from '../../components/Button';
 import { Badge } from '../../components/Badge';
 import { 
@@ -200,10 +200,10 @@ export default function CreatorSubscribersPage() {
 
   return (
     <div className={styles.container}>
-      <Helmet>
+      <Head>
         <title>Manage Subscribers - SocialConnect Tip</title>
         <meta name="description" content="Manage your subscribers and track subscription analytics on SocialConnect Tip" />
-      </Helmet>
+      </Head>
 
       <div className={styles.header}>
         <div className={styles.headerContent}>

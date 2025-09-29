@@ -1,7 +1,7 @@
 // Real-time service for Supabase subscriptions
 // Handles live updates for notifications, messages, and feed changes
 
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { toast } from 'sonner';
 
 export class RealtimeService {

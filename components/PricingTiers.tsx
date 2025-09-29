@@ -5,7 +5,7 @@ import { Check, X, Crown, Star } from "lucide-react";
 import { Button } from "./Button";
 import { loadStripe } from "@stripe/stripe-js";
 import { useAuth } from "../helpers/useAuth";
-import { supabase } from "../supabase/client";
+import supabase from '../utils/supabase/client';
 import styles from "./PricingTiers.module.css";
 
 // This would be replaced with a real Stripe publishable key in production

@@ -11,7 +11,7 @@ import { useForm, Form } from "../components/Form";
 import { AppLayout } from "../components/AppLayout";
 import styles from "./register.module.css";
 import { useAuth } from '../helpers/useAuth';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { useEffect } from "react";
 
 const registerSchema = z.object({

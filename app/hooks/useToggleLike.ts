@@ -1,6 +1,6 @@
 // Client hook for toggling like with optimistic UI
 import { useState } from 'react';
-import { supabase } from '../../supabase/client';
+import supabase from '../../utils/supabase/client';
 import { toast } from 'sonner';
 // No server action import needed
 

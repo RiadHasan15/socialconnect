@@ -23,7 +23,7 @@ import { Alert, AlertDescription } from './Alert';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Input } from './Input';
 import { Skeleton } from './Skeleton';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { toast } from 'sonner';
 import styles from './MediaModeration.module.css';
 

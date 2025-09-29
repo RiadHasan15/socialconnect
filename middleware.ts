@@ -1,3 +1,5 @@
+
+import { createMiddlewareClient } from './utils/supabase/server';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
@@ -18,11 +20,15 @@ const allowedOrigins = new Set<string>([
 const blockedCountries = new Set<string>(
   (process.env.BLOCKED_COUNTRIES || '').split(',').map(c => c.trim()).filter(Boolean)
 );
+export async function middleware(request: NextRequest) {
+  // Supabase SSR session refresh/cookie sync (middleware-compatible)
+  let response = NextResponse.next();
+  const supabase = await createMiddlewareClient(request, response);
+  await supabase.auth.getUser(); // This will refresh the session if needed
 
-export function middleware(request: NextRequest) {
-  // Only apply middleware to API routes
+  // Only apply custom middleware to API routes
   if (!request.nextUrl.pathname.startsWith('/api/')) {
-    return NextResponse.next();
+    return response;
   }
 
   // Skip middleware for public API routes
@@ -99,8 +105,6 @@ export function middleware(request: NextRequest) {
   }
 
   // Add security headers
-  const response = NextResponse.next();
-  
   // Security headers
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-Content-Type-Options', 'nosniff');
@@ -110,10 +114,8 @@ export function middleware(request: NextRequest) {
   response.headers.set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
   // Basic CSP (adjust as needed)
   response.headers.set('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'self'");
-  
   // CORS headers for API routes
   setCORSHeaders(response, request);
-  
   return response;
 }
 

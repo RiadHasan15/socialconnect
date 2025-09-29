@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { withAuth } from '../../../helpers/apiAuth';
-import { supabase } from '../../../supabase/client';
+import supabase from '../../../utils/supabase/client';
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {

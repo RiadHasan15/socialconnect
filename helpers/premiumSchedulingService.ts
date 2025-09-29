@@ -1,4 +1,4 @@
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 export interface ScheduledPost {
   id: string;

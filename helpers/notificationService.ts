@@ -3,7 +3,7 @@
  * Handles browser notifications for new messages
  */
 
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 export interface NotificationPermission {
   granted: boolean;

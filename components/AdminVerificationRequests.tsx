@@ -3,7 +3,8 @@ import { Shield, Eye, Check, X, Clock, User, FileImage } from 'lucide-react';
 import { Button } from './Button';
 import { Badge } from './Badge';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
+// Removed the invalid local supabase declaration
 import { toast } from 'sonner';
 import styles from './AdminVerificationRequests.module.css';
 

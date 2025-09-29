@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { supabase } from '../../supabase/client';
+import supabase from '../../utils/supabase/client';
 
 export default function AuthCallback() {
   const router = useRouter();

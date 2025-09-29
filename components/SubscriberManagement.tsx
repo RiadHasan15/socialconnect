@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../helpers/useAuth';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { isUserCreator } from '../helpers/creatorStatusUtils';
 import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { Button } from './Button';

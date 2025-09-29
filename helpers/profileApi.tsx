@@ -1,4 +1,4 @@
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { UserPlan } from './UserPlanUtils';
 
 export interface Profile {

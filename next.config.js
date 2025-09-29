@@ -33,9 +33,10 @@ const nextConfig = {
       {
         source: '/api/(.*)',
         headers: [
+          // Dynamically allow all trusted origins for dev/prod
           {
             key: 'Access-Control-Allow-Origin',
-            value: 'https://www.tipzoapp.com'
+            value: process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : 'https://www.tipzoapp.com'
           },
           {
             key: 'Access-Control-Allow-Methods',

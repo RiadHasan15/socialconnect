@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Car
 import { Badge } from './Badge';
 import { Textarea } from './Textarea';
 import styles from './AdminPayoutsView.module.css';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 interface CreatorBalance {
   creator: {

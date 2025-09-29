@@ -1,6 +1,16 @@
+if (process.env.NODE_ENV !== 'production') {
+  // eslint-disable-next-line no-console
+  console.log('[API test-login] File loaded');
+}
+
 import { NextApiRequest, NextApiResponse } from 'next';
+import { createApiRouteClient } from '../../utils/supabase/server';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (process.env.NODE_ENV !== 'production') {
+    // eslint-disable-next-line no-console
+    console.log('[API test-login] Handler called', { method: req.method, url: req.url, headers: req.headers, body: req.body });
+  }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -12,47 +22,54 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Email and password required' });
     }
 
-    // Import Supabase client here to avoid issues
-    const { supabase } = await import('../../supabase/client');
-    
-    console.log('🔄 Testing sign in with email/password...');
-    
+
+    // Use SSR-compliant Supabase client
+    const supabase = await createApiRouteClient(req, res);
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password
     });
-    
-    console.log('📊 Sign in result:', {
-      hasUser: !!data.user,
-      hasSession: !!data.session,
-      error: error?.message
-    });
 
     if (error) {
+      if (process.env.NODE_ENV !== 'production') {
+        // eslint-disable-next-line no-console
+        console.error('[API test-login] Login error:', error);
+      }
       return res.status(400).json({
         error: error.message,
         code: error.name
       });
     }
 
+    // The SSR client will set the session cookie automatically if login is successful
+    // Explicitly set the session cookie in SSR/server
     if (data.session) {
-      // Set the session cookie manually
-      const sessionData = {
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token,
-        expires_in: data.session.expires_in,
-        expires_at: data.session.expires_at,
-        token_type: data.session.token_type,
-        user: data.session.user
-      };
-
-      const cookieValue = encodeURIComponent(JSON.stringify(sessionData));
-      
-      res.setHeader('Set-Cookie', [
-        `sb-kycpcmsfvawtvmtjseat-auth-token=${cookieValue}; Path=/; HttpOnly=false; Secure=true; SameSite=Lax; Max-Age=${60 * 60 * 24 * 7}`
-      ]);
+      if (process.env.NODE_ENV !== 'production') {
+        // eslint-disable-next-line no-console
+        console.log('[API test-login] Calling setSession with:', {
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token
+        });
+      }
+      try {
+        const setSessionResult = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token
+        });
+        if (process.env.NODE_ENV !== 'production') {
+          // eslint-disable-next-line no-console
+          console.log('[API test-login] setSession result:', setSessionResult);
+        }
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('[API test-login] setSession error:', err);
+      }
     }
-
+    // Debug: log all response headers after login
+    if (process.env.NODE_ENV !== 'production') {
+      // eslint-disable-next-line no-console
+      console.log('[API test-login] Response headers:', res.getHeaders());
+    }
     res.status(200).json({
       success: true,
       user: data.user ? {

@@ -14,7 +14,7 @@ import { RealtimeService } from "../helpers/realtimeService";
 
 import { useAuth } from "../helpers/useAuth";
 import { useProfileViewTracker } from "../helpers/useProfileViewTracking";
-import { supabase } from "../supabase/client";
+import supabase from '../utils/supabase/client';
 import { toast } from "sonner";
 import styles from "./ProfileHeader.module.css";
 

@@ -1,4 +1,4 @@
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import { notificationService, NotificationService } from './notificationService';
 
 export interface Message {

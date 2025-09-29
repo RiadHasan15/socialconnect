@@ -28,12 +28,22 @@ const formatRelativeTime = (date: Date): string => {
 };
 
 export const TransactionItem = ({ transaction, className }: TransactionItemProps) => {
-  const { type, amount, description, timestamp } = transaction;
+  const { type, amount, description, timestamp, created_at } = transaction;
   const isSpend = type === "spend";
 
   const Icon = isSpend ? ArrowUpRight : ArrowDownLeft;
   const amountSign = isSpend ? "-" : "+";
   const amountClass = isSpend ? styles.spend : styles.add;
+
+  // Use timestamp or created_at, fallback to null
+  const dateStr = timestamp || created_at;
+  let formattedTime = "N/A";
+  if (dateStr) {
+    const dateObj = new Date(dateStr);
+    if (!isNaN(dateObj.getTime())) {
+      formattedTime = formatRelativeTime(dateObj);
+    }
+  }
 
   return (
     <div className={`${styles.item} ${className || ''}`}>
@@ -42,7 +52,7 @@ export const TransactionItem = ({ transaction, className }: TransactionItemProps
       </div>
       <div className={styles.details}>
         <p className={styles.description}>{description}</p>
-        <p className={styles.timestamp}>{formatRelativeTime(timestamp)}</p>
+        <p className={styles.timestamp}>{formattedTime}</p>
       </div>
       <div className={`${styles.amount} ${amountClass}`}>
         {amountSign}

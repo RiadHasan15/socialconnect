@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import Head from 'next/head';
 import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image, Coins } from 'lucide-react';
 import { useAuth, useAdminCheck } from '../helpers/useAuth';
 import { Skeleton } from '../components/Skeleton';
@@ -63,24 +63,22 @@ const AdminPage = () => {
   if (isLoading || statsLoading || distributionLoading || funnelLoading) {
     return (
       <>
-        <Helmet>
+        <Head>
           <title>Admin Dashboard - Tip</title>
           <meta name="description" content="Admin dashboard for Tip platform management." />
-        </Helmet>
-        <div className={styles.adminPage}>
-          <div className={styles.loadingContainer}>
-            <div className={styles.loadingHeader}>
-              <Skeleton style={{ width: '200px', height: '2rem' }} />
-              <Skeleton style={{ width: '300px', height: '1rem', marginTop: 'var(--spacing-2)' }} />
-            </div>
-            <div className={styles.loadingStats}>
-              <Skeleton style={{ width: '100%', height: '120px' }} />
-              <Skeleton style={{ width: '100%', height: '120px' }} />
-              <Skeleton style={{ width: '100%', height: '120px' }} />
-              <Skeleton style={{ width: '100%', height: '120px' }} />
-            </div>
-            <Skeleton style={{ width: '100%', height: '400px', marginTop: 'var(--spacing-6)' }} />
+        </Head>
+        <div>
+          <div className={styles.loadingHeader}>
+            <Skeleton style={{ width: '200px', height: '2rem' }} />
+            <Skeleton style={{ width: '300px', height: '1rem', marginTop: 'var(--spacing-2)' }} />
           </div>
+          <div className={styles.loadingStats}>
+            <Skeleton style={{ width: '100%', height: '120px' }} />
+            <Skeleton style={{ width: '100%', height: '120px' }} />
+            <Skeleton style={{ width: '100%', height: '120px' }} />
+            <Skeleton style={{ width: '100%', height: '120px' }} />
+          </div>
+          <Skeleton style={{ width: '100%', height: '400px', marginTop: 'var(--spacing-6)' }} />
         </div>
       </>
     );
@@ -90,26 +88,24 @@ const AdminPage = () => {
   if (!isAdmin) {
     return (
       <>
-        <Helmet>
+        <Head>
           <title>Access Denied - Tip</title>
           <meta name="description" content="Admin access required." />
-        </Helmet>
-        <div className={styles.adminPage}>
-          <div className={styles.accessDeniedContainer}>
-            <AlertCircle className={styles.accessDeniedIcon} />
-            <h1 className={styles.accessDeniedTitle}>Access Denied</h1>
-            <p className={styles.accessDeniedMessage}>
-              You do not have administrator privileges to access this page. 
-              Please contact your system administrator if you believe this is an error.
-            </p>
-            <Button 
-              onClick={() => window.history.back()} 
-              variant="outline"
-              className={styles.backButton}
-            >
-              Go Back
-            </Button>
-          </div>
+        </Head>
+        <div>
+          <AlertCircle className={styles.accessDeniedIcon} />
+          <h1 className={styles.accessDeniedTitle}>Access Denied</h1>
+          <p className={styles.accessDeniedMessage}>
+            You do not have administrator privileges to access this page. 
+            Please contact your system administrator if you believe this is an error.
+          </p>
+          <Button 
+            onClick={() => window.history.back()} 
+            variant="outline"
+            className={styles.backButton}
+          >
+            Go Back
+          </Button>
         </div>
       </>
     );
@@ -136,19 +132,16 @@ const AdminPage = () => {
   // Render admin dashboard for verified admin users
   return (
     <>
-      <Helmet>
+      <Head>
         <title>Admin Dashboard - Tip</title>
         <meta name="description" content="Admin dashboard for Tip platform management." />
-      </Helmet>
-      <div className={styles.adminPage}>
-        <header className={styles.header}>
-          <div className={styles.headerContent}>
-            <Shield size={32} className={styles.headerIcon} />
-            <h1 className={styles.title}>Admin Dashboard</h1>
-          </div>
-          <p className={styles.subtitle}>Platform overview and subscription analytics.</p>
+      </Head>
+      <div>
+        <header className={styles.headerContent}>
+          <Shield size={32} className={styles.headerIcon} />
+          <h1 className={styles.title}>Admin Dashboard</h1>
         </header>
-
+        <p className={styles.subtitle}>Platform overview and subscription analytics.</p>
         <main className={styles.mainContent}>
           <div className={styles.statsGrid}>
                       <AdminStatsCard

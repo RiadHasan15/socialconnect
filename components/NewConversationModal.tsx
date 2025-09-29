@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Search, User, MessageCircle } from 'lucide-react';
 import { useAuth } from '../helpers/useAuth';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 interface User {
   id: string;

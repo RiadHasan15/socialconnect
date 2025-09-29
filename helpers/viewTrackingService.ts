@@ -4,7 +4,7 @@
  * Created: January 3, 2025
  */
 
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 export interface ViewStats {
   totalViews: number;

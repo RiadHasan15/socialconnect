@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { supabase } from '../../supabase/client';
+import supabase from '../../utils/supabase/client';
 
 /**
  * API endpoint for processing scheduled posts and time-limited offers

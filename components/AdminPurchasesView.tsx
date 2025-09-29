@@ -5,7 +5,7 @@ import { Input } from './Input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './Select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
 import styles from './AdminPurchasesView.module.css';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 
 interface LedgerEntry {
   id: string;

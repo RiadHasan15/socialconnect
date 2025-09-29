@@ -5,7 +5,7 @@ import { Search, Plus, Minus, Coins, MoreHorizontal, AlertCircle, CheckCircle, X
 import { Button } from './Button';
 import { Input } from './Input';
 import { Badge } from './Badge';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import styles from './AdminCoinManagement.module.css';
 
 interface UserProfile {

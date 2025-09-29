@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../supabase/client';
+import supabase from '../../utils/supabase/client';
 import { useAuth } from '../../helpers/useAuth';
 import { toast } from 'sonner';
 
@@ -32,9 +32,8 @@ export function useComments(postId: string) {
   const fetchComments = async () => {
     setLoading(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(`/api/comments?postId=${postId}`, {
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+        credentials: 'include',
       });
       const data = await res.json();
       if (res.ok) {
@@ -104,16 +103,12 @@ export function useComments(postId: string) {
     }
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) {
-        throw new Error('No session token');
-      }
       const res = await fetch('/api/comments', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
         },
+        credentials: 'include',
         body: JSON.stringify({ postId, content, parentCommentId }),
       });
       const data = await res.json();
@@ -160,16 +155,12 @@ export function useComments(postId: string) {
     setComments(prev => removeCommentFromTree(prev, commentId));
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) {
-        throw new Error('No session token');
-      }
       const res = await fetch('/api/comments', {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
         },
+        credentials: 'include',
         body: JSON.stringify({ commentId }),
       });
       const data = await res.json();
@@ -198,9 +189,8 @@ export function useComments(postId: string) {
   // Load replies for a specific comment
   const loadReplies = async (commentId: string) => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(`/api/comments?postId=${postId}&parentCommentId=${commentId}`, {
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+        credentials: 'include',
       });
       const data = await res.json();
       if (res.ok) {

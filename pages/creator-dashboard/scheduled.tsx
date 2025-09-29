@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../helpers/useAuth';
 import { ScheduledPostsDashboard } from '../../components/ScheduledPostsDashboard';
@@ -52,10 +52,10 @@ export default function CreatorScheduledPage() {
 
   return (
     <div className={styles.container}>
-      <Helmet>
+      <Head>
         <title>Scheduled Posts - SocialConnect Tip</title>
         <meta name="description" content="Manage your scheduled posts and time-limited offers on SocialConnect Tip" />
-      </Helmet>
+      </Head>
 
       <div className={styles.header}>
         <div className={styles.headerContent}>

@@ -1,4 +1,4 @@
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 // Type-safe wrapper for Supabase client

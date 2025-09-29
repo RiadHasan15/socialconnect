@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
 import { Badge } from './Badge';
 import { toast } from 'sonner';
-import { supabase } from '../supabase/client';
+import supabase from '../utils/supabase/client';
 import styles from './AdminRefundTool.module.css';
 
 interface RefundRequest {
