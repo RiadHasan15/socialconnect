@@ -23,10 +23,17 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth() as any;
-  const { signIn, signInWithGoogle, error: authError, isLoading: authLoading } = auth || {};
+  const { signIn, signInWithGoogle, error: authError, isLoading: authLoading, user, isAuthReady } = auth || {};
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  // Redirect authenticated users to /feed
+  React.useEffect(() => {
+    if (isAuthReady && user) {
+      router.replace('/feed');
+    }
+  }, [isAuthReady, user, router]);
 
   const form = useForm({
     schema: loginSchema,
