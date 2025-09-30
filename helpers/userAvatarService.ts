@@ -1,5 +1,8 @@
 import supabase from '../utils/supabase/client';
 
+// Use dynamic typing until tables are created
+const dynamicSupabase = supabase as any;
+
 export interface UserAvatarTemplate {
   id: string;
   name: string;
@@ -46,7 +49,7 @@ export class UserAvatarService {
       }
 
       // Fetch active avatars
-      let avatarsQuery = supabase
+      let avatarsQuery = dynamicSupabase
         .from('avatar_templates')
         .select('*')
         .eq('is_active', true)
@@ -70,7 +73,7 @@ export class UserAvatarService {
       // Fetch user's purchases (RLS allows selecting own rows when authenticated)
       let purchasedIds = new Set<string>();
       if (userId) {
-        const { data: purchases, error: purchasesError } = await supabase
+        const { data: purchases, error: purchasesError } = await dynamicSupabase
           .from('user_avatar_purchases')
           .select('avatar_template_id')
           .eq('user_id', userId);
@@ -131,7 +134,7 @@ export class UserAvatarService {
   // Get categories for avatars
   static async getAvatarCategories(): Promise<AvatarCategory[]> {
     try {
-      const { data: categories, error } = await supabase
+      const { data: categories, error } = await dynamicSupabase
         .from('avatar_categories')
         .select('*')
         .eq('is_active', true)
@@ -152,7 +155,7 @@ export class UserAvatarService {
   // Track avatar download
   static async trackDownload(avatarId: string): Promise<void> {
     try {
-      const { error } = await supabase.rpc('increment_avatar_download', {
+      const { error } = await dynamicSupabase.rpc('increment_avatar_download', {
         avatar_id: avatarId
       });
 
@@ -214,7 +217,7 @@ export class UserAvatarService {
       }
 
       // Get avatar details
-      const { data: avatar, error: avatarError } = await supabase
+      const { data: avatar, error: avatarError } = await dynamicSupabase
         .from('avatar_templates')
         .select('*')
         .eq('id', avatarId)
@@ -231,7 +234,7 @@ export class UserAvatarService {
       }
 
       // Check if user has enough currency
-      const { data: profile, error: profileError } = await supabase
+      const { data: profile, error: profileError } = await dynamicSupabase
         .from('profiles')
         .select('coin_balance, ruby_balance')
         .eq('id', userId)
@@ -248,7 +251,7 @@ export class UserAvatarService {
       }
 
       // Create purchase record and deduct currency in a transaction
-      const { error: transactionError } = await supabase.rpc('purchase_avatar', {
+      const { error: transactionError } = await dynamicSupabase.rpc('purchase_avatar', {
         p_user_id: userId,
         p_avatar_id: avatarId,
         p_payment_method: paymentMethod,

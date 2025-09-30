@@ -20,6 +20,7 @@ export const GetGetProfileOutputTypeSchema = z.object({
   bio: z.string(),
   plan: UserPlanSchema,
   socialLinks: z.object({
+    website: z.string().url().optional(),
     instagram: z.string().url().optional(),
     tiktok: z.string().url().optional(),
     youtube: z.string().url().optional(),

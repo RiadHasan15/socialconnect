@@ -8,6 +8,24 @@ import { useAuth } from '../helpers/useAuth';
 import { toast } from 'sonner';
 import styles from './DraftManager.module.css';
 
+// Legacy Draft interface for localStorage compatibility
+interface Draft {
+  id?: string;
+  title?: string;
+  content: {
+    caption?: string;
+    mediaUrl?: string;
+    embedUrl?: string;
+    pricingType?: string;
+    payPerPostPrice?: number;
+    hashtags?: string[];
+    location?: string;
+    scheduledFor?: Date | string;
+  };
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 interface DraftContent {
   caption?: string;
   content_text?: string;
@@ -47,8 +65,15 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState<any>(null);
-  
-  const { user } = useAuth();
+
+  const auth = useAuth();
+  const user = auth?.user;
+  const userId = user?.id;
+
+  // Helper function to get storage key for user-specific drafts
+  const getDraftStorageKey = () => {
+    return userId ? `socialconnect_post_drafts_${userId}` : 'socialconnect_post_drafts';
+  };
 
   // Load drafts from localStorage on mount
   useEffect(() => {
@@ -129,14 +154,14 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
         id: draftId,
         title: title || 'Untitled Draft',
         content: {
-          caption: currentDraft.caption,
-          mediaUrl: currentDraft.mediaUrl,
-          embedUrl: currentDraft.embedUrl,
-          pricingType: currentDraft.pricingType || 'free',
-          payPerPostPrice: currentDraft.payPerPostPrice,
-          hashtags: extractHashtags(currentDraft.caption),
-          location: extractLocation(currentDraft.caption),
-          scheduledFor: currentDraft.scheduledFor
+          caption: currentDraft.caption || currentDraft.content_text,
+          mediaUrl: currentDraft.media_urls?.[0],
+          embedUrl: currentDraft.embed_url,
+          pricingType: currentDraft.is_premium ? 'premium' : 'free',
+          payPerPostPrice: currentDraft.pay_per_post_price,
+          hashtags: currentDraft.hashtags || extractHashtags(currentDraft.caption || currentDraft.content_text || ''),
+          location: currentDraft.location || extractLocation(currentDraft.caption || currentDraft.content_text || ''),
+          scheduledFor: currentDraft.scheduled_for
         },
         createdAt: new Date(),
         updatedAt: new Date()
@@ -144,7 +169,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
 
       // Remove old auto-save drafts (keep only the latest auto-save + manual saves)
       const filteredDrafts = isAutoSave 
-        ? drafts.filter(d => !d.id.startsWith('autosave_'))
+        ? drafts.filter(d => d.id && !d.id.startsWith('autosave_'))
         : drafts;
 
       if (isAutoSave) {
@@ -161,7 +186,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
       setLastAutoSave(new Date());
       setAutoSaveStatus('saved');
       
-      if (!isAutoSave) {
+      if (!isAutoSave && onSaveDraft) {
         onSaveDraft();
       }
 
@@ -185,12 +210,26 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
     return locationMatch ? locationMatch[1] : undefined;
   };
 
-  const loadDraft = (draft: Draft) => {
-    onLoadDraft(draft.content);
+  const loadDraft = (draft: PostDraft) => {
+    const draftContent: DraftContent = {
+      caption: draft.content_text || draft.draft_content,
+      content_text: draft.content_text,
+      media_urls: draft.media_urls,
+      media_types: draft.media_types,
+      is_premium: draft.is_premium,
+      pay_per_post_price: draft.pay_per_post_price,
+      hashtags: draft.hashtags,
+      location: draft.location,
+      scheduled_for: draft.scheduled_for,
+      embed_url: draft.embed_url,
+      social_media_platform: draft.social_media_platform,
+    };
+    onLoadDraft(draftContent);
     setShowDraftModal(false);
   };
 
-  const deleteDraft = (draftId: string) => {
+  const deleteDraft = (draftId?: string) => {
+    if (!draftId) return;
     const updatedDrafts = drafts.filter(d => d.id !== draftId);
     setDrafts(updatedDrafts);
     const storageKey = getDraftStorageKey();
@@ -278,23 +317,23 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
                     <div className={styles.draftMeta}>
                       <span className={styles.draftTime}>
                         <Clock size={12} />
-                        {formatRelativeTime(draft.updatedAt)}
+                        {formatRelativeTime(new Date(draft.updated_at || draft.created_at || Date.now()))}
                       </span>
-                      {draft.content.hashtags.length > 0 && (
+                      {draft.hashtags && draft.hashtags.length > 0 && (
                         <span className={styles.draftHashtags}>
-                          {draft.content.hashtags.slice(0, 3).map(tag => `#${tag}`).join(' ')}
-                          {draft.content.hashtags.length > 3 && '...'}
+                          {draft.hashtags.slice(0, 3).map(tag => `#${tag}`).join(' ')}
+                          {draft.hashtags.length > 3 && '...'}
                         </span>
                       )}
-                      {draft.content.location && (
+                      {draft.location && (
                         <span className={styles.draftLocation}>
-                          📍 {draft.content.location}
+                          📍 {draft.location}
                         </span>
                       )}
                     </div>
                     <div className={styles.draftPreview}>
-                      {draft.content.caption.substring(0, 120)}
-                      {draft.content.caption.length > 120 && '...'}
+                      {(draft.content_text || draft.draft_content || '').substring(0, 120)}
+                      {(draft.content_text || draft.draft_content || '').length > 120 && '...'}
                     </div>
                   </div>
                   

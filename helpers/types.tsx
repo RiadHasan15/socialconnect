@@ -119,6 +119,7 @@ export interface ConversationPaywall {
 
 // Social media link types
 export interface SocialLinks {
+  website?: string;
   instagram?: string;
   tiktok?: string;
   youtube?: string;

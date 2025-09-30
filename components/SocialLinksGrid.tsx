@@ -10,6 +10,7 @@ import styles from "./SocialLinksGrid.module.css";
 
 interface SocialLinksGridProps {
   socialLinks: {
+    website?: string;
     instagram?: string;
     tiktok?: string;
     youtube?: string;
@@ -32,6 +33,14 @@ interface SocialLinksGridProps {
 }
 
 const SOCIAL_PLATFORMS = [
+  {
+    key: "website",
+    name: "Website",
+    icon: GenericIcons.website,
+    color: "#3B82F6",
+    placeholder: "https://yourwebsite.com",
+    example: "https://yourwebsite.com"
+  },
   {
     key: "tiktok",
     name: "TikTok",

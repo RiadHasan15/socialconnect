@@ -20,6 +20,7 @@ interface User {
   joinedDate: string;
   interests: string[];
   socialLinks: {
+    website?: string;
     instagram?: string;
     tiktok?: string;
     youtube?: string;

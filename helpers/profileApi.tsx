@@ -24,6 +24,7 @@ export interface Profile {
   badges: string[];
   coin_balance: number;
   social_links: {
+    website?: string;
     instagram?: string;
     tiktok?: string;
     twitter?: string;

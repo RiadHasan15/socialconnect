@@ -72,14 +72,16 @@ export class AdminAvatarService {
       if (authError) throw authError;
       if (!user) throw new Error('Not authenticated');
 
-      const { data, error } = await supabase
+      const insertData = {
+        ...avatarData,
+        created_by: user.id,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await dynamicSupabase
         .from('avatar_templates')
-        .insert([{
-          ...avatarData,
-          created_by: user.id,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        }])
+        .insert([insertData])
         .select()
         .single();
 
@@ -93,12 +95,14 @@ export class AdminAvatarService {
 
   static async updateAvatarTemplate(id: string, updates: Partial<AvatarTemplate>): Promise<AvatarTemplate> {
     try {
-      const { data, error } = await supabase
+      const updateData = {
+        ...updates,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await dynamicSupabase
         .from('avatar_templates')
-        .update({
-          ...updates,
-          updated_at: new Date().toISOString()
-        })
+        .update(updateData)
         .eq('id', id)
         .select()
         .single();
@@ -113,7 +117,7 @@ export class AdminAvatarService {
 
   static async deleteAvatarTemplate(id: string): Promise<void> {
     try {
-      const { error } = await supabase
+      const { error } = await dynamicSupabase
         .from('avatar_templates')
         .delete()
         .eq('id', id);
@@ -127,7 +131,7 @@ export class AdminAvatarService {
 
   static async duplicateAvatarTemplate(id: string, newName: string): Promise<AvatarTemplate> {
     try {
-      const { data: original, error: fetchError } = await supabase
+      const { data: original, error: fetchError } = await dynamicSupabase
         .from('avatar_templates')
         .select('*')
         .eq('id', id)
@@ -154,13 +158,13 @@ export class AdminAvatarService {
       const fileName = `avatar-${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
       const filePath = `avatars/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await dynamicSupabase.storage
         .from('avatars')
         .upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
-      const { data } = supabase.storage
+      const { data } = dynamicSupabase.storage
         .from('avatars')
         .getPublicUrl(filePath);
 
@@ -173,13 +177,15 @@ export class AdminAvatarService {
 
   static async createAvatarCategory(categoryData: Partial<AvatarCategory>): Promise<AvatarCategory> {
     try {
-      const { data, error } = await supabase
+      const insertData = {
+        ...categoryData,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await dynamicSupabase
         .from('avatar_categories')
-        .insert([{
-          ...categoryData,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        }])
+        .insert([insertData])
         .select()
         .single();
 
@@ -193,12 +199,14 @@ export class AdminAvatarService {
 
   static async updateAvatarCategory(id: string, updates: Partial<AvatarCategory>): Promise<AvatarCategory> {
     try {
-      const { data, error } = await supabase
+      const updateData = {
+        ...updates,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await dynamicSupabase
         .from('avatar_categories')
-        .update({
-          ...updates,
-          updated_at: new Date().toISOString()
-        })
+        .update(updateData)
         .eq('id', id)
         .select()
         .single();
@@ -213,7 +221,7 @@ export class AdminAvatarService {
 
   static async deleteAvatarCategory(id: string): Promise<void> {
     try {
-      const { error } = await supabase
+      const { error } = await dynamicSupabase
         .from('avatar_categories')
         .delete()
         .eq('id', id);
@@ -228,7 +236,7 @@ export class AdminAvatarService {
   static async getAvatarAnalytics(): Promise<any> {
     try {
       // Get basic stats
-      const { data: avatars, error: avatarsError } = await supabase
+      const { data: avatars, error: avatarsError } = await dynamicSupabase
         .from('avatar_templates')
         .select('id, name, download_count, purchase_count, price_coins, price_rubies');
 
@@ -255,7 +263,7 @@ export class AdminAvatarService {
 
   static async incrementDownloadCount(id: string): Promise<void> {
     try {
-      const { error } = await supabase
+      const { error } = await dynamicSupabase
         .rpc('increment_avatar_downloads', { avatar_id: id });
 
       if (error) throw error;
@@ -267,7 +275,7 @@ export class AdminAvatarService {
 
   static async incrementPurchaseCount(id: string): Promise<void> {
     try {
-      const { error } = await supabase
+      const { error } = await dynamicSupabase
         .rpc('increment_avatar_purchases', { avatar_id: id });
 
       if (error) throw error;

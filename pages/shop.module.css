@@ -590,22 +590,7 @@
   color: white;
 }
 
-/* Access Overlay for Premium Content Available to Users */
-.accessOverlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(34, 197, 94, 0.9);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 0.875rem;
-  border-radius: var(--radius-lg);
-}
+/* Access overlay removed - was covering avatar images */
 
 /* Upgrade Prompt */
 .upgradePrompt {

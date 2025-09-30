@@ -36,6 +36,7 @@ const profileSchema = z.object({
 });
 
 const socialLinksSchema = z.object({
+  website: z.string().url().or(z.literal("")).optional(),
   instagram: z.string().url().or(z.literal("")).optional(),
   tiktok: z.string().url().or(z.literal("")).optional(),
   youtube: z.string().url().or(z.literal("")).optional(),
@@ -98,6 +99,7 @@ export default function SettingsPage() {
   const socialLinksForm = useForm<SocialLinksFormValues>({
     resolver: zodResolver(socialLinksSchema),
     defaultValues: {
+      website: userProfile?.social_links?.website || "",
       instagram: userProfile?.social_links?.instagram || "",
       tiktok: userProfile?.social_links?.tiktok || "",
       youtube: userProfile?.social_links?.youtube || "",
