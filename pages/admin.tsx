@@ -55,6 +55,9 @@ const AdminPage = () => {
   const isLoading = auth?.isLoading;
   const { isAdmin, debugInfo } = useAdminCheck();
   
+  // Cache buster for production deployment - v2.0.1
+  const version = '2025-09-30-v2.0.1';
+  
   // Real-time data hooks
   const { stats, loading: statsLoading, error: statsError } = useAdminStats();
   const { data: revenueData, loading: revenueLoading } = useRevenueData();
