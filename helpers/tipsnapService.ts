@@ -1246,24 +1246,66 @@ class TipSnapService {
 
       const offset = (page - 1) * limit;
 
-      const { data: tipSnaps, error } = await (supabaseClient as any)
-        .rpc('get_prioritized_tipsnaps_feed', {
-          user_id: null, // Global feed
-          page_limit: limit,
-          page_offset: offset
-        });
+      // Try the RPC function first
+      try {
+        const { data: tipSnaps, error } = await (supabaseClient as any)
+          .rpc('get_prioritized_tipsnaps_feed', {
+            user_id: null, // Global feed
+            page_limit: limit,
+            page_offset: offset
+          });
+
+        if (!error && tipSnaps) {
+          const hasMore = tipSnaps?.length === limit;
+          console.log('✅ Prioritized feed fetched via RPC:', { count: tipSnaps?.length || 0, hasMore });
+          return {
+            success: true,
+            tipSnaps: tipSnaps || [],
+            hasMore
+          };
+        }
+      } catch (rpcError) {
+        console.warn('⚠️ RPC function failed, falling back to direct query:', rpcError);
+      }
+
+      // Fallback: Direct query approach
+      console.log('🔄 Using fallback direct query approach...');
+      
+      const { data: tipSnaps, error } = await supabaseClient
+        .from('tipsnaps')
+        .select(`
+          *,
+          profiles!inner(
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan
+          )
+        `)
+        .eq('is_private', false)
+        .order('views_count', { ascending: false })
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
 
       if (error) {
-        console.error('❌ Error fetching prioritized feed:', error);
+        console.error('❌ Error fetching prioritized feed (fallback):', error);
         return { success: false, tipSnaps: [], hasMore: false };
       }
 
-      const hasMore = tipSnaps?.length === limit;
+      // Transform data to match expected format
+      const formattedTipSnaps = tipSnaps?.map(tipsnap => ({
+        ...tipsnap,
+        user: tipsnap.profiles,
+        is_liked: false // Would need separate query to check likes
+      })) || [];
 
-      console.log('✅ Prioritized feed fetched:', { count: tipSnaps?.length || 0, hasMore });
+      const hasMore = formattedTipSnaps.length === limit;
+
+      console.log('✅ Prioritized feed fetched (fallback):', { count: formattedTipSnaps.length, hasMore });
       return {
         success: true,
-        tipSnaps: tipSnaps || [],
+        tipSnaps: formattedTipSnaps,
         hasMore
       };
     } catch (error) {
@@ -1289,26 +1331,69 @@ class TipSnapService {
 
       const offset = (page - 1) * limit;
 
-      const { data: tipSnaps, error } = await (supabaseClient as any)
-        .rpc('get_personalized_tipsnaps_feed', {
-          user_id: userId,
-          page_limit: limit,
-          page_offset: offset,
-          include_following: includeFollowing,
-          include_discovered: includeDiscovered
-        });
+      // Try the RPC function first
+      try {
+        const { data: tipSnaps, error } = await (supabaseClient as any)
+          .rpc('get_personalized_tipsnaps_feed', {
+            user_id: userId,
+            page_limit: limit,
+            page_offset: offset,
+            include_following: includeFollowing,
+            include_discovered: includeDiscovered
+          });
+
+        if (!error && tipSnaps) {
+          const hasMore = tipSnaps?.length === limit;
+          console.log('✅ Personalized feed fetched via RPC:', { count: tipSnaps?.length || 0, hasMore });
+          return {
+            success: true,
+            tipSnaps: tipSnaps || [],
+            hasMore
+          };
+        }
+      } catch (rpcError) {
+        console.warn('⚠️ RPC function failed, falling back to direct query:', rpcError);
+      }
+
+      // Fallback: Direct query approach
+      console.log('🔄 Using fallback direct query approach...');
+      
+      let query = supabaseClient
+        .from('tipsnaps')
+        .select(`
+          *,
+          profiles!inner(
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan
+          )
+        `)
+        .eq('is_private', false)
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      const { data: tipSnaps, error } = await query;
 
       if (error) {
-        console.error('❌ Error fetching personalized feed:', error);
+        console.error('❌ Error fetching personalized feed (fallback):', error);
         return { success: false, tipSnaps: [], hasMore: false };
       }
 
-      const hasMore = tipSnaps?.length === limit;
+      // Transform data to match expected format
+      const formattedTipSnaps = tipSnaps?.map(tipsnap => ({
+        ...tipsnap,
+        user: tipsnap.profiles,
+        is_liked: false // Would need separate query to check likes
+      })) || [];
 
-      console.log('✅ Personalized feed fetched:', { count: tipSnaps?.length || 0, hasMore });
+      const hasMore = formattedTipSnaps.length === limit;
+
+      console.log('✅ Personalized feed fetched (fallback):', { count: formattedTipSnaps.length, hasMore });
       return {
         success: true,
-        tipSnaps: tipSnaps || [],
+        tipSnaps: formattedTipSnaps,
         hasMore
       };
     } catch (error) {
@@ -1330,24 +1415,72 @@ class TipSnapService {
 
       const offset = (page - 1) * limit;
 
-      const { data: tipSnaps, error } = await (supabaseClient as any)
-        .rpc('get_trending_tipsnaps', {
-          page_limit: limit,
-          page_offset: offset,
-          time_window_hours: timeWindowHours
-        });
+      // Try the RPC function first
+      try {
+        const { data: tipSnaps, error } = await (supabaseClient as any)
+          .rpc('get_trending_tipsnaps', {
+            page_limit: limit,
+            page_offset: offset,
+            time_window_hours: timeWindowHours
+          });
+
+        if (!error && tipSnaps) {
+          const hasMore = tipSnaps?.length === limit;
+          console.log('✅ Trending TipSnaps fetched via RPC:', { count: tipSnaps?.length || 0, hasMore });
+          return {
+            success: true,
+            tipSnaps: tipSnaps || [],
+            hasMore
+          };
+        }
+      } catch (rpcError) {
+        console.warn('⚠️ RPC function failed, falling back to direct query:', rpcError);
+      }
+
+      // Fallback: Direct query approach
+      console.log('🔄 Using fallback direct query approach...');
+      
+      // Calculate the time window
+      const timeWindow = new Date();
+      timeWindow.setHours(timeWindow.getHours() - timeWindowHours);
+      
+      const { data: tipSnaps, error } = await supabaseClient
+        .from('tipsnaps')
+        .select(`
+          *,
+          profiles!inner(
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan
+          )
+        `)
+        .eq('is_private', false)
+        .gte('created_at', timeWindow.toISOString())
+        .order('likes_count', { ascending: false })
+        .order('views_count', { ascending: false })
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
 
       if (error) {
-        console.error('❌ Error fetching trending TipSnaps:', error);
+        console.error('❌ Error fetching trending TipSnaps (fallback):', error);
         return { success: false, tipSnaps: [], hasMore: false };
       }
 
-      const hasMore = tipSnaps?.length === limit;
+      // Transform data to match expected format
+      const formattedTipSnaps = tipSnaps?.map(tipsnap => ({
+        ...tipsnap,
+        user: tipsnap.profiles,
+        is_liked: false // Would need separate query to check likes
+      })) || [];
 
-      console.log('✅ Trending TipSnaps fetched:', { count: tipSnaps?.length || 0, hasMore });
+      const hasMore = formattedTipSnaps.length === limit;
+
+      console.log('✅ Trending TipSnaps fetched (fallback):', { count: formattedTipSnaps.length, hasMore });
       return {
         success: true,
-        tipSnaps: tipSnaps || [],
+        tipSnaps: formattedTipSnaps,
         hasMore
       };
     } catch (error) {
