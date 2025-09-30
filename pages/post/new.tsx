@@ -11,7 +11,7 @@ import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Badge } from "../../components/Badge";
 import { RichTextEditor } from "../../components/RichTextEditor";
-import { DraftManager } from "../../components/DraftManager";
+import { DraftManager } from "../../components/DatabaseDraftManager";
 import { MediaUploader } from "../../components/MediaUploader";
 import { SocialMediaEmbed } from "../../components/SocialMediaEmbed";
 import { PremiumSchedulingInterface } from "../../components/PremiumSchedulingInterface";
@@ -122,6 +122,7 @@ const NewPostPage = () => {
     offer_starts_at: undefined as Date | undefined,
     offer_ends_at: undefined as Date | undefined,
   });
+  const [currentDraftId, setCurrentDraftId] = useState<string | undefined>();
 
   const form = useForm({
     defaultValues: {
@@ -231,14 +232,42 @@ const NewPostPage = () => {
     }
   };
 
-  const handleSaveDraft = async (draftData: any) => {
-    console.log('💾 Saving draft:', draftData);
-    // Implementation for saving drafts
+  const handleSaveDraft = async () => {
+    // This will be handled automatically by the DatabaseDraftManager
+    console.log('💾 Draft save triggered by DatabaseDraftManager');
   };
 
   const handleLoadDraft = async (draftData: any) => {
-    console.log('📖 Loading draft:', draftData);
-    // Implementation for loading drafts
+    console.log('� Loading draft:', draftData);
+    
+    // Update form values
+    form.setValues({
+      caption: draftData.caption || draftData.content_text || '',
+      embedUrl: draftData.embed_url || '',
+      pricingType: draftData.is_premium ? 'subscription' : 'free',
+      payPerPostPrice: draftData.pay_per_post_price || 0,
+      hashtags: draftData.hashtags || [],
+      location: draftData.location || '',
+      scheduledFor: draftData.scheduled_for ? new Date(draftData.scheduled_for) : undefined,
+    });
+    
+    // Update other state
+    setHashtags(draftData.hashtags || []);
+    setLocation(draftData.location || '');
+    setScheduledFor(draftData.scheduled_for ? new Date(draftData.scheduled_for) : undefined);
+    
+    // Handle media files if any
+    if (draftData.media_urls && draftData.media_urls.length > 0) {
+      const mediaFilesFromDraft = draftData.media_urls.map((url: string, index: number) => ({
+        id: `draft-${index}`,
+        url: url,
+        type: draftData.media_types?.[index] || 'image',
+        name: `Draft Media ${index + 1}`,
+        size: 0,
+        order: index
+      }));
+      setMediaFiles(mediaFilesFromDraft);
+    }
   };
 
   const handleHashtagAdd = (hashtag: string) => {
@@ -300,11 +329,24 @@ const NewPostPage = () => {
         </p>
 
         <DraftManager
+          currentDraft={{
+            title: form.values.caption?.substring(0, 50) || 'Untitled Draft',
+            caption: form.values.caption,
+            content_text: form.values.caption,
+            media_urls: mediaFiles.map(file => file.url),
+            media_types: mediaFiles.map(file => file.type),
+            is_premium: form.values.pricingType !== 'free',
+            pay_per_post_price: form.values.payPerPostPrice,
+            hashtags: hashtags,
+            location: location,
+            scheduled_for: scheduledFor,
+            embed_url: form.values.embedUrl,
+          }}
           onLoadDraft={handleLoadDraft}
-          onSaveDraft={() => handleSaveDraft(form.values)}
+          onSaveDraft={handleSaveDraft}
           autoSave={true}
           autoSaveInterval={30000}
-          userId={user?.id}
+          currentDraftId={currentDraftId}
         />
 
         <Form {...form}>
@@ -475,7 +517,7 @@ const NewPostPage = () => {
                     showHashtagSuggestions={true}
                     showLocationTags={true}
                     showScheduling={canCreatePremium}
-                    onSaveDraft={() => handleSaveDraft(form.values)}
+                    onSaveDraft={handleSaveDraft}
                   />
                 </FormControl>
                 <FormMessage />

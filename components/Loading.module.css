@@ -1,0 +1,169 @@
+/* Loading Component Styles */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-8);
+}
+
+.inlineLoading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.loadingMessage {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.overlay {
+  position: relative;
+}
+
+.overlay::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--background);
+  opacity: 0.8;
+  z-index: 10;
+}
+
+.overlayContent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  z-index: 11;
+}
+
+/* Skeleton Loading Styles */
+.skeletonContainer,
+.skeletonFeed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  width: 100%;
+}
+
+.skeletonLine {
+  background: var(--muted);
+  border-radius: var(--radius);
+  animation: skeleton-pulse 2s ease-in-out infinite;
+}
+
+.skeletonCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  width: 100%;
+}
+
+.skeletonImage {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.skeletonContent {
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.skeletonProfile {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+}
+
+.skeletonAvatar {
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.skeletonProfileContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.skeletonPost {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skeletonPostImage {
+  border-radius: 0;
+}
+
+.skeletonPostContent {
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+/* Skeleton Animation */
+@keyframes skeleton-pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .overlay::before {
+    background: var(--background);
+    opacity: 0.9;
+  }
+  
+  .skeletonLine {
+    background: var(--muted);
+    opacity: 0.8;
+  }
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+  .loading,
+  .overlayContent {
+    padding: var(--spacing-6);
+  }
+  
+  .skeletonProfile {
+    padding: var(--spacing-3);
+  }
+  
+  .skeletonContent,
+  .skeletonPostContent {
+    padding: var(--spacing-3);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .skeletonLine {
+    animation: none;
+  }
+}

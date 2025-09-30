@@ -10,6 +10,7 @@ import { Badge } from './Badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './Dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
 import { AdminBannerService, BannerTemplate, BannerCategory } from '../helpers/adminBannerService';
+import { AdminBulkBannerUpload } from './AdminBulkBannerUpload';
 import { 
   Image, 
   Plus, 
@@ -310,6 +311,13 @@ export const AdminBannerManagement: React.FC<AdminBannerManagementProps> = () =>
             <div className={styles.headerContent}>
               <h2 className={styles.title}>Banner Management</h2>
               <p className={styles.subtitle}>Manage banner templates, pricing, and access levels</p>
+              
+              <div className={styles.headerActions}>
+                <AdminBulkBannerUpload
+                  categories={categories}
+                  onUploadComplete={loadData}
+                />
+              </div>
             </div>
             
             <Dialog open={showCreateModal} onOpenChange={(open) => {

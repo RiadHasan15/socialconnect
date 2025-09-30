@@ -5,6 +5,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { Home, Users, Lock, Star, Crown, Loader2 } from "lucide-react";
 import { CreatorCarousel } from "../components/CreatorCarousel";
+import { FeaturedRaffles } from "../components/FeaturedRaffles";
 import { PostCard } from "../components/PostCard";
 import { Button } from "../components/Button";
 import { useAuth } from "../helpers/useAuth";
@@ -249,6 +250,10 @@ export default function FeedPage() {
               })).filter(creator => creator.plan === 'pro' || creator.plan === 'elite')}
             />
           )}
+        </section>
+        
+        <section className={styles.featuredRaffles}>
+          <FeaturedRaffles />
         </section>
         
         <section className={styles.feedSection}>

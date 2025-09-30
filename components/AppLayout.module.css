@@ -175,7 +175,14 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.coinBalance {
+.balanceContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.coinBalance,
+.rubyBalance {
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
@@ -188,16 +195,22 @@
   transition: all var(--animation-duration-fast) ease;
 }
 
-.coinBalance:hover {
+.coinBalance:hover,
+.rubyBalance:hover {
   border-color: var(--foreground);
   background-color: var(--muted);
 }
 
 .coinIcon {
-  color: var(--primary);
+  color: #ffd700;
 }
 
-.coinAmount {
+.rubyIcon {
+  color: #ff69b4;
+}
+
+.coinAmount,
+.rubyAmount {
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -452,12 +465,18 @@
     display: none; /* Hide desktop nav on mobile */
   }
   
-  .coinBalance {
+  .balanceContainer {
+    gap: var(--spacing-1);
+  }
+
+  .coinBalance,
+  .rubyBalance {
     padding: var(--spacing-1) var(--spacing-2);
     gap: var(--spacing-1);
   }
   
-  .coinAmount {
+  .coinAmount,
+  .rubyAmount {
     font-size: 0.8rem;
   }
   

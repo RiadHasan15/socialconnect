@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth, useAdminCheck } from "../helpers/useAuth";
-import { Search, Home, Compass, Crown, Trophy, MessageSquare, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users, BarChart3, Smartphone } from "lucide-react";
+import { Search, Home, Compass, Crown, Trophy, MessageSquare, Gift, PlusCircle, Menu, X, User, Settings, LogOut, Coins, Wallet, Shield, Heart, Users, BarChart3, Smartphone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -75,6 +75,7 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
     { icon: <Crown size={20} />, label: "Premium", path: "/premium" },
     { icon: <Heart size={20} />, label: "Subscriptions", path: "/subscriptions" },
     { icon: <Coins size={20} />, label: "Shop", path: "/shop" },
+    { icon: <Gift size={20} />, label: "Raffles", path: "/raffles" },
     { 
       icon: (
         <div style={{ position: 'relative' }}>
@@ -206,9 +207,15 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                   </Button>
                 )}
 
-                <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
-                  <Coins size={18} className={styles.coinIcon} />
-                  <span className={styles.coinAmount}>{(userProfile?.coin_balance ?? 0).toLocaleString()}</span>
+                <div className={styles.balanceContainer}>
+                  <div className={styles.coinBalance} onClick={() => router.push("/shop") }>
+                    <Coins size={18} className={styles.coinIcon} />
+                    <span className={styles.coinAmount}>{(userProfile?.coin_balance ?? 0).toLocaleString()}</span>
+                  </div>
+                  <div className={styles.rubyBalance} onClick={() => router.push("/shop") }>
+                    <Crown size={18} className={styles.rubyIcon} />
+                    <span className={styles.rubyAmount}>{(userProfile?.ruby_balance ?? 0).toLocaleString()}</span>
+                  </div>
                 </div>
 
                 {!isMobile && (

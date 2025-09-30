@@ -1,33 +1,34 @@
 import React, { useState, useEffect } from 'react';
-import { Save, FileText, Trash2, Clock } from 'lucide-react';
+import { Save, FileText, Trash2, Clock, Play, Copy, Search } from 'lucide-react';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
+import { Input } from './Input';
+import { postDraftsService, PostDraft } from '../helpers/postDraftsService';
+import { useAuth } from '../helpers/useAuth';
+import { toast } from 'sonner';
 import styles from './DraftManager.module.css';
 
-interface Draft {
-  id: string;
-  title: string;
-  content: {
-    caption: string;
-    mediaUrl?: string;
-    embedUrl?: string;
-    pricingType: 'free' | 'subscription' | 'payPerPost';
-    payPerPostPrice?: number;
-    hashtags: string[];
-    location?: string;
-    scheduledFor?: Date;
-  };
-  createdAt: Date;
-  updatedAt: Date;
+interface DraftContent {
+  caption?: string;
+  content_text?: string;
+  media_urls?: string[];
+  media_types?: string[];
+  is_premium?: boolean;
+  pay_per_post_price?: number;
+  hashtags?: string[];
+  location?: string;
+  scheduled_for?: Date | string;
+  embed_url?: string;
+  social_media_platform?: string;
 }
 
 interface DraftManagerProps {
-  currentDraft?: Partial<Draft['content']>;
-  onLoadDraft: (draft: Draft['content']) => void;
-  onSaveDraft: () => void;
+  currentDraft?: DraftContent;
+  onLoadDraft: (draft: DraftContent) => void;
+  onSaveDraft?: () => void;
   autoSave?: boolean;
   autoSaveInterval?: number; // in milliseconds
-  userId?: string; // User ID for user-specific draft storage
+  currentDraftId?: string; // ID of currently editing draft
 }
 
 export const DraftManager: React.FC<DraftManagerProps> = ({
@@ -36,21 +37,18 @@ export const DraftManager: React.FC<DraftManagerProps> = ({
   onSaveDraft,
   autoSave = true,
   autoSaveInterval = 30000, // 30 seconds
-  userId
+  currentDraftId
 }) => {
-  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [drafts, setDrafts] = useState<PostDraft[]>([]);
   const [showDraftModal, setShowDraftModal] = useState(false);
   const [lastAutoSave, setLastAutoSave] = useState<Date | null>(null);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-
-  // Get user-specific localStorage key
-  const getDraftStorageKey = () => {
-    if (!userId) {
-      console.warn('No userId provided to DraftManager - using global storage');
-      return 'socialconnect_post_drafts';
-    }
-    return `socialconnect_post_drafts_${userId}`;
-  };
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState<any>(null);
+  
+  const { user } = useAuth();
 
   // Load drafts from localStorage on mount
   useEffect(() => {

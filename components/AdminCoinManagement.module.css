@@ -337,13 +337,26 @@
   margin-bottom: 8px;
 }
 
+.currentBalances {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
 .currentBalance {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 14px;
   font-weight: 500;
-  color: #8b5cf6;
+}
+
+.currentBalance:first-child {
+  color: #fbbf24; /* Gold for coins */
+}
+
+.currentBalance:last-child {
+  color: #ec4899; /* Pink for rubies */
 }
 
 /* Form Section */
@@ -351,6 +364,22 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.currencyButtons {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  background: var(--muted);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.currencyButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
 }
 
 .actionButtons {

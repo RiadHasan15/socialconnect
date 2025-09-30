@@ -1,0 +1,422 @@
+/* Bulk Avatar Upload Styles */
+.triggerButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal {
+  max-width: 90vw;
+  max-height: 90vh;
+  width: 1200px;
+  padding: 0;
+  border: 2px solid hsl(var(--foreground));
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.5rem;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* Global Settings */
+.globalSettings {
+  background: hsl(var(--muted) / 0.3);
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 12px;
+  padding: 1.5rem;
+  position: relative;
+}
+
+.globalSettings::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 1px solid hsl(var(--foreground));
+  border-radius: 16px;
+  z-index: -1;
+}
+
+.globalSettings h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.globalSettings p {
+  margin: 0 0 1.5rem 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+.settingsGrid {
+  display: grid;
+  gap: 1rem;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inputGroup label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+
+.inputRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.toggleRow {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.toggleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toggleGroup label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+
+.applyButton {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+
+/* Upload Area */
+.uploadArea {
+  border: 3px dashed hsl(var(--foreground));
+  border-radius: 12px;
+  padding: 3rem 2rem;
+  text-align: center;
+  background: hsl(var(--muted) / 0.3);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.uploadArea::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  right: -6px;
+  bottom: -6px;
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 18px;
+  z-index: -1;
+}
+
+.uploadArea:hover {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.05);
+}
+
+.fileInput {
+  display: none;
+}
+
+.uploadLabel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  color: hsl(var(--foreground));
+}
+
+.uploadLabel h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.uploadLabel p {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+/* Progress Section */
+.progressSection {
+  background: hsl(var(--muted) / 0.3);
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+
+.progressBar {
+  height: 8px;
+}
+
+/* File List */
+.fileList {
+  background: hsl(var(--card));
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 12px;
+  padding: 1.5rem;
+  position: relative;
+}
+
+.fileList::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 1px solid hsl(var(--foreground));
+  border-radius: 16px;
+  z-index: -1;
+}
+
+.fileListHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.fileListHeader h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.bulkActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* File Cards */
+.fileCard {
+  background: hsl(var(--card));
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 12px;
+  padding: 1rem;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.fileCard.pending {
+  border-color: hsl(var(--muted-foreground));
+}
+
+.fileCard.uploading {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.05);
+}
+
+.fileCard.success {
+  border-color: var(--success-color);
+  background: hsl(142 76% 36% / 0.05);
+}
+
+.fileCard.error {
+  border-color: var(--error-color);
+  background: hsl(0 84% 60% / 0.05);
+}
+
+.filePreview {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  border: 1px solid hsl(var(--border));
+}
+
+.filePreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fileStatus {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: hsl(var(--background));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid hsl(var(--border));
+}
+
+.fileCard.pending .fileStatus {
+  color: hsl(var(--muted-foreground));
+}
+
+.fileCard.uploading .fileStatus {
+  color: hsl(var(--primary));
+}
+
+.fileCard.success .fileStatus {
+  color: var(--success-color);
+  background: hsl(142 76% 36% / 0.1);
+}
+
+.fileCard.error .fileStatus {
+  color: var(--error-color);
+  background: hsl(0 84% 60% / 0.1);
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.removeButton {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  background: hsl(var(--destructive));
+  color: hsl(var(--destructive-foreground));
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.removeButton:hover {
+  background: hsl(var(--destructive) / 0.8);
+}
+
+.fileForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rarityIndicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.rarityBadge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.errorMessage {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: hsl(0 84% 60% / 0.1);
+  border: 1px solid var(--error-color);
+  border-radius: 6px;
+  color: var(--error-color);
+  font-size: 0.75rem;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.uploadButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modal {
+    width: 95vw;
+    max-height: 95vh;
+  }
+
+  .content {
+    padding: 1rem;
+  }
+
+  .filesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .inputRow {
+    grid-template-columns: 1fr;
+  }
+
+  .toggleRow {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .fileListHeader {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+}

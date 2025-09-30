@@ -22,6 +22,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
                     avatar_url,
                     plan,
                     coin_balance,
+                    ruby_balance,
                     created_at,
                     updated_at
                   `)

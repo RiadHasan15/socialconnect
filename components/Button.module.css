@@ -206,3 +206,24 @@
   :global(.dark) .ghost:active {
     background-color: color-mix(in srgb, var(--muted), black 20%);
   }
+
+  /* Loading states */
+  .loading {
+    cursor: not-allowed;
+    position: relative;
+  }
+
+  .loadingSpinner {
+    display: inline-flex;
+    align-items: center;
+    margin-right: var(--spacing-2);
+  }
+
+  .loadingText {
+    opacity: 1;
+    transition: opacity var(--animation-duration-fast) ease;
+  }
+
+  .loading .loadingText {
+    opacity: 0.7;
+  }

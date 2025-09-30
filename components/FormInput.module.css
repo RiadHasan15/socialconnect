@@ -1,0 +1,58 @@
+/* Loading state for form inputs */
+.loadingInput {
+  position: relative;
+  overflow: hidden;
+}
+
+.loadingInput::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--primary), transparent 80%),
+    transparent
+  );
+  animation: shimmer 1.5s infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* Enhanced focus states for form inputs */
+.loadingInput:focus {
+  box-shadow: 
+    var(--shadow-focus),
+    0 0 0 2px color-mix(in srgb, var(--primary), transparent 90%);
+}
+
+/* Ensure consistent styling with theme */
+.loadingInput input,
+.loadingInput textarea,
+.loadingInput select {
+  background-color: var(--background);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+/* Dark mode adjustments */
+:global(.dark) .loadingInput::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--primary), transparent 90%),
+    transparent
+  );
+}

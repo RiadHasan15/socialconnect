@@ -349,7 +349,7 @@ const FormContext = React.createContext<FormContextValue<any> | undefined>(
   undefined,
 );
 
-function useFormContext(): FormContextValue<any> {
+export function useFormContext(): FormContextValue<any> {
   const ctx = React.useContext(FormContext);
   if (!ctx) throw new Error("useFormContext must be inside <Form>");
   return ctx;

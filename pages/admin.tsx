@@ -1,6 +1,6 @@
 import React from 'react';
 import Head from 'next/head';
-import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image, Coins } from 'lucide-react';
+import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image, Coins, Gift, CreditCard } from 'lucide-react';
 import { useAuth, useAdminCheck } from '../helpers/useAuth';
 import { Skeleton } from '../components/Skeleton';
 import { AdminStatsCard } from '../components/AdminStatsCard';
@@ -15,9 +15,12 @@ import { MediaModeration } from '../components/MediaModeration';
 import SafetyNetReviews from '../components/SafetyNetReviews';
 import { AdminMessages } from '../components/AdminMessages';
 import { AdminBannerManagement } from '../components/AdminBannerManagement';
+import { AdminAvatarManagement } from '../components/AdminAvatarManagement';
 import { AdminPurchasesView } from '../components/AdminPurchasesView';
 import { AdminRefundTool } from '../components/AdminRefundTool';
 import { AdminCoinManagement } from '../components/AdminCoinManagement';
+import { AdminSubscriptionManagement } from '../components/AdminSubscriptionManagement';
+import AdminRaffles from './admin/raffles';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../components/Chart';
 import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
@@ -175,12 +178,15 @@ const AdminPage = () => {
             <TabsList>
               <TabsTrigger value="analytics"><BarChart className={styles.tabIcon} /> Subscription Analytics</TabsTrigger>
               <TabsTrigger value="creators"><Crown className={styles.tabIcon} /> Creator Management</TabsTrigger>
+              <TabsTrigger value="subscriptions"><CreditCard className={styles.tabIcon} /> Subscriptions</TabsTrigger>
               <TabsTrigger value="banners"><Image className={styles.tabIcon} /> Banner Management</TabsTrigger>
+              <TabsTrigger value="avatars"><UserCheck className={styles.tabIcon} /> Avatar Management</TabsTrigger>
               <TabsTrigger value="verification"><UserCheck className={styles.tabIcon} /> Verification Requests</TabsTrigger>
               <TabsTrigger value="safety"><AlertCircle className={styles.tabIcon} /> Safety Net</TabsTrigger>
               <TabsTrigger value="media"><Shield className={styles.tabIcon} /> Media Moderation</TabsTrigger>
               <TabsTrigger value="users"><Users className={styles.tabIcon} /> User Management</TabsTrigger>
               <TabsTrigger value="coins"><Coins className={styles.tabIcon} /> Coin Management</TabsTrigger>
+              <TabsTrigger value="raffles"><Gift className={styles.tabIcon} /> Raffle Management</TabsTrigger>
               <TabsTrigger value="payments"><DollarSign className={styles.tabIcon} /> Payments</TabsTrigger>
               <TabsTrigger value="refunds"><DollarSign className={styles.tabIcon} /> Refunds</TabsTrigger>
               <TabsTrigger value="transactions"><Activity className={styles.tabIcon} /> Transaction Log</TabsTrigger>
@@ -356,8 +362,16 @@ const AdminPage = () => {
               <AdminCreatorTable />
             </TabsContent>
 
+            <TabsContent value="subscriptions" className={styles.tabContent}>
+              <AdminSubscriptionManagement />
+            </TabsContent>
+
             <TabsContent value="banners" className={styles.tabContent}>
               <AdminBannerManagement />
+            </TabsContent>
+
+            <TabsContent value="avatars" className={styles.tabContent}>
+              <AdminAvatarManagement />
             </TabsContent>
 
             <TabsContent value="verification" className={styles.tabContent}>
@@ -378,6 +392,10 @@ const AdminPage = () => {
 
             <TabsContent value="coins" className={styles.tabContent}>
               <AdminCoinManagement />
+            </TabsContent>
+
+            <TabsContent value="raffles" className={styles.tabContent}>
+              <AdminRaffles />
             </TabsContent>
 
             <TabsContent value="payments" className={styles.tabContent}>

@@ -231,7 +231,7 @@
 
 .tabsList {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
   margin-bottom: var(--spacing-6);
 }
 
@@ -575,6 +575,38 @@
   color: white;
 }
 
+.accessBadge.pro {
+  background: #2563eb;
+  color: white;
+}
+
+.accessBadge.elite {
+  background: #7c3aed;
+  color: white;
+}
+
+.accessBadge.creator {
+  background: #ea580c;
+  color: white;
+}
+
+/* Access Overlay for Premium Content Available to Users */
+.accessOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(34, 197, 94, 0.9);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: var(--radius-lg);
+}
+
 /* Upgrade Prompt */
 .upgradePrompt {
   background: var(--muted);
@@ -675,6 +707,273 @@
   }
 
   .tabsList {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}
+
+/* Avatar Section Styles - Matching Banner Template Styles Exactly */
+.avatarsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.dimensionsInfo {
+  background: var(--muted);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin-top: var(--spacing-2);
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Avatar Template Cards - Using Same Styles as Banner Templates */
+.templateCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.templateCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border-color: var(--primary);
+}
+
+.templatePreview {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.templateImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* Show full avatar, not cropped */
+  transition: transform 0.3s ease;
+  background: var(--background);
+}
+
+.templateCard:hover .templateImage {
+  transform: scale(1.02);
+}
+
+.templateInfo {
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.templateHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+}
+
+.templateName {
+  font-family: var(--font-family-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.templateToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.rarityBadge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+}
+
+.rarityBadge.common {
+  background: #4caf50;
+  color: white;
+}
+
+.rarityBadge.rare {
+  background: #2196f3;
+  color: white;
+}
+
+.rarityBadge.epic {
+  background: #9c27b0;
+  color: white;
+}
+
+.rarityBadge.legendary {
+  background: #ff6b35;
+  color: white;
+}
+
+.templateDescription {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.templateStats {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin: var(--spacing-2) 0;
+}
+
+.statItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.templateActions {
+  display: flex;
+  gap: var(--spacing-2);
+  margin-top: auto;
+}
+
+.templatePrice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Featured and Premium Badges - Matching Banner Styles */
+/* .featuredBadge definition moved to main badges section above to avoid conflicts */
+
+.premiumBadge {
+  position: absolute;
+  top: var(--spacing-2);
+  right: var(--spacing-2);
+  background: #8b5cf6;
+  color: white;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 600;
+  z-index: 2;
+}
+
+.ownedOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(76, 175, 80, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  backdrop-filter: blur(2px);
+  z-index: 3;
+}
+
+.templatePrice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-right: var(--spacing-2);
+}
+
+.coinPrice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  color: #ffd700;
+  background: rgba(255, 215, 0, 0.1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+}
+
+.rubyPrice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  color: #ff69b4;
+  background: rgba(255, 105, 180, 0.1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+}
+
+.freePrice {
+  color: #4caf50;
+  background: rgba(76, 175, 80, 0.1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+/* Avatar Loading and Empty States - Using Template Styles */
+.templateSkeleton {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  height: 400px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Responsive Styles for Avatars */
+@media (max-width: 768px) {
+  .templateCard {
+    border-radius: var(--radius-md);
+  }
+
+  .templatePreview {
+    height: 160px;
+  }
+
+  .templateInfo {
+    padding: var(--spacing-3);
+  }
+
+  .avatarName {
+    font-size: 1rem;
+  }
+
+  .tabsList {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-1);
+  }
+
+  .tabsTrigger {
+    font-size: 0.8rem;
+    padding: var(--spacing-2);
   }
 }

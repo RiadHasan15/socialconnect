@@ -14,6 +14,8 @@ import { RealtimeService } from "../helpers/realtimeService";
 
 import { useAuth } from "../helpers/useAuth";
 import { useProfileViewTracker } from "../helpers/useProfileViewTracking";
+import { useUserBlocking } from '../hooks/useUserBlocking';
+import { BlockReportDialog } from './BlockReportDialog';
 import supabase from '../utils/supabase/client';
 import { toast } from "sonner";
 import styles from "./ProfileHeader.module.css";
@@ -71,8 +73,8 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   const { trackView } = useProfileViewTracker(user.id);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
+  const { blockUser, unblockUser, isBlocking, checkIsBlocked, getBlockedUsers } = useUserBlocking();
   const [isBlocked, setIsBlocked] = useState(false);
-  const [isBlocking, setIsBlocking] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFollowLoading, setIsFollowLoading] = useState(false);
   const [followerCount, setFollowerCount] = useState(user.followerCount || 0);
@@ -153,13 +155,25 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   
   useEffect(() => {
     const checkSub = async () => {
-      if (checkSubscription && currentUser) {
-        const result = await checkSubscription(user.id);
-        setIsSubscribed(result.isSubscribed);
+      if (currentUser && !isOwnProfile) {
+        try {
+          const { data, error } = await supabase
+            .from('subscriptions')
+            .select('status')
+            .eq('subscriber_id', currentUser.id)
+            .eq('creator_id', user.id)
+            .eq('status', 'active')
+            .single();
+          
+          setIsSubscribed(!error && !!data);
+        } catch (error) {
+          console.error('Error checking subscription:', error);
+          setIsSubscribed(false);
+        }
       }
     };
     checkSub();
-  }, [checkSubscription, currentUser, user.id]);
+  }, [currentUser, user.id, isOwnProfile]);
   const basePrice = user.monthly_subscription_price || 0;
   const discountedPrice = activeSale ? Math.max(0, basePrice * (1 - (activeSale.discount_percent / 100))) : null;
 
@@ -191,6 +205,22 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
 
     checkFollowStatus();
   }, [currentUser, user.id, isOwnProfile]);
+
+  // Check if user is blocked
+  useEffect(() => {
+    const checkBlockStatus = async () => {
+      if (currentUser && !isOwnProfile) {
+        try {
+          const blocked = await checkIsBlocked(user.id);
+          setIsBlocked(blocked);
+        } catch (error) {
+          console.error('Error checking block status:', error);
+        }
+      }
+    };
+
+    checkBlockStatus();
+  }, [currentUser, user.id, isOwnProfile, checkIsBlocked]);
 
   // Load follower/following counts
   useEffect(() => {
@@ -316,30 +346,36 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   };
 
   const handleSubscribe = async () => {
-    if (!user.monthly_subscription_price || !currentUser?.id) return;
+    if (!user.monthly_subscription_price || !currentUser?.id) {
+      toast.error('Unable to process subscription');
+      return;
+    }
     
     setIsSubscribing(true);
     try {
-      const response = await fetch('/api/subscriptions/creator-checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: currentUser.id,
-          creator_id: user.id
-        })
-      });
+      // Create subscription directly in database for now
+      const { data, error } = await supabase
+        .from('subscriptions')
+        .insert({
+          subscriber_id: currentUser.id,
+          creator_id: user.id,
+          price: user.monthly_subscription_price,
+          status: 'active',
+          billing_cycle: 'monthly',
+          started_at: new Date().toISOString(),
+          ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
+        });
 
-      const data = await response.json();
-      
-      if (response.ok && data.url) {
-        // Redirect to Stripe Checkout
-        window.location.href = data.url;
-      } else {
-        console.error('Failed to create subscription checkout:', data.error);
-        toast.error(data.error || 'Failed to start subscription process');
+      if (error) {
+        console.error('Subscription error:', error);
+        toast.error('Failed to create subscription');
+        return;
       }
+
+      toast.success('Successfully subscribed!');
+      window.location.reload(); // Refresh to update UI
     } catch (error) {
-      console.error('Error creating subscription checkout:', error);
+      console.error('Error creating subscription:', error);
       toast.error('Something went wrong. Please try again.');
     } finally {
       setIsSubscribing(false);
@@ -366,16 +402,46 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   };
 
   const handleBlockUser = async () => {
-    setIsBlocking(true);
+    if (!currentUser || isOwnProfile) return;
+    
     try {
-      // Mock block/unblock logic - in real app this would call API
-      setIsBlocked(!isBlocked);
-      console.log(isBlocked ? 'User unblocked' : 'User blocked');
-      // In a real app, you might want to show a success toast
+      if (isBlocked) {
+        // Unblock user
+        const success = await unblockUser(user.id);
+        if (success) {
+          setIsBlocked(false);
+          toast.success('User unblocked successfully');
+        } else {
+          toast.error('Failed to unblock user');
+        }
+      } else {
+        // Block user - show reason dialog
+        const reason = window.prompt('Please provide a reason for blocking this user:');
+        if (!reason) return; // User cancelled
+        
+        const success = await blockUser(user.id, reason, 'other');
+        if (success) {
+          setIsBlocked(true);
+          toast.success('User blocked successfully');
+        } else {
+          toast.error('Failed to block user');
+        }
+      }
     } catch (error) {
       console.error('Error blocking/unblocking user:', error);
-    } finally {
-      setIsBlocking(false);
+      toast.error('An error occurred');
+    }
+  };
+
+  const handleMessage = async () => {
+    if (!currentUser || isOwnProfile) return;
+    
+    try {
+      // Navigate to messages page with the user's username
+      window.location.href = `/messages?user=${user.username}`;
+    } catch (error) {
+      console.error('Error opening message:', error);
+      toast.error('Failed to open message');
     }
   };
 
@@ -607,7 +673,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                   </>
                 )}
               </Button>
-              <Button>
+              <Button onClick={handleMessage}>
                 <MessageSquare size={16} /> Message
               </Button>
               {isCreator && (
@@ -659,17 +725,30 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
               <Button className={styles.tipButton} onClick={handleTipClick}>
                 <Coins size={16} /> Tip
               </Button>
-              <Button 
-                variant={isBlocked ? "outline" : "destructive"} 
-                size="sm"
-                onClick={handleBlockUser}
-                disabled={isBlocking}
-                className={styles.blockButton}
-                data-state={isBlocked ? "blocked" : "unblocked"}
-              >
-                <UserX size={16} />
-                {isBlocking ? 'Loading...' : (isBlocked ? 'Unblock' : 'Block')}
-              </Button>
+              
+              {isBlocked ? (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={handleBlockUser}
+                  disabled={isBlocking}
+                  className={styles.blockButton}
+                >
+                  <UserX size={16} />
+                  {isBlocking ? 'Unblocking...' : 'Unblock'}
+                </Button>
+              ) : (
+                <BlockReportDialog targetUserId={user.id} targetUsername={user.username}>
+                  <Button 
+                    variant="destructive" 
+                    size="sm"
+                    className={styles.blockButton}
+                  >
+                    <UserX size={16} />
+                    Block/Report
+                  </Button>
+                </BlockReportDialog>
+              )}
             </>
           )}
         </div>

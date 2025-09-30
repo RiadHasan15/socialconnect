@@ -22,7 +22,9 @@ import { toast } from "sonner";
 import { SubscriptionSalesService } from "../helpers/subscriptionSalesService";
 import { SaleSettings } from "../components/SaleSettings";
 import { UserBannerCollection } from "../components/UserBannerCollection";
+import { PrivacySettings } from "../components/PrivacySettings";
 import { useState, useRef, useEffect } from "react";
+import supabase from "../utils/supabase/client";
 import { DollarSign, Users, Eye, TrendingUp, Award, Settings, DollarSign as DollarIcon, Copy } from "lucide-react";
 import styles from "./settings.module.css";
 
@@ -270,14 +272,24 @@ export default function SettingsPage() {
   const onCreatorSettingsSubmit = async (data: CreatorSettingsFormValues) => {
     setIsUpdatingPricing(true);
     try {
-      // Update subscription price
-      if (!updateCreatorPricing) {
-        toast.error("Creator pricing update service is not available");
+      // Update subscription price directly in database
+      if (!user?.id) {
+        toast.error("User not found");
         return;
       }
-      const pricingResult = await updateCreatorPricing(data.monthlySubscriptionPrice);
-      if (!pricingResult.success) {
-        toast.error(pricingResult.message);
+
+      const { error: pricingError } = await supabase
+        .from('profiles')
+        .update({ 
+          monthly_subscription_price: data.monthlySubscriptionPrice,
+          is_creator: data.enableSubscriptions,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (pricingError) {
+        console.error('Error updating subscription price:', pricingError);
+        toast.error('Failed to update subscription price');
         return;
       }
 
@@ -783,9 +795,10 @@ export default function SettingsPage() {
 
         <TabsContent value="privacy" className={styles.tabContent}>
           <div className={styles.formSection}>
-            <h2 className={styles.sectionTitle}>Privacy Settings</h2>
-            <p className={styles.sectionDescription}>Control your visibility across the platform.</p>
+            <h2 className={styles.sectionTitle}>Privacy & Security</h2>
+            <p className={styles.sectionDescription}>Control your visibility, blocked users, and security preferences.</p>
           </div>
+          
           <div className={styles.toggleField}>
             <div className={styles.toggleInfo}>
               <h4>Hide Last Seen</h4>
@@ -803,6 +816,11 @@ export default function SettingsPage() {
               }}
             />
           </div>
+
+          <Separator className="my-6" />
+          
+          {/* Blocked Users Management */}
+          <PrivacySettings />
         </TabsContent>
       </Tabs>
 

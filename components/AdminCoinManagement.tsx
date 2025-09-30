@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Search, Plus, Minus, Coins, MoreHorizontal, AlertCircle, CheckCircle, X } from 'lucide-react';
+import { Search, Plus, Minus, Coins, Crown, MoreHorizontal, AlertCircle, CheckCircle, X } from 'lucide-react';
 import { Button } from './Button';
 import { Input } from './Input';
 import { Badge } from './Badge';
@@ -15,20 +15,22 @@ interface UserProfile {
   display_name: string;
   email: string;
   coin_balance: number;
+  ruby_balance: number;
   avatar_url?: string;
   plan: string;
   created_at: string;
   status: 'ACTIVE' | 'SUSPENDED' | 'PENDING';
 }
 
-interface CoinManageModalProps {
+interface CurrencyManageModalProps {
   user: UserProfile;
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (newBalance: number) => void;
+  onSuccess: (newCoinBalance: number, newRubyBalance: number) => void;
 }
 
-const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalProps) => {
+const CurrencyManageModal = ({ user, isOpen, onClose, onSuccess }: CurrencyManageModalProps) => {
+  const [currencyType, setCurrencyType] = useState<'coins' | 'rubies'>('coins');
   const [actionType, setActionType] = useState<'add' | 'deduct'>('add');
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
@@ -54,7 +56,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
 
-      const response = await fetch('/api/admin/manage-coins', {
+      const response = await fetch('/api/admin/manage-currency', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -62,6 +64,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
         },
         body: JSON.stringify({
           user_id: user.id,
+          currency_type: currencyType,
           action: actionType,
           amount: coinAmount,
           reason: reason
@@ -71,18 +74,18 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
       const data = await response.json();
 
       if (response.ok) {
-        onSuccess(data.newBalance);
+        onSuccess(data.newCoinBalance, data.newRubyBalance);
         onClose();
         // Reset form
         setAmount('');
         setReason('');
         setError(null);
       } else {
-        setError(data.error || 'Failed to update coins');
+        setError(data.error || `Failed to update ${currencyType}`);
       }
     } catch (error) {
-      console.error('Error managing coins:', error);
-      setError('An error occurred while updating coins');
+      console.error('Error managing currency:', error);
+      setError(`An error occurred while updating ${currencyType}`);
     } finally {
       setIsProcessing(false);
     }
@@ -94,7 +97,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
     <div className={styles.modalOverlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
-          <h3>Manage Coins for {user.username}</h3>
+          <h3>Manage Currency for {user.username}</h3>
           <button onClick={onClose} className={styles.closeButton}>
             <X size={20} />
           </button>
@@ -116,15 +119,42 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
               <div>
                 <div className={styles.userName}>{user.display_name || user.username}</div>
                 <div className={styles.userEmail}>{user.email}</div>
-                <div className={styles.currentBalance}>
-                  <Coins size={14} />
-                  Current Balance: {user.coin_balance} coins
+                <div className={styles.currentBalances}>
+                  <div className={styles.currentBalance}>
+                    <Coins size={14} />
+                    Coins: {user.coin_balance}
+                  </div>
+                  <div className={styles.currentBalance}>
+                    <Crown size={14} />
+                    Rubies: {user.ruby_balance}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           <div className={styles.formSection}>
+            {/* Currency Type Selection */}
+            <div className={styles.currencyButtons}>
+              <Button
+                variant={currencyType === 'coins' ? 'primary' : 'outline'}
+                onClick={() => setCurrencyType('coins')}
+                className={styles.currencyButton}
+              >
+                <Coins size={16} />
+                Coins
+              </Button>
+              <Button
+                variant={currencyType === 'rubies' ? 'primary' : 'outline'}
+                onClick={() => setCurrencyType('rubies')}
+                className={styles.currencyButton}
+              >
+                <Crown size={16} />
+                Rubies
+              </Button>
+            </div>
+
+            {/* Action Type Selection */}
             <div className={styles.actionButtons}>
               <Button
                 variant={actionType === 'add' ? 'primary' : 'outline'}
@@ -132,7 +162,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
                 className={styles.actionButton}
               >
                 <Plus size={16} />
-                Add Coins
+                Add {currencyType === 'coins' ? 'Coins' : 'Rubies'}
               </Button>
               <Button
                 variant={actionType === 'deduct' ? 'primary' : 'outline'}
@@ -140,7 +170,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
                 className={styles.actionButton}
               >
                 <Minus size={16} />
-                Deduct Coins
+                Deduct {currencyType === 'coins' ? 'Coins' : 'Rubies'}
               </Button>
             </div>
 
@@ -177,7 +207,7 @@ const CoinManageModal = ({ user, isOpen, onClose, onSuccess }: CoinManageModalPr
               disabled={isProcessing || !amount || !reason}
             >
               {isProcessing ? 'Processing...' : 
-               `${actionType === 'add' ? 'Add' : 'Deduct'} ${amount || '0'} Coins`}
+               `${actionType === 'add' ? 'Add' : 'Deduct'} ${amount || '0'} ${currencyType === 'coins' ? 'Coins' : 'Rubies'}`}
             </Button>
           </div>
         </div>
@@ -272,18 +302,22 @@ export const AdminCoinManagement = () => {
     setIsModalOpen(true);
   };
 
-  const handleCoinUpdateSuccess = (newBalance: number) => {
+  const handleCurrencyUpdateSuccess = (newCoinBalance: number, newRubyBalance: number) => {
     if (selectedUser) {
       // Update the user in the list
       setUsers(prev => prev.map(u => 
-        u.id === selectedUser.id ? { ...u, coin_balance: newBalance } : u
+        u.id === selectedUser.id ? { 
+          ...u, 
+          coin_balance: newCoinBalance,
+          ruby_balance: newRubyBalance 
+        } : u
       ));
       setMessage({
         type: 'success',
-        text: `Successfully updated coins for ${selectedUser.username}`
+        text: `Successfully updated currency for ${selectedUser.username}`
       });
       
-      // If the current user's coins were updated, refresh their profile
+      // If the current user's currency was updated, refresh their profile
       if (auth?.user && selectedUser.id === auth.user.id && auth.refreshUserProfile) {
         auth.refreshUserProfile();
       }
@@ -314,10 +348,10 @@ export const AdminCoinManagement = () => {
       <div className={styles.header}>
         <div className={styles.titleSection}>
           <Coins className={styles.icon} />
-          <h1 className={styles.title}>Coin Management</h1>
+          <h1 className={styles.title}>Currency Management</h1>
         </div>
         <p className={styles.description}>
-          Add or deduct coins from user accounts. All actions are logged for audit purposes.
+          Add or deduct coins and rubies from user accounts. All actions are logged for audit purposes.
         </p>
       </div>
 
@@ -441,14 +475,14 @@ export const AdminCoinManagement = () => {
       </div>
 
       {selectedUser && (
-        <CoinManageModal
+        <CurrencyManageModal
           user={selectedUser}
           isOpen={isModalOpen}
           onClose={() => {
             setIsModalOpen(false);
             setSelectedUser(null);
           }}
-          onSuccess={handleCoinUpdateSuccess}
+          onSuccess={handleCurrencyUpdateSuccess}
         />
       )}
     </div>
