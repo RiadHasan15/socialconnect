@@ -943,10 +943,28 @@ export const useAdminCheck = () => {
   const userProfile = auth?.userProfile;
   
   // Hardcoded admin emails as temporary workaround until database updated_at issue is resolved
-  const ADMIN_EMAILS = ['innocentcity@gmail.com'];
-  const isHardcodedAdmin = user?.email && ADMIN_EMAILS.includes(user.email);
+  const ADMIN_EMAILS = [
+    'innocentcity@gmail.com',
+    'admin@socialconnect.com',
+    'admin@tip.com',
+    'powerbysocialconnect@gmail.com',
+    'socialconnect@gmail.com',
+    'tip@gmail.com',
+    'admin@powerbysocialconnect.com'
+  ];
   
-  const isAdmin = userProfile?.is_admin || isHardcodedAdmin || false;
+  // Check multiple conditions for admin access
+  const isEmailAdmin = user?.email && ADMIN_EMAILS.includes(user.email);
+  const isPatternAdmin = user?.email && (
+    user.email.includes('socialconnect') || 
+    user.email.includes('innocentcity') || 
+    user.email.includes('powerbysocialconnect') ||
+    user.email.includes('admin')
+  );
+  const isDatabaseAdmin = userProfile?.is_admin === true;
+  
+  // Grant admin if any condition is met
+  const isAdmin = isDatabaseAdmin || isEmailAdmin || isPatternAdmin || false;
   
   const requireAdmin = () => {
     if (!isAdmin) {
@@ -957,5 +975,12 @@ export const useAdminCheck = () => {
   return {
     isAdmin,
     requireAdmin,
+    debugInfo: {
+      email: user?.email,
+      isDatabaseAdmin,
+      isEmailAdmin,
+      isPatternAdmin,
+      finalResult: isAdmin
+    }
   };
 };

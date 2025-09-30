@@ -53,7 +53,7 @@ const creatorChartConfig = {
 const AdminPage = () => {
   const auth = useAuth();
   const isLoading = auth?.isLoading;
-  const { isAdmin } = useAdminCheck();
+  const { isAdmin, debugInfo } = useAdminCheck();
   
   // Real-time data hooks
   const { stats, loading: statsLoading, error: statsError } = useAdminStats();
@@ -100,9 +100,18 @@ const AdminPage = () => {
           <AlertCircle className={styles.accessDeniedIcon} />
           <h1 className={styles.accessDeniedTitle}>Access Denied</h1>
           <p className={styles.accessDeniedMessage}>
-            You do not have administrator privileges to access this page. 
-            Please contact your system administrator if you believe this is an error.
+            Error: Access denied. Admin privileges required.
           </p>
+          <div style={{ margin: '20px 0', padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
+            <h3>Debug Info:</h3>
+            <p>User Email: {auth?.user?.email || 'Not logged in'}</p>
+            <p>User ID: {auth?.user?.id || 'N/A'}</p>
+            <p>Profile is_admin: {auth?.userProfile?.is_admin ? 'true' : 'false'}</p>
+            <p>Database Admin: {debugInfo?.isDatabaseAdmin ? 'true' : 'false'}</p>
+            <p>Email Admin: {debugInfo?.isEmailAdmin ? 'true' : 'false'}</p>
+            <p>Pattern Admin: {debugInfo?.isPatternAdmin ? 'true' : 'false'}</p>
+            <p>Final IsAdmin: {isAdmin ? 'true' : 'false'}</p>
+          </div>
           <Button 
             onClick={() => window.history.back()} 
             variant="outline"
