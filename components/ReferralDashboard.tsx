@@ -6,9 +6,10 @@ import styles from './ReferralDashboard.module.css';
 interface ReferralDashboardProps {
   userId: string;
   authToken: string;
+  userProfile?: any;
 }
 
-const ReferralDashboard: React.FC<ReferralDashboardProps> = ({ userId, authToken }) => {
+const ReferralDashboard: React.FC<ReferralDashboardProps> = ({ userId, authToken, userProfile }) => {
   const router = useRouter();
   const [referrals, setReferrals] = useState<Referral[]>([]);
   const [rubyBalance, setRubyBalance] = useState<RubyBalance | null>(null);
@@ -21,23 +22,64 @@ const ReferralDashboard: React.FC<ReferralDashboardProps> = ({ userId, authToken
   const referralService = new ReferralRubyService();
 
   useEffect(() => {
-    loadDashboardData();
-  }, [userId]);
+    if (userId) {
+      console.log('UserId available:', userId);
+      console.log('UserProfile available:', !!userProfile);
+      console.log('Profile ruby balance:', userProfile?.ruby_balance);
+      
+      const timeoutId = setTimeout(() => {
+        if (isLoading) {
+          setError('Loading timeout. Please refresh the page.');
+          setIsLoading(false);
+        }
+      }, 10000); // 10 second timeout
+
+      loadDashboardData().finally(() => {
+        clearTimeout(timeoutId);
+      });
+
+      return () => clearTimeout(timeoutId);
+    } else {
+      console.log('No userId available yet');
+    }
+  }, [userId, userProfile]);
 
   const loadDashboardData = async () => {
     setIsLoading(true);
     setError('');
 
     try {
-      const [referralsData, balanceData] = await Promise.all([
-        referralService.getUserReferrals(),
-        referralService.getRubyBalance()
-      ]);
-
+      console.log('Starting to load dashboard data...');
+      
+      // Try to load referrals first
+      console.log('Fetching referrals...');
+      const referralsData = await referralService.getUserReferrals();
+      console.log('Referrals loaded:', referralsData);
       setReferrals(referralsData);
+
+      // Use user profile ruby balance instead of API
+      console.log('Using profile ruby balance:', userProfile?.ruby_balance);
+      const balanceData = {
+        id: `profile_${userId}`,
+        user_id: userId,
+        balance: userProfile?.ruby_balance || 0,
+        total_earned: userProfile?.ruby_balance || 0,
+        total_spent: 0,
+        total_converted: 0,
+        referral_bonus: 0,
+        profile_bonus: 0,
+        login_streak_bonus: 0,
+        content_bonus: 0,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      console.log('Balance data created:', balanceData);
       setRubyBalance(balanceData);
+
+      console.log('Dashboard data loaded successfully');
     } catch (err: any) {
-      setError(err.message || 'Failed to load dashboard data');
+      console.error('Dashboard loading error:', err);
+      setError(err.message || 'Failed to load dashboard data. Please check console for details.');
     } finally {
       setIsLoading(false);
     }
@@ -104,8 +146,8 @@ const ReferralDashboard: React.FC<ReferralDashboardProps> = ({ userId, authToken
   return (
     <div className={styles.dashboard}>
       <div className={styles.header}>
-        <h1>🎯 Referral Dashboard</h1>
-        <p>Invite friends and earn Rubies for every successful referral!</p>
+        <h1 style={{ color: '#000' }}>💎 Referral Dashboard</h1>
+        <p style={{ color: '#000' }}>Invite friends and earn Rubies for every successful referral!</p>
       </div>
 
       {error && (
@@ -266,30 +308,6 @@ const ReferralDashboard: React.FC<ReferralDashboardProps> = ({ userId, authToken
         )}
       </div>
 
-      {/* Quick Actions */}
-      <div className={styles.quickActions}>
-        <h3>⚡ Quick Actions</h3>
-        <div className={styles.actionButtons}>
-          <button 
-            className={styles.actionButton}
-            onClick={() => router.push('/achievements')}
-          >
-            🏆 View Achievements
-          </button>
-          <button 
-            className={styles.actionButton}
-            onClick={() => router.push('/leaderboard')}
-          >
-            📊 Leaderboard
-          </button>
-          <button 
-            className={styles.actionButton}
-            onClick={() => router.push('/ruby/transactions')}
-          >
-            📈 Ruby History
-          </button>
-        </div>
-      </div>
     </div>
   );
 };

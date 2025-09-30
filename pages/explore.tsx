@@ -58,14 +58,14 @@ const ExplorePage = () => {
           countryCode || undefined,
           cityName || undefined,
           currentFilter === 'all' ? undefined : currentFilter,
-          20,
+          100,  // Increased limit to show more users
           0
         );
       } else {
         // Use real Supabase data for worldwide view
         creatorsData = await FeedDataService.getAllCreators(
           currentFilter === 'all' ? undefined : currentFilter,
-          20,
+          100,  // Increased limit to show more users
           0
         );
       }
@@ -250,26 +250,25 @@ const ExplorePage = () => {
           <p className={styles.subtitle}>Find new creators and content tailored for you.</p>
         </header>
 
-        <div className={styles.filters}>
+        <div className={styles.filtersRow}>
           <div className={styles.locationDropdownWrapper}>
             <LocationDropdown
               onLocationChange={handleLocationChange}
               selectedLocation={locationData}
             />
           </div>
-          
           <div className={styles.filterButtons}>
             <Button 
               variant={filter === "all" ? "primary" : "outline"}
               onClick={() => setFilter("all")}
             >
-              <Globe size={16} /> All
+              <Globe size={16} /> All Users
             </Button>
             <Button 
               variant={filter === "premium" ? "primary" : "outline"}
               onClick={() => setFilter("premium")}
             >
-              <Lock size={16} /> Premium Only
+              <Lock size={16} /> Premium Creators
             </Button>
             <Button 
               variant={filter === "pro" ? "primary" : "outline"}

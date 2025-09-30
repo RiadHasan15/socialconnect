@@ -40,20 +40,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
 // GET /api/referrals - Get user's referrals
 async function handleGet(req: NextApiRequest, res: NextApiResponse, userId: string) {
-  const { data: referrals, error } = await supabase
-    .from('referrals')
-    .select(`
-      *,
-      referred_user:profiles!referrals_referred_id_fkey(username, display_name, avatar_url)
-    `)
-    .eq('referrer_id', userId)
-    .order('created_at', { ascending: false });
+  try {
+    // First, try a simple query without joins
+    const { data: referrals, error } = await supabase
+      .from('referrals')
+      .select('*')
+      .eq('referrer_id', userId)
+      .order('created_at', { ascending: false });
 
-  if (error) {
-    return res.status(500).json({ error: error.message });
+    if (error) {
+      console.error('Referrals query error:', error);
+      return res.status(500).json({ error: error.message });
+    }
+
+    // Add is_valid field if it doesn't exist in the data
+    const processedReferrals = (referrals || []).map(referral => ({
+      ...referral,
+      is_valid: referral.is_valid !== undefined ? referral.is_valid : (referral.status === 'pending' || referral.status === 'completed')
+    }));
+
+    return res.json({ referrals: processedReferrals });
+  } catch (error) {
+    console.error('Unexpected error in referrals API:', error);
+    return res.status(500).json({ error: 'Internal server error' });
   }
-
-  return res.json({ referrals: referrals || [] });
 }
 
 // POST /api/referrals - Create new referral link
@@ -61,17 +71,58 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse, userId: str
   const { campaign_id } = req.body;
 
   try {
-    // Call stored procedure to create referral
-    const { data, error } = await supabase.rpc('create_referral', {
-      referrer_user_id: userId,
-      campaign_id: campaign_id || null
-    });
+    // Generate a unique referral code
+    const generateCode = () => {
+      return Math.random().toString(36).substring(2, 10).toUpperCase();
+    };
+
+    let referralCode = generateCode();
+    let codeExists = true;
+    let attempts = 0;
+
+    // Ensure the code is unique
+    while (codeExists && attempts < 10) {
+      const { data } = await supabase
+        .from('referrals')
+        .select('id')
+        .eq('referral_code', referralCode)
+        .single();
+      
+      if (!data) {
+        codeExists = false;
+      } else {
+        referralCode = generateCode();
+        attempts++;
+      }
+    }
+
+    if (codeExists) {
+      return res.status(500).json({ error: 'Failed to generate unique referral code' });
+    }
+
+    // Create the referral record
+    const { data: referral, error } = await supabase
+      .from('referrals')
+      .insert({
+        referrer_id: userId,
+        referral_code: referralCode,
+        status: 'pending',
+        ruby_reward_amount: 300,
+        reward_processed: false
+      })
+      .select()
+      .single();
 
     if (error) {
+      console.error('Error creating referral:', error);
       return res.status(400).json({ error: error.message });
     }
 
-    return res.json(data);
+    return res.json({
+      referral_code: referralCode,
+      id: referral.id,
+      status: referral.status
+    });
   } catch (error) {
     console.error('Error creating referral:', error);
     return res.status(500).json({ error: 'Failed to create referral link' });

@@ -255,7 +255,28 @@ export function AuthProvider({ children }) {
           } catch {}
           await (supabase as any).from('profiles').insert([
             {
-              // ...existing code for profile fields...
+              id: user.id,
+              email: user.email,
+              username: user.email?.split('@')[0] || 'user' + Math.random().toString(36).substring(2),
+              display_name: extra.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
+              bio: '',
+              location: '',
+              avatar_url: user.user_metadata?.avatar_url || null,
+              banner_url: null,
+              profession: extra.profession || [],
+              is_18_content_creator: extra.is_18_content_creator || false,
+              plan: 'free',
+              is_creator: false,
+              is_admin: false,
+              monthly_subscription_price: null,
+              subscription_revenue: 0,
+              coin_balance: 0,
+              creator_mode_status: 'off',
+              social_links: {},
+              interests: [],
+              joined_date: new Date().toISOString(),
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
             }
           ]);
         }

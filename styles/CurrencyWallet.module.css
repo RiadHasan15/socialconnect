@@ -1,0 +1,360 @@
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  color: #666;
+}
+
+.loading, .loginPrompt {
+  text-align: center;
+  padding: 3rem;
+  font-size: 1.2rem;
+  color: #666;
+}
+
+.loginPrompt {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.balanceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.balanceCard {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.balanceCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.balanceCard.rubiesCard {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.balanceCard.goldCard {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+}
+
+.balanceIcon {
+  font-size: 3rem;
+  margin-right: 1.5rem;
+  opacity: 0.9;
+}
+
+.balanceContent {
+  flex: 1;
+}
+
+.balanceLabel {
+  font-size: 1rem;
+  opacity: 0.8;
+  margin-bottom: 0.5rem;
+}
+
+.balanceAmount {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+.balanceDesc {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.converterSection, .transactionsSection {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.sectionTitle {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 1.5rem;
+}
+
+.converter {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.converterInput {
+  margin-bottom: 2rem;
+}
+
+.inputLabel {
+  display: block;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.numberInput {
+  width: 100%;
+  padding: 1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  text-align: center;
+  transition: border-color 0.2s ease;
+}
+
+.numberInput:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.quoteLoading {
+  text-align: center;
+  padding: 1rem;
+  color: #666;
+  font-style: italic;
+}
+
+.quote {
+  border: 2px solid #667eea;
+  border-radius: 12px;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f8f9ff 0%, #e8efff 100%);
+}
+
+.quoteHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.quoteTitle {
+  font-weight: 600;
+  color: #333;
+}
+
+.quoteMode {
+  font-size: 0.9rem;
+  color: #666;
+  background: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.quoteDetails {
+  margin-bottom: 1.5rem;
+}
+
+.quoteRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: white;
+  border-radius: 8px;
+}
+
+.quoteRate {
+  text-align: center;
+  font-size: 0.95rem;
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+.quoteLimits {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.limitItem {
+  flex: 1;
+  background: white;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #666;
+  text-align: center;
+}
+
+.convertButton {
+  width: 100%;
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.convertButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #218838, #1ba085);
+  transform: translateY(-2px);
+}
+
+.convertButton:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.convertError, .quoteError {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+
+.transactionsList {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.noTransactions {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  font-style: italic;
+}
+
+.transactionItem {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid #e9ecef;
+  transition: background-color 0.2s ease;
+}
+
+.transactionItem:hover {
+  background: #f8f9fa;
+}
+
+.transactionItem:last-child {
+  border-bottom: none;
+}
+
+.transactionIcon {
+  font-size: 1.5rem;
+  margin-right: 1rem;
+  width: 40px;
+  text-align: center;
+}
+
+.transactionContent {
+  flex: 1;
+}
+
+.transactionType {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.25rem;
+}
+
+.transactionDate {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.transactionAmount {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.transactionAmount.positive {
+  color: #28a745;
+}
+
+.transactionAmount.negative {
+  color: #dc3545;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem 0.5rem;
+  }
+  
+  .title {
+    font-size: 2rem;
+  }
+  
+  .balanceGrid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .balanceCard {
+    padding: 1.5rem;
+  }
+  
+  .balanceIcon {
+    font-size: 2.5rem;
+    margin-right: 1rem;
+  }
+  
+  .balanceAmount {
+    font-size: 2rem;
+  }
+  
+  .converterSection, .transactionsSection {
+    padding: 1.5rem;
+  }
+  
+  .quoteLimits {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .transactionItem {
+    padding: 0.75rem;
+  }
+  
+  .quoteRow {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+  }
+}

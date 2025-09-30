@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import supabase from '../../utils/supabase/client';
+import AutomatedQuestService from '../../helpers/automatedQuestService';
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -80,13 +81,26 @@ export default function AuthCallback() {
               
               console.log('📝 Generated username:', username);
               
+              // Check for pending profile data from registration
+              let pendingData: any = {};
+              try {
+                const pending = localStorage.getItem('pendingProfile');
+                if (pending) {
+                  pendingData = JSON.parse(pending);
+                  localStorage.removeItem('pendingProfile');
+                  console.log('📋 Found pending profile data:', pendingData);
+                }
+              } catch (e) {
+                console.warn('Failed to parse pendingProfile from localStorage:', e);
+              }
+              
               // Create profile for new OAuth user
               const { error: insertError } = await (supabase as any).from('profiles').insert([
                 {
                   id: user.id,
                   email: user.email,
                   username: username,
-                  display_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
+                  display_name: pendingData.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
                   plan: 'free',
                   avatar_url: user.user_metadata?.avatar_url || null,
                   bio: null,
@@ -98,8 +112,8 @@ export default function AuthCallback() {
                   coin_balance: 0,
                   is_admin: false,
                   creator_mode_status: 'off',
-                  profession: [],
-                  is_18_content_creator: null,
+                  profession: pendingData.profession || [],
+                  is_18_content_creator: pendingData.is_18_content_creator || null,
                   created_at: new Date().toISOString()
                 }
               ]);
@@ -118,8 +132,15 @@ export default function AuthCallback() {
             // Continue anyway
           }
 
-          // Successful authentication - redirect to feed immediately
-          console.log('🚀 Authentication successful! Redirecting to /feed...');
+          // Successful authentication - check for login quests
+          console.log('🚀 Authentication successful! Checking for daily login quest...');
+          try {
+            await AutomatedQuestService.processLoginQuest(user.id);
+          } catch (questError) {
+            console.error('Quest processing error (non-blocking):', questError);
+          }
+          
+          console.log('🚀 Redirecting to /feed...');
           router.push('/feed');
         } else {
           console.log('❌ No session found - redirecting to login');

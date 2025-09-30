@@ -36,6 +36,16 @@ export const MobileHeader = ({
   if (currentPath === "/feed" || currentPath === "/" || currentPath === "/explore") {
       return (
         <>
+          <div className={styles.leftSection}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={styles.actionButton}
+              onClick={onMenuOpen}
+            >
+              <Menu size={24} />
+            </Button>
+          </div>
           <div className={styles.logoSection}>
             <Link href="/feed" className={styles.logoLink}>
               <img src="/tiplogo.png" alt="Tip" className={styles.logoImage} />
@@ -110,6 +120,32 @@ export const MobileHeader = ({
       );
     }
 
+    if (currentPath === "/referrals" || currentPath === "/shop" || currentPath === "/quests" || 
+        currentPath === "/raffles" || currentPath === "/premium" || currentPath === "/subscriptions") {
+      return (
+        <>
+          <div className={styles.leftSection}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={styles.actionButton}
+              onClick={onMenuOpen}
+            >
+              <Menu size={24} />
+            </Button>
+          </div>
+          <div className={styles.logoSection}>
+            <Link href="/feed" className={styles.logoLink}>
+              <img src="/tiplogo.png" alt="Tip" className={styles.logoImage} />
+            </Link>
+          </div>
+          <div className={styles.headerActions}>
+            {/* Empty div for spacing */}
+          </div>
+        </>
+      );
+    }
+
     // Default header for other pages
     return (
       <>
@@ -146,6 +182,18 @@ export const MobileHeader = ({
         return "TipSnaps";
       case "/discover":
         return "Discover";
+      case "/referrals":
+        return "Referrals";
+      case "/shop":
+        return "Shop";
+      case "/quests":
+        return "Quests";
+      case "/raffles":
+        return "Raffles";
+      case "/premium":
+        return "Premium";
+      case "/subscriptions":
+        return "Subscriptions";
       default:
         return "SocialConnect";
     }

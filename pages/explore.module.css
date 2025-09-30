@@ -1,8 +1,36 @@
+/* Horizontal row for location dropdown and filter buttons */
+.filtersRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-8);
+  position: relative;
+  z-index: 10;
+  flex-wrap: wrap;
+}
+
+.locationDropdownWrapper {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.filterButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  align-items: center;
+  flex: 1;
+}
 .container {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--spacing-4);
+  min-height: 100vh;
 }
 
 .header {
@@ -32,25 +60,29 @@
 
 .filters {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--spacing-4);
   margin-bottom: var(--spacing-8);
   position: relative;
   z-index: 10;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .locationDropdownWrapper {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  margin-bottom: var(--spacing-2);
+  flex-shrink: 0;
 }
 
 .filterButtons {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2);
-  justify-content: center;
+  justify-content: flex-start;
+  align-items: center;
+  flex: 1;
 }
 
 .noResults {
@@ -91,6 +123,8 @@
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: var(--spacing-6);
   margin-bottom: var(--spacing-8);
+  width: 100%;
+  justify-items: center;
 }
 
 .creatorCard {
@@ -100,6 +134,8 @@
   overflow: hidden;
   transition: transform var(--animation-duration-normal) ease, box-shadow var(--animation-duration-normal) ease;
   cursor: pointer;
+  width: 100%;
+  max-width: 400px;
 }
 
 .creatorCard:hover {
@@ -312,8 +348,13 @@
 
 @media (max-width: 768px) {
   .container {
-    padding: 0 var(--spacing-3);
+    padding: 0 var(--spacing-4);
     padding-bottom: 100px; /* Extra space for mobile bottom navigation */
+  }
+
+  .header {
+    margin-bottom: var(--spacing-4);
+    padding: var(--spacing-3) 0;
   }
 
   .title {
@@ -324,12 +365,16 @@
     font-size: 1rem;
   }
 
-  .filters {
+  .filtersRow {
+    flex-direction: column;
     margin-bottom: var(--spacing-6);
+    gap: var(--spacing-3);
+    align-items: stretch;
   }
 
   .locationDropdownWrapper {
     justify-content: center;
+    width: 100%;
   }
 
   .filterButtons {
@@ -337,21 +382,37 @@
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    padding-bottom: var(--spacing-1);
+    padding: 0 var(--spacing-2);
+    margin: 0 calc(-1 * var(--spacing-4));
+    padding-bottom: var(--spacing-2);
+    gap: var(--spacing-3);
+    width: 100%;
   }
 
   .filterButtons::-webkit-scrollbar {
     display: none;
   }
+
+  .filterButtons > * {
+    flex-shrink: 0;
+    min-width: fit-content;
+  }
   
   .creatorsGrid {
     grid-template-columns: 1fr;
     gap: var(--spacing-4);
+    padding: 0;
   }
   
   .feedGrid {
     grid-template-columns: 1fr;
     gap: var(--spacing-4);
+  }
+
+  .creatorCard {
+    margin: 0 auto;
+    max-width: 100%;
+    width: 100%;
   }
 
   .noResults {
@@ -367,19 +428,122 @@
   }
 
   .creatorHeader {
+    padding: var(--spacing-4);
+  }
+
+  .creatorNameContainer {
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+
+  .creatorName {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .planBadge {
+    flex-shrink: 0;
+  }
+
+  .contentActions {
     padding: var(--spacing-3);
+    flex-direction: column;
+    gap: var(--spacing-2);
+    align-items: stretch;
+  }
+
+  .stats {
+    gap: var(--spacing-3);
+    justify-content: center;
+  }
+
+  .actionButtons {
+    display: flex;
+    flex-direction: row;
+    gap: var(--spacing-2);
+    justify-content: center;
+  }
+
+  .subscribeBtn,
+  .tipBtn {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.85rem;
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+
+  .featuredImage {
+    height: 200px;
+  }
+}
+
+/* Additional mobile breakpoints for better responsiveness */
+@media (max-width: 480px) {
+  .container {
+    padding: 0 var(--spacing-3);
+  }
+
+  .header {
+    padding: var(--spacing-2) 0;
+  }
+
+  .title {
+    font-size: 1.8rem;
+  }
+
+  .filterButtons {
+    padding: 0 var(--spacing-1);
+    margin: 0 calc(-1 * var(--spacing-3));
+  }
+
+  .locationDropdownWrapper {
+    padding: 0 var(--spacing-3);
+  }
+
+  .creatorCard {
+    max-width: 100%;
+  }
+
+  .creatorHeader {
+    padding: var(--spacing-3);
+  }
+
+  .creatorName {
+    font-size: 1rem;
+  }
+
+  .featuredImage {
+    height: 180px;
+  }
+}
+
+@media (max-width: 380px) {
+  .container {
+    padding: 0 var(--spacing-2);
+  }
+
+  .filterButtons {
+    gap: var(--spacing-2);
+    padding: 0;
+    margin: 0 calc(-1 * var(--spacing-2));
+  }
+
+  .creatorHeader {
+    padding: var(--spacing-2);
+    gap: var(--spacing-2);
   }
 
   .contentActions {
     padding: var(--spacing-2);
   }
 
-  .stats {
-    gap: var(--spacing-3);
+  .actionButtons {
+    gap: var(--spacing-1);
   }
 
-  .actionButtons {
-    flex-direction: column;
-    gap: var(--spacing-1);
+  .subscribeBtn,
+  .tipBtn {
+    font-size: 0.8rem;
+    padding: var(--spacing-1) var(--spacing-2);
   }
 }

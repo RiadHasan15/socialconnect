@@ -505,6 +505,8 @@ function RaffleFormModal({ open, onClose, onSubmit, title, initialData }: Raffle
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>(initialData?.image_url || '');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -532,6 +534,34 @@ function RaffleFormModal({ open, onClose, onSubmit, title, initialData }: Raffle
       ...prev,
       [field]: value
     }));
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file');
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File size must be less than 5MB');
+        return;
+      }
+
+      setUploadedFile(file);
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        setImagePreview(result);
+        // Update form data with the preview URL for now
+        // In a real implementation, you'd upload to a server and get a URL
+        handleChange('image_url', result);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
@@ -574,13 +604,31 @@ function RaffleFormModal({ open, onClose, onSubmit, title, initialData }: Raffle
           </div>
 
           <div className={styles.formGroup}>
-            <label htmlFor="image_url">Image URL</label>
-            <input
-              id="image_url"
-              type="url"
-              value={formData.image_url}
-              onChange={(e) => handleChange('image_url', e.target.value)}
-            />
+            <label htmlFor="raffle_image">Raffle Image</label>
+            <div className={styles.uploadArea}>
+              <input
+                id="raffle_image"
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className={styles.fileInput}
+              />
+              <label htmlFor="raffle_image" className={styles.uploadLabel}>
+                {imagePreview ? (
+                  <img 
+                    src={imagePreview} 
+                    alt="Preview" 
+                    className={styles.imagePreview}
+                  />
+                ) : (
+                  <div className={styles.uploadPlaceholder}>
+                    <span>📸</span>
+                    <span>Click to upload image</span>
+                    <small>PNG, JPG up to 5MB</small>
+                  </div>
+                )}
+              </label>
+            </div>
           </div>
 
           <div className={styles.formGroup}>

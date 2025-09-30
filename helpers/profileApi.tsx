@@ -22,6 +22,7 @@ export interface Profile {
   location: string;
   user_plan: UserPlan;
   badges: string[];
+  profession?: string[];
   coin_balance: number;
   social_links: {
     website?: string;
@@ -72,6 +73,7 @@ export async function getProfile(username: string): Promise<Profile | null> {
       location: string | null;
       coin_balance: number;
       social_links: any;
+      profession: string[] | null;
     } | null;
 
     if (error) {
@@ -106,6 +108,7 @@ export async function getProfile(username: string): Promise<Profile | null> {
       location: typedData.location || '',
       user_plan: (typedData.plan || 'free') as UserPlan,
       badges: [], // Not in current schema
+      profession: typedData.profession || [],
       coin_balance: typedData.coin_balance || 0,
       social_links: (typedData.social_links as any) || {},
     };
@@ -156,6 +159,7 @@ export async function getProfileById(userId: string): Promise<Profile | null> {
       location: string | null;
       coin_balance: number;
       social_links: any;
+      profession: string[] | null;
     } | null;
 
     if (error) {
@@ -190,6 +194,7 @@ export async function getProfileById(userId: string): Promise<Profile | null> {
       location: typedData.location || '',
       user_plan: (typedData.plan || 'free') as UserPlan,
       badges: [], // Not in current schema
+      profession: typedData.profession || [],
       coin_balance: typedData.coin_balance || 0,
       social_links: (typedData.social_links as any) || {},
     };
@@ -259,6 +264,7 @@ export async function createProfile(userData: {
   full_name: string;
   avatar_url?: string;
   email?: string;
+  profession?: string[];
 }): Promise<Profile | null> {
   try {
     console.log('Creating new profile for user:', userData.username);
@@ -271,7 +277,7 @@ export async function createProfile(userData: {
       bio: '',
       avatar_url: userData.avatar_url || '',
       banner_url: '',
-      profession: [],
+      profession: userData.profession || [],
       is_18_content_creator: false,
       plan: 'free',
       is_creator: false,

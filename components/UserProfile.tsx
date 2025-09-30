@@ -738,7 +738,12 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   };
 
   const openImageModal = (image) => {
-    setSelectedImage(image);
+    setSelectedImage({
+      imageUrl: image.imageUrl,
+      viewCount: image.views || image.viewCount || 0, // Handle both 'views' and 'viewCount' properties
+      uploadedAt: image.uploadedAt,
+      isFeatured: image.isFeatured
+    });
   };
 
   const closeImageModal = () => {

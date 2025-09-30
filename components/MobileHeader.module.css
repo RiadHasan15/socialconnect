@@ -34,10 +34,19 @@
   max-width: 100%;
 }
 
+/* Left Section for Menu */
+.leftSection {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 60px;
+}
+
 /* Logo Section */
 .logoSection {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex: 1;
 }
 

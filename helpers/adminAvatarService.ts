@@ -51,6 +51,16 @@ export class AdminAvatarService {
     }
   }
 
+  // Alias for getAvatarTemplates to maintain compatibility
+  static async getAvatars(): Promise<AvatarTemplate[]> {
+    return this.getAvatarTemplates();
+  }
+
+  // Alias for getAvatarCategories to maintain compatibility
+  static async getCategories(): Promise<AvatarCategory[]> {
+    return this.getAvatarCategories();
+  }
+
   static async getAvatarCategories(): Promise<AvatarCategory[]> {
     try {
       const { data, error } = await dynamicSupabase
@@ -283,6 +293,23 @@ export class AdminAvatarService {
       console.error('Error incrementing purchase count:', error);
       throw error;
     }
+  }
+
+  // Additional methods for AdminAvatarManagement compatibility
+  static async getAnalytics() {
+    return this.getAvatarAnalytics();
+  }
+
+  static async createAvatar(avatarData: Partial<AvatarTemplate>): Promise<AvatarTemplate> {
+    return this.createAvatarTemplate(avatarData);
+  }
+
+  static async updateAvatar(id: string, updates: Partial<AvatarTemplate>): Promise<AvatarTemplate> {
+    return this.updateAvatarTemplate(id, updates);
+  }
+
+  static async deleteAvatar(id: string): Promise<void> {
+    return this.deleteAvatarTemplate(id);
   }
 }
 

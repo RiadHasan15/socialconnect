@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
+import { AutomatedQuestService } from '../../../helpers/automatedQuestService';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -42,6 +43,16 @@ async function handleSignup(req: NextApiRequest, res: NextApiResponse) {
 
     if (error) {
       return res.status(400).json({ error: error.message });
+    }
+
+    // Process quest for the referrer (person who invited the friend)
+    if (data && data.referrer_user_id) {
+      try {
+        await AutomatedQuestService.processInviteFriendQuest(data.referrer_user_id);
+      } catch (questError) {
+        console.log('Quest processing error for referral (non-blocking):', questError);
+        // Don't fail the request if quest processing fails
+      }
     }
 
     return res.json(data);

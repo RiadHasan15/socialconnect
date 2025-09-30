@@ -352,23 +352,36 @@ class FeedDataService {
     try {
       let query = supabase
         .from('profiles')
-        .select('*', { count: 'exact' })
-        .eq('is_creator', true)
-        .eq('creator_mode_status', 'approved'); // Only show approved creators
+        .select('*', { count: 'exact' });
 
-      // Apply filters
-      if (filter === 'premium') {
-        query = query.in('plan', ['pro', 'elite']);
-      } else if (filter === 'pro') {
-        query = query.eq('plan', 'pro');
-      } else if (filter === 'elite') {
-        query = query.eq('plan', 'elite');
+      // Show all users if no filter, otherwise show creators based on filter
+      if (!filter) {
+        // Show all users when no filter is applied
+        query = query.neq('username', ''); // Just ensure they have a username
+      } else {
+        // Show creators with specific filters
+        query = query.eq('is_creator', true).eq('creator_mode_status', 'approved');
+        
+        // Apply plan filters
+        if (filter === 'premium') {
+          query = query.in('plan', ['pro', 'elite']);
+        } else if (filter === 'pro') {
+          query = query.eq('plan', 'pro');
+        } else if (filter === 'elite') {
+          query = query.eq('plan', 'elite');
+        }
       }
 
       // Add ordering and pagination
-      query = query
-        .order('subscription_revenue', { ascending: false })
-        .range(offset, offset + limit - 1);
+      if (filter && filter !== 'all') {
+        // Order creators by revenue when filtering by plan
+        query = query.order('subscription_revenue', { ascending: false });
+      } else {
+        // Order all users by newest first for better discovery
+        query = query.order('created_at', { ascending: false });
+      }
+      
+      query = query.range(offset, offset + limit - 1);
 
       const { data: creators, error, count } = await query;
 
@@ -426,9 +439,16 @@ class FeedDataService {
     try {
       let query = supabase
         .from('profiles')
-        .select('*', { count: 'exact' })
-        .eq('is_creator', true)
-        .eq('creator_mode_status', 'approved'); // Only show approved creators
+        .select('*', { count: 'exact' });
+
+      // Show all users if no filter, otherwise show creators based on filter
+      if (!filter) {
+        // Show all users when no filter is applied
+        query = query.neq('username', ''); // Just ensure they have a username
+      } else {
+        // Show creators with specific filters
+        query = query.eq('is_creator', true).eq('creator_mode_status', 'approved');
+      }
 
       // Apply location filters
       if (countryCode && cityName) {
@@ -452,18 +472,20 @@ class FeedDataService {
         }
       }
 
-      // Apply additional filters
-      if (filter === 'premium') {
-        query = query.in('plan', ['pro', 'elite']);
-      } else if (filter === 'pro') {
-        query = query.eq('plan', 'pro');
-      } else if (filter === 'elite') {
-        query = query.eq('plan', 'elite');
+      // Apply additional filters (only for creator filters)
+      if (filter && filter !== 'all') {
+        if (filter === 'premium') {
+          query = query.in('plan', ['pro', 'elite']);
+        } else if (filter === 'pro') {
+          query = query.eq('plan', 'pro');
+        } else if (filter === 'elite') {
+          query = query.eq('plan', 'elite');
+        }
       }
 
       // Add ordering and pagination
       query = query
-        .order('subscription_revenue', { ascending: false })
+        .order('created_at', { ascending: false }) // Order by newest users first for better discovery
         .range(offset, offset + limit - 1);
 
       const { data: creators, error, count } = await query;

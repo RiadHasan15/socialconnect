@@ -67,9 +67,14 @@ export function FeaturedRaffles() {
           <Gift className={styles.titleIcon} />
           Latest Raffles
         </h3>
-        <Link href="/raffles" className={styles.viewAll}>
-          View All
-        </Link>
+        <div className={styles.headerActions}>
+          <Link href="/quests" className={styles.questsLink} title="Daily Quests">
+            💎
+          </Link>
+          <Link href="/raffles" className={styles.viewAll}>
+            View All
+          </Link>
+        </div>
       </div>
       
       <div className={styles.raffleGrid}>

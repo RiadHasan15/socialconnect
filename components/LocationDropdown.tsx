@@ -80,8 +80,8 @@ export const LocationDropdown: React.FC<LocationDropdownProps> = ({
         className={styles.dropdownTrigger}
         onClick={() => setIsOpen(!isOpen)}
       >
-        <MapPin size={16} />
         <span className={styles.locationText}>
+          <MapPin size={16} />
           {formatDisplayLocation()}
         </span>
         <ChevronDown size={16} className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`} />

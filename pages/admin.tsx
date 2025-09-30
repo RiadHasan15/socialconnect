@@ -1,6 +1,6 @@
 import React from 'react';
 import Head from 'next/head';
-import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image, Coins, Gift, CreditCard } from 'lucide-react';
+import { Shield, Users, DollarSign, BarChart, Activity, Settings, FileWarning, AlertCircle, Crown, TrendingUp, UserCheck, Banknote, MessageSquare, Image, Coins, Gift, CreditCard, Gem } from 'lucide-react';
 import { useAuth, useAdminCheck } from '../helpers/useAuth';
 import { Skeleton } from '../components/Skeleton';
 import { AdminStatsCard } from '../components/AdminStatsCard';
@@ -21,6 +21,7 @@ import { AdminRefundTool } from '../components/AdminRefundTool';
 import { AdminCoinManagement } from '../components/AdminCoinManagement';
 import { AdminSubscriptionManagement } from '../components/AdminSubscriptionManagement';
 import AdminRaffles from './admin/raffles';
+import { AdminQuestManagement } from '../components/AdminQuestManagement';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../components/Chart';
 import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
@@ -186,6 +187,7 @@ const AdminPage = () => {
               <TabsTrigger value="media"><Shield className={styles.tabIcon} /> Media Moderation</TabsTrigger>
               <TabsTrigger value="users"><Users className={styles.tabIcon} /> User Management</TabsTrigger>
               <TabsTrigger value="coins"><Coins className={styles.tabIcon} /> Coin Management</TabsTrigger>
+              <TabsTrigger value="quests"><Gem className={styles.tabIcon} /> Quest Management</TabsTrigger>
               <TabsTrigger value="raffles"><Gift className={styles.tabIcon} /> Raffle Management</TabsTrigger>
               <TabsTrigger value="payments"><DollarSign className={styles.tabIcon} /> Payments</TabsTrigger>
               <TabsTrigger value="refunds"><DollarSign className={styles.tabIcon} /> Refunds</TabsTrigger>
@@ -392,6 +394,10 @@ const AdminPage = () => {
 
             <TabsContent value="coins" className={styles.tabContent}>
               <AdminCoinManagement />
+            </TabsContent>
+
+            <TabsContent value="quests" className={styles.tabContent}>
+              <AdminQuestManagement />
             </TabsContent>
 
             <TabsContent value="raffles" className={styles.tabContent}>

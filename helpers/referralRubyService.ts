@@ -1,9 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseClient = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+// Import the shared supabase client to ensure session consistency
+import supabaseClient from '../utils/supabase/client';
 
 // Interfaces for the Referral & Ruby Economy System
 
@@ -131,10 +127,43 @@ export interface UserTaskProgress {
 
 export class ReferralRubyService {
   private async getAuthHeaders(): Promise<Record<string, string>> {
-    const session = await supabaseClient.auth.getSession();
-    return session.data.session?.access_token 
-      ? { 'Authorization': `Bearer ${session.data.session.access_token}`, 'Content-Type': 'application/json' }
-      : { 'Content-Type': 'application/json' };
+    try {
+      console.log('Getting auth session...');
+      
+      // Get the current session
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      
+      console.log('Session data:', {
+        hasSession: !!session,
+        hasAccessToken: !!session?.access_token,
+        tokenLength: session?.access_token?.length || 0,
+        error: error?.message
+      });
+      
+      if (error) {
+        console.error('Supabase session error:', error);
+        throw new Error(`Session error: ${error.message}`);
+      }
+      
+      if (!session) {
+        console.error('No session found');
+        throw new Error('No authentication session found. Please log in.');
+      }
+      
+      if (!session.access_token) {
+        console.error('No access token in session');
+        throw new Error('No access token found. Please log in again.');
+      }
+      
+      console.log('Auth headers created successfully');
+      return {
+        'Authorization': `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json'
+      };
+    } catch (error) {
+      console.error('Error getting auth headers:', error);
+      throw error; // Re-throw the original error with its message
+    }
   }
 
   // Referral System Methods
@@ -157,12 +186,16 @@ export class ReferralRubyService {
   }
 
   async getUserReferrals(): Promise<Referral[]> {
+    const headers = await this.getAuthHeaders();
     const response = await fetch('/api/referrals', {
-      headers: await this.getAuthHeaders(),
+      method: 'GET',
+      headers,
     });
 
     if (!response.ok) {
-      throw new Error('Failed to fetch referrals');
+      const errorText = await response.text();
+      console.error('Referrals fetch error:', response.status, errorText);
+      throw new Error(`Failed to fetch referrals: ${response.status} ${response.statusText}`);
     }
 
     const data = await response.json();
@@ -222,12 +255,32 @@ export class ReferralRubyService {
   // Ruby Economy Methods
 
   async getRubyBalance(): Promise<RubyBalance> {
+    const headers = await this.getAuthHeaders();
+    
+    // Test auth first
+    console.log('Testing auth with headers:', headers);
+    const testResponse = await fetch('/api/test/auth', {
+      method: 'GET',
+      headers,
+    });
+    
+    if (testResponse.ok) {
+      const testResult = await testResponse.json();
+      console.log('Auth test successful:', testResult);
+    } else {
+      const testError = await testResponse.text();
+      console.error('Auth test failed:', testResponse.status, testError);
+    }
+
     const response = await fetch('/api/ruby/balance', {
-      headers: await this.getAuthHeaders(),
+      method: 'GET',
+      headers,
     });
 
     if (!response.ok) {
-      throw new Error('Failed to fetch ruby balance');
+      const errorText = await response.text();
+      console.error('Ruby balance fetch error:', response.status, errorText);
+      throw new Error(`Failed to fetch ruby balance: ${response.status} ${response.statusText}`);
     }
 
     return response.json();

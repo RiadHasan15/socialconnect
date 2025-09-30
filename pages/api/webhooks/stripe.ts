@@ -6,6 +6,7 @@ import { NotificationService } from '../../../helpers/notificationService';
 import { activateEntitlement, revokeEntitlement } from '../../../helpers/payments/entitlements';
 import { assessFraudRisk, applyFraudHold } from '../../../helpers/antifraudService';
 import { supabaseServer } from '../../../helpers/supabaseServer';
+import { AutomatedQuestService } from '../../../helpers/automatedQuestService';
 
 export const config = {
   api: {
@@ -97,6 +98,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             `${coins} coins have been added to your wallet`,
             { coins, provider: 'stripe', payment_intent: externalId }
           );
+        }
+
+        // Process quest triggers for coin purchase (potential tip activity)
+        try {
+          await AutomatedQuestService.processTipQuest(meta.user_id, coins);
+        } catch (questError) {
+          console.log('Quest processing error for coin purchase (non-blocking):', questError);
         }
       }
     }
@@ -265,6 +273,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             .eq('subscriber_id', userId)
             .eq('creator_id', creatorId)
             .eq('status', 'active');
+        }
+
+        // Process quest triggers for first subscription
+        try {
+          await AutomatedQuestService.processSubscriptionQuest(userId);
+        } catch (questError) {
+          console.log('Quest processing error for subscription (non-blocking):', questError);
         }
       }
       // Handle platform subscriptions (PRO/ELITE)

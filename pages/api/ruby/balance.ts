@@ -50,11 +50,19 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse, userId: stri
 
   // Return default balance if none exists
   const rubyBalance = balance || {
+    id: `default_${userId}`,
     user_id: userId,
-    total_rubies: 0,
-    lifetime_earned: 0,
-    lifetime_spent: 0
+    balance: 0,
+    total_earned: 0,
+    total_spent: 0,
+    total_converted: 0,
+    referral_bonus: 0,
+    profile_bonus: 0,
+    login_streak_bonus: 0,
+    content_bonus: 0,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   };
 
-  return res.json({ balance: rubyBalance });
+  return res.json(rubyBalance);
 }

@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import * as z from 'zod';
+import { AutomatedQuestService } from '../../../../helpers/automatedQuestService';
 
 // Initialize Supabase client
 const supabase = createClient(
@@ -206,6 +207,14 @@ async function publishDraft(req: NextApiRequest, res: NextApiResponse, userId: s
     if (postError) {
       console.error('Error creating post from draft:', postError);
       return res.status(500).json({ error: 'Failed to publish post' });
+    }
+
+    // Process quest triggers for post creation
+    try {
+      await AutomatedQuestService.processPostCreationQuest(userId);
+    } catch (questError) {
+      console.log('Quest processing error (non-blocking):', questError);
+      // Don't fail the request if quest processing fails
     }
 
     // Delete the draft after successful post creation

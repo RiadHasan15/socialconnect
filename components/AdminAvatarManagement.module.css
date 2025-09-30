@@ -1,49 +1,37 @@
-/* Avatar Management Styles */
+/* Avatar Management Styles - Modern Design */
 .container {
-  padding: 2rem;
-  background: hsl(var(--background));
-  min-height: 100vh;
-  border: 3px solid hsl(var(--foreground));
-  position: relative;
-}
-
-.container::before {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  right: -6px;
-  bottom: -6px;
-  border: 2px solid hsl(var(--foreground));
-  border-radius: 20px;
-  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  height: 100%;
 }
 
 .loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 400px;
-  color: hsl(var(--muted-foreground));
+  padding: var(--spacing-8);
+  color: var(--muted-foreground);
 }
 
-/* Tabs */
 .tabs {
-  width: 100%;
-}
-
-.tabsList {
-  border: 2px solid hsl(var(--foreground));
-  background: hsl(var(--card));
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
 }
 
 .tabContent {
-  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
 }
 
 /* Header */
 .header {
-  margin-bottom: 3rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-4);
 }
 
 .headerContent {
@@ -59,99 +47,210 @@
   flex: 1;
 }
 
-.headerText h1 {
-  margin: 0 0 0.5rem 0;
-  font-size: 2rem;
-  font-weight: 600;
-  color: hsl(var(--foreground));
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
 }
 
-.headerText p {
-  margin: 0;
-  color: hsl(var(--muted-foreground));
+.subtitle {
   font-size: 1rem;
+  color: var(--muted-foreground);
+  margin: 0;
 }
 
 .headerActions {
   display: flex;
-  gap: 1rem;
   align-items: center;
+  gap: var(--spacing-3);
 }
 
 .createButton {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  border: 2px solid hsl(var(--foreground));
+  gap: var(--spacing-2);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: none;
+  font-weight: 600;
+}
+
+.createButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+/* Modal */
+.modal {
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-6);
+}
+
+.leftColumn,
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.uploadArea {
+  width: 100%;
+  height: 250px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--muted);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.uploadArea:hover {
+  border-color: var(--primary);
+  background: var(--muted)/80;
+}
+
+.fileInput {
+  display: none;
+}
+
+.uploadLabel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.uploadPlaceholder {
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.uploadPlaceholder span {
+  display: block;
+  margin-top: var(--spacing-2);
+  font-size: 0.875rem;
+}
+
+.preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.inputGroup label {
+  font-weight: 500;
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.toggleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.toggleItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-3);
+  background: var(--muted);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.toggleItem label {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--spacing-3);
+  justify-content: flex-end;
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--border);
 }
 
 /* Filters */
 .filters {
   display: flex;
-  gap: 1rem;
   align-items: center;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  background: var(--muted);
+  border-radius: var(--radius);
 }
 
 .searchBar {
   position: relative;
   flex: 1;
-  min-width: 250px;
+  min-width: 300px;
 }
 
 .searchBar svg {
   position: absolute;
-  left: 1rem;
+  left: var(--spacing-3);
   top: 50%;
   transform: translateY(-50%);
-  color: hsl(var(--muted-foreground));
+  color: var(--muted-foreground);
   z-index: 1;
+  pointer-events: none;
 }
 
 .searchInput {
-  padding-left: 3rem;
-  border: 2px solid hsl(var(--foreground));
+  padding-left: 2.5rem;
 }
 
 .categoryFilter {
   min-width: 200px;
-  border: 2px solid hsl(var(--foreground));
 }
 
 /* Avatar Grid */
 .avatarGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-6);
 }
 
 .avatarCard {
-  background: hsl(var(--card));
-  border: 3px solid hsl(var(--foreground));
-  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   overflow: hidden;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.avatarCard::before {
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: -5px;
-  right: -5px;
-  bottom: -5px;
-  border: 2px solid hsl(var(--foreground));
-  border-radius: 21px;
-  z-index: -1;
+  transition: all 0.2s ease;
 }
 
 .avatarCard:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 0 1px hsl(var(--foreground)), var(--shadow-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .avatarPreview {
@@ -159,6 +258,7 @@
   width: 100%;
   height: 200px;
   overflow: hidden;
+  background: var(--muted);
 }
 
 .avatarImage {
@@ -671,4 +771,121 @@
   .modal {
     width: 95vw;
   }
+}
+
+/* Empty State */
+.emptyState {
+  text-align: center;
+  padding: var(--spacing-12) var(--spacing-6);
+  color: var(--muted-foreground);
+  grid-column: 1 / -1;
+}
+
+.emptyState h3 {
+  margin: var(--spacing-4) 0 var(--spacing-2) 0;
+  color: var(--foreground);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.emptyState p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Categories */
+.categoriesContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.categoriesHeader h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 var(--spacing-2) 0;
+}
+
+.categoriesHeader p {
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.categoriesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.categoryCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-4);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.categoryInfo h3 {
+  margin: 0 0 var(--spacing-1) 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.categoryInfo p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.categoryActions {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+/* Analytics */
+.analyticsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.analyticsContainer h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.analyticsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-4);
+}
+
+.analyticsCard {
+  padding: var(--spacing-4);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.analyticsCard h3 {
+  margin: 0 0 var(--spacing-2) 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.analyticsValue {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
 }

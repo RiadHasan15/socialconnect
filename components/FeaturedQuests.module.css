@@ -1,0 +1,215 @@
+/* Featured Quests Component - Instagram Style */
+.container {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #262626;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.questIcon {
+  font-size: 20px;
+}
+
+.viewAll {
+  color: #0095f6;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.viewAll:hover {
+  color: #00376b;
+}
+
+.questsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.questCard {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.questCard:hover {
+  background: #f0f0f0;
+  transform: translateY(-1px);
+  border-color: #dbdbdb;
+}
+
+.questCard .questIcon {
+  font-size: 24px;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+
+.questInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.questTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+  margin: 0 0 4px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.questDescription {
+  font-size: 12px;
+  color: #8e8e8e;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.questReward {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rewardIcon {
+  font-size: 12px;
+}
+
+.rewardText {
+  font-size: 12px;
+  font-weight: 500;
+  color: #ed4956;
+}
+
+.questStatus {
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+
+.questAction {
+  background: #0095f6;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  min-width: 70px;
+}
+
+.progressBar {
+  width: 60px;
+  height: 4px;
+  background: #dbdbdb;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.progressFill {
+  height: 100%;
+  background: #0095f6;
+  transition: width 0.3s ease;
+}
+
+.progressText {
+  font-size: 10px;
+  color: #8e8e8e;
+  text-align: center;
+  display: block;
+  width: 60px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .container {
+    margin: 0 -16px 16px -16px;
+    border-radius: 0;
+    padding: 16px;
+    box-shadow: none;
+    border-bottom: 1px solid #dbdbdb;
+  }
+  
+  .title {
+    font-size: 16px;
+  }
+  
+  .questCard {
+    padding: 12px;
+  }
+  
+  .questCard .questIcon {
+    font-size: 20px;
+    margin-right: 12px;
+  }
+  
+  .questTitle {
+    font-size: 13px;
+  }
+  
+  .questDescription {
+    font-size: 11px;
+  }
+  
+  .questStatus {
+    margin-left: 12px;
+  }
+  
+  .questAction {
+    padding: 4px 8px;
+    font-size: 11px;
+    min-width: 60px;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 480px) {
+  .questsGrid {
+    gap: 8px;
+  }
+  
+  .questCard {
+    padding: 10px;
+  }
+  
+  .questCard .questIcon {
+    margin-right: 10px;
+  }
+  
+  .questInfo {
+    margin-right: 8px;
+  }
+  
+  .questStatus {
+    margin-left: 8px;
+  }
+}

@@ -606,3 +606,65 @@
   height: 16px;
   accent-color: #667eea;
 }
+
+/* Upload Area Styles */
+.uploadArea {
+  position: relative;
+  width: 100%;
+}
+
+.fileInput {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.uploadLabel {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.uploadLabel:hover {
+  border-color: #667eea;
+  background-color: #f8fafc;
+}
+
+.imagePreview {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.uploadPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  gap: 0.5rem;
+  color: #6b7280;
+  text-align: center;
+}
+
+.uploadPlaceholder span:first-child {
+  font-size: 2rem;
+}
+
+.uploadPlaceholder span:nth-child(2) {
+  font-weight: 500;
+}
+
+.uploadPlaceholder small {
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
