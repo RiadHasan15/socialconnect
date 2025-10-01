@@ -2,6 +2,7 @@
 
 import { createServerClient } from '@supabase/ssr';
 import { Database } from '../../supabase/database.types';
+import { SUPABASE_CONFIG } from './config';
 
 // --- API Route SSR Client (Node.js req/res) ---
 function getCookieFromNodeReq(req, name) {
@@ -49,8 +50,8 @@ function sanitizeOptions(options: any) {
 
 export async function createApiRouteClient(req, res) {
   return createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_CONFIG.url,
+    SUPABASE_CONFIG.anonKey,
     {
       cookies: {
         get: (name) => getCookieFromNodeReq(req, name),
@@ -64,8 +65,8 @@ export async function createApiRouteClient(req, res) {
 // --- Middleware SSR Client (NextRequest/NextResponse) ---
 export async function createMiddlewareClient(request, response) {
   return createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_CONFIG.url,
+    SUPABASE_CONFIG.anonKey,
     {
       cookies: {
         get: (name) => request.cookies.get(name)?.value,

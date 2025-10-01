@@ -1,12 +1,22 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { Database } from '../../supabase/database.types';
-
-
+import { SUPABASE_CONFIG, validateSupabaseConfig } from './config';
 
 console.log('[SUPABASE CLIENT] Creating browser Supabase client');
+
+try {
+  validateSupabaseConfig();
+} catch (error) {
+  console.error('[SUPABASE CLIENT] Configuration error:', error.message);
+  // Don't throw in production to prevent complete app failure
+  if (process.env.NODE_ENV === 'development') {
+    throw error;
+  }
+}
+
 const supabase = createBrowserClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  SUPABASE_CONFIG.url,
+  SUPABASE_CONFIG.anonKey,
   {
     auth: {
       persistSession: true,
