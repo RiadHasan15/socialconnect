@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { Input } from './Input';
 import { Badge } from './Badge';
 import supabase from '../utils/supabase/client';
+import { Avatar, AvatarImage, AvatarFallback } from './Avatar';
 import { useAuth } from '../helpers/useAuth';
 import styles from './AdminCoinManagement.module.css';
 
@@ -113,9 +114,10 @@ const CurrencyManageModal = ({ user, isOpen, onClose, onSuccess }: CurrencyManag
 
           <div className={styles.userSummary}>
             <div className={styles.userInfo}>
-              <div className={styles.userAvatar}>
-                {user.display_name?.charAt(0) || user.username?.charAt(0) || '?'}
-              </div>
+              <Avatar>
+                <AvatarImage src={user.avatar_url} alt={user.display_name || user.username} />
+                <AvatarFallback>{user.display_name?.charAt(0) || user.username?.charAt(0) || '?'}</AvatarFallback>
+              </Avatar>
               <div>
                 <div className={styles.userName}>{user.display_name || user.username}</div>
                 <div className={styles.userEmail}>{user.email}</div>
