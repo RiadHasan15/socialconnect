@@ -147,7 +147,7 @@ export class AutomatedQuestService {
    * Get quest by slug
    */
   private static async getQuestBySlug(slug: string): Promise<any> {
-    const { data: quest, error } = await supabase
+    const { data: quest, error } = await (supabase as any)
       .from('quests')
       .select('*')
       .eq('slug', slug)
@@ -166,7 +166,7 @@ export class AutomatedQuestService {
    * Check if user can complete a quest (considering cooldowns and max claims)
    */
   private static async canCompleteQuest(userId: string, questId: string): Promise<boolean> {
-    const { data: progress, error } = await supabase
+    const { data: progress, error } = await (supabase as any)
       .from('user_quest_progress')
       .select('*')
       .eq('user_id', userId)
@@ -179,7 +179,7 @@ export class AutomatedQuestService {
     }
 
     // Get quest details for max claims and cooldown
-    const { data: quest } = await supabase
+    const { data: quest } = await (supabase as any)
       .from('quests')
       .select('max_claims_per_user, cooldown_seconds')
       .eq('id', questId)
@@ -217,7 +217,7 @@ export class AutomatedQuestService {
       console.log('🎉 Auto-completing quest:', quest.slug, 'for user:', userId);
 
       // Call the quest completion function
-      const { data: result, error } = await supabase.rpc('complete_quest_transaction', {
+      const { data: result, error } = await (supabase as any).rpc('complete_quest_transaction', {
         p_user_id: userId,
         p_quest_id: quest.id,
         p_ruby_reward: quest.ruby_reward,
@@ -260,7 +260,7 @@ export class AutomatedQuestService {
    * Get user's total post count
    */
   private static async getUserPostCount(userId: string): Promise<number> {
-    const { count, error } = await supabase
+    const { count, error } = await (supabase as any)
       .from('posts')
       .select('id', { count: 'exact' })
       .eq('user_id', userId);
@@ -280,7 +280,7 @@ export class AutomatedQuestService {
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
-    const { count, error } = await supabase
+    const { count, error } = await (supabase as any)
       .from('posts')
       .select('id', { count: 'exact' })
       .eq('user_id', userId)
@@ -298,7 +298,7 @@ export class AutomatedQuestService {
    * Check if user profile is complete
    */
   private static async isUserProfileComplete(userId: string): Promise<boolean> {
-    const { data: profile, error } = await supabase
+    const { data: profile, error } = await (supabase as any)
       .from('profiles')
       .select('display_name, bio, avatar_url, profession')
       .eq('id', userId)
