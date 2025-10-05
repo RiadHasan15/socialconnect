@@ -17,6 +17,7 @@ import { getUserPlanBadge, canAccessPremiumContent } from "../helpers/UserPlanUt
 import type { Database } from '../supabase/database.types';
 type Profile = Database['public']['Tables']['profiles']['Row'];
 import { FeedDataService, SupabasePost } from "../helpers/supabaseDataServices";
+import { SUPABASE_CONFIG } from "../utils/supabase/config";
 import supabase from '../utils/supabase/client';
 import { toast } from "sonner";
 import Link from "next/link";
@@ -633,13 +634,22 @@ export const UserProfile = ({ user }: UserProfileProps) => {
       }
     }
     
+    // Normalize media URLs: convert storage keys into public URLs
+    const normalizedUrls = Array.isArray(post.media_urls)
+      ? post.media_urls.map((u: any) => {
+          const url = typeof u === 'string' ? u : '';
+          if (!url) return '';
+          return url.startsWith('http') ? url : `${SUPABASE_CONFIG.url}/storage/v1/object/public/posts/${url}`;
+        })
+      : [];
+
     return {
       id: post.id,
       caption: post.caption || '',
       // Back-compat single value
-      mediaUrl: Array.isArray(post.media_urls) && post.media_urls.length > 0 ? post.media_urls[0] : '',
+      mediaUrl: normalizedUrls[0] || '',
       // Primary arrays used by PostCard
-      mediaUrls: Array.isArray(post.media_urls) ? post.media_urls : [],
+      mediaUrls: normalizedUrls,
       mediaTypes: Array.isArray(post.media_types) ? post.media_types : [],
       contentType,
       postPrice: post.pay_per_post_price || undefined,
