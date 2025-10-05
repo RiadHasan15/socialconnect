@@ -716,14 +716,28 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const isOnline = Date.now() - mockLastSeen.getTime() < 300000; // Online if active within 5 minutes
 
   const handleSubscribe = async () => {
-    if (!user.monthly_subscription_price || !subscribeToCreator) return;
-    
+    if (!user.monthly_subscription_price || !currentUser?.id) return;
     setIsSubscribing(true);
     try {
-      await subscribeToCreator(user.id, user.username, user.monthly_subscription_price);
-      // In a real app, this would trigger a refetch of subscription status
+      const response = await fetch('/api/subscriptions/coin-subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: currentUser.id, creator_id: user.id })
+      });
+      const data = await response.json();
+      if (response.ok && data.success) {
+        toast.success('Subscription successful!');
+        if (fetchUserProfile && currentUser?.id) await fetchUserProfile(currentUser.id);
+        if (checkSubscription) {
+          const result = await checkSubscription(user.id);
+          setSubscriptionData(result);
+        }
+      } else {
+        toast.error(data.error || 'Subscription failed.');
+      }
     } catch (error) {
-      console.error("Subscription failed:", error);
+      console.error('Subscription failed:', error);
+      toast.error('Subscription failed.');
     } finally {
       setIsSubscribing(false);
     }

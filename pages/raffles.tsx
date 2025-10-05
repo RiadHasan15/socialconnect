@@ -25,6 +25,7 @@ interface RaffleCategory {
 
 export default function RafflesPage() {
   const [data, setData] = useState<RafflesPageData | null>(null);
+  const [allRaffles, setAllRaffles] = useState<Raffle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'live' | 'coming_soon' | 'ended'>('live');
@@ -32,8 +33,21 @@ export default function RafflesPage() {
   const [categories, setCategories] = useState<RaffleCategory[]>([]);
 
   useEffect(() => {
+    loadAllRaffles();
+  }, []);
+
+  useEffect(() => {
     loadRaffles();
   }, [activeTab, activeCategory]);
+
+  const loadAllRaffles = async () => {
+    try {
+      const result = await raffleService.getRaffles({ limit: 100 });
+      setAllRaffles(result.raffles || []);
+    } catch (err) {
+      console.error('Failed to load all raffles:', err);
+    }
+  };
 
   const loadRaffles = async () => {
     try {
@@ -106,12 +120,29 @@ export default function RafflesPage() {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+  const formatDate = (dateString: string | undefined | null) => {
+    if (!dateString) return '';
+    // Manual parse for YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss formats
+    let date: Date | null = null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+      // Format: YYYY-MM-DD
+      const [year, month, day] = dateString.split('-');
+      date = new Date(Number(year), Number(month) - 1, Number(day));
+    } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dateString)) {
+      // ISO format
+      date = new Date(dateString);
+    } else {
+      // Try native Date parsing
+      date = new Date(dateString);
+    }
+    if (!date || isNaN(date.getTime())) {
+      console.warn('Invalid date string:', dateString);
+      return dateString;
+    }
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
     });
   };
 
@@ -151,11 +182,11 @@ export default function RafflesPage() {
             <div className={styles.heroStats}>
               <div className={styles.statBadge}>
                 <Star className={styles.statIcon} />
-                <span>{data?.raffles.filter(r => r.status === 'live').length || 0} active raffles</span>
+                <span>{allRaffles.filter(r => r.status === 'live').length || 0} active raffles</span>
               </div>
               <div className={styles.statBadge}>
                 <Users className={styles.statIcon} />
-                <span>{data?.raffles.filter(r => r.status === 'coming_soon').length || 0} ending soon</span>
+                <span>{allRaffles.filter(r => r.status === 'coming_soon').length || 0} coming soon</span>
               </div>
             </div>
             <h1 className={styles.heroTitle}>LIVE RAFFLES</h1>
@@ -184,21 +215,21 @@ export default function RafflesPage() {
               onClick={() => setActiveTab('live')}
             >
               <Zap className={styles.tabIcon} />
-              Live ({data?.raffles.filter(r => r.status === 'live').length || 0})
+              Live ({allRaffles.filter(r => r.status === 'live').length || 0})
             </button>
             <button
               className={`${styles.tab} ${activeTab === 'coming_soon' ? styles.tabActive : ''}`}
               onClick={() => setActiveTab('coming_soon')}
             >
               <Clock className={styles.tabIcon} />
-              Coming Soon ({data?.raffles.filter(r => r.status === 'coming_soon').length || 0})
+              Coming Soon ({allRaffles.filter(r => r.status === 'coming_soon').length || 0})
             </button>
             <button
               className={`${styles.tab} ${activeTab === 'ended' ? styles.tabActive : ''}`}
               onClick={() => setActiveTab('ended')}
             >
               <Trophy className={styles.tabIcon} />
-              Ended ({data?.raffles.filter(r => r.status === 'closed').length || 0})
+              Ended ({allRaffles.filter(r => r.status === 'closed').length || 0})
             </button>
           </div>
         </div>
@@ -260,24 +291,36 @@ export default function RafflesPage() {
 
 // Countdown Timer Component
 function CountdownTimer({ endTime }: { endTime: string }) {
-  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const updateTimer = () => {
       const now = new Date().getTime();
-      const end = new Date(endTime).getTime();
+      let endDate = new Date(endTime);
+      
+      // Handle YYYY-MM-DD format
+      if (/^\d{4}-\d{2}-\d{2}$/.test(endTime)) {
+        const [year, month, day] = endTime.split('-');
+        endDate = new Date(Number(year), Number(month) - 1, Number(day));
+      }
+      
+      const end = endDate.getTime();
       const difference = end - now;
 
       if (difference > 0) {
         setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
           hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
           minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
           seconds: Math.floor((difference % (1000 * 60)) / 1000)
         });
       } else {
-        setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
       }
-    }, 1000);
+    };
+    
+    updateTimer(); // Run immediately
+    const timer = setInterval(updateTimer, 1000);
 
     return () => clearInterval(timer);
   }, [endTime]);
@@ -286,6 +329,7 @@ function CountdownTimer({ endTime }: { endTime: string }) {
     <div className={styles.countdown}>
       <Timer className={styles.countdownIcon} />
       <span className={styles.countdownText}>
+        {timeLeft.days > 0 && `${timeLeft.days}d `}
         {String(timeLeft.hours).padStart(2, '0')}:
         {String(timeLeft.minutes).padStart(2, '0')}:
         {String(timeLeft.seconds).padStart(2, '0')}
@@ -302,9 +346,14 @@ interface RaffleCardProps {
 
 function RaffleCard({ raffle, onEnter }: RaffleCardProps) {
   const getPrizeValue = () => {
-    // Extract prize value from title
+    // Extract prize value from raffle prizes if available
+    if (raffle.raffle_prizes && raffle.raffle_prizes.length > 0) {
+      const firstPrize = raffle.raffle_prizes[0];
+      return firstPrize.name;
+    }
+    // Fallback to title extraction
     const match = raffle.title.match(/£([\d,]+)/);
-    return match ? match[1] : '1,000';
+    return match ? `£${match[1]}` : raffle.title;
   };
 
   const getPrizeType = () => {
@@ -315,15 +364,22 @@ function RaffleCard({ raffle, onEnter }: RaffleCardProps) {
   };
 
   const getCompletionPercentage = () => {
-    // Mock calculation - in real app this would come from raffle data
-    const percentages = [30, 9, 37, 14, 78, 18, 23, 33];
-    return percentages[parseInt(raffle.id.slice(-1), 16) % percentages.length];
+    // Calculate real completion percentage
+    if (raffle.max_total_entries && raffle.max_total_entries > 0) {
+      const totalEntries = typeof raffle.total_entries === 'object' && raffle.total_entries !== null 
+        ? (raffle.total_entries as any).count 
+        : raffle.total_entries || 0;
+      const percentage = Math.round((totalEntries / raffle.max_total_entries) * 100);
+      // Return 0 if the calculation results in NaN or invalid number
+      return isNaN(percentage) || !isFinite(percentage) ? 0 : percentage;
+    }
+    return 0;
   };
 
   return (
     <div className={styles.raffleCard}>
       {/* Countdown Timer */}
-      <CountdownTimer endTime={raffle.end_time} />
+      <CountdownTimer endTime={raffle.status === 'coming_soon' ? raffle.start_time : raffle.end_time} />
       
       {/* Prize Image */}
       <div className={styles.prizeImage}>
@@ -354,20 +410,24 @@ function RaffleCard({ raffle, onEnter }: RaffleCardProps) {
             {getPrizeType() === 'cash' && (
               <div className={styles.winBadge}>WIN</div>
             )}
-            <h3 className={styles.prizeAmount}>£{getPrizeValue()}</h3>
+            <h3 className={styles.prizeAmount}>{getPrizeValue()}</h3>
             <p className={styles.prizeDescription}>
-              {raffle.title.replace(/£[\d,]+/, '').trim()}
+              {raffle.description || raffle.title}
             </p>
           </div>
         </div>
 
         {/* Alternative Cash Option */}
-        {getPrizeType() === 'car' && (
-          <p className={styles.cashAlternative}>Cash alternative: £{getPrizeValue()}</p>
+        {getPrizeType() === 'car' && raffle.raffle_prizes && raffle.raffle_prizes.length > 0 && (
+          <p className={styles.cashAlternative}>Cash alternative available</p>
         )}
 
         {/* Entry Price */}
-        <div className={styles.entryPrice}>£0.10</div>
+        <div className={styles.entryPrice}>
+          {raffle.coin_entry_cost > 0 && `${raffle.coin_entry_cost} coins`}
+          {raffle.coin_entry_cost > 0 && raffle.ruby_entry_cost > 0 && ' or '}
+          {raffle.ruby_entry_cost > 0 && `${raffle.ruby_entry_cost} rubies`}
+        </div>
 
         {/* Progress Bar */}
         <div className={styles.progress}>

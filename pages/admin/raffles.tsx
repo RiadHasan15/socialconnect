@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
+
+// Helper to extract count value from number or object
+function getCountValue(val: any): number {
+  if (typeof val === 'number') return val;
+  if (val && typeof val === 'object' && 'count' in val) return val.count;
+  return 0;
+}
 import Head from 'next/head';
 import { raffleService, Raffle } from '../../helpers/raffleService';
+import supabase from '../../utils/supabase/client';
 import { Loading } from '../../components/Loading';
 import { ErrorDisplay } from '../../components/ErrorDisplay';
 import { Button } from '../../components/Button';
@@ -29,7 +37,16 @@ export default function AdminRafflesPage() {
   const [eligibilityInfo, setEligibilityInfo] = useState<Record<string, any>>({});
 
   useEffect(() => {
-    loadRaffles();
+    async function checkSessionAndLoad() {
+      // Check Supabase session on mount
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        window.location.href = '/login';
+        return;
+      }
+      await loadRaffles();
+    }
+    checkSessionAndLoad();
   }, []);
 
   const loadRaffles = async () => {
@@ -41,6 +58,10 @@ export default function AdminRafflesPage() {
         limit: 100
       });
       
+      console.log('[AdminRafflesPage] Loaded raffles:', result.raffles);
+      if (Array.isArray(result.raffles)) {
+        result.raffles.forEach(r => console.log(`[Raffle] id=${r.id} status=${r.status}`));
+      }
       setRaffles(result.raffles);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load raffles');
@@ -369,7 +390,7 @@ export default function AdminRafflesPage() {
                     <div className={styles.tableCell}>
                       <div className={styles.metric}>
                         <Gift className={styles.metricIcon} />
-                        <span>{raffle.total_entries}</span>
+                        <span>{getCountValue(raffle.total_entries)}</span>
                       </div>
                     </div>
                     
@@ -377,7 +398,13 @@ export default function AdminRafflesPage() {
                       {(() => {
                         const eligibility = eligibilityInfo[raffle.id];
                         const minRequired = raffle.min_entries_required || 0;
-                        const current = raffle.total_entries;
+                        const current = getCountValue(raffle.total_entries);
+  // Helper to extract count value from number or object
+  function getCountValue(val: any): number {
+    if (typeof val === 'number') return val;
+    if (val && typeof val === 'object' && 'count' in val) return val.count;
+    return 0;
+  }
                         
                         if (!eligibility) {
                           return <span className={styles.eligibilityLoading}>Checking...</span>;
@@ -515,11 +542,16 @@ function RaffleFormModal({ open, onClose, onSubmit, title, initialData }: Raffle
       setSubmitting(true);
       
       // Convert datetime-local strings to ISO strings
-      const submitData = {
+      const submitData: any = {
         ...formData,
         start_time: new Date(formData.start_time).toISOString(),
         end_time: new Date(formData.end_time).toISOString(),
       };
+      
+      // Remove min_entries_required if it's 0 (for databases that don't have the column yet)
+      if (submitData.min_entries_required === 0) {
+        delete submitData.min_entries_required;
+      }
       
       await onSubmit(submitData);
     } catch (err) {

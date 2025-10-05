@@ -1,9 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseClient = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import supabaseClient from '../utils/supabase/client';
 
 export interface Raffle {
   id: string;
@@ -292,20 +287,93 @@ class RaffleService {
   // Admin methods
 
   async createRaffle(raffleData: Partial<Raffle>) {
+    console.log('[RaffleService] Creating raffle, checking session...');
+    
+    // Force session refresh to ensure latest access token
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    
+    console.log('[RaffleService] Session check result:', {
+      hasSession: !!session,
+      hasAccessToken: !!session?.access_token,
+      sessionError,
+      user: session?.user?.id,
+      expiresAt: session?.expires_at
+    });
+    
+    if (!session?.access_token) {
+      console.error('[RaffleService] No session or access token found. Attempting refresh...');
+      
+      // Try to refresh the session
+      const { data: { session: refreshedSession }, error: refreshError } = await supabaseClient.auth.refreshSession();
+      
+      console.log('[RaffleService] Refresh result:', {
+        hasRefreshedSession: !!refreshedSession,
+        hasRefreshedToken: !!refreshedSession?.access_token,
+        refreshError,
+        fullData: { session: refreshedSession, error: refreshError }
+      });
+      
+      if (!refreshedSession?.access_token) {
+        console.error('[RaffleService] Session refresh failed. Checking if user is actually logged in...');
+        
+        // Try one more time with getUser to verify authentication
+        const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+        console.log('[RaffleService] User check:', { 
+          hasUser: !!user, 
+          userId: user?.id,
+          userError 
+        });
+        
+        if (user && !userError) {
+          // User exists but no session token - this is a critical issue
+          // Force a sign out and redirect to login
+          console.error('[RaffleService] User exists but no session token. Forcing re-authentication.');
+          await supabaseClient.auth.signOut();
+          window.location.href = '/login?redirect=/admin/raffles&error=session_expired';
+          throw new Error('Your session has expired. Redirecting to login...');
+        }
+        
+        console.error('[RaffleService] Session refresh failed. User needs to log in again.');
+        throw new Error('Your session has expired. Please log in again and try creating the raffle.');
+      }
+      
+      // Use the refreshed session
+      console.log('[RaffleService] Using refreshed session token');
+      const response = await fetch('/api/raffles', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${refreshedSession.access_token}`,
+        },
+        body: JSON.stringify(raffleData),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        console.error('[RaffleService] API error:', error);
+        throw new Error(error.error || 'Failed to create raffle');
+      }
+
+      return response.json();
+    }
+    
+    console.log('[RaffleService] Sending request to /api/raffles with token');
     const response = await fetch('/api/raffles', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...await this.getAuthHeaders(),
+        Authorization: `Bearer ${session.access_token}`,
       },
       body: JSON.stringify(raffleData),
     });
 
     if (!response.ok) {
       const error = await response.json();
+      console.error('[RaffleService] API error:', error);
       throw new Error(error.error || 'Failed to create raffle');
     }
 
+    console.log('[RaffleService] Raffle created successfully');
     return response.json();
   }
 

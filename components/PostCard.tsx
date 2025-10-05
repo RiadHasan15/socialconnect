@@ -176,28 +176,24 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
       toast.error('Please log in to subscribe');
       return;
     }
-    
     try {
-      const response = await fetch('/api/subscriptions/creator-checkout', {
+      const response = await fetch('/api/subscriptions/coin-subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: user.id,
-          creator_id: creator.id
-        })
+        body: JSON.stringify({ user_id: user.id, creator_id: creator.id })
       });
-
       const data = await response.json();
-      
-      if (response.ok && data.url) {
-        // Redirect to Stripe Checkout
-        window.location.href = data.url;
+      if (response.ok && data.success) {
+        toast.success('Subscription successful!');
+        if (checkSubscription) {
+          await checkSubscription(creator.id);
+        }
       } else {
-        toast.error(data.error || 'Failed to start subscription process');
+        toast.error(data.error || 'Subscription failed.');
       }
     } catch (error) {
-      console.error('Error creating subscription checkout:', error);
-      toast.error('Something went wrong. Please try again.');
+      console.error('Subscription failed:', error);
+      toast.error('Subscription failed.');
     }
   };
   const handleCloseSubscriptionModal = () => setIsSubscriptionModalOpen(false);

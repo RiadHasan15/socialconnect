@@ -17,7 +17,7 @@ const createRaffleSchema = z.object({
   end_time: z.string().datetime(),
   max_entries_per_user: z.number().int().positive().default(10),
   max_total_entries: z.number().int().positive().optional(),
-  min_entries_required: z.number().int().min(0).default(0),
+  min_entries_required: z.number().int().min(0).default(0).optional(),
   coin_entry_cost: z.number().int().min(0).default(0),
   ruby_entry_cost: z.number().int().min(0).default(0),
   winner_count: z.number().int().positive().default(1),
@@ -50,22 +50,43 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { method } = req;
   const raffleId = req.query.id as string;
 
+  // --- BEGIN DEBUG LOGGING ---
+  console.log('[Raffle API] Incoming request:', {
+    method,
+    url: req.url,
+    query: req.query,
+    headers: req.headers,
+    body: req.body,
+    time: new Date().toISOString()
+  });
+  // --- END DEBUG LOGGING ---
+
   // Get user from auth header (optional for GET requests)
   let userId: string | null = null;
   const authHeader = req.headers.authorization;
-  
+  let token = '';
   if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.split(' ')[1];
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (!authError && user) {
-      userId = user.id;
+    token = authHeader.split(' ')[1] || '';
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+      console.log('[Raffle API] Token received:', token);
+      if (!authError && user) {
+        userId = user.id;
+        console.log('[Raffle API] User ID from token:', userId);
+      } else {
+        console.warn('[Raffle API] Supabase auth error:', authError, 'Token:', token);
+      }
+    } catch (err) {
+      console.error('[Raffle API] Exception during Supabase auth.getUser:', err, 'Token:', token);
     }
+  } else {
+    console.warn('[Raffle API] No Authorization header found for protected endpoint.');
   }
 
   // Require authentication for non-GET methods
   if (method !== 'GET' && !userId) {
-    return res.status(401).json({ error: 'Authentication required' });
+    console.error('[Raffle API] Authentication required for non-GET method. Token:', token, 'Headers:', req.headers);
+    return res.status(401).json({ error: 'Authentication required. Please log in as an admin. Token: ' + (token || 'none') });
   }
 
   try {
@@ -83,7 +104,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(405).json({ error: 'Method not allowed' });
     }
   } catch (error) {
-    console.error('Raffle API error:', error);
+    console.error('[Raffle API] Uncaught error:', error, {
+      method,
+      userId,
+      token,
+      headers: req.headers,
+      body: req.body
+    });
     return res.status(500).json({ error: 'Internal server error' });
   }
 }
@@ -182,33 +209,53 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse, userId: stri
 
 // POST /api/raffles - Create raffle (admin only)
 async function handlePost(req: NextApiRequest, res: NextApiResponse, userId: string) {
-  if (!(await verifyAdmin(userId))) {
-    return res.status(403).json({ error: 'Admin access required' });
+  // --- BEGIN DEBUG LOGGING ---
+  console.log('[Raffle API] handlePost called:', {
+    userId,
+    body: req.body,
+    headers: req.headers,
+    time: new Date().toISOString()
+  });
+  // --- END DEBUG LOGGING ---
+
+  const isAdmin = await verifyAdmin(userId);
+  console.log('[Raffle API] Creating raffle. User ID:', userId, 'Is admin:', isAdmin);
+  if (!isAdmin) {
+    console.error('[Raffle API] Admin access denied for raffle creation. User ID:', userId, 'Headers:', req.headers);
+    return res.status(403).json({ error: 'Admin access required', userId, isAdmin });
   }
-  
+
   const validation = createRaffleSchema.safeParse(req.body);
   if (!validation.success) {
+    console.error('[Raffle API] Invalid request data for raffle creation:', validation.error.errors, 'Body:', req.body);
     return res.status(400).json({ 
       error: 'Invalid request data', 
       details: validation.error.errors 
     });
   }
-  
+
   const raffleData = validation.data;
   
+  // Remove min_entries_required if it doesn't exist in the database yet
+  const insertData: any = { ...raffleData, created_by: userId };
+  
+  // Check if the column exists, if not, remove it from the insert
+  if (!insertData.min_entries_required && insertData.min_entries_required !== 0) {
+    delete insertData.min_entries_required;
+  }
+
   const { data: raffle, error } = await supabase
     .from('raffles')
-    .insert({
-      ...raffleData,
-      created_by: userId
-    })
+    .insert(insertData)
     .select()
     .single();
-  
+
   if (error) {
+    console.error('[Raffle API] Supabase insert error:', error, 'Raffle data:', insertData);
     return res.status(500).json({ error: error.message });
   }
-  
+
+  console.log('[Raffle API] Raffle created successfully:', raffle);
   return res.status(201).json(raffle);
 }
 

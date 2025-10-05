@@ -7,8 +7,15 @@ import { Loading } from '../../components/Loading';
 import { ErrorDisplay } from '../../components/ErrorDisplay';
 import { Button } from '../../components/Button';
 import { Modal } from '../../components/Modal';
-import { Gift, Users, Clock, Trophy, Zap, ArrowLeft, ExternalLink, Copy, Star, Coins } from 'lucide-react';
+import { Gift, Users, Clock, Trophy, Zap, ArrowLeft, ExternalLink, Copy, Star, Coins, Timer } from 'lucide-react';
 import styles from './raffle-detail.module.css';
+
+// Helper to extract count value from number or object
+function getCountValue(val: any): number {
+  if (typeof val === 'number') return val;
+  if (val && typeof val === 'object' && 'count' in val) return val.count;
+  return 0;
+}
 
 export default function RaffleDetailPage() {
   const router = useRouter();
@@ -81,13 +88,29 @@ export default function RaffleDetailPage() {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  const formatDate = (dateString: string | undefined | null) => {
+    if (!dateString) return '';
+    // Manual parse for YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss formats
+    let date: Date | null = null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+      // Format: YYYY-MM-DD
+      const [year, month, day] = dateString.split('-');
+      date = new Date(Number(year), Number(month) - 1, Number(day));
+    } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dateString)) {
+      // ISO format
+      date = new Date(dateString);
+    } else {
+      // Try native Date parsing
+      date = new Date(dateString);
+    }
+    if (!date || isNaN(date.getTime())) {
+      console.warn('Invalid date string:', dateString);
+      return dateString;
+    }
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
       month: 'long',
-      day: 'numeric',
       year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
     });
   };
 
@@ -113,6 +136,18 @@ export default function RaffleDetailPage() {
     );
   }
 
+  const getCompletionPercentage = () => {
+    if (raffle.max_total_entries && raffle.max_total_entries > 0) {
+      const totalEntries = getCountValue(raffle.total_entries);
+      const percentage = Math.round((totalEntries / raffle.max_total_entries) * 100);
+      return isNaN(percentage) || !isFinite(percentage) ? 0 : percentage;
+    }
+    return 0;
+  };
+
+  // Debug: Log the raffle status
+  console.log('Raffle detail page - Status:', raffle.status, 'Start:', raffle.start_time, 'End:', raffle.end_time);
+
   return (
     <>
       <Head>
@@ -121,168 +156,233 @@ export default function RaffleDetailPage() {
       </Head>
 
       <div className={styles.container}>
-        {/* Header */}
-        <div className={styles.header}>
+        {/* Top Navigation */}
+        <div className={styles.topNav}>
           <Link href="/raffles" className={styles.backButton}>
             <ArrowLeft className={styles.backIcon} />
-            Back to Raffles
+            <span>All Raffles</span>
           </Link>
           
-          <div className={`${styles.status} ${styles[`status-${raffle.status}`]}`}>
+          <div className={`${styles.statusBadge} ${styles[`status-${raffle.status}`]}`}>
             {getStatusIcon(raffle.status)}
-            {getStatusText(raffle.status)}
+            <span>{getStatusText(raffle.status)}</span>
           </div>
         </div>
 
-        {/* Main Content */}
-        <div className={styles.content}>
-          {/* Hero Section */}
-          <div className={styles.hero}>
+        {/* Hero Banner */}
+        <div className={styles.heroBanner}>
+          <div className={styles.heroBackground}>
             {raffle.image_url && (
-              <div className={styles.heroImage}>
-                <img src={raffle.image_url} alt={raffle.title} />
-              </div>
+              <img src={raffle.image_url} alt={raffle.title} className={styles.heroBackgroundImage} />
             )}
-            
-            <div className={styles.heroContent}>
-              <h1 className={styles.title}>{raffle.title}</h1>
-              
-              {raffle.description && (
-                <p className={styles.description}>{raffle.description}</p>
+            <div className={styles.heroOverlay}></div>
+          </div>
+          
+          <div className={styles.heroContentWrapper}>
+            <div className={styles.heroLeft}>
+              {raffle.image_url && (
+                <div className={styles.prizeImageContainer}>
+                  <img src={raffle.image_url} alt={raffle.title} className={styles.prizeImage} />
+                  {raffle.status === 'live' && (
+                    <div className={styles.livePulse}>
+                      <Zap className={styles.livePulseIcon} />
+                      <span>LIVE NOW</span>
+                    </div>
+                  )}
+                </div>
               )}
+            </div>
+            
+            <div className={styles.heroRight}>
+              <div className={styles.prizeHeader}>
+                <h1 className={styles.prizeTitle}>{raffle.title}</h1>
+                {raffle.description && (
+                  <p className={styles.prizeDescription}>{raffle.description}</p>
+                )}
+              </div>
 
-              <div className={styles.timing}>
+              {/* Countdown/Timing */}
+              <div className={styles.timingCard}>
                 {raffle.status === 'coming_soon' ? (
-                  <div className={styles.timingItem}>
-                    <Clock className={styles.timingIcon} />
-                    <div>
-                      <span className={styles.timingLabel}>Starts</span>
-                      <span className={styles.timingValue}>{formatDate(raffle.start_time)}</span>
+                  <>
+                    <div className={styles.timingLabel}>
+                      <Clock className={styles.timingIcon} />
+                      <span>Starts In</span>
                     </div>
-                  </div>
+                    <div className={styles.timingValue}>{formatDate(raffle.start_time)}</div>
+                  </>
                 ) : raffle.status === 'live' ? (
-                  <div className={styles.timingItem}>
-                    <Zap className={styles.timingIcon} />
-                    <div>
-                      <span className={styles.timingLabel}>Ends</span>
-                      <span className={styles.timingValue}>{formatDate(raffle.end_time)}</span>
+                  <>
+                    <div className={styles.timingLabel}>
+                      <Timer className={styles.timingIcon} />
+                      <span>Ends In</span>
                     </div>
-                  </div>
+                    <div className={styles.timingValue}>{formatDate(raffle.end_time)}</div>
+                  </>
                 ) : (
-                  <div className={styles.timingItem}>
-                    <Trophy className={styles.timingIcon} />
-                    <div>
-                      <span className={styles.timingLabel}>Ended</span>
-                      <span className={styles.timingValue}>{formatDate(raffle.end_time)}</span>
+                  <>
+                    <div className={styles.timingLabel}>
+                      <Trophy className={styles.timingIcon} />
+                      <span>Ended</span>
                     </div>
+                    <div className={styles.timingValue}>{formatDate(raffle.end_time)}</div>
+                  </>
+                )}
+              </div>
+
+              {/* Entry Pricing */}
+              <div className={styles.pricingCards}>
+                {raffle.coin_entry_cost > 0 && (
+                  <div className={styles.pricingCard}>
+                    <div className={styles.pricingIcon}>🪙</div>
+                    <div className={styles.pricingAmount}>{raffle.coin_entry_cost}</div>
+                    <div className={styles.pricingLabel}>Coins per entry</div>
+                  </div>
+                )}
+                {raffle.ruby_entry_cost > 0 && (
+                  <div className={styles.pricingCard}>
+                    <div className={styles.pricingIcon}>💎</div>
+                    <div className={styles.pricingAmount}>{raffle.ruby_entry_cost}</div>
+                    <div className={styles.pricingLabel}>Rubies per entry</div>
                   </div>
                 )}
               </div>
 
+              {/* Action Buttons */}
               {raffle.status === 'live' && (
-                <div className={styles.heroActions}>
-                  <Button 
-                    variant="primary" 
-                    size="lg"
+                <div className={styles.actionButtons}>
+                  <button 
+                    className={styles.primaryAction}
                     onClick={() => setEntryModalOpen(true)}
-                    className={styles.entryButton}
                   >
-                    <Gift className={styles.buttonIcon} />
-                    Enter Raffle
-                  </Button>
+                    <Gift className={styles.actionIcon} />
+                    <span>Enter Raffle Now</span>
+                    <span className={styles.actionArrow}>→</span>
+                  </button>
                   
-                  <Button 
-                    variant="outline" 
-                    size="lg"
+                  <button 
+                    className={styles.secondaryAction}
                     onClick={() => setReferralModalOpen(true)}
                   >
-                    <Users className={styles.buttonIcon} />
-                    Share & Earn
-                  </Button>
+                    <Users className={styles.actionIcon} />
+                    <span>Share & Earn Entries</span>
+                  </button>
                 </div>
               )}
             </div>
           </div>
+        </div>
 
-          {/* Stats Grid */}
-          <div className={styles.statsGrid}>
-            <div className={styles.statCard}>
-              <Users className={styles.statIcon} />
-              <div className={styles.statContent}>
-                <span className={styles.statValue}>{raffle.total_participants}</span>
-                <span className={styles.statLabel}>Participants</span>
+        {/* Stats Bar */}
+        <div className={styles.statsBar}>
+          <div className={styles.statsBarInner}>
+            <div className={styles.statItem}>
+              <div className={styles.statIconWrapper}>
+                <Users className={styles.statItemIcon} />
+              </div>
+              <div className={styles.statItemContent}>
+                <div className={styles.statItemValue}>{raffle.total_participants || 0}</div>
+                <div className={styles.statItemLabel}>Participants</div>
               </div>
             </div>
             
-            <div className={styles.statCard}>
-              <Gift className={styles.statIcon} />
-              <div className={styles.statContent}>
-                <span className={styles.statValue}>{raffle.total_entries}</span>
-                <span className={styles.statLabel}>Total Entries</span>
+            <div className={styles.statDivider}></div>
+            
+            <div className={styles.statItem}>
+              <div className={styles.statIconWrapper}>
+                <Gift className={styles.statItemIcon} />
+              </div>
+              <div className={styles.statItemContent}>
+                <div className={styles.statItemValue}>{getCountValue(raffle.total_entries)}</div>
+                <div className={styles.statItemLabel}>Total Entries</div>
               </div>
             </div>
             
             {raffle.user_entry_count && raffle.user_entry_count > 0 && (
-              <div className={styles.statCard}>
-                <Star className={styles.statIcon} />
-                <div className={styles.statContent}>
-                  <span className={styles.statValue}>{raffle.user_entry_count}</span>
-                  <span className={styles.statLabel}>Your Entries</span>
+              <>
+                <div className={styles.statDivider}></div>
+                <div className={styles.statItem}>
+                  <div className={styles.statIconWrapper}>
+                    <Star className={styles.statItemIcon} />
+                  </div>
+                  <div className={styles.statItemContent}>
+                    <div className={styles.statItemValue}>{raffle.user_entry_count}</div>
+                    <div className={styles.statItemLabel}>Your Entries</div>
+                  </div>
                 </div>
-              </div>
+              </>
             )}
             
             {raffle.user_entry_count && raffle.total_entries > 0 && (
-              <div className={styles.statCard}>
-                <Trophy className={styles.statIcon} />
-                <div className={styles.statContent}>
-                  <span className={styles.statValue}>{Math.round((raffle.user_entry_count / raffle.total_entries) * 100) || 0}%</span>
-                  <span className={styles.statLabel}>Win Chance</span>
+              <>
+                <div className={styles.statDivider}></div>
+                <div className={styles.statItem}>
+                  <div className={styles.statIconWrapper}>
+                    <Trophy className={styles.statItemIcon} />
+                  </div>
+                  <div className={styles.statItemContent}>
+                    <div className={styles.statItemValue}>
+                      {Math.round((raffle.user_entry_count / getCountValue(raffle.total_entries)) * 100) || 0}%
+                    </div>
+                    <div className={styles.statItemLabel}>Win Probability</div>
+                  </div>
                 </div>
-              </div>
+              </>
             )}
           </div>
+        </div>
 
-          {/* Entry Options */}
-          {raffle.status === 'live' && (
-            <div className={styles.section}>
-              <h2>Entry Options</h2>
-              <div className={styles.entryOptions}>
-                {raffle.coin_entry_cost && raffle.coin_entry_cost > 0 && (
-                  <div className={styles.entryOption}>
-                    <div className={styles.entryOptionHeader}>
-                      <Coins className={styles.entryOptionIcon} />
-                      <h3>Enter with Coins</h3>
-                    </div>
-                    <p>Cost: {raffle.coin_entry_cost} coins per entry</p>
-                    <Button 
-                      variant="outline"
-                      onClick={() => setEntryModalOpen(true)}
-                    >
-                      Use Coins
-                    </Button>
-                  </div>
-                )}
-                
-                {raffle.ruby_entry_cost && raffle.ruby_entry_cost > 0 && (
-                  <div className={styles.entryOption}>
-                    <div className={styles.entryOptionHeader}>
-                      <Gift className={styles.entryOptionIcon} />
-                      <h3>Enter with Rubies</h3>
-                    </div>
-                    <p>Cost: {raffle.ruby_entry_cost} rubies per entry</p>
-                    <Button 
-                      variant="outline"
-                      onClick={() => setEntryModalOpen(true)}
-                    >
-                      Use Rubies
-                    </Button>
-                  </div>
-                )}
+        {/* Progress Section */}
+        {raffle.max_total_entries && raffle.max_total_entries > 0 && (
+          <div className={styles.progressSection}>
+            <div className={styles.progressHeader}>
+              <div className={styles.progressLabel}>
+                <span className={styles.progressTitle}>Entry Progress</span>
+                <span className={styles.progressPercentage}>{getCompletionPercentage()}%</span>
+              </div>
+              <div className={styles.progressCount}>
+                {getCountValue(raffle.total_entries)} / {raffle.max_total_entries} entries
               </div>
             </div>
-          )}
-        </div>
+            <div className={styles.progressBarWrapper}>
+              <div 
+                className={styles.progressBarFill}
+                style={{ width: `${getCompletionPercentage()}%` }}
+              >
+                <div className={styles.progressBarGlow}></div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* How to Enter Section */}
+        {raffle.status === 'live' && (
+          <div className={styles.howToEnterSection}>
+            <h2 className={styles.sectionTitle}>How to Enter</h2>
+            <div className={styles.howToEnterGrid}>
+              <div className={styles.howToEnterCard}>
+                <div className={styles.howToEnterStep}>1</div>
+                <div className={styles.howToEnterIcon}>🎯</div>
+                <h3>Choose Your Currency</h3>
+                <p>Select between coins or rubies to purchase your raffle entries</p>
+              </div>
+              
+              <div className={styles.howToEnterCard}>
+                <div className={styles.howToEnterStep}>2</div>
+                <div className={styles.howToEnterIcon}>🎫</div>
+                <h3>Buy Entries</h3>
+                <p>Purchase as many entries as you want (up to {raffle.max_entries_per_user || 10} per user)</p>
+              </div>
+              
+              <div className={styles.howToEnterCard}>
+                <div className={styles.howToEnterStep}>3</div>
+                <div className={styles.howToEnterIcon}>🎁</div>
+                <h3>Win Amazing Prizes</h3>
+                <p>Winners will be randomly selected when the raffle ends</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Entry Modal */}
         <EntryModal
