@@ -431,9 +431,10 @@ export const AdminCoinManagement = () => {
               <div key={user.id} className={styles.tr}>
                 <div className={styles.td}>
                   <div className={styles.userCell}>
-                    <div className={styles.avatar}>
-                      {user.display_name?.charAt(0) || user.username?.charAt(0) || '?'}
-                    </div>
+                    <Avatar>
+                      <AvatarImage src={user.avatar_url} alt={user.display_name || user.username} />
+                      <AvatarFallback>{user.display_name?.charAt(0) || user.username?.charAt(0) || '?'}</AvatarFallback>
+                    </Avatar>
                     <div>
                       <div className={styles.displayName}>{user.display_name || user.username}</div>
                       <div className={styles.username}>@{user.username}</div>
