@@ -636,14 +636,18 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     return {
       id: post.id,
       caption: post.caption || '',
-      mediaUrl: post.media_urls[0] || '', // Use first media URL
+      // Back-compat single value
+      mediaUrl: Array.isArray(post.media_urls) && post.media_urls.length > 0 ? post.media_urls[0] : '',
+      // Primary arrays used by PostCard
+      mediaUrls: Array.isArray(post.media_urls) ? post.media_urls : [],
+      mediaTypes: Array.isArray(post.media_types) ? post.media_types : [],
       contentType,
       postPrice: post.pay_per_post_price || undefined,
       location: post.location || undefined,
       timestamp: post.created_at,
       likes: post.likes_count,
       comments: post.comments_count,
-    };
+    } as any;
   };
 
   const canAccessPremium = isOwnProfile || subscriptionData?.isSubscribed || canAccessPremiumContent(currentUserProfile?.plan || "free", "pro");
