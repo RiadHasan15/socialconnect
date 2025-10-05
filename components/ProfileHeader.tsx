@@ -438,8 +438,8 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
     if (!currentUser || isOwnProfile) return;
     
     try {
-      // Navigate to messages page with the user's username
-      window.location.href = `/messages?user=${user.username}`;
+      // Navigate to messages page with the user's id for direct conversation
+      window.location.href = `/messages?uid=${user.id}`;
     } catch (error) {
       console.error('Error opening message:', error);
       toast.error('Failed to open message');

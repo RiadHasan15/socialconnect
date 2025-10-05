@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { EmojiPicker } from './EmojiPicker';
 import { FileUploadModal } from './FileUploadModal';
 import { useMessaging } from '../hooks/useMessaging';
@@ -16,9 +16,11 @@ import { formatMessageTimestamp, formatMessageTime } from '../helpers/timeUtils'
 
 interface MessagingInterfaceProps {
   onNewConversationClick: () => void;
+  targetUsername?: string; // optional deep link to open/create chat with this username
+  targetUserId?: string;   // optional direct user id to open/create chat
 }
 
-const MessagingInterface: React.FC<MessagingInterfaceProps> = ({ onNewConversationClick }) => {
+const MessagingInterface: React.FC<MessagingInterfaceProps> = ({ onNewConversationClick, targetUsername, targetUserId }) => {
   const auth = useAuth();
   const user = auth?.user;
   const {
@@ -28,7 +30,9 @@ const MessagingInterface: React.FC<MessagingInterfaceProps> = ({ onNewConversati
     currentConversation,
     currentMessages,
     sendMessage,
+    startConversation,
     selectConversation,
+    loadConversations,
     moveFromSpam,
     clearCurrentConversation
   } = useMessaging();
@@ -52,6 +56,70 @@ const MessagingInterface: React.FC<MessagingInterfaceProps> = ({ onNewConversati
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [emojiPickerPosition, setEmojiPickerPosition] = useState({ x: 0, y: 0 });
   const [fileUploadPosition, setFileUploadPosition] = useState({ x: 0, y: 0 });
+  const [isBootstrappingChat, setIsBootstrappingChat] = useState(false);
+
+  // If a target user (id or username) was passed, try to select existing or create new conversation
+  useEffect(() => {
+    if ((!targetUsername && !targetUserId) || !user?.id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        setIsBootstrappingChat(true);
+        // First, check if we already have a conversation with this user
+        const existing = conversations.find((c) => {
+          if (!c.other_participant) return false;
+          if (targetUserId && c.other_participant.id === targetUserId) return true;
+          if (targetUsername && c.other_participant.username === targetUsername) return true;
+          return false;
+        });
+        if (existing) {
+          if (!cancelled) await selectConversation(existing);
+          setIsBootstrappingChat(false);
+          return;
+        }
+        // Determine user id if only username is provided
+        let otherId = targetUserId;
+        if (!otherId && targetUsername) {
+          const { data, error } = await (await import('../utils/supabase/client')).default
+            .from('profiles')
+            .select('id, username')
+            .eq('username', targetUsername)
+            .single();
+          if (error || !data) return;
+          otherId = data.id;
+        }
+        if (cancelled || !otherId) return;
+        // Create conversation and reload/select via hook method
+        const createdId = await startConversation(otherId);
+        // Ensure we have the new list and select explicitly if not already selected
+        await loadConversations();
+        const updated = conversations.find((c) => c.id === createdId)
+          || conversations.find((c) => c.other_participant && (c.other_participant.id === otherId));
+        if (updated) {
+          await selectConversation(updated);
+        }
+      } catch {}
+      finally {
+        setIsBootstrappingChat(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [targetUsername, targetUserId, user?.id, conversations, selectConversation, startConversation, loadConversations]);
+
+  // Secondary guard: if conversations load later, auto-select matching conversation
+  useEffect(() => {
+    if ((!targetUsername && !targetUserId) || !user?.id) return;
+    if (currentConversation) return;
+    const match = conversations.find((c) => {
+      if (!c.other_participant) return false;
+      if (targetUserId && c.other_participant.id === targetUserId) return true;
+      if (targetUsername && c.other_participant.username === targetUsername) return true;
+      return false;
+    });
+    if (match) {
+      selectConversation(match);
+    }
+  }, [conversations, currentConversation, user?.id, targetUsername, targetUserId, selectConversation]);
 
   const handleSendMessage = async () => {
     if (!messageText.trim() && !attachedFile) return;

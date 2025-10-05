@@ -112,14 +112,16 @@ export const useMessaging = () => {
     try {
       const conversationId = await MessagingService.getOrCreateConversation(user.id, otherUserId);
       
-      // Reload conversations to get the new one
-      await loadConversations();
-      
-      // Find and set the new conversation
-      const newConversation = conversations.find(c => c.id === conversationId);
+      // Reload conversations and select the new one using a fresh list
+      const latestConversations = await MessagingService.getUserConversations(user.id);
+      setConversations(latestConversations);
+      const newConversation = latestConversations.find(c => c.id === conversationId) || null;
       if (newConversation) {
         setCurrentConversation(newConversation);
         await loadConversationMessages(conversationId);
+      } else {
+        // Fallback: ensure at least list is refreshed
+        await loadConversations();
       }
 
       return conversationId;

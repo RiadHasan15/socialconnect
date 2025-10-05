@@ -667,61 +667,22 @@ class AdminDataService {
     updates: Partial<AdminUser>
   ): Promise<{ success: boolean; message: string }> {
     try {
-      // Prepare the update data
-      const updateData: any = {};
-      
-      if (updates.display_name !== undefined) {
-        updateData.display_name = updates.display_name;
+      // Call server-side admin API to perform privileged update
+      const response = await fetch('/api/admin/users/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId, updates })
+      });
+      const json = await response.json();
+      if (!response.ok || json?.success === false) {
+        const message = json?.message || `Request failed with status ${response.status}`;
+        console.error('Admin update API error:', message);
+        return { success: false, message };
       }
-      
-      if (updates.email !== undefined) {
-        updateData.email = updates.email;
-      }
-      
-      if (updates.plan !== undefined) {
-        updateData.plan = updates.plan;
-      }
-      
-      if (updates.is_creator !== undefined) {
-        updateData.is_creator = updates.is_creator;
-      }
-      
-      if (updates.is_admin !== undefined) {
-        updateData.is_admin = updates.is_admin;
-      }
-      
-      if (updates.creator_mode_status !== undefined) {
-        updateData.creator_mode_status = updates.creator_mode_status;
-      }
-      
-      if (updates.monthly_subscription_price !== undefined) {
-        updateData.monthly_subscription_price = updates.monthly_subscription_price;
-      }
-      
-      if (updates.coin_balance !== undefined) {
-        updateData.coin_balance = updates.coin_balance;
-      }
-
-      const { error } = await supabaseClient
-        .from('profiles')
-        .update(updateData)
-        .eq('id', userId);
-
-      if (error) {
-        console.error('Error updating user profile:', error);
-        return { success: false, message: error.message };
-      }
-
-      return {
-        success: true,
-        message: 'User profile updated successfully'
-      };
+      return { success: true, message: 'User profile updated successfully' };
     } catch (error) {
       console.error('Error in updateUserProfile:', error);
-      return {
-        success: false,
-        message: 'Failed to update user profile'
-      };
+      return { success: false, message: error instanceof Error ? error.message : 'Failed to update user profile' };
     }
   }
 
