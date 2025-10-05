@@ -544,7 +544,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   return (
     <header className={`${styles.container} ${className}`}>
       <div className={styles.banner}>
-        <img src={user.banner_url} alt={`${user.display_name}'s banner`} className={styles.bannerImage} />
+        <img src={user.banner_url || '/placeholder-banner.jpg'} alt={`${user.display_name}'s banner`} className={styles.bannerImage} />
       </div>
       <div className={styles.headerContent}>
         <div className={styles.avatarContainer}>
@@ -553,7 +553,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
             style={{ cursor: isOwnProfile && onProfilePictureClick ? 'pointer' : 'default' }}
             onClick={isOwnProfile && onProfilePictureClick ? onProfilePictureClick : undefined}
           >
-            <AvatarImage src={currentAvatarUrl || user.avatar_url} alt={user.display_name} />
+            <AvatarImage src={currentAvatarUrl || user.avatar_url || '/placeholder-user.jpg'} alt={user.display_name} />
             <AvatarFallback>{user.display_name?.charAt(0) || user.username?.charAt(0) || '?'}</AvatarFallback>
           </Avatar>
           <div className={styles.badgeContainer}>
