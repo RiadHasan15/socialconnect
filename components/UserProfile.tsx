@@ -1137,7 +1137,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <h2 className={styles.tipHighlightModalTitle}>{selectedHighlight.title}</h2>
               
               <div className={styles.tipHighlightModalStats}>
-                <span>{selectedHighlight.views.toLocaleString()} views</span>
+                <span>{(selectedHighlight.views ?? 0).toLocaleString()} views</span>
                 <span>•</span>
                 <span>{selectedHighlight.likes} likes</span>
                 <span>•</span>
@@ -1236,7 +1236,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               </div>
               
               <div className={styles.imageModalStats}>
-                <span>{selectedImage.viewCount.toLocaleString()} views</span>
+                <span>{(selectedImage.viewCount ?? 0).toLocaleString()} views</span>
               </div>
             </div>
           </div>
