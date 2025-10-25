@@ -41,10 +41,17 @@ export function useUserBlocking(): UseUserBlockingReturn {
     
     setIsBlocking(true);
     try {
+      // Get the current session to include auth token
+      const supabase = (await import('../utils/supabase/client')).default;
+      const { data: { session } } = await supabase.auth.getSession();
+      
       const response = await fetch('/api/users/block', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(session?.access_token && {
+            'Authorization': `Bearer ${session.access_token}`
+          })
         },
         body: JSON.stringify({
           targetUserId,
@@ -77,10 +84,17 @@ export function useUserBlocking(): UseUserBlockingReturn {
     
     setIsUnblocking(true);
     try {
+      // Get the current session to include auth token
+      const supabase = (await import('../utils/supabase/client')).default;
+      const { data: { session } } = await supabase.auth.getSession();
+      
       const response = await fetch('/api/users/block', {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
+          ...(session?.access_token && {
+            'Authorization': `Bearer ${session.access_token}`
+          })
         },
         body: JSON.stringify({
           targetUserId
@@ -116,10 +130,17 @@ export function useUserBlocking(): UseUserBlockingReturn {
     
     setIsLoadingBlockedUsers(true);
     try {
+      // Get the current session to include auth token
+      const supabase = (await import('../utils/supabase/client')).default;
+      const { data: { session } } = await supabase.auth.getSession();
+      
       const response = await fetch('/api/users/block', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
+          ...(session?.access_token && {
+            'Authorization': `Bearer ${session.access_token}`
+          })
         }
       });
 

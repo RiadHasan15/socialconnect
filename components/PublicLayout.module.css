@@ -1,0 +1,397 @@
+/* Public Layout Styles */
+.container {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Mobile Header */
+.mobileHeader {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.mobileHeaderContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  gap: 12px;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.backButton:hover {
+  background: var(--muted-foreground/20);
+  color: var(--foreground);
+}
+
+.mobileLogo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--foreground);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.mobileLogoImg {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.mobileHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobileThemeToggle {
+  margin-right: 4px;
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.menuButton:hover {
+  background: var(--muted-foreground/20);
+  color: var(--foreground);
+}
+
+/* Mobile Menu */
+.mobileMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: 99;
+}
+
+.mobileMenuContent {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobileMenuLink {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--muted/50);
+  color: var(--foreground);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.mobileMenuLink:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+/* Desktop Header */
+.desktopHeader {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.desktopHeaderContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.desktopHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.desktopLogo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--foreground);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.desktopLogoImg {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.desktopHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.desktopHeaderLink {
+  color: var(--muted-foreground);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.desktopHeaderLink:hover {
+  color: var(--foreground);
+  background: var(--muted/50);
+}
+
+.desktopHeaderButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.desktopHeaderButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+/* Main Content */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Mobile Footer */
+.mobileFooter {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  padding: 16px;
+}
+
+.mobileFooterContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mobileFooterLink {
+  color: var(--muted-foreground);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.mobileFooterLink:hover {
+  color: var(--foreground);
+}
+
+.mobileFooterTheme {
+  display: flex;
+  align-items: center;
+}
+
+/* Dark Mode Styles */
+.dark .mobileHeader {
+  background: var(--card);
+  border-bottom-color: var(--border);
+}
+
+.dark .desktopHeader {
+  background: var(--card);
+  border-bottom-color: var(--border);
+}
+
+.dark .mobileMenu {
+  background: var(--card);
+  border-bottom-color: var(--border);
+}
+
+.dark .mobileFooter {
+  background: var(--card);
+  border-top-color: var(--border);
+}
+
+.dark .backButton {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .backButton:hover {
+  background: var(--muted-foreground/20);
+  color: var(--foreground);
+}
+
+.dark .menuButton {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .menuButton:hover {
+  background: var(--muted-foreground/20);
+  color: var(--foreground);
+}
+
+.dark .mobileMenuLink {
+  background: var(--muted/50);
+  color: var(--foreground);
+}
+
+.dark .mobileMenuLink:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.dark .desktopHeaderLink {
+  color: var(--muted-foreground);
+}
+
+.dark .desktopHeaderLink:hover {
+  color: var(--foreground);
+  background: var(--muted/50);
+}
+
+.dark .desktopHeaderButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .desktopHeaderButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .mobileFooterLink {
+  color: var(--muted-foreground);
+}
+
+.dark .mobileFooterLink:hover {
+  color: var(--foreground);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .desktopHeader {
+    display: none;
+  }
+  
+  .mobileFooter {
+    display: block;
+  }
+  
+  .main {
+    padding-bottom: 20px; /* Extra space for mobile footer */
+  }
+}
+
+@media (min-width: 769px) {
+  .mobileHeader {
+    display: none;
+  }
+  
+  .mobileFooter {
+    display: none;
+  }
+}
+
+/* Mobile-specific improvements */
+@media (max-width: 640px) {
+  .mobileHeaderContent {
+    padding: 8px 12px;
+  }
+  
+  .mobileLogo {
+    font-size: 16px;
+  }
+  
+  .mobileLogoImg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .backButton,
+  .menuButton {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .mobileMenuContent {
+    padding: 12px;
+  }
+  
+  .mobileMenuLink {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  
+  .mobileFooterContent {
+    padding: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  
+  .mobileFooterLink {
+    font-size: 12px;
+  }
+}
+
+/* Animation for mobile menu */
+.mobileMenu {
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

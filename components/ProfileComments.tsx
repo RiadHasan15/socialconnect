@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { fetchProfileComments, postProfileComment, deleteProfileComment } from '../helpers/profileCommentsService';
 import { useAuth } from '../helpers/useAuth';
+import { formatCommentTimestamp } from '../helpers/timeUtils';
 
 interface ProfileCommentsProps {
   profileId: string;
@@ -46,7 +47,7 @@ export const ProfileComments: React.FC<ProfileCommentsProps> = ({ profileId }) =
         {comments.length === 0 && <div>No comments yet.</div>}
         {comments.map(comment => (
           <div key={comment.id} className="comment">
-            <div><b>{comment.user_id}</b> <span>{new Date(comment.created_at).toLocaleString()}</span></div>
+            <div><b>{comment.user_id}</b> <span>{formatCommentTimestamp(comment.created_at)}</span></div>
             <div>{comment.content}</div>
             {comment.user_id === currentUser?.id && (
               <button onClick={() => handleDeleteComment(comment.id)}>Delete</button>

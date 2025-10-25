@@ -67,49 +67,62 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
     return null;
   }
 
-  const baseNavItems = [
-    { icon: <Home size={20} />, label: "Home", path: "/" },
-    { icon: <Users size={20} />, label: "Feed", path: "/feed" },
-    { icon: <Smartphone size={20} />, label: "TipSnaps", path: "/tipsnaps" },
-    { icon: <Compass size={20} />, label: "Explore", path: "/explore" },
-    { icon: <Crown size={20} />, label: "Premium", path: "/premium" },
-    { icon: <Heart size={20} />, label: "Subscriptions", path: "/subscriptions" },
-    { icon: <Coins size={20} />, label: "Shop", path: "/shop" },
-    { icon: <Gift size={20} />, label: "Raffles", path: "/raffles" },
-    { icon: <Gem size={20} />, label: "Quests", path: "/quests" },
-    { icon: <Users size={20} />, label: "Invite Friends", path: "/referrals" },
-    { 
-      icon: (
-        <div style={{ position: 'relative' }}>
-          <MessageSquare size={20} />
-          {unreadMessageCount > 0 && unreadMessageCount !== null && unreadMessageCount !== undefined && (
-            <div style={{
-              position: 'absolute',
-              top: '-6px',
-              right: '-6px',
-              backgroundColor: '#ef4444',
-              color: 'white',
-              borderRadius: '50%',
-              width: '16px',
-              height: '16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '9px',
-              fontWeight: 'bold',
-              border: '2px solid white',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-              zIndex: 10
-            }}>
-              {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
-            </div>
-          )}
-        </div>
-      ), 
-      label: "Messages", 
-      path: "/messages" 
-    },
-  ];
+  // Define navigation items based on authentication status
+  const getNavItems = () => {
+    if (!user) {
+      // When not logged in, only show Premium tab
+      return [
+        { icon: <Crown size={20} />, label: "Premium", path: "/premium" }
+      ];
+    }
+
+    // When logged in, show all navigation items
+    return [
+      { icon: <Home size={20} />, label: "Home", path: "/" },
+      { icon: <Users size={20} />, label: "Feed", path: "/feed" },
+      { icon: <Trophy size={20} />, label: "Rate My Fit", path: "/rate-my-fit" },
+      { icon: <Compass size={20} />, label: "Explore", path: "/explore" },
+      { icon: <Crown size={20} />, label: "Premium", path: "/premium" },
+      { icon: <Heart size={20} />, label: "Subscriptions", path: "/subscriptions" },
+      { icon: <Coins size={20} />, label: "Shop", path: "/shop" },
+      { icon: <Gift size={20} />, label: "Raffles", path: "/raffles" },
+      { icon: <Gem size={20} />, label: "Quests", path: "/quests" },
+      { icon: <Users size={20} />, label: "Invite Friends", path: "/referrals" },
+      { 
+        icon: (
+          <div style={{ position: 'relative' }}>
+            <MessageSquare size={20} />
+            {unreadMessageCount > 0 && unreadMessageCount !== null && unreadMessageCount !== undefined && (
+              <div style={{
+                position: 'absolute',
+                top: '-6px',
+                right: '-6px',
+                backgroundColor: '#ef4444',
+                color: 'white',
+                borderRadius: '50%',
+                width: '16px',
+                height: '16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '9px',
+                fontWeight: 'bold',
+                border: '2px solid white',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                zIndex: 10
+              }}>
+                {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
+              </div>
+            )}
+          </div>
+        ), 
+        label: "Messages", 
+        path: "/messages" 
+      },
+    ];
+  };
+
+  const baseNavItems = getNavItems();
 
   // Additional items only for mobile
   const mobileOnlyItems = [
@@ -174,13 +187,23 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
               <ul className={styles.navList}>
                 {desktopNavItems.map((item) => (
                   <li key={item.path}>
-                    <Link 
-                      href={item.path} 
-                      className={`${styles.navLink} ${currentPath === item.path ? styles.navLinkActive : ''}`}
-                    >
-                      {item.icon}
-                      <span>{item.label}</span>
-                    </Link>
+                    {(item as any).disabled ? (
+                      <span 
+                        className={`${styles.navLink} ${styles.navLinkDisabled}`}
+                        title="Coming soon"
+                      >
+                        {item.icon}
+                        <span>{item.label}</span>
+                      </span>
+                    ) : (
+                      <Link 
+                        href={item.path} 
+                        className={`${styles.navLink} ${currentPath === item.path ? styles.navLinkActive : ''}`}
+                      >
+                        {item.icon}
+                        <span>{item.label}</span>
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -323,14 +346,24 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                         <ul className={styles.mobileNavList}>
                           {baseNavItems.slice(0, 4).map((item) => (
                             <li key={item.path}>
-                              <Link 
-                                href={item.path} 
-                                className={`${styles.mobileNavLink} ${currentPath === item.path ? styles.mobileNavLinkActive : ''}`}
-                                onClick={() => setIsMenuOpen(false)}
-                              >
-                                {item.icon}
-                                <span>{item.label}</span>
-                              </Link>
+                              {(item as any).disabled ? (
+                                <span 
+                                  className={`${styles.mobileNavLink} ${styles.mobileNavLinkDisabled}`}
+                                  title="Coming soon"
+                                >
+                                  {item.icon}
+                                  <span>{item.label}</span>
+                                </span>
+                              ) : (
+                                <Link 
+                                  href={item.path} 
+                                  className={`${styles.mobileNavLink} ${currentPath === item.path ? styles.mobileNavLinkActive : ''}`}
+                                  onClick={() => setIsMenuOpen(false)}
+                                >
+                                  {item.icon}
+                                  <span>{item.label}</span>
+                                </Link>
+                              )}
                             </li>
                           ))}
                         </ul>
@@ -361,14 +394,24 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
                     <ul className={styles.mobileNavList}>
                       {mobileNavItems.map((item) => (
                         <li key={item.path}>
-                          <Link 
-                            href={item.path} 
-                            className={`${styles.mobileNavLink} ${currentPath === item.path ? styles.mobileNavLinkActive : ''}`}
-                            onClick={() => setIsMenuOpen(false)}
-                          >
-                            {item.icon}
-                            <span>{item.label}</span>
-                          </Link>
+                          {(item as any).disabled ? (
+                            <span 
+                              className={`${styles.mobileNavLink} ${styles.mobileNavLinkDisabled}`}
+                              title="Coming soon"
+                            >
+                              {item.icon}
+                              <span>{item.label}</span>
+                            </span>
+                          ) : (
+                            <Link 
+                              href={item.path} 
+                              className={`${styles.mobileNavLink} ${currentPath === item.path ? styles.mobileNavLinkActive : ''}`}
+                              onClick={() => setIsMenuOpen(false)}
+                            >
+                              {item.icon}
+                              <span>{item.label}</span>
+                            </Link>
+                          )}
                         </li>
                       ))}
                     </ul>

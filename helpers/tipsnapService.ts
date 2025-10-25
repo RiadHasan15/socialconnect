@@ -681,20 +681,25 @@ class TipSnapService {
       await supabaseClient.rpc('increment_tipsnap_comments', { tipsnap_id: tipSnapId });
 
       // Create comment notification for TipSnap owner (fire-and-forget)
-      try {
-        if ((tipsnap as any).user_id !== userId) {
-          await (supabaseClient
-            .from('notifications') as any)
-            .insert({
-              user_id: (tipsnap as any).user_id,
-              type: 'comment',
-              content: 'New comment on your TipSnap',
-              metadata: { tipsnap_id: tipSnapId, comment_id: (comment as any).id }
-            });
+      // Run notification creation in parallel without blocking the response
+      const notificationPromise = (async () => {
+        try {
+          if ((tipsnap as any).user_id !== userId) {
+            await (supabaseClient
+              .from('notifications') as any)
+              .insert({
+                user_id: (tipsnap as any).user_id,
+                type: 'comment',
+                content: 'New comment on your TipSnap',
+                metadata: { tipsnap_id: tipSnapId, comment_id: (comment as any).id }
+              });
+          }
+        } catch (notifyErr) {
+          console.warn('⚠️ Comment notification failed (non-blocking):', notifyErr);
         }
-      } catch (notifyErr) {
-        console.warn('⚠️ Comment notification failed (non-blocking):', notifyErr);
-      }
+      })();
+
+      // Don't wait for notification to complete - fire and forget
 
       console.log('✅ TipSnap comment created:', comment.id);
       return {

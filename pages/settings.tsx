@@ -18,6 +18,7 @@ import { BannerSettings } from "../components/BannerSettings";
 import { SocialLinksGrid } from "../components/SocialLinksGrid";
 import { PremiumPostSettings } from "../components/PremiumPostSettings";
 import { BulkPricingTools } from "../components/BulkPricingTools";
+import { AuthGuard } from "../components/AuthGuard";
 import { toast } from "sonner";
 import { SubscriptionSalesService } from "../helpers/subscriptionSalesService";
 import { SaleSettings } from "../components/SaleSettings";
@@ -84,6 +85,7 @@ export default function SettingsPage() {
   });
   const [showPremiumSettings, setShowPremiumSettings] = useState(false);
   const [showBulkPricing, setShowBulkPricing] = useState(false);
+  const [hideLastSeen, setHideLastSeen] = useState(!userProfile?.show_last_seen);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileForm = useForm<ProfileFormValues>({
@@ -208,6 +210,7 @@ export default function SettingsPage() {
       });
       
       setIsCreatorMode(isUserCreator(user || null, userProfile) || false);
+      setHideLastSeen(!userProfile.show_last_seen);
     }
   }, [userProfile, profileForm, socialLinksForm, creatorSettingsForm]);
 
@@ -340,7 +343,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <>
+    <AuthGuard>
       <Head>
         <title>Settings - Tip</title>
         <meta name="description" content="Manage your account settings and preferences" />
@@ -720,6 +723,15 @@ export default function SettingsPage() {
 
               <Separator className={styles.separator} />
 
+              {/* Sale & Discounts Section */}
+              <div className={styles.formSection}>
+                <h3 className={styles.sectionTitle}>Sale & Discounts</h3>
+                <p className={styles.sectionDescription}>Create limited-time discounts for new subscribers to boost your subscriber growth.</p>
+              </div>
+              <SaleSettings />
+
+              <Separator className={styles.separator} />
+
               {/* Premium Post Settings */}
               <div className={styles.premiumSettingsSection}>
                 <div className={styles.sectionHeader}>
@@ -786,12 +798,6 @@ export default function SettingsPage() {
               <p>You can upgrade your plan below to unlock more features.</p>
             </div>
             <Separator className={styles.separator} />
-            {/* Sale Settings */}
-            <div className={styles.formSection}>
-              <h3 className={styles.sectionTitle}>Sale & Discounts</h3>
-              <p className={styles.sectionDescription}>Create a limited-time discount for new subscribers.</p>
-            </div>
-            <SaleSettings />
             <PricingTiers />
         </TabsContent>
 
@@ -807,14 +813,33 @@ export default function SettingsPage() {
               <p>Keep your last active time private.</p>
             </div>
             <Switch 
-              checked={!userProfile?.show_last_seen}
+              checked={hideLastSeen}
               onCheckedChange={async (hide) => {
-                const supabase = (await import('../utils/supabase/client')).default;
-                const { error } = await (supabase as any)
-                  .from('profiles')
-                  .update({ show_last_seen: !hide, updated_at: new Date().toISOString() })
-                  .eq('id', user?.id);
-                if (error) toast.error('Failed to update setting'); else toast.success(hide ? 'Last seen hidden' : 'Last seen visible');
+                try {
+                  const supabase = (await import('../utils/supabase/client')).default;
+                  const { error } = await (supabase as any)
+                    .from('profiles')
+                    .update({ show_last_seen: !hide, updated_at: new Date().toISOString() })
+                    .eq('id', user?.id);
+                  
+                  if (error) {
+                    toast.error('Failed to update setting');
+                    return;
+                  }
+                  
+                  // Update local state immediately for UI feedback
+                  setHideLastSeen(hide);
+                  
+                  // Update userProfile if available
+                  if (userProfile) {
+                    userProfile.show_last_seen = !hide;
+                  }
+                  
+                  toast.success(hide ? 'Last seen hidden' : 'Last seen visible');
+                } catch (error) {
+                  console.error('Error updating last seen setting:', error);
+                  toast.error('Failed to update setting');
+                }
               }}
             />
           </div>
@@ -844,6 +869,6 @@ export default function SettingsPage() {
         </div>
       )}
     </div>
-    </>
+    </AuthGuard>
   );
 }

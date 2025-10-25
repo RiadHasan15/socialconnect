@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Comment } from "../app/hooks/useComments";
 import { useCommentLike } from "../app/hooks/useCommentLike";
+import { useAuthAction } from "../hooks/useAuthAction";
 import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
 import { Button } from "./Button";
 import { X, Heart, MessageCircle, Flag } from "lucide-react";
+import { formatCommentTimestamp } from "../helpers/timeUtils";
 import styles from "./CommentItem.module.css";
 
 interface CommentItemProps {
@@ -33,6 +35,12 @@ export const CommentItem = ({
   const [replyText, setReplyText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const { requireAuth, LoginModal } = useAuthAction({
+    action: "interact with comments",
+    title: "Login to Interact",
+    description: "You need to be logged in to like or reply to comments."
+  });
+
   // Like functionality
   const { liked, likeCount, isPending, handleToggle } = useCommentLike({
     commentId: comment.id,
@@ -43,6 +51,14 @@ export const CommentItem = ({
   const canDelete = currentUserId === comment.user_id;
   const isReply = level > 0;
   const hasReplies = (comment.reply_count || 0) > 0;
+
+  const handleLikeClick = () => {
+    requireAuth(() => handleToggle());
+  };
+
+  const handleReplyClick = () => {
+    requireAuth(() => setIsReplying(true));
+  };
 
   const handleReplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,14 +107,14 @@ export const CommentItem = ({
           {/* Comment Actions */}
           <div className={styles.commentActions}>
             <span className={styles.commentTime}>
-              {new Date(comment.created_at).toLocaleDateString()}
+              {formatCommentTimestamp(comment.created_at)}
             </span>
             
             <Button
               variant="ghost"
               size="sm"
               className={`${styles.actionButton} ${liked ? styles.liked : ''}`}
-              onClick={handleToggle}
+              onClick={handleLikeClick}
               disabled={isPending}
             >
               <Heart size={12} fill={liked ? "currentColor" : "none"} />
@@ -125,7 +141,7 @@ export const CommentItem = ({
                 variant="ghost"
                 size="sm"
                 className={styles.actionButton}
-                onClick={() => setIsReplying(!isReplying)}
+                onClick={handleReplyClick}
               >
                 Reply
               </Button>
@@ -212,6 +228,9 @@ export const CommentItem = ({
           ))}
         </div>
       )}
+
+      {/* Login Required Modal */}
+      <LoginModal />
     </div>
   );
 };

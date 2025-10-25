@@ -22,6 +22,20 @@
   margin-bottom: 2rem;
 }
 
+/* Dark mode styles */
+.dark .container {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark .title {
+  color: var(--foreground);
+}
+
+.dark .subtitle {
+  color: var(--muted-foreground);
+}
+
 .balance {
   display: flex;
   justify-content: center;
@@ -245,5 +259,136 @@
   .questMeta {
     flex-direction: column;
     gap: 0.5rem;
+  }
+}
+
+/* =============================================
+   DARK MODE STYLES
+   ============================================= */
+
+.dark .balanceItem {
+  background: linear-gradient(135deg, #4c63d2 0%, #5a4fcf 100%);
+  color: white;
+}
+
+.dark .balanceLabel {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.dark .balanceAmount {
+  color: white;
+}
+
+.dark .questCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .questCard:hover {
+  border-color: var(--primary);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark .questTitle {
+  color: var(--foreground);
+}
+
+.dark .questDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .questReward {
+  color: var(--accent);
+}
+
+.dark .questMeta {
+  color: var(--muted-foreground);
+}
+
+.dark .badge {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .badge.available {
+  background: var(--success);
+  color: var(--success-foreground);
+}
+
+.dark .badge.claimed {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .badge.completed {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.dark .badge.cooldown {
+  background: var(--warning);
+  color: var(--warning-foreground);
+}
+
+.dark .claimButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .claimButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .claimButton:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .progressBar {
+  background: var(--muted);
+}
+
+.dark .progressFill {
+  background: var(--primary);
+}
+
+.dark .cooldownTimer {
+  color: var(--warning);
+}
+
+.dark .questIcon {
+  color: var(--primary);
+}
+
+.dark .questHeader {
+  border-bottom: 1px solid var(--border);
+}
+
+.dark .questContent {
+  color: var(--foreground);
+}
+
+.dark .questFooter {
+  border-top: 1px solid var(--border);
+}
+
+/* Mobile dark mode adjustments */
+@media (max-width: 768px) {
+  .dark .questCard {
+    margin-bottom: 1rem;
+  }
+  
+  .dark .questHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .dark .questMeta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
   }
 }

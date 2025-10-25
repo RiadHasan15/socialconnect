@@ -167,6 +167,19 @@
   font-weight: 600;
 }
 
+.currentPlanButton {
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.currentPlanButton:hover {
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  transform: none;
+}
+
 @media (max-width: 1100px) {
   .tiersContainer {
     gap: var(--spacing-4);

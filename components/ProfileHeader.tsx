@@ -13,6 +13,7 @@ import { ProfileDataService } from "../helpers/supabaseDataServices";
 import { RealtimeService } from "../helpers/realtimeService";
 
 import { useAuth } from "../helpers/useAuth";
+import { useAuthAction } from "../hooks/useAuthAction";
 import { useProfileViewTracker } from "../helpers/useProfileViewTracking";
 import { useUserBlocking } from '../hooks/useUserBlocking';
 import { BlockReportDialog } from './BlockReportDialog';
@@ -85,6 +86,11 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   
   const auth = useAuth();
   const subscribeToCreator = auth?.subscribeToCreator;
+  const { requireAuth, LoginModal } = useAuthAction({
+    action: "interact with creators",
+    title: "Login to Interact",
+    description: "You need to be logged in to tip, subscribe, or follow creators."
+  });
   const unsubscribeFromCreator = auth?.unsubscribeFromCreator;
   const checkSubscription = auth?.checkSubscription;
   const planBadge = getUserPlanBadge(user.plan);
@@ -339,7 +345,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   }, [currentUser, isOwnProfile, trackView]);
 
   const handleTipClick = () => {
-    setIsTipModalOpen(true);
+    requireAuth(() => setIsTipModalOpen(true));
   };
 
   const handleCloseTipModal = () => {
@@ -347,40 +353,39 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   };
 
   const handleSubscribe = async () => {
-    if (!user.monthly_subscription_price || !currentUser?.id) {
-      toast.error('Unable to process subscription');
-      return;
-    }
+    requireAuth(async () => {
+      if (!user.monthly_subscription_price || !currentUser?.id) {
+        toast.error('Unable to process subscription');
+        return;
+      }
     
     setIsSubscribing(true);
     try {
-      // Create subscription directly in database for now
-      const { data, error } = await supabase
-        .from('subscriptions')
-        .insert({
-          subscriber_id: currentUser.id,
-          creator_id: user.id,
-          price: user.monthly_subscription_price,
-          status: 'active',
-          billing_cycle: 'monthly',
-          started_at: new Date().toISOString(),
-          ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
-        });
-
-      if (error) {
-        console.error('Subscription error:', error);
-        toast.error('Failed to create subscription');
-        return;
+      const response = await fetch('/api/subscriptions/coin-subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          user_id: currentUser.id, 
+          creator_id: user.id 
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok && data.success) {
+        toast.success('Successfully subscribed!');
+        // Refresh the page to update UI
+        window.location.reload();
+      } else {
+        toast.error(data.error || 'Subscription failed');
       }
-
-      toast.success('Successfully subscribed!');
-      window.location.reload(); // Refresh to update UI
     } catch (error) {
       console.error('Error creating subscription:', error);
       toast.error('Something went wrong. Please try again.');
     } finally {
       setIsSubscribing(false);
     }
+    });
   };
 
   const handleUnsubscribe = async () => {
@@ -447,7 +452,8 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
   };
 
   const handleFollow = async () => {
-    if (!currentUser || isOwnProfile) return;
+    requireAuth(async () => {
+      if (!currentUser || isOwnProfile) return;
 
     setIsFollowLoading(true);
     try {
@@ -483,6 +489,7 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
     } finally {
       setIsFollowLoading(false);
     }
+    });
   };
 
   const socialLinks = [
@@ -688,9 +695,13 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
                 <MessageSquare size={16} /> Message
               </Button>
               {isCreator && (
-                <Button className={styles.subscribeButtonBlack}>
+                <Button 
+                  className={styles.subscribeButtonBlack}
+                  onClick={handleSubscribe}
+                  disabled={isSubscribing}
+                >
                   <Crown size={16} />
-                  Subscribe
+                  {isSubscribing ? 'Subscribing...' : 'Subscribe'}
                 </Button>
               )}
               {isCreator && user.monthly_subscription_price && (
@@ -799,6 +810,9 @@ export const ProfileHeader = ({ user, currentUser, className, lastSeen, isOnline
         }}
         onTipSent={refreshAllBalances}
       />
+
+      {/* Login Required Modal */}
+      <LoginModal />
     </header>
   );
 };

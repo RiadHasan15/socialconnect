@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../helpers/useAuth';
+import { ThemeModeSwitch } from '../components/ThemeModeSwitch';
 import styles from './landing.module.css';
 
 export default function LandingPage() {
@@ -41,6 +42,7 @@ export default function LandingPage() {
               Tip
             </Link>
             <div className={styles.mobileHeaderActions}>
+              <ThemeModeSwitch className={styles.mobileThemeToggle} />
               {user ? (
                 <Link href="/feed" className={styles.mobileHeaderBtn}>
                   Feed
@@ -59,6 +61,13 @@ export default function LandingPage() {
           </div>
         </div>
       )}
+      {/* Floating Theme Toggle for Desktop */}
+      {!isMobile && (
+        <div className={styles.floatingThemeToggle}>
+          <ThemeModeSwitch />
+        </div>
+      )}
+
       {/* 1. Hero Section (Top Banner) - Split Teal/White */}
       <section id="hero" className={styles.heroSectionSplit}>
         <div className={styles.heroSplitLeft}>
@@ -150,6 +159,12 @@ export default function LandingPage() {
                 <a href="#">Careers</a>
                 <a href="#">Press</a>
                 <a href="#">Contact</a>
+              </div>
+              <div>
+                <h4>Theme</h4>
+                <div className={styles.footerThemeToggle}>
+                  <ThemeModeSwitch />
+                </div>
               </div>
               <div>
                 <h4>For Creators</h4>

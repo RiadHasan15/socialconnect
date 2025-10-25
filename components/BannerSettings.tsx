@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useRouter } from "next/router";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { Crown, Star, Upload, Image, Check } from "lucide-react";
@@ -57,11 +58,17 @@ const BANNER_TEMPLATES = [
 ];
 
 export const BannerSettings = ({ currentBannerUrl, userPlan, userId, onBannerUpdate }: BannerSettingsProps) => {
+  const router = useRouter();
   const [isUploading, setIsUploading] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isProOrElite = userPlan === "pro" || userPlan === "elite";
+
+  const handleUpgradeClick = () => {
+    // Navigate to the pricing page or shop page
+    router.push('/shop');
+  };
 
   const handleTemplateSelect = async (template: typeof BANNER_TEMPLATES[0]) => {
     try {
@@ -311,7 +318,11 @@ export const BannerSettings = ({ currentBannerUrl, userPlan, userId, onBannerUpd
               <h4>Want to upload custom banners?</h4>
               <p>Upgrade to Pro or Elite to upload your own custom banner images.</p>
             </div>
-            <Button variant="primary" className={styles.upgradeButton}>
+            <Button 
+              variant="primary" 
+              className={styles.upgradeButton}
+              onClick={handleUpgradeClick}
+            >
               Upgrade Now
             </Button>
           </div>

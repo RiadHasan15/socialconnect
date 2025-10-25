@@ -6,6 +6,12 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Dark mode styles */
+.dark .container {
+  background: var(--background);
+  color: var(--foreground);
+}
+
 /* Hero Section */
 .hero {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -617,5 +623,217 @@
 
   .stepTitle {
     font-size: 1.25rem;
+  }
+}
+
+/* =============================================
+   DARK MODE STYLES
+   ============================================= */
+
+.dark .container {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark .hero {
+  background: linear-gradient(135deg, #4c63d2 0%, #5a4fcf 100%);
+}
+
+.dark .heroTitle {
+  color: white;
+}
+
+.dark .heroSubtitle {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dark .statBadge {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.dark .tabs {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .tab {
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.dark .tab.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .tab:hover:not(.active) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.dark .categoryFilter {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .categoryButton {
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.dark .categoryButton.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .categoryButton:hover:not(.active) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.dark .raffleCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .raffleCard:hover {
+  border-color: var(--primary);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark .raffleTitle {
+  color: var(--foreground);
+}
+
+.dark .raffleDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .rafflePrize {
+  color: var(--accent);
+}
+
+.dark .raffleStatus {
+  color: var(--muted-foreground);
+}
+
+.dark .raffleStatus.live {
+  color: var(--success);
+}
+
+.dark .raffleStatus.ended {
+  color: var(--error);
+}
+
+.dark .raffleStatus.comingSoon {
+  color: var(--warning);
+}
+
+.dark .raffleMeta {
+  color: var(--muted-foreground);
+}
+
+.dark .enterButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .enterButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .enterButton:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .howItWorks {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .howItWorksTitle {
+  color: var(--foreground);
+}
+
+.dark .step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.dark .stepNumber {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .stepTitle {
+  color: var(--foreground);
+}
+
+.dark .stepDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .prizeCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .prizeCard:hover {
+  border-color: var(--primary);
+}
+
+.dark .prizeTitle {
+  color: var(--foreground);
+}
+
+.dark .prizeAmount {
+  color: var(--accent);
+}
+
+.dark .prizeDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .emptyState {
+  color: var(--muted-foreground);
+}
+
+.dark .loading {
+  color: var(--muted-foreground);
+}
+
+.dark .error {
+  color: var(--error);
+}
+
+/* Mobile dark mode adjustments */
+@media (max-width: 768px) {
+  .dark .hero {
+    padding: 2rem 1rem;
+  }
+  
+  .dark .heroTitle {
+    font-size: 2rem;
+  }
+  
+  .dark .heroSubtitle {
+    font-size: 1rem;
+  }
+  
+  .dark .raffleCard {
+    margin-bottom: 1rem;
+  }
+  
+  .dark .tabs {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .dark .tab {
+    padding: 0.75rem 1rem;
   }
 }

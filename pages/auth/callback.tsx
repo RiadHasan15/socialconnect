@@ -123,6 +123,22 @@ export default function AuthCallback() {
                 // Continue anyway, the profile might already exist due to race condition
               } else {
                 console.log('✅ Profile created successfully for user:', user.id);
+                
+                // Also create wallet for the OAuth user
+                try {
+                  await (supabase as any).from('wallets').insert([
+                    {
+                      user_id: user.id,
+                      coin_balance: 0,
+                      hold_balance: 0,
+                      updated_at: new Date().toISOString()
+                    }
+                  ]);
+                  console.log('✅ Wallet created for OAuth user:', user.id);
+                } catch (walletError) {
+                  console.warn('⚠️ Failed to create wallet for OAuth user (may already exist):', walletError);
+                  // Don't fail the OAuth flow if wallet creation fails
+                }
               }
             } else {
               console.log('👤 Profile already exists for user:', user.id);

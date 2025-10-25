@@ -26,13 +26,38 @@
   padding: 8px 12px;
   max-width: 100%;
   height: 60px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.navContainer::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scrollable navigation for many items */
+.navContainerScrollable {
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+.navItemScrollable {
+  flex: 0 0 auto;
+  min-width: 44px;
+  max-width: 60px;
 }
 
 .navItem {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 44px;
+  max-width: 60px;
   height: 100%;
 }
 
@@ -140,37 +165,26 @@
   justify-content: center;
 }
 
-/* Responsive adjustments for 6 items */
+/* Responsive adjustments for 6+ items */
 @media (max-width: 375px) {
   .navContainer {
     padding: 6px 8px;
     height: 56px;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  
+  .navItem {
+    flex: 0 0 auto;
+    min-width: 36px;
+    max-width: 40px;
   }
   
   .navButton,
   .navLink {
-    width: 38px;
-    height: 38px;
-    padding: 5px;
-  }
-  
-  .profileAvatar {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-@media (max-width: 320px) {
-  .navContainer {
-    padding: 4px 6px;
-    height: 52px;
-  }
-  
-  .navButton,
-  .navLink {
-    width: 34px;
-    height: 34px;
-    padding: 3px;
+    width: 36px;
+    height: 36px;
+    padding: 4px;
   }
   
   .profileAvatar {
@@ -178,6 +192,37 @@
     height: 20px;
   }
 }
+
+/* For 7+ items - make it scrollable */
+@media (max-width: 320px) {
+  .navContainer {
+    padding: 4px 6px;
+    height: 52px;
+    justify-content: flex-start;
+    gap: 2px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+  }
+  
+  .navItem {
+    flex: 0 0 auto;
+    min-width: 32px;
+    max-width: 36px;
+  }
+  
+  .navButton,
+  .navLink {
+    width: 32px;
+    height: 32px;
+    padding: 3px;
+  }
+  
+  .profileAvatar {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 
 /* Hide on desktop */
 @media (min-width: 768px) {

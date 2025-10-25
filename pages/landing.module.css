@@ -4,6 +4,160 @@
   color: #111;
 }
 
+/* Dark mode styles */
+.dark .landingRoot {
+  background: linear-gradient(135deg, var(--background) 0%, var(--muted/20) 100%);
+  color: var(--foreground);
+}
+
+/* Floating Theme Toggle */
+.floatingThemeToggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .floatingThemeToggle {
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Mobile Theme Toggle */
+.mobileThemeToggle {
+  margin-right: 8px;
+}
+
+.mobileHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Footer Theme Toggle */
+.footerThemeToggle {
+  margin-top: 8px;
+}
+
+.dark .footerThemeToggle {
+  /* Footer theme toggle inherits dark mode styles from ThemeModeSwitch component */
+}
+
+/* Dark mode styles for landing page sections */
+.dark .heroSectionSplit {
+  background: linear-gradient(90deg, var(--background) 60%, var(--muted/20) 100%);
+  color: var(--foreground);
+}
+
+.dark .heroTitleClean {
+  color: var(--foreground);
+}
+
+.dark .heroSubtitleClean {
+  color: var(--muted-foreground);
+}
+
+.dark .sectionBlackClean {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.dark .sectionTitleClean {
+  color: var(--foreground);
+}
+
+.dark .sectionSubtitleClean {
+  color: var(--muted-foreground);
+}
+
+.dark .sectionWhiteClean {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark .sectionTitleBlackClean {
+  color: var(--foreground);
+}
+
+.dark .sectionTealClean {
+  background: var(--primary/10);
+  color: var(--foreground);
+}
+
+.dark .sectionTitleLargeClean {
+  color: var(--foreground);
+}
+
+.dark .chillSection {
+  background: linear-gradient(90deg, var(--background) 60%, var(--muted/20) 100%);
+  color: var(--foreground);
+}
+
+.dark .chillText h2 {
+  color: var(--primary);
+}
+
+.dark .chillText p {
+  color: var(--muted-foreground);
+}
+
+.dark .blogSection {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark .blogSection h2 {
+  color: var(--foreground);
+}
+
+.dark .footerClean {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.dark .footerLogoClean {
+  color: var(--foreground);
+}
+
+.dark .footerLinksClean h4 {
+  color: var(--foreground);
+}
+
+.dark .footerLinksClean a {
+  color: var(--muted-foreground);
+}
+
+.dark .footerLinksClean a:hover {
+  color: var(--foreground);
+}
+
+.dark .ctaButtonClean {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .ctaButtonClean:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .ctaButtonSecondaryClean {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.dark .ctaButtonSecondaryClean:hover {
+  background: var(--secondary);
+  opacity: 0.9;
+}
+
 .chillSection {
   display: flex;
   flex-direction: row;

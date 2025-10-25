@@ -8,7 +8,7 @@ import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Label } from "../components/Label";
 import { useForm, Form } from "../components/Form";
-import { AppLayout } from "../components/AppLayout";
+import { PublicLayout } from "../components/PublicLayout";
 import { useAuth } from "../helpers/useAuth";
 import styles from "./Login.module.css";
 import supabase from '../utils/supabase/client';

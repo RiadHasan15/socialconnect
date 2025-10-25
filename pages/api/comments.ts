@@ -140,30 +140,38 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       };
 
       // Create notification for the post owner (if not commenting on own post)
-      try {
-        // Get the post owner
-        const { data: postData } = await supabase
-          .from('posts')
-          .select('user_id')
-          .eq('id', postId)
-          .single();
+      // Use Promise.all to run notification creation in parallel with response
+      const notificationPromise = (async () => {
+        try {
+          // Get the post owner
+          const { data: postData } = await supabase
+            .from('posts')
+            .select('user_id')
+            .eq('id', postId)
+            .single();
 
-        if (postData && postData.user_id !== data.user_id) {
-          // Import NotificationService dynamically to avoid circular imports
-          const { NotificationService } = await import('../../helpers/notificationService');
-          
-          await NotificationService.createNotification(
-            postData.user_id,
-            'comment',
-            'New Comment',
-            `${profile?.display_name || profile?.username || 'Someone'} commented on your post`,
-            { postId, commentId: data.id }
-          );
+          if (postData && postData.user_id !== data.user_id) {
+            // Import NotificationService dynamically to avoid circular imports
+            const { NotificationService } = await import('../../helpers/notificationService');
+            
+            // Create notification without waiting for it to complete
+            NotificationService.createNotification(
+              postData.user_id,
+              'comment',
+              'New Comment',
+              `${profile?.display_name || profile?.username || 'Someone'} commented on your post`,
+              { postId, commentId: data.id }
+            ).catch(notificationError => {
+              console.error('Error creating comment notification:', notificationError);
+            });
+          }
+        } catch (notificationError) {
+          console.error('Error creating comment notification:', notificationError);
         }
-      } catch (notificationError) {
-        console.error('Error creating comment notification:', notificationError);
-        // Don't fail the comment creation if notification fails
-      }
+      })();
+
+      // Don't wait for notification to complete - fire and forget
+      // This prevents notification delays from affecting comment creation
       
       return res.status(200).json({ comment: transformedComment });
     } catch (err) {

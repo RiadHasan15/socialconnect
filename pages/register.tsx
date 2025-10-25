@@ -8,7 +8,7 @@ import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Label } from "../components/Label";
 import { useForm, Form } from "../components/Form";
-import { AppLayout } from "../components/AppLayout";
+// AppLayout is now handled by _app.tsx
 import styles from "./register.module.css";
 import { useAuth } from '../helpers/useAuth';
 import supabase from '../utils/supabase/client';
@@ -38,6 +38,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showEmailConfirmationNotice, setShowEmailConfirmationNotice] = useState(false);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
   const [usernameStatus, setUsernameStatus] = useState<{ checking: boolean; available: boolean | null; message: string }>({
     checking: false,
     available: null,
@@ -61,6 +62,14 @@ export default function RegisterPage() {
 
   const authContext = useAuth();
   const { signUp, signInWithGoogle, error: authError, isLoading: authLoading } = authContext || {};
+
+  // Capture referral code from URL
+  useEffect(() => {
+    const { ref } = router.query;
+    if (ref && typeof ref === 'string') {
+      setReferralCode(ref);
+    }
+  }, [router.query]);
 
   // Username validation with debouncing
   useEffect(() => {
@@ -140,6 +149,31 @@ export default function RegisterPage() {
           profession: data.profession,
           is_18_content_creator: data.is18ContentCreator === 'Yes',
         }));
+        
+        // Process referral code if present
+        if (referralCode) {
+          try {
+            const response = await fetch('/api/referrals/process', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                referral_code: referralCode,
+                user_id: signUpData.user.id
+              })
+            });
+            
+            if (response.ok) {
+              console.log('[REGISTER] Referral processed successfully');
+            } else {
+              console.log('[REGISTER] Referral processing failed:', await response.text());
+            }
+          } catch (error) {
+            console.log('[REGISTER] Error processing referral:', error);
+          }
+        }
+        
         console.log('[REGISTER] Success! Redirecting to /feed');
         router.push('/feed'); // Redirect immediately since user is logged in
       } else {
@@ -213,6 +247,12 @@ export default function RegisterPage() {
                 <p className={styles.subtitle}>
                   Ready to turn your creativity into income? Let's create something amazing together! 🚀
                 </p>
+                {referralCode && (
+                  <div className={styles.referralNotice}>
+                    <Sparkles size={16} />
+                    <span>You've been invited! You'll receive bonus rubies when you sign up.</span>
+                  </div>
+                )}
               </div>
             </div>
 

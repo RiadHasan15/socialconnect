@@ -575,13 +575,11 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
       // Open viewer for the new image
       const newImage = {
-        id: `uploaded-${Date.now()}`,
         imageUrl: publicUrl,
+        viewCount: 0,
         uploadedAt: new Date().toISOString(),
-        views: 0,
-        isFeatured: false,
-        caption: 'Recently uploaded'
-      } as any;
+        isFeatured: false
+      };
       setSelectedImage(newImage);
 
       // Inline CTA to create a post
@@ -1100,6 +1098,101 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               </div>
             )}
           </TabsContent>
+
+          <TabsContent value="about" className={styles.tabContent}>
+            <div className={styles.aboutSection}>
+              <h3 className={styles.aboutTitle}>About {user.display_name}</h3>
+              <p className={styles.aboutBio}>
+                {user.bio || (isOwnProfile ? "Tell your story! Add a bio to let people know more about you." : "No bio available.")}
+              </p>
+              
+              <div className={styles.aboutDetails}>
+                <div className={styles.aboutItem}>
+                  <h4>Location</h4>
+                  <p>{user.location || 'Not specified'}</p>
+                </div>
+                
+                <div className={styles.aboutItem}>
+                  <h4>Joined</h4>
+                  <p>{new Date(user.created_at).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })}</p>
+                </div>
+                
+                <div className={styles.aboutItem}>
+                  <h4>Plan</h4>
+                  {planBadge && (
+                    <Badge variant={planBadge.variant} className={styles.planBadge}>
+                      {planBadge.label}
+                    </Badge>
+                  )}
+                </div>
+                
+                {user.interests && user.interests.length > 0 && (
+                  <div className={styles.aboutItem}>
+                    <h4>Interests</h4>
+                    <div className={styles.interests}>
+                      {user.interests.map((interest, index) => (
+                        <span key={index} className={styles.interestTag}>
+                          {interest}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {user.social_links && (
+                  <div className={styles.aboutItem}>
+                    <h4>Social Links</h4>
+                    <div className={styles.socialLinks}>
+                      {(user.social_links as any)?.instagram && (
+                        <a 
+                          href={(user.social_links as any).instagram} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className={styles.socialLink}
+                        >
+                          Instagram
+                        </a>
+                      )}
+                      {(user.social_links as any)?.twitter && (
+                        <a 
+                          href={(user.social_links as any).twitter} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className={styles.socialLink}
+                        >
+                          Twitter
+                        </a>
+                      )}
+                      {(user.social_links as any)?.youtube && (
+                        <a 
+                          href={(user.social_links as any).youtube} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className={styles.socialLink}
+                        >
+                          YouTube
+                        </a>
+                      )}
+                      {(user.social_links as any)?.tiktok && (
+                        <a 
+                          href={(user.social_links as any).tiktok} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className={styles.socialLink}
+                        >
+                          TikTok
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </TabsContent>
         </Tabs>
       </div>
 
@@ -1151,7 +1244,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               <h2 className={styles.tipHighlightModalTitle}>{selectedHighlight.title}</h2>
               
               <div className={styles.tipHighlightModalStats}>
-                <span>{(selectedHighlight.views ?? 0).toLocaleString()} views</span>
+                <span>{((selectedHighlight.views ?? 0) || 0).toLocaleString()} views</span>
                 <span>•</span>
                 <span>{selectedHighlight.likes} likes</span>
                 <span>•</span>
@@ -1250,7 +1343,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
               </div>
               
               <div className={styles.imageModalStats}>
-                <span>{(selectedImage.viewCount ?? 0).toLocaleString()} views</span>
+                <span>{((selectedImage.viewCount ?? 0) || 0).toLocaleString()} views</span>
               </div>
             </div>
           </div>

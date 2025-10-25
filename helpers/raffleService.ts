@@ -219,7 +219,7 @@ class RaffleService {
   // User Stats
 
   async getUserRaffleStats(): Promise<UserRaffleStats> {
-    const { data, error } = await supabaseClient.rpc('get_user_raffle_stats');
+    const { data, error } = await (supabaseClient as any).rpc('get_user_raffle_stats');
 
     if (error) {
       throw new Error(error.message);
@@ -234,7 +234,7 @@ class RaffleService {
     const { data: { user } } = await supabaseClient.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
-    const { data, error } = await supabaseClient
+    const { data, error } = await (supabaseClient as any)
       .from('ruby_balances')
       .select('*')
       .eq('user_id', user.id)
@@ -255,7 +255,7 @@ class RaffleService {
     const { data: { user } } = await supabaseClient.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
-    const { data, error } = await supabaseClient
+    const { data, error } = await (supabaseClient as any)
       .from('ruby_transactions')
       .select('*')
       .eq('user_id', user.id)
@@ -272,7 +272,7 @@ class RaffleService {
     const { data: { user } } = await supabaseClient.auth.getUser();
     if (!user) return false;
 
-    const { data, error } = await supabaseClient.rpc('is_profile_complete', {
+    const { data, error } = await (supabaseClient as any).rpc('is_profile_complete', {
       user_uuid: user.id
     });
 

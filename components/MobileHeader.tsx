@@ -121,7 +121,8 @@ export const MobileHeader = ({
     }
 
     if (currentPath === "/referrals" || currentPath === "/shop" || currentPath === "/quests" || 
-        currentPath === "/raffles" || currentPath === "/premium" || currentPath === "/subscriptions") {
+        currentPath === "/raffles" || currentPath === "/premium" || currentPath === "/subscriptions" || 
+        currentPath === "/rate-my-fit") {
       return (
         <>
           <div className={styles.leftSection}>
@@ -178,8 +179,8 @@ export const MobileHeader = ({
         return "Notifications";
       case "/settings":
         return "Settings";
-      case "/tipsnaps":
-        return "TipSnaps";
+      case "/rate-my-fit":
+        return "Rate My Fit";
       case "/discover":
         return "Discover";
       case "/referrals":

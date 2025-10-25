@@ -11,6 +11,7 @@ import { Skeleton } from "../components/Skeleton";
 import { TipModal } from "../components/TipModal";
 import { SubscriptionModal } from "../components/SubscriptionModal";
 import { LocationDropdown } from "../components/LocationDropdown";
+import { AuthGuard } from "../components/AuthGuard";
 import { useAuth } from "../helpers/useAuth";
 import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
 import { FeedDataService } from "../helpers/supabaseDataServices";
@@ -238,7 +239,7 @@ const ExplorePage = () => {
   };
 
   return (
-    <>
+    <AuthGuard>
       <Head>
         <title>Explore - Tip</title>
         <meta name="description" content="Discover new creators and content on Tip." />
@@ -364,7 +365,7 @@ const ExplorePage = () => {
           </>
         )}
       </div>
-    </>
+    </AuthGuard>
   );
 };
 

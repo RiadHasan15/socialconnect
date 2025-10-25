@@ -14,6 +14,7 @@ import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
 import { useAuth } from "../helpers/useAuth";
 import { PostInteractionService } from "../helpers/supabaseDataServices";
 import { toast } from "sonner";
+import { formatCommentTimestamp } from "../helpers/timeUtils";
 import styles from "./PostCard.module.css";
 
 interface PostCardProps {
@@ -292,7 +293,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
                   <span className={styles.commentUser}>{comment.user_id?.slice(0,8) || 'User'}</span>
                   <span className={styles.commentText}>{comment.content}</span>
                   <span className={styles.commentTime}>
-                    {new Date(comment.created_at).toLocaleDateString()}
+                    {formatCommentTimestamp(comment.created_at)}
                   </span>
                 </div>
               </div>

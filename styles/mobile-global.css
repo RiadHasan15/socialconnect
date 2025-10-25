@@ -90,3 +90,215 @@
   /* Mobile borders */
   .mobile-border-bottom { border-bottom: 0.5px solid var(--instagram-border); }
 }
+
+/* =============================================
+   MOBILE DARK MODE STYLES
+   ============================================= */
+
+.dark .mobile-container {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark .mobile-card {
+  background: var(--card);
+  border-bottom-color: var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .mobile-button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid var(--border);
+}
+
+.dark .mobile-button:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .mobile-button:active {
+  transform: scale(0.98);
+  background: var(--primary);
+  opacity: 0.8;
+}
+
+.dark .mobile-input {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .mobile-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+.dark .mobile-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.dark .mobile-text {
+  color: var(--foreground);
+}
+
+.dark .mobile-text-muted {
+  color: var(--muted-foreground);
+}
+
+.dark .mobile-text-secondary {
+  color: var(--muted-foreground);
+}
+
+.dark .mobile-border-bottom {
+  border-bottom-color: var(--border);
+}
+
+.dark .mobile-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .mobile-footer {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .mobile-nav {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .mobile-nav-item {
+  color: var(--muted-foreground);
+}
+
+.dark .mobile-nav-item.active {
+  color: var(--primary);
+}
+
+.dark .mobile-nav-item:hover {
+  color: var(--foreground);
+}
+
+.dark .mobile-modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .mobile-modal-header {
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .mobile-modal-footer {
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .mobile-overlay {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.dark .mobile-sheet {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .mobile-tab {
+  color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+}
+
+.dark .mobile-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.dark .mobile-tab:hover {
+  color: var(--foreground);
+}
+
+.dark .mobile-list-item {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .mobile-list-item:hover {
+  background: var(--muted/50);
+}
+
+.dark .mobile-list-item:active {
+  background: var(--muted);
+}
+
+.dark .mobile-avatar {
+  border: 2px solid var(--border);
+}
+
+.dark .mobile-avatar:hover {
+  border-color: var(--primary);
+}
+
+.dark .mobile-badge {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .mobile-badge.secondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.dark .mobile-badge.success {
+  background: var(--success);
+  color: var(--success-foreground);
+}
+
+.dark .mobile-badge.warning {
+  background: var(--warning);
+  color: var(--warning-foreground);
+}
+
+.dark .mobile-badge.error {
+  background: var(--error);
+  color: var(--error-foreground);
+}
+
+.dark .mobile-divider {
+  border-color: var(--border);
+}
+
+.dark .mobile-skeleton {
+  background: var(--muted);
+}
+
+.dark .mobile-skeleton::after {
+  background: linear-gradient(90deg, transparent, var(--muted-foreground/20), transparent);
+}
+
+.dark .mobile-loading {
+  color: var(--muted-foreground);
+}
+
+.dark .mobile-error {
+  color: var(--error);
+}
+
+.dark .mobile-success {
+  color: var(--success);
+}
+
+.dark .mobile-warning {
+  color: var(--warning);
+}
+
+.dark .mobile-info {
+  color: var(--info);
+}

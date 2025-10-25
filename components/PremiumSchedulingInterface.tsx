@@ -47,7 +47,7 @@ const offerTypes = [
   { value: 'limited_time', label: 'Limited Time', description: 'Time-sensitive offer' }
 ];
 
-export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProps> = ({
+export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProps> = React.memo(({
   initialPrice,
   onSchedulingChange,
   onClose,
@@ -59,6 +59,7 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
     offer_type: 'none',
     discount_percentage: 0
   });
+  const [error, setError] = useState<string | null>(null);
 
   const form = useForm<SchedulingOptions>({
     defaultValues: {
@@ -79,7 +80,13 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
 
   // Update parent component when options change
   useEffect(() => {
-    onSchedulingChange(schedulingOptions);
+    try {
+      onSchedulingChange(schedulingOptions);
+      setError(null);
+    } catch (err) {
+      console.error('Error updating scheduling options:', err);
+      setError('Failed to update scheduling options');
+    }
   }, [schedulingOptions, onSchedulingChange]);
 
   const handleSchedulingToggle = (enabled: boolean) => {
@@ -198,6 +205,18 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
     }
   };
 
+  // Add error boundary for the component
+  if (error) {
+    return (
+      <div className={`${styles.container} ${className}`}>
+        <div className={styles.errorMessage}>
+          <AlertCircle size={16} />
+          <span>Something went wrong with the scheduling interface. Please try again.</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`${styles.container} ${className}`}>
       <div className={styles.header}>
@@ -213,6 +232,13 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
           </Button>
         )}
       </div>
+
+      {error && (
+        <div className={styles.errorMessage}>
+          <AlertCircle size={16} />
+          <span>{error}</span>
+        </div>
+      )}
 
       <div className={styles.sections}>
         {/* Scheduling Section */}
@@ -300,8 +326,8 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
                     <SelectValue placeholder="Select offer type" />
                   </SelectTrigger>
                   <SelectContent>
-                    {offerTypes.map((type) => (
-                      <SelectItem key={type.value} value={type.value}>
+                    {offerTypes.map((type, index) => (
+                      <SelectItem key={`${type.value}-${index}`} value={type.value}>
                         <div className={styles.offerOption}>
                           <span className={styles.offerIcon}>{getOfferIcon(type.value)}</span>
                           <div>
@@ -413,4 +439,4 @@ export const PremiumSchedulingInterface: React.FC<PremiumSchedulingInterfaceProp
       )}
     </div>
   );
-};
+});

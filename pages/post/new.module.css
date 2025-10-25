@@ -1465,3 +1465,328 @@
     justify-content: center;
   }
 }
+
+/* =============================================
+   DARK MODE STYLES
+   ============================================= */
+
+.dark .container {
+  background: linear-gradient(135deg, var(--background) 0%, var(--muted/20) 100%);
+}
+
+.dark .title {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-foreground) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .subtitle {
+  color: var(--muted-foreground);
+}
+
+.dark .creatorInfo {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .creatorName {
+  color: var(--foreground);
+}
+
+.dark .creatorPlan {
+  color: var(--muted-foreground);
+}
+
+.dark .formSection {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .formSection:hover {
+  border-color: var(--primary);
+}
+
+.dark .sectionTitle {
+  color: var(--foreground);
+}
+
+.dark .sectionDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .uploadArea {
+  background: var(--muted/5);
+  border: 2px dashed var(--border);
+  color: var(--muted-foreground);
+}
+
+.dark .uploadArea:hover {
+  border-color: var(--primary);
+  background: var(--primary/5);
+}
+
+.dark .uploadArea.dragOver {
+  border-color: var(--primary);
+  background: var(--primary/10);
+}
+
+.dark .uploadText {
+  color: var(--muted-foreground);
+}
+
+.dark .uploadButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .uploadButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .mediaPreview {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .mediaItem {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.dark .mediaItem:hover {
+  border-color: var(--primary);
+}
+
+.dark .removeButton {
+  background: var(--error);
+  color: var(--error-foreground);
+}
+
+.dark .removeButton:hover {
+  background: var(--error);
+  opacity: 0.9;
+}
+
+.dark .embedInput {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .embedInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+.dark .embedInput::placeholder {
+  color: var(--muted-foreground);
+}
+
+.dark .pricingSection {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .pricingTitle {
+  color: var(--foreground);
+}
+
+.dark .pricingDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .pricingOption {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .pricingOption:hover {
+  border-color: var(--primary);
+}
+
+.dark .pricingOption.selected {
+  border-color: var(--primary);
+  background: var(--primary/5);
+}
+
+.dark .pricingLabel {
+  color: var(--foreground);
+}
+
+.dark .pricingDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .priceInput {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .priceInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+.dark .schedulingSection {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .schedulingTitle {
+  color: var(--foreground);
+}
+
+.dark .schedulingDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .scheduleInput {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .scheduleInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+.dark .hashtagInput {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .hashtagInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+.dark .hashtagInput::placeholder {
+  color: var(--muted-foreground);
+}
+
+.dark .hashtagChip {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .hashtagChip:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .hashtagRemove {
+  color: var(--primary-foreground);
+}
+
+.dark .locationInput {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.dark .locationInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary/20);
+}
+
+.dark .locationInput::placeholder {
+  color: var(--muted-foreground);
+}
+
+.dark .actionButtons {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .saveDraftButton {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.dark .saveDraftButton:hover {
+  background: var(--secondary);
+  opacity: 0.9;
+}
+
+.dark .cancelButton {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .cancelButton:hover {
+  background: var(--muted);
+  opacity: 0.9;
+}
+
+.dark .publishButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .publishButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .publishButton:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .upgradeNotice {
+  background: var(--warning/10);
+  border: 1px solid var(--warning/30);
+  color: var(--warning);
+}
+
+.dark .upgradeTitle {
+  color: var(--warning);
+}
+
+.dark .upgradeDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .upgradeButton {
+  background: var(--warning);
+  color: var(--warning-foreground);
+}
+
+.dark .upgradeButton:hover {
+  background: var(--warning);
+  opacity: 0.9;
+}
+
+/* Mobile dark mode adjustments */
+@media (max-width: 768px) {
+  .dark .container {
+    padding: 1rem;
+  }
+  
+  .dark .title {
+    font-size: 2rem;
+  }
+  
+  .dark .formSection {
+    margin-bottom: 1rem;
+  }
+  
+  .dark .actionButtons {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .dark .saveDraftButton,
+  .dark .cancelButton,
+  .dark .publishButton {
+    width: 100%;
+  }
+}

@@ -76,6 +76,51 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Update likes count
         await supabase.rpc('increment_tipsnap_comment_likes', { comment_id: commentId });
 
+        // Create notification for comment author (if not liking own comment)
+        try {
+          // Get comment details to find the author
+          const { data: commentData } = await supabase
+            .from('tipsnaps_comments')
+            .select(`
+              user_id,
+              tipsnaps!inner (
+                user_id,
+                id
+              )
+            `)
+            .eq('id', commentId)
+            .single();
+
+          if (commentData && (commentData as any).user_id !== user.id) {
+            // Get liker's profile information
+            const { data: likerProfile } = await supabase
+              .from('profiles')
+              .select('username, display_name, avatar_url')
+              .eq('id', user.id)
+              .single();
+
+            // Import NotificationService dynamically to avoid circular imports
+            const { NotificationService } = await import('../../../helpers/notificationService');
+            
+            const likerName = (likerProfile as any)?.display_name || (likerProfile as any)?.username || 'Someone';
+            
+            await NotificationService.createNotification(
+              (commentData as any).user_id,
+              'like',
+              'Comment Liked',
+              `${likerName} liked your comment on a TipSnap`,
+              { 
+                commentId, 
+                tipsnapId: (commentData as any).tipsnaps?.id,
+                likerId: user.id 
+              }
+            );
+          }
+        } catch (notificationError) {
+          console.error('Error creating TipSnap comment like notification:', notificationError);
+          // Don't fail the like operation if notification fails
+        }
+
         return res.status(200).json({ success: true, action: 'liked' });
       } else {
         // Unlike

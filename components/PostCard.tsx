@@ -17,6 +17,7 @@ import { Button } from "./Button";
 import { SocialMediaEmbed } from "./SocialMediaEmbed";
 import { getUserPlanBadge, UserPlan } from "../helpers/UserPlanUtils";
 import { useAuth } from "../helpers/useAuth";
+import { useAuthAction } from "../hooks/useAuthAction";
 import { PaywalledPost } from './WithPaywall';
 import { PostInteractionService } from "../helpers/supabaseDataServices";
 import { toast } from "sonner";
@@ -68,6 +69,11 @@ interface PostCardProps {
 export const PostCard = ({ post, creator, className = "", canDelete = false, onDelete, canEdit = false, onEdit }: PostCardProps) => {
   const authResult = useAuth() as any; // Type assertion for now
   const { user, userProfile, checkSubscription, spendCoins } = authResult || {};
+  const { requireAuth, LoginModal } = useAuthAction({
+    action: "interact with posts",
+    title: "Login to Interact",
+    description: "You need to be logged in to like, comment, or tip on posts."
+  });
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
   const [isTipToUnlockModalOpen, setIsTipToUnlockModalOpen] = useState(false);
@@ -169,8 +175,14 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     user: user?.id
   });
 
-  const handleTipClick = () => setIsTipModalOpen(true);
+  const handleTipClick = () => {
+    requireAuth(() => setIsTipModalOpen(true));
+  };
   const handleCloseTipModal = () => setIsTipModalOpen(false);
+  
+  const handleLikeClick = () => {
+    requireAuth(() => handleToggle());
+  };
   const handleSubscribeClick = async () => {
     if (!user) {
       toast.error('Please log in to subscribe');
@@ -360,10 +372,25 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
     // Get the first media URL from either mediaUrls array or mediaUrl single value
     const firstMediaUrl = post.mediaUrls?.[0] || post.mediaUrl;
     
+    // Debug logging for media URLs
+    console.log('PostCard renderMedia:', {
+      postId: post.id,
+      mediaUrl: post.mediaUrl,
+      mediaUrls: post.mediaUrls,
+      firstMediaUrl,
+      isBlobUrl: firstMediaUrl?.startsWith('blob:')
+    });
+    
     // Check if there are embeds in the media
     const hasEmbeds = post.mediaTypes?.includes('embed') || false;
     const embedIndex = post.mediaTypes?.findIndex(type => type === 'embed') || -1;
     const embedUrl = embedIndex >= 0 ? post.mediaUrls?.[embedIndex] : null;
+
+    // Skip blob URLs as they cause errors
+    if (firstMediaUrl && firstMediaUrl.startsWith('blob:')) {
+      console.log('Skipping blob URL:', firstMediaUrl);
+      return null;
+    }
 
     // Check if the main mediaUrl is a social media URL that should be embedded
     const isSocialMediaUrl = (url: string) => {
@@ -578,7 +605,7 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
             variant="ghost" 
             size="icon-md" 
             className={`${styles.actionButton} ${liked ? styles.liked : ""}`}
-            onClick={handleToggle}
+            onClick={handleLikeClick}
             disabled={isPending || !user}
           >
             <Heart size={20} fill={liked ? "currentColor" : "none"} />
@@ -778,6 +805,9 @@ export const PostCard = ({ post, creator, className = "", canDelete = false, onD
         postTitle={post.caption || 'Untitled Post'}
         amountPaid={post.postPrice || 0}
       />
+
+      {/* Login Required Modal */}
+      <LoginModal />
     </div>
   );
 };

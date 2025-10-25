@@ -688,3 +688,22 @@
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
+
+  /* Referral notice */
+  .referralNotice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #e91e63, #f06292);
+    color: white;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-top: 1rem;
+    box-shadow: 0 2px 10px rgba(233, 30, 99, 0.3);
+  }
+
+  .referralNotice svg {
+    flex-shrink: 0;
+  }

@@ -10,6 +10,7 @@ import { Button } from "../components/Button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/Tabs";
 import { Skeleton } from "../components/Skeleton";
 import { TransactionItem } from "../components/TransactionItem";
+import { AuthGuard } from "../components/AuthGuard";
 import { isUserCreator } from "../helpers/creatorStatusUtils";
 
 import styles from "./wallet.module.css";
@@ -118,7 +119,7 @@ export default function WalletPage() {
   }
 
   return (
-    <>
+    <AuthGuard>
       <Head>
         <title>Wallet - Tip</title>
         <meta name="description" content="View your coin balance, subscription earnings, and transaction history." />
@@ -276,6 +277,6 @@ export default function WalletPage() {
           </div>
         </div>
       )}
-    </>
+    </AuthGuard>
   );
 }

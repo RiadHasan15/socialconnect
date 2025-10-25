@@ -227,6 +227,7 @@
   min-height: 400px;
   width: 100%;
   margin: 0 auto;
+  grid-column: 1 / -1; /* Span all columns in grid layout */
 }
 
 .emptyStateIcon {
@@ -289,13 +290,38 @@
 }
 
 .aboutSection {
-  max-width: 600px;
+  max-width: 700px;
+  line-height: 1.7;
 }
 
-.aboutGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+.aboutTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-4);
+  padding-bottom: var(--spacing-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.aboutBio {
+  font-size: 1.1rem;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-6);
+  line-height: 1.6;
+}
+
+.aboutDetails {
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-6);
+}
+
+.aboutItem {
+  padding: var(--spacing-4);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .aboutItem h4 {
@@ -308,12 +334,60 @@
 .aboutItem p {
   color: var(--muted-foreground);
   margin: 0;
+  font-size: 0.95rem;
+}
+
+.planBadge {
+  display: inline-block;
+  padding: var(--spacing-1) var(--spacing-2);
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .interests {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2);
+}
+
+.interestTag {
+  display: inline-block;
+  padding: var(--spacing-1) var(--spacing-3);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.socialLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  text-decoration: none;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all var(--animation-duration-fast) ease;
+}
+
+.socialLink:hover {
+  background-color: color-mix(in srgb, var(--primary) 90%, black);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .postSkeleton {

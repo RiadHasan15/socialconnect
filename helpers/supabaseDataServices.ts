@@ -124,12 +124,25 @@ class FeedDataService {
     filter: 'all' | 'free' | 'pro' | 'elite' = 'all'
   ): Promise<{ posts: SupabasePost[]; hasMore: boolean; total: number }> {
     try {
-      // First, get basic posts without profile join to avoid join issues
+      // Get posts with profile information joined
       let query = supabase
         .from('posts')
-        .select('*', { count: 'exact' })
+        .select(`
+          *,
+          profiles!posts_user_id_fkey (
+            id,
+            username,
+            display_name,
+            avatar_url,
+            plan,
+            monthly_subscription_price,
+            creator_mode_status,
+            is_admin,
+            verification_status,
+            subscriber_count
+          )
+        `, { count: 'exact' })
         .order('created_at', { ascending: false });
-        // Removed moderation status filtering to show all posts like profile page
 
       // For now, skip plan filtering to ensure posts show up
       // TODO: Re-implement plan filtering once we confirm posts are loading
@@ -149,6 +162,18 @@ class FeedDataService {
         page,
         limit
       });
+
+      // Debug media URLs
+      if (posts && posts.length > 0) {
+        console.log('Sample post media data:', {
+          firstPost: {
+            id: posts[0]?.id,
+            media_urls: posts[0]?.media_urls,
+            media_types: posts[0]?.media_types,
+            hasProfile: !!posts[0]?.profiles
+          }
+        });
+      }
 
       // Type assertion to help TypeScript understand the structure
       const typedPosts = posts as Array<{
@@ -553,12 +578,39 @@ class FeedDataService {
         return { posts: [], hasMore: false };
       }
 
-      return {
-        posts: (typedPosts || []).map(post => ({
+      // Process posts to ensure valid media URLs
+      const processedPosts = (typedPosts || []).map(post => {
+        // Ensure media_urls is an array and filter out invalid URLs
+        let mediaUrls = Array.isArray(post.media_urls) ? post.media_urls : [];
+        
+        // Filter out blob URLs and invalid URLs
+        mediaUrls = mediaUrls.filter(url => {
+          if (!url || typeof url !== 'string') return false;
+          // Skip blob URLs as they're temporary and cause errors
+          if (url.startsWith('blob:')) return false;
+          // Skip empty or invalid URLs
+          if (url.trim() === '') return false;
+          return true;
+        });
+
+        // Debug logging for media URLs
+        if (mediaUrls.length > 0) {
+          console.log('Processed post media URLs:', {
+            postId: post.id,
+            originalUrls: post.media_urls,
+            processedUrls: mediaUrls
+          });
+        }
+
+        return {
           ...post,
-          media_urls: Array.isArray(post.media_urls) ? post.media_urls : [],
+          media_urls: mediaUrls,
           media_types: Array.isArray(post.media_types) ? post.media_types : [],
-        })) as SupabasePost[],
+        };
+      });
+
+      return {
+        posts: processedPosts as SupabasePost[],
         hasMore: (typedPosts?.length || 0) === limit
       };
     } catch (error) {
@@ -1206,43 +1258,51 @@ class PostInteractionService {
       }
 
       // Create notification for the post owner (if not commenting on own post)
-      try {
-        // Get the post owner
-        const { data: postData } = await supabase
-          .from('posts')
-          .select('user_id')
-          .eq('id', postId)
-          .single();
-
-        if (postData && (postData as any).user_id !== userId) {
-          // Get commenter's profile
-          const { data: commenterProfile } = await supabaseClient
-            .from('profiles')
-            .select('username, display_name, avatar_url')
-            .eq('id', userId)
+      // Run notification creation in parallel without blocking the response
+      const notificationPromise = (async () => {
+        try {
+          // Get the post owner
+          const { data: postData } = await supabase
+            .from('posts')
+            .select('user_id')
+            .eq('id', postId)
             .single();
 
-          // Import NotificationService dynamically
-          const { NotificationService } = await import('./notificationService');
-          
-          const commenterName = (commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone';
-          await NotificationService.createNotification(
-            (postData as any).user_id,
-            'comment',
-            'New Comment',
-            `${commenterName} commented on your post`,
-            { postId, commentId: comment.id },
-            commenterProfile ? {
-              username: (commenterProfile as any).username,
-              display_name: (commenterProfile as any).display_name || (commenterProfile as any).username,
-              avatar_url: (commenterProfile as any).avatar_url || ''
-            } : undefined
-          );
+          if (postData && (postData as any).user_id !== userId) {
+            // Get commenter's profile
+            const { data: commenterProfile } = await supabaseClient
+              .from('profiles')
+              .select('username, display_name, avatar_url')
+              .eq('id', userId)
+              .single();
+
+            // Import NotificationService dynamically
+            const { NotificationService } = await import('./notificationService');
+            
+            const commenterName = (commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone';
+            
+            // Create notification without waiting for completion
+            NotificationService.createNotification(
+              (postData as any).user_id,
+              'comment',
+              'New Comment',
+              `${commenterName} commented on your post`,
+              { postId, commentId: comment.id },
+              commenterProfile ? {
+                username: (commenterProfile as any).username,
+                display_name: (commenterProfile as any).display_name || (commenterProfile as any).username,
+                avatar_url: (commenterProfile as any).avatar_url || ''
+              } : undefined
+            ).catch(notificationError => {
+              console.error('Error creating comment notification:', notificationError);
+            });
+          }
+        } catch (notificationError) {
+          console.error('Error creating comment notification:', notificationError);
         }
-      } catch (notificationError) {
-        console.error('Error creating comment notification:', notificationError);
-        // Don't fail the comment creation if notification fails
-      }
+      })();
+
+      // Don't wait for notification to complete - fire and forget
 
       return { success: true, message: 'Comment added successfully', comment };
     } catch (error) {
@@ -1574,7 +1634,7 @@ class TransactionService {
     try {
       console.log('🔍 Step 1: Checking wallet balance for user:', userId);
       // Check current balance from wallets table
-      const { data: wallet, error: walletError } = await (supabase as any)
+      let { data: wallet, error: walletError } = await (supabase as any)
         .from('wallets')
         .select('coin_balance')
         .eq('user_id', userId)
@@ -1582,7 +1642,41 @@ class TransactionService {
       
       console.log('💰 Wallet check result:', { wallet, walletError });
 
-      if (walletError) {
+      // If wallet doesn't exist (PGRST116 error), create it
+      if (walletError && walletError.code === 'PGRST116') {
+        console.log('🔧 Wallet not found, creating wallet for user:', userId);
+        
+        // Get user's profile to get their current coin balance
+        const { data: profile, error: profileError } = await (supabase as any)
+          .from('profiles')
+          .select('coin_balance')
+          .eq('id', userId)
+          .single();
+
+        if (profileError) {
+          console.error('❌ Error fetching user profile:', profileError);
+          return { success: false, message: 'Failed to fetch user profile' };
+        }
+
+        // Create wallet with current profile balance
+        const { error: createWalletError } = await (supabase as any)
+          .from('wallets')
+          .insert({
+            user_id: userId,
+            coin_balance: profile.coin_balance || 0,
+            hold_balance: 0,
+            updated_at: new Date().toISOString()
+          });
+
+        if (createWalletError) {
+          console.error('❌ Error creating wallet:', createWalletError);
+          return { success: false, message: 'Failed to create user wallet' };
+        }
+
+        console.log('✅ Wallet created successfully for user:', userId);
+        // Set wallet data for the rest of the function
+        wallet = { coin_balance: profile.coin_balance || 0 };
+      } else if (walletError) {
         console.error('❌ Error fetching user wallet:', walletError);
         return { success: false, message: 'Failed to fetch user balance' };
       }

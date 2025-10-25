@@ -26,29 +26,36 @@ export async function postProfileComment(profileId: string, userId: string, cont
     .select();
 
   // Create notification for the profile owner (if not commenting on own profile)
+  // Run notification creation in parallel without blocking the response
   if (!error && data && (data as any[]).length > 0 && profileId !== userId) {
-    try {
-      // Get commenter's profile
-      const { data: commenterProfile } = await supabaseClient
-        .from('profiles')
-        .select('username, display_name')
-        .eq('id', userId)
-        .single();
+    const notificationPromise = (async () => {
+      try {
+        // Get commenter's profile
+        const { data: commenterProfile } = await supabaseClient
+          .from('profiles')
+          .select('username, display_name')
+          .eq('id', userId)
+          .single();
 
-      // Import NotificationService dynamically
-      const { NotificationService } = await import('./notificationService');
-      
-      await NotificationService.createNotification(
-        profileId,
-        'comment',
-        '💬 New Profile Comment',
-        `${(commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone'} commented on your profile`,
-        { profileId, commentId: (data as any[])[0].id, commenterName: (commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone' }
-      );
-    } catch (notificationError) {
-      console.error('Error creating profile comment notification:', notificationError);
-      // Don't fail the comment creation if notification fails
-    }
+        // Import NotificationService dynamically
+        const { NotificationService } = await import('./notificationService');
+        
+        // Create notification without waiting for completion
+        NotificationService.createNotification(
+          profileId,
+          'comment',
+          '💬 New Profile Comment',
+          `${(commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone'} commented on your profile`,
+          { profileId, commentId: (data as any[])[0].id, commenterName: (commenterProfile as any)?.display_name || (commenterProfile as any)?.username || 'Someone' }
+        ).catch(notificationError => {
+          console.error('Error creating profile comment notification:', notificationError);
+        });
+      } catch (notificationError) {
+        console.error('Error creating profile comment notification:', notificationError);
+      }
+    })();
+
+    // Don't wait for notification to complete - fire and forget
   }
 
   return { data, error };

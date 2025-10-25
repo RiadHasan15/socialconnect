@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Head from "next/head";
 import MessagingInterface from "../components/MessagingInterface";
 import { NewConversationModal } from "../components/NewConversationModal";
+import { AuthGuard } from "../components/AuthGuard";
 import { useRouter } from "next/router";
 
 export default function MessagesPage() {
@@ -21,7 +22,7 @@ export default function MessagesPage() {
   };
 
   return (
-    <>
+    <AuthGuard>
       <Head>
         <title>Messages - Tip</title>
         <meta name="description" content="Send and receive messages on Tip" />
@@ -35,6 +36,6 @@ export default function MessagesPage() {
         onClose={() => setIsNewConversationModalOpen(false)}
         onStartConversation={handleStartNewConversation}
       />
-    </>
+    </AuthGuard>
   );
 }

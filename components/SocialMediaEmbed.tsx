@@ -176,11 +176,11 @@ export const SocialMediaEmbed = ({
     
     switch (platform) {
       case 'tiktok':
-        // Generate TikTok iframe embed for direct playback
+        // Generate TikTok embed using their official embed script
         const tiktokVideoId = extractTikTokVideoId(cleanUrl);
         if (tiktokVideoId) {
-          // Try different embed URL format that might not have scrollbars
-          const tiktokEmbed = `<iframe width="100%" height="700" src="https://www.tiktok.com/embed/${tiktokVideoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 12px; overflow: hidden !important; border: none !important; display: block !important; scrollbar-width: none !important; -ms-overflow-style: none !important;"></iframe>`;
+          // Use TikTok's official embed format with blockquote
+          const tiktokEmbed = `<blockquote class="tiktok-embed" cite="${cleanUrl}" data-video-id="${tiktokVideoId}" style="max-width: 605px; min-width: 325px;" ><section> <a target="_blank" title="@tiktok" href="${cleanUrl}">@tiktok</a> </section></blockquote>`;
           console.log('Using TikTok embed:', tiktokEmbed);
           return tiktokEmbed;
         }
@@ -428,6 +428,40 @@ export const SocialMediaEmbed = ({
       }
       
       return () => clearTimeout(timeoutId);
+    }
+  }, [embedData]);
+
+  // Load TikTok embed script when TikTok embed is ready
+  useEffect(() => {
+    if (embedData?.platform === 'tiktok' && embedData.isValid) {
+      console.log('Loading TikTok embed script...');
+      
+      // Check if TikTok embed script is already loaded
+      if (!document.querySelector('script[src*="tiktok.com/embed.js"]')) {
+        const script = document.createElement('script');
+        script.src = 'https://www.tiktok.com/embed.js';
+        script.async = true;
+        script.onload = () => {
+          console.log('TikTok embed script loaded');
+          // Process embeds after script loads
+          setTimeout(() => {
+            if (window.tiktokEmbed) {
+              window.tiktokEmbed.load();
+            }
+          }, 100);
+        };
+        script.onerror = () => {
+          console.error('Failed to load TikTok embed script');
+        };
+        document.head.appendChild(script);
+      } else {
+        // Script already exists, just process embeds
+        setTimeout(() => {
+          if (window.tiktokEmbed) {
+            window.tiktokEmbed.load();
+          }
+        }, 100);
+      }
     }
   }, [embedData]);
 

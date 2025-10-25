@@ -260,16 +260,8 @@ export default function TipSnapsComments({
     }
   };
 
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-    if (diffInSeconds < 60) return 'just now';
-    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-    return `${Math.floor(diffInSeconds / 86400)}d ago`;
-  };
+  // Import the standardized timestamp formatter
+  const { formatCommentTimestamp } = require('../helpers/timeUtils');
 
   const CommentItem = ({ comment, isReply = false }: { comment: CommentWithReplies; isReply?: boolean }) => (
     <div className={`${styles.commentItem} ${isReply ? styles.replyItem : ''}`}>
@@ -286,7 +278,7 @@ export default function TipSnapsComments({
             {comment.user?.display_name || comment.user?.username}
           </span>
           <span className={styles.commentTime}>
-            {formatTimeAgo(comment.created_at)}
+            {formatCommentTimestamp(comment.created_at)}
           </span>
         </div>
         

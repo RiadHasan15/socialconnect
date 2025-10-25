@@ -164,11 +164,21 @@ const TipSnapsPage: NextPage = () => {
   };
 
   const handleShare = (tipSnap: TipSnap) => {
+    console.log('Share button clicked for TipSnap:', tipSnap.id);
+    
     if (navigator.share) {
       navigator.share({
         title: tipSnap.title,
         text: tipSnap.description || 'Check out this TipSnap!',
         url: window.location.href + '/' + tipSnap.id,
+      }).then(() => {
+        console.log('Share successful');
+        toast.success('TipSnap shared successfully!');
+      }).catch((error) => {
+        console.error('Share failed:', error);
+        // Fallback to clipboard
+        navigator.clipboard.writeText(window.location.href + '/' + tipSnap.id);
+        toast.success('Link copied to clipboard!');
       });
     } else {
       navigator.clipboard.writeText(window.location.href + '/' + tipSnap.id);
@@ -177,10 +187,14 @@ const TipSnapsPage: NextPage = () => {
   };
 
   const handleShowComments = () => {
+    console.log('Comments button clicked');
     const currentTipSnap = tipSnaps[currentIndex];
     if (currentTipSnap) {
+      console.log('Opening comments for TipSnap:', currentTipSnap.id);
       setCurrentTipSnapId(currentTipSnap.id);
       setShowComments(true);
+    } else {
+      console.error('No current TipSnap found');
     }
   };
 
@@ -194,10 +208,14 @@ const TipSnapsPage: NextPage = () => {
   };
 
   const handleShowTipModal = () => {
+    console.log('Tip button clicked');
     const currentTipSnap = tipSnaps[currentIndex];
     if (currentTipSnap) {
+      console.log('Opening tip modal for TipSnap:', currentTipSnap.id);
       setCurrentTipSnap(currentTipSnap);
       setShowTipModal(true);
+    } else {
+      console.error('No current TipSnap found');
     }
   };
 
@@ -395,7 +413,7 @@ const TipSnapsPage: NextPage = () => {
             key={tipSnap.id}
             className={`${styles.videoSlide} ${index === currentIndex ? styles.active : ''}`}
             style={{
-              transform: `translateY(${(index - currentIndex) * 100}%)`,
+              transform: `translateY(${(index - currentIndex) * 100}vh)`,
               zIndex: index === currentIndex ? 10 : 1
             }}
           >

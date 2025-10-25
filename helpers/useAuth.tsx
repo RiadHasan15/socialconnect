@@ -279,6 +279,22 @@ export function AuthProvider({ children }) {
               updated_at: new Date().toISOString()
             }
           ]);
+
+          // Also create wallet for the user
+          try {
+            await (supabase as any).from('wallets').insert([
+              {
+                user_id: user.id,
+                coin_balance: 0,
+                hold_balance: 0,
+                updated_at: new Date().toISOString()
+              }
+            ]);
+            console.log('✅ Wallet created for new user:', user.id);
+          } catch (walletError) {
+            console.warn('⚠️ Failed to create wallet for user (may already exist):', walletError);
+            // Don't fail the registration if wallet creation fails
+          }
         }
       }
     };
@@ -868,34 +884,50 @@ export function useAuth() {
 // Real function to request creator mode (submits verification)
 export const requestCreatorModeApproval = async (userId, username) => {
   try {
-    const { error } = await (supabase as any)
-      .from('creator_verifications')
-      .insert([{
-        user_id: userId,
-        status: 'pending',
-        submitted_at: new Date().toISOString(),
-        verification_documents: [],
-        business_info: {},
-        personal_info: { username }
-      }]);
+    // Use the database function to handle the verification request
+    // This bypasses RLS issues by using a SECURITY DEFINER function
+    const { data, error } = await (supabase as any)
+      .rpc('request_creator_verification', {
+        p_user_id: userId,
+        p_username: username
+      });
 
     if (error) {
       console.error('Error requesting creator mode:', error);
       return { success: false, message: error.message };
     }
 
-    // Update user's creator mode status to pending
-    await (supabase as any)
-      .from('profiles')
-      .update({ creator_mode_status: 'pending' })
-      .eq('id', userId);
-
-    return { success: true, message: "Request sent to admin for approval." };
+    // The function returns a JSON object with success status and message
+    if (data && data.success) {
+      return { success: true, message: data.message };
+    } else {
+      return { success: false, message: data?.message || "Failed to submit request" };
+    }
   } catch (error) {
     console.error('Error in requestCreatorModeApproval:', error);
     return { success: false, message: "Failed to submit request" };
   };
 }
+
+// Function to get user's verification status
+export const getVerificationStatus = async (userId) => {
+  try {
+    const { data, error } = await (supabase as any)
+      .rpc('get_user_verification_status', {
+        p_user_id: userId
+      });
+
+    if (error) {
+      console.error('Error getting verification status:', error);
+      return { success: false, message: error.message };
+    }
+
+    return { success: true, data: data };
+  } catch (error) {
+    console.error('Error in getVerificationStatus:', error);
+    return { success: false, message: "Failed to get verification status" };
+  };
+};
 
 // Real function for admin approval (updates verification status)
 export const approveCreatorMode = async (userId) => {

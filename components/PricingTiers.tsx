@@ -31,7 +31,10 @@ interface PricingTiersProps {
 
 export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
   const [isLoading, setIsLoading] = useState<string | null>(null);
-  const { user } = useAuth() as any;
+  const { user, userProfile } = useAuth() as any;
+
+  // Get current user plan
+  const currentPlan = userProfile?.plan?.toLowerCase() || 'free';
 
   const tiers: PricingTier[] = [
     {
@@ -47,7 +50,7 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
         { name: "Location-based discovery", included: false },
         { name: "Create premium content", included: false },
       ],
-      buttonText: "Current Plan",
+      buttonText: currentPlan === 'free' ? "Current Plan" : "Downgrade to Free",
       icon: <X size={18} />,
     },
     {
@@ -63,7 +66,7 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
         { name: "Location-based discovery", included: true },
         { name: "Create premium content", included: true },
       ],
-      buttonText: "Upgrade to PRO",
+      buttonText: currentPlan === 'pro' ? "Current Plan" : currentPlan === 'elite' ? "Downgrade to PRO" : "Upgrade to PRO",
       // Stripe LIVE IDs
       // product: prod_T7Vb0EImLHCh7h
       // price:   price_1SBGZsLEj1WH3kB1R9xM4C88
@@ -86,7 +89,7 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
         { name: "Featured on homepage", included: true },
         { name: "Priority support", included: true },
       ],
-      buttonText: "Upgrade to ELITE",
+      buttonText: currentPlan === 'elite' ? "Current Plan" : "Upgrade to ELITE",
       // Stripe LIVE IDs
       // product: prod_T7VbIg6JhUOWsD
       // price:   price_1SBGa3LEj1WH3kB1ly5DzMJj
@@ -179,8 +182,8 @@ export const PricingTiers = ({ className = "" }: PricingTiersProps) => {
             
             <div className={styles.tierFooter}>
               <Button 
-                className={styles.tierButton}
-                disabled={tier.price === 0 || isLoading === tier.name}
+                className={`${styles.tierButton} ${tier.buttonText === "Current Plan" ? styles.currentPlanButton : ""}`}
+                disabled={tier.buttonText === "Current Plan" || isLoading === tier.name}
                 onClick={() => tier.priceId && handleSubscription(tier.priceId, tier.name)}
               >
                 {isLoading === tier.name ? "Processing..." : tier.buttonText}

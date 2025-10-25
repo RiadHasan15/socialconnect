@@ -2,13 +2,16 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { raffleService, Raffle, RaffleEntry, UserRaffleStats } from '../../helpers/raffleService';
+import { raffleService, Raffle, RaffleEntry } from '../../helpers/raffleService';
 import { Loading } from '../../components/Loading';
 import { ErrorDisplay } from '../../components/ErrorDisplay';
 import { Button } from '../../components/Button';
 import { Modal } from '../../components/Modal';
-import { Gift, Users, Clock, Trophy, Zap, ArrowLeft, ExternalLink, Copy, Star, Coins, Timer } from 'lucide-react';
-import styles from './raffle-detail.module.css';
+import { 
+  Gift, Users, Clock, Trophy, Zap, ArrowLeft, Copy, Star, Coins, Timer, 
+  Calendar, Ticket, Download, Share2, ChevronLeft, ChevronRight, Plus, Check
+} from 'lucide-react';
+import styles from './[id].module.css';
 
 // Helper to extract count value from number or object
 function getCountValue(val: any): number {
@@ -17,17 +20,28 @@ function getCountValue(val: any): number {
   return 0;
 }
 
+interface TicketOption {
+  quantity: number;
+  price: number;
+  discount?: string;
+}
+
 export default function RaffleDetailPage() {
   const router = useRouter();
   const { id } = router.query;
   
   const [raffle, setRaffle] = useState<Raffle | null>(null);
-  const [stats, setStats] = useState<UserRaffleStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [entryModalOpen, setEntryModalOpen] = useState(false);
-  const [referralModalOpen, setReferralModalOpen] = useState(false);
-  const [entryLoading, setEntryLoading] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [selectedTicketOption, setSelectedTicketOption] = useState<TicketOption | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'wallet' | 'paypal' | 'stripe'>('wallet');
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeTab, setActiveTab] = useState<'recent-buyers' | 'my-tickets'>('recent-buyers');
+  const [userTickets, setUserTickets] = useState<any[]>([]);
+  const [showAllBuyers, setShowAllBuyers] = useState(false);
+  const [showAllWinners, setShowAllWinners] = useState(false);
+  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -41,11 +55,7 @@ export default function RaffleDetailPage() {
       setError(null);
       
       const raffleResult = await raffleService.getRaffle(raffleId);
-      // Remove stats for now since we don't have the exact method
-      const statsResult = null;
-      
       setRaffle(raffleResult);
-      setStats(statsResult);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load raffle');
     } finally {
@@ -53,66 +63,79 @@ export default function RaffleDetailPage() {
     }
   };
 
-  const handleEntry = async (currency: 'coins' | 'rubies', amount: number) => {
-    if (!raffle) return;
-
-    try {
-      setEntryLoading(true);
-      await raffleService.enterRaffle(raffle.id, amount, currency);
-      
-      // Reload raffle details to show updated entry count
-      await loadRaffleDetails(raffle.id);
-      setEntryModalOpen(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to enter raffle');
-    } finally {
-      setEntryLoading(false);
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'live': return <Zap className={styles.statusIcon} />;
-      case 'coming_soon': return <Clock className={styles.statusIcon} />;
-      case 'closed': return <Trophy className={styles.statusIcon} />;
-      default: return <Gift className={styles.statusIcon} />;
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'live': return 'Live Now';
-      case 'coming_soon': return 'Coming Soon';
-      case 'closed': return 'Ended';
-      default: return status;
-    }
-  };
-
   const formatDate = (dateString: string | undefined | null) => {
     if (!dateString) return '';
-    // Manual parse for YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss formats
     let date: Date | null = null;
     if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
-      // Format: YYYY-MM-DD
       const [year, month, day] = dateString.split('-');
       date = new Date(Number(year), Number(month) - 1, Number(day));
     } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dateString)) {
-      // ISO format
       date = new Date(dateString);
     } else {
-      // Try native Date parsing
       date = new Date(dateString);
     }
     if (!date || isNaN(date.getTime())) {
-      console.warn('Invalid date string:', dateString);
       return dateString;
     }
     return date.toLocaleDateString('en-GB', {
       day: '2-digit',
-      month: 'long',
+      month: '2-digit',
       year: 'numeric',
     });
   };
+
+  const getCompletionPercentage = () => {
+    if (!raffle || !raffle.max_total_entries || raffle.max_total_entries === 0) return 0;
+    const totalEntries = getCountValue(raffle.total_entries);
+    const percentage = Math.round((totalEntries / raffle.max_total_entries) * 100);
+    return isNaN(percentage) || !isFinite(percentage) ? 0 : percentage;
+  };
+
+  const ticketOptions: TicketOption[] = raffle ? [
+    { quantity: 1, price: raffle.coin_entry_cost || 0.99 },
+    { quantity: 5, price: (raffle.coin_entry_cost || 0.99) * 5 * 0.9, discount: 'SAVE 10%' },
+    { quantity: 10, price: (raffle.coin_entry_cost || 0.99) * 10 * 0.9, discount: 'SAVE 10%' },
+    { quantity: 20, price: (raffle.coin_entry_cost || 0.99) * 20 * 0.85, discount: 'SAVE 15%' },
+  ] : [];
+
+  const handleTicketSelect = (option: TicketOption) => {
+    setSelectedTicketOption(option);
+  };
+
+  const handleBuyTickets = () => {
+    if (!selectedTicketOption) {
+      setSelectedTicketOption(ticketOptions[2]); // Default to 10 tickets
+    }
+    setPaymentModalOpen(true);
+  };
+
+  const processPayment = async () => {
+    if (!raffle || !selectedTicketOption) return;
+    
+    try {
+      // Process payment logic here
+      alert(`Processing payment for ${selectedTicketOption.quantity} tickets...`);
+      setPaymentModalOpen(false);
+    } catch (err) {
+      console.error('Payment failed:', err);
+    }
+  };
+
+  // Slideshow
+  const slides = raffle?.image_url ? [raffle.image_url, raffle.image_url, raffle.image_url] : [];
+  
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
+  useEffect(() => {
+    const interval = setInterval(nextSlide, 5000);
+    return () => clearInterval(interval);
+  }, [slides.length]);
 
   if (loading) {
     return (
@@ -136,18 +159,6 @@ export default function RaffleDetailPage() {
     );
   }
 
-  const getCompletionPercentage = () => {
-    if (raffle.max_total_entries && raffle.max_total_entries > 0) {
-      const totalEntries = getCountValue(raffle.total_entries);
-      const percentage = Math.round((totalEntries / raffle.max_total_entries) * 100);
-      return isNaN(percentage) || !isFinite(percentage) ? 0 : percentage;
-    }
-    return 0;
-  };
-
-  // Debug: Log the raffle status
-  console.log('Raffle detail page - Status:', raffle.status, 'Start:', raffle.start_time, 'End:', raffle.end_time);
-
   return (
     <>
       <Head>
@@ -155,422 +166,432 @@ export default function RaffleDetailPage() {
         <meta name="description" content={raffle.description || `Enter the ${raffle.title} raffle on SocialConnect`} />
       </Head>
 
-      <div className={styles.container}>
-        {/* Top Navigation */}
-        <div className={styles.topNav}>
+      <div className={styles.modernContainer}>
+        {/* Back Button */}
+        <div className={styles.backButtonContainer}>
           <Link href="/raffles" className={styles.backButton}>
-            <ArrowLeft className={styles.backIcon} />
-            <span>All Raffles</span>
+            <ArrowLeft size={20} />
+            <span>Back to Raffles</span>
           </Link>
-          
-          <div className={`${styles.statusBadge} ${styles[`status-${raffle.status}`]}`}>
-            {getStatusIcon(raffle.status)}
-            <span>{getStatusText(raffle.status)}</span>
-          </div>
         </div>
 
-        {/* Hero Banner */}
-        <div className={styles.heroBanner}>
-          <div className={styles.heroBackground}>
-            {raffle.image_url && (
-              <img src={raffle.image_url} alt={raffle.title} className={styles.heroBackgroundImage} />
-            )}
-            <div className={styles.heroOverlay}></div>
-          </div>
-          
-          <div className={styles.heroContentWrapper}>
-            <div className={styles.heroLeft}>
-              {raffle.image_url && (
-                <div className={styles.prizeImageContainer}>
-                  <img src={raffle.image_url} alt={raffle.title} className={styles.prizeImage} />
-                  {raffle.status === 'live' && (
-                    <div className={styles.livePulse}>
-                      <Zap className={styles.livePulseIcon} />
-                      <span>LIVE NOW</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-            
-            <div className={styles.heroRight}>
-              <div className={styles.prizeHeader}>
-                <h1 className={styles.prizeTitle}>{raffle.title}</h1>
-                {raffle.description && (
-                  <p className={styles.prizeDescription}>{raffle.description}</p>
-                )}
-              </div>
-
-              {/* Countdown/Timing */}
-              <div className={styles.timingCard}>
-                {raffle.status === 'coming_soon' ? (
-                  <>
-                    <div className={styles.timingLabel}>
-                      <Clock className={styles.timingIcon} />
-                      <span>Starts In</span>
-                    </div>
-                    <div className={styles.timingValue}>{formatDate(raffle.start_time)}</div>
-                  </>
-                ) : raffle.status === 'live' ? (
-                  <>
-                    <div className={styles.timingLabel}>
-                      <Timer className={styles.timingIcon} />
-                      <span>Ends In</span>
-                    </div>
-                    <div className={styles.timingValue}>{formatDate(raffle.end_time)}</div>
-                  </>
-                ) : (
-                  <>
-                    <div className={styles.timingLabel}>
-                      <Trophy className={styles.timingIcon} />
-                      <span>Ended</span>
-                    </div>
-                    <div className={styles.timingValue}>{formatDate(raffle.end_time)}</div>
-                  </>
-                )}
-              </div>
-
-              {/* Entry Pricing */}
-              <div className={styles.pricingCards}>
-                {raffle.coin_entry_cost > 0 && (
-                  <div className={styles.pricingCard}>
-                    <div className={styles.pricingIcon}>🪙</div>
-                    <div className={styles.pricingAmount}>{raffle.coin_entry_cost}</div>
-                    <div className={styles.pricingLabel}>Coins per entry</div>
-                  </div>
-                )}
-                {raffle.ruby_entry_cost > 0 && (
-                  <div className={styles.pricingCard}>
-                    <div className={styles.pricingIcon}>💎</div>
-                    <div className={styles.pricingAmount}>{raffle.ruby_entry_cost}</div>
-                    <div className={styles.pricingLabel}>Rubies per entry</div>
-                  </div>
-                )}
-              </div>
-
-              {/* Action Buttons */}
-              {raffle.status === 'live' && (
-                <div className={styles.actionButtons}>
-                  <button 
-                    className={styles.primaryAction}
-                    onClick={() => setEntryModalOpen(true)}
-                  >
-                    <Gift className={styles.actionIcon} />
-                    <span>Enter Raffle Now</span>
-                    <span className={styles.actionArrow}>→</span>
-                  </button>
-                  
-                  <button 
-                    className={styles.secondaryAction}
-                    onClick={() => setReferralModalOpen(true)}
-                  >
-                    <Users className={styles.actionIcon} />
-                    <span>Share & Earn Entries</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Bar */}
-        <div className={styles.statsBar}>
-          <div className={styles.statsBarInner}>
-            <div className={styles.statItem}>
-              <div className={styles.statIconWrapper}>
-                <Users className={styles.statItemIcon} />
-              </div>
-              <div className={styles.statItemContent}>
-                <div className={styles.statItemValue}>{raffle.total_participants || 0}</div>
-                <div className={styles.statItemLabel}>Participants</div>
-              </div>
-            </div>
-            
-            <div className={styles.statDivider}></div>
-            
-            <div className={styles.statItem}>
-              <div className={styles.statIconWrapper}>
-                <Gift className={styles.statItemIcon} />
-              </div>
-              <div className={styles.statItemContent}>
-                <div className={styles.statItemValue}>{getCountValue(raffle.total_entries)}</div>
-                <div className={styles.statItemLabel}>Total Entries</div>
-              </div>
-            </div>
-            
-            {raffle.user_entry_count && raffle.user_entry_count > 0 && (
+        {/* Slideshow Section */}
+        <div className={styles.ticketContainer}>
+          <div className={styles.slideshow}>
+            {slides.length > 0 && (
               <>
-                <div className={styles.statDivider}></div>
-                <div className={styles.statItem}>
-                  <div className={styles.statIconWrapper}>
-                    <Star className={styles.statItemIcon} />
-                  </div>
-                  <div className={styles.statItemContent}>
-                    <div className={styles.statItemValue}>{raffle.user_entry_count}</div>
-                    <div className={styles.statItemLabel}>Your Entries</div>
-                  </div>
-                </div>
-              </>
-            )}
-            
-            {raffle.user_entry_count && raffle.total_entries > 0 && (
-              <>
-                <div className={styles.statDivider}></div>
-                <div className={styles.statItem}>
-                  <div className={styles.statIconWrapper}>
-                    <Trophy className={styles.statItemIcon} />
-                  </div>
-                  <div className={styles.statItemContent}>
-                    <div className={styles.statItemValue}>
-                      {Math.round((raffle.user_entry_count / getCountValue(raffle.total_entries)) * 100) || 0}%
-                    </div>
-                    <div className={styles.statItemLabel}>Win Probability</div>
-                  </div>
-                </div>
+                <button className={`${styles.slideArrow} ${styles.left}`} onClick={prevSlide}>
+                  <ChevronLeft />
+                </button>
+                <button className={`${styles.slideArrow} ${styles.right}`} onClick={nextSlide}>
+                  <ChevronRight />
+                </button>
+                
+                {slides.map((slide, index) => (
+                  <img
+                    key={index}
+                    src={slide}
+                    alt={raffle.title}
+                    className={`${styles.slide} ${index === currentSlide ? styles.active : ''}`}
+                  />
+                ))}
+                
+                {/* Countdown Overlay */}
+                <CountdownTimer endTime={raffle.status === 'coming_soon' ? raffle.start_time : raffle.end_time} />
               </>
             )}
           </div>
+
+          {/* Prize Details */}
+          <div className={styles.prizeDetails}>
+            <div className={styles.titleContainer}>
+              <h2 className={styles.prizeTitle}>{raffle.title}</h2>
+              <div className={styles.titlePrice}>
+                {raffle.coin_entry_cost ? `${raffle.coin_entry_cost} coins` : '£0.99'}
+              </div>
+            </div>
+
+            {/* Draw Info */}
+            <div className={styles.drawInfo}>
+              <div className={styles.infoBox}>
+                <div className={styles.infoIcon}><Calendar /></div>
+                <div className={styles.infoLabel}>Draw Date</div>
+                <div className={styles.infoValue}>{formatDate(raffle.end_time)}</div>
+              </div>
+              <div className={styles.infoBox}>
+                <div className={styles.infoIcon}><Ticket /></div>
+                <div className={styles.infoLabel}>Tickets Sold</div>
+                <div className={styles.infoValue}>{getCountValue(raffle.total_entries)}/{raffle.max_total_entries || 200}</div>
+              </div>
+              <div className={styles.infoBox}>
+                <div className={styles.infoIcon}><Timer /></div>
+                <div className={styles.infoLabel}>Tickets Remaining</div>
+                <div className={styles.infoValue}>{(raffle.max_total_entries || 200) - getCountValue(raffle.total_entries)}</div>
+              </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div className={styles.progressContainer}>
+              <div className={styles.progressText}>
+                <span>{getCompletionPercentage()}% sold</span>
+                <span style={{ color: '#e41e3f', fontWeight: 'bold' }}>
+                  {raffle.max_total_entries || 200} tickets available
+                </span>
+              </div>
+              <div className={styles.progressBar}>
+                <div 
+                  className={styles.progressFill} 
+                  style={{ width: `${getCompletionPercentage()}%` }}
+                ></div>
+              </div>
+            </div>
+
+            {/* Ticket Grid */}
+            <div className={styles.ticketGrid}>
+              {ticketOptions.map((option, index) => (
+                <div
+                  key={index}
+                  className={`${styles.ticketOption} ${selectedTicketOption?.quantity === option.quantity ? styles.selected : ''}`}
+                  onClick={() => handleTicketSelect(option)}
+                >
+                  <div className={styles.ticketQuantity}>{option.quantity} Ticket{option.quantity > 1 ? 's' : ''}</div>
+                  <div className={styles.ticketPrice}>£{option.price.toFixed(2)}</div>
+                  {option.discount && <div className={styles.ticketDiscount}>{option.discount}</div>}
+                </div>
+              ))}
+            </div>
+
+            {/* Buy Button */}
+            <button className={styles.buyBtn} onClick={handleBuyTickets}>
+              Buy {selectedTicketOption?.quantity || 10} Tickets for £{(selectedTicketOption?.price || ticketOptions[2].price).toFixed(2)} ⚡
+            </button>
+          </div>
         </div>
 
-        {/* Progress Section */}
-        {raffle.max_total_entries && raffle.max_total_entries > 0 && (
-          <div className={styles.progressSection}>
-            <div className={styles.progressHeader}>
-              <div className={styles.progressLabel}>
-                <span className={styles.progressTitle}>Entry Progress</span>
-                <span className={styles.progressPercentage}>{getCompletionPercentage()}%</span>
-              </div>
-              <div className={styles.progressCount}>
-                {getCountValue(raffle.total_entries)} / {raffle.max_total_entries} entries
-              </div>
+        {/* Tabbed Section */}
+        <div className={styles.tabsContainer}>
+          <div className={styles.tabsHeader}>
+            <div
+              className={`${styles.tab} ${activeTab === 'recent-buyers' ? styles.active : ''}`}
+              onClick={() => setActiveTab('recent-buyers')}
+            >
+              Recent Buyers
             </div>
-            <div className={styles.progressBarWrapper}>
-              <div 
-                className={styles.progressBarFill}
-                style={{ width: `${getCompletionPercentage()}%` }}
-              >
-                <div className={styles.progressBarGlow}></div>
-              </div>
+            <div
+              className={`${styles.tab} ${activeTab === 'my-tickets' ? styles.active : ''}`}
+              onClick={() => setActiveTab('my-tickets')}
+            >
+              My Tickets
             </div>
           </div>
-        )}
 
-        {/* How to Enter Section */}
-        {raffle.status === 'live' && (
-          <div className={styles.howToEnterSection}>
-            <h2 className={styles.sectionTitle}>How to Enter</h2>
-            <div className={styles.howToEnterGrid}>
-              <div className={styles.howToEnterCard}>
-                <div className={styles.howToEnterStep}>1</div>
-                <div className={styles.howToEnterIcon}>🎯</div>
-                <h3>Choose Your Currency</h3>
-                <p>Select between coins or rubies to purchase your raffle entries</p>
-              </div>
-              
-              <div className={styles.howToEnterCard}>
-                <div className={styles.howToEnterStep}>2</div>
-                <div className={styles.howToEnterIcon}>🎫</div>
-                <h3>Buy Entries</h3>
-                <p>Purchase as many entries as you want (up to {raffle.max_entries_per_user || 10} per user)</p>
-              </div>
-              
-              <div className={styles.howToEnterCard}>
-                <div className={styles.howToEnterStep}>3</div>
-                <div className={styles.howToEnterIcon}>🎁</div>
-                <h3>Win Amazing Prizes</h3>
-                <p>Winners will be randomly selected when the raffle ends</p>
-              </div>
-            </div>
+          <div className={styles.tabsContent}>
+            {activeTab === 'recent-buyers' && (
+              <RecentBuyersTab showAll={showAllBuyers} onLoadMore={() => setShowAllBuyers(true)} />
+            )}
+            {activeTab === 'my-tickets' && (
+              <MyTicketsTab tickets={userTickets} onBuyMore={handleBuyTickets} />
+            )}
           </div>
-        )}
+        </div>
 
-        {/* Entry Modal */}
-        <EntryModal
-          raffle={raffle}
-          open={entryModalOpen}
-          onClose={() => setEntryModalOpen(false)}
-          onEntry={handleEntry}
-          loading={entryLoading}
-        />
+        {/* Recent Winners Section */}
+        <RecentWinnersSection showAll={showAllWinners} onLoadMore={() => setShowAllWinners(true)} />
 
-        {/* Referral Modal */}
-        <ReferralModal
-          raffleId={raffle.id}
-          open={referralModalOpen}
-          onClose={() => setReferralModalOpen(false)}
+        {/* FAQs Section */}
+        <FAQSection activeFaqIndex={activeFaqIndex} onToggleFaq={setActiveFaqIndex} />
+
+        {/* Back Button */}
+        <div style={{ textAlign: 'center', margin: '20px 0' }}>
+          <Link href="/raffles" className={styles.backButton}>
+            <ArrowLeft />
+            Back to Raffles
+          </Link>
+        </div>
+
+        {/* Payment Modal */}
+        <PaymentModal
+          open={paymentModalOpen}
+          onClose={() => setPaymentModalOpen(false)}
+          ticketOption={selectedTicketOption || ticketOptions[2]}
+          selectedPaymentMethod={selectedPaymentMethod}
+          onSelectPaymentMethod={setSelectedPaymentMethod}
+          onProcessPayment={processPayment}
         />
       </div>
     </>
   );
 }
 
-// Entry Modal Component
-interface EntryModalProps {
-  raffle: Raffle;
-  open: boolean;
-  onClose: () => void;
-  onEntry: (currency: 'coins' | 'rubies', amount: number) => void;
-  loading: boolean;
-}
+// Countdown Timer Component
+function CountdownTimer({ endTime }: { endTime: string }) {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
-function EntryModal({ raffle, open, onClose, onEntry, loading }: EntryModalProps) {
-  const [currency, setCurrency] = useState<'coins' | 'rubies'>('coins');
-  const [entries, setEntries] = useState(1);
+  useEffect(() => {
+    const updateTimer = () => {
+      const now = new Date().getTime();
+      let endDate = new Date(endTime);
+      
+      if (/^\d{4}-\d{2}-\d{2}$/.test(endTime)) {
+        const [year, month, day] = endTime.split('-');
+        endDate = new Date(Number(year), Number(month) - 1, Number(day));
+      }
+      
+      const end = endDate.getTime();
+      const difference = end - now;
 
-  const getCost = () => {
-    return currency === 'coins' 
-      ? (raffle.coin_entry_cost || 0) * entries
-      : (raffle.ruby_entry_cost || 0) * entries;
-  };
-
-  const handleSubmit = () => {
-    onEntry(currency, entries);
-  };
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+          minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
+          seconds: Math.floor((difference % (1000 * 60)) / 1000)
+        });
+      }
+    };
+    
+    updateTimer();
+    const timer = setInterval(updateTimer, 1000);
+    return () => clearInterval(timer);
+  }, [endTime]);
 
   return (
-    <Modal open={open} onClose={onClose} title="Enter Raffle">
-      <div className={styles.entryForm}>
-        <div className={styles.currencySelect}>
-          {raffle.coin_entry_cost && raffle.coin_entry_cost > 0 && (
-            <label className={styles.currencyOption}>
-              <input
-                type="radio"
-                name="currency"
-                value="coins"
-                checked={currency === 'coins'}
-                onChange={(e) => setCurrency(e.target.value as 'coins')}
-              />
-              <span>Coins ({raffle.coin_entry_cost} per entry)</span>
-            </label>
-          )}
-          
-          {raffle.ruby_entry_cost && raffle.ruby_entry_cost > 0 && (
-            <label className={styles.currencyOption}>
-              <input
-                type="radio"
-                name="currency"
-                value="rubies"
-                checked={currency === 'rubies'}
-                onChange={(e) => setCurrency(e.target.value as 'rubies')}
-              />
-              <span>Rubies ({raffle.ruby_entry_cost} per entry)</span>
-            </label>
-          )}
-        </div>
-
-        <div className={styles.entryCount}>
-          <label htmlFor="entries">Number of Entries:</label>
-          <input
-            id="entries"
-            type="number"
-            min="1"
-            max="10"
-            value={entries}
-            onChange={(e) => setEntries(Math.max(1, parseInt(e.target.value) || 1))}
-          />
-        </div>
-
-        <div className={styles.costSummary}>
-          Total Cost: {getCost()} {currency}
-        </div>
-
-        <div className={styles.modalActions}>
-          <Button variant="outline" onClick={onClose} disabled={loading}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleSubmit} loading={loading}>
-            Enter Raffle
-          </Button>
-        </div>
+    <div className={styles.countdownOverlay}>
+      <div className={styles.countdownBox}>
+        <span className={styles.countdownValue}>{String(timeLeft.days).padStart(2, '0')}</span>
+        <span className={styles.countdownLabel}>Days</span>
       </div>
-    </Modal>
+      <div className={styles.countdownBox}>
+        <span className={styles.countdownValue}>{String(timeLeft.hours).padStart(2, '0')}</span>
+        <span className={styles.countdownLabel}>Hours</span>
+      </div>
+      <div className={styles.countdownBox}>
+        <span className={styles.countdownValue}>{String(timeLeft.minutes).padStart(2, '0')}</span>
+        <span className={styles.countdownLabel}>Mins</span>
+      </div>
+      <div className={styles.countdownBox}>
+        <span className={styles.countdownValue}>{String(timeLeft.seconds).padStart(2, '0')}</span>
+        <span className={styles.countdownLabel}>Secs</span>
+      </div>
+    </div>
   );
 }
 
-// Referral Modal Component
-interface ReferralModalProps {
-  raffleId: string;
-  open: boolean;
-  onClose: () => void;
-}
+// Recent Buyers Tab
+function RecentBuyersTab({ showAll, onLoadMore }: { showAll: boolean; onLoadMore: () => void }) {
+  const buyers = [
+    { name: 'Emily Johnson', avatar: 'https://i.pravatar.cc/100?img=1', tickets: 5, time: '5 min ago' },
+    { name: 'Michael Chen', avatar: 'https://i.pravatar.cc/100?img=2', tickets: 10, time: '12 min ago' },
+    { name: 'Sophia Williams', avatar: 'https://i.pravatar.cc/100?img=3', tickets: 20, time: '18 min ago' },
+    { name: 'David Brown', avatar: 'https://i.pravatar.cc/100?img=4', tickets: 2, time: '24 min ago' },
+    { name: 'Olivia Martinez', avatar: 'https://i.pravatar.cc/100?img=5', tickets: 15, time: '31 min ago' },
+  ];
 
-function ReferralModal({ raffleId, open, onClose }: ReferralModalProps) {
-  const [referralLink, setReferralLink] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      generateReferralLink();
-    }
-  }, [open]);
-
-  const generateReferralLink = async () => {
-    try {
-      setLoading(true);
-      const link = await raffleService.generateReferralLink(raffleId);
-      setReferralLink(`${window.location.origin}/signup?ref=${link.referral_code}`);
-    } catch (err) {
-      console.error('Failed to generate referral link:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(referralLink);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy link:', err);
-    }
-  };
+  const displayedBuyers = showAll ? buyers : buyers.slice(0, 3);
 
   return (
-    <Modal open={open} onClose={onClose} title="Share & Earn Entries">
-      <div className={styles.referralContent}>
-        <p>
-          Invite friends to join SocialConnect and earn bonus entries for this raffle!
-          You'll get 1 bonus entry for each friend who signs up using your link.
+    <div className={styles.buyersSection}>
+      <h2 className={styles.sectionTitle}>Recent Buyers</h2>
+      <div className={styles.buyersList}>
+        {displayedBuyers.map((buyer, index) => (
+          <div key={index} className={styles.buyerItem}>
+            <img src={buyer.avatar} alt={buyer.name} className={styles.buyerAvatar} />
+            <div className={styles.buyerDetails}>
+              <div className={styles.buyerName}>{buyer.name}</div>
+              <div className={styles.buyerInfo}>
+                <span>Bought</span>
+                <span className={styles.ticketCount}>{buyer.tickets} tickets</span>
+                <span className={styles.buyerTime}>{buyer.time}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {!showAll && (
+        <div className={styles.loadMoreContainer}>
+          <button className={styles.loadMoreBtn} onClick={onLoadMore}>
+            <Plus /> Load More Buyers
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// My Tickets Tab
+function MyTicketsTab({ tickets, onBuyMore }: { tickets: any[]; onBuyMore: () => void }) {
+  if (tickets.length === 0) {
+    return (
+      <div className={styles.noTickets}>
+        <Ticket style={{ fontSize: '50px', color: '#e0e7ff', marginBottom: '15px' }} />
+        <h3>No Tickets Yet</h3>
+        <p>You haven't purchased any tickets for this raffle yet.</p>
+        <button className={styles.buyBtn} onClick={onBuyMore}>
+          Buy Tickets Now
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.myTicketsSection}>
+      {/* Render user tickets here */}
+    </div>
+  );
+}
+
+// Recent Winners Section
+function RecentWinnersSection({ showAll, onLoadMore }: { showAll: boolean; onLoadMore: () => void }) {
+  const winners = [
+    { prize: '£2000 Jet2 Holiday', name: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/100?img=10', tickets: 3, date: '10/07/2023', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945' },
+    { prize: 'Bali Luxury Resort', name: 'Michael Chen', avatar: 'https://i.pravatar.cc/100?img=11', tickets: 5, date: '28/06/2023', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb' },
+  ];
+
+  return (
+    <div className={styles.winnersSection}>
+      <h2 className={styles.sectionTitle}>Recent Winners</h2>
+      <div className={styles.winnersGrid}>
+        {winners.map((winner, index) => (
+          <div key={index} className={styles.winnerCard}>
+            <div className={styles.winnerImage} style={{ backgroundImage: `url(${winner.image})` }}></div>
+            <div className={styles.winnerDetails}>
+              <div className={styles.winnerPrize}>{winner.prize}</div>
+              <div className={styles.winnerInfo}>
+                <img src={winner.avatar} alt={winner.name} className={styles.winnerAvatar} />
+                <div className={styles.winnerName}>{winner.name}</div>
+                <div className={styles.winnerBadge}>Winner</div>
+              </div>
+              <div className={styles.winnerStats}>
+                <div className={styles.statItem}>
+                  <div className={styles.statLabel}>Tickets Bought</div>
+                  <div className={styles.statValue}>{winner.tickets}</div>
+                </div>
+                <div className={styles.statItem}>
+                  <div className={styles.statLabel}>Draw Date</div>
+                  <div className={styles.statValue}>{winner.date}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// FAQ Section
+function FAQSection({ activeFaqIndex, onToggleFaq }: { activeFaqIndex: number | null; onToggleFaq: (index: number | null) => void }) {
+  const faqs = [
+    {
+      question: 'How many times can I enter this competition?',
+      answer: 'You can enter this competition as many times as you wish! There\'s no limit to the number of tickets you can purchase. The more tickets you buy, the higher your chances of winning!'
+    },
+    {
+      question: 'How is the winner chosen?',
+      answer: 'The winner is selected through a completely transparent and fair process using a certified random number generator. This ensures that every ticket has an equal chance of winning.'
+    },
+    {
+      question: 'When will the winner be announced?',
+      answer: 'The draw will take place at the specified draw date and time shown on the raffle page. Winners will be notified immediately via email and their name will be displayed on the winners page.'
+    },
+    {
+      question: 'What does the holiday prize include?',
+      answer: 'The holiday prize includes the full value as stated, which can be used towards flights, accommodation, and other travel expenses. Full terms and conditions apply.'
+    },
+    {
+      question: 'How will I receive my tickets?',
+      answer: 'Your tickets will be automatically added to your account immediately after purchase. You can view all your tickets in the "My Tickets" tab on this page.'
+    },
+    {
+      question: 'Are there any age restrictions?',
+      answer: 'Yes, you must be 18 years or older to enter this competition. By purchasing tickets, you confirm that you meet the age requirement and agree to our terms and conditions.'
+    },
+  ];
+
+  return (
+    <div className={styles.faqsSection}>
+      <div className={styles.faqsContainer}>
+        <h2 className={styles.faqsTitle}>
+          Frequently <span>Asked</span> Questions
+        </h2>
+        {faqs.map((faq, index) => (
+          <div
+            key={index}
+            className={`${styles.faqItem} ${activeFaqIndex === index ? styles.active : ''}`}
+          >
+            <button 
+              className={styles.faqQuestion} 
+              onClick={() => onToggleFaq(activeFaqIndex === index ? null : index)}
+            >
+              <span className={styles.faqQuestionText}>{faq.question}</span>
+              <div className={styles.faqIcon}>
+                <Plus size={18} />
+              </div>
+            </button>
+            <div className={styles.faqAnswer}>
+              <p>{faq.answer}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Payment Modal
+interface PaymentModalProps {
+  open: boolean;
+  onClose: () => void;
+  ticketOption: TicketOption;
+  selectedPaymentMethod: 'wallet' | 'paypal' | 'stripe';
+  onSelectPaymentMethod: (method: 'wallet' | 'paypal' | 'stripe') => void;
+  onProcessPayment: () => void;
+}
+
+function PaymentModal({ open, onClose, ticketOption, selectedPaymentMethod, onSelectPaymentMethod, onProcessPayment }: PaymentModalProps) {
+  if (!open) return null;
+
+  return (
+    <div className={styles.paymentModal} onClick={onClose}>
+      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <span className={styles.closeModal} onClick={onClose}>&times;</span>
+        <h2 className={styles.modalTitle}>Complete Your Purchase</h2>
+        <p className={styles.modalSubtitle}>Select your preferred payment method</p>
+        <p className={styles.modalPrice}>
+          Buying {ticketOption.quantity} tickets for <span>£{ticketOption.price.toFixed(2)}</span>
         </p>
 
-        {loading ? (
-          <Loading variant="spinner" />
-        ) : (
-          <div className={styles.referralLink}>
-            <input
-              type="text"
-              value={referralLink}
-              readOnly
-              className={styles.linkInput}
-            />
-            <Button
-              variant="outline"
-              onClick={copyLink}
-              className={styles.copyButton}
-            >
-              <Copy className={styles.buttonIcon} />
-              {copied ? 'Copied!' : 'Copy'}
-            </Button>
+        <div className={styles.paymentOptions}>
+          <div
+            className={`${styles.paymentBtn} ${selectedPaymentMethod === 'wallet' ? styles.selected : ''}`}
+            onClick={() => onSelectPaymentMethod('wallet')}
+          >
+            <div className={`${styles.paymentIcon} ${styles.walletIcon}`}>💼</div>
+            Wallet Payment
+            <Check className={styles.checkIcon} />
           </div>
-        )}
-
-        <div className={styles.shareButtons}>
-          <Button
-            variant="outline"
-            onClick={() => window.open(`https://twitter.com/intent/tweet?text=Join me on SocialConnect!&url=${encodeURIComponent(referralLink)}`, '_blank')}
+          <div
+            className={`${styles.paymentBtn} ${selectedPaymentMethod === 'paypal' ? styles.selected : ''}`}
+            onClick={() => onSelectPaymentMethod('paypal')}
           >
-            Share on Twitter
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(referralLink)}`, '_blank')}
+            <div className={`${styles.paymentIcon} ${styles.paypalIcon}`}>💳</div>
+            PayPal
+            <Check className={styles.checkIcon} />
+          </div>
+          <div
+            className={`${styles.paymentBtn} ${selectedPaymentMethod === 'stripe' ? styles.selected : ''}`}
+            onClick={() => onSelectPaymentMethod('stripe')}
           >
-            Share on Facebook
-          </Button>
+            <div className={`${styles.paymentIcon} ${styles.stripeIcon}`}>💰</div>
+            Stripe
+            <Check className={styles.checkIcon} />
+          </div>
         </div>
+
+        <button className={styles.buyBtn} onClick={onProcessPayment}>
+          Confirm Payment
+        </button>
       </div>
-    </Modal>
+    </div>
   );
 }

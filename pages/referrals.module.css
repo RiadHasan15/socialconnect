@@ -27,6 +27,20 @@
   line-height: 1.6;
 }
 
+/* Dark mode styles */
+.dark .container {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark .title {
+  color: var(--foreground) !important;
+}
+
+.dark .subtitle {
+  color: var(--muted-foreground) !important;
+}
+
 .loading {
   display: flex;
   justify-content: center;
@@ -175,5 +189,159 @@
   
   .comingSoon li {
     color: #cccccc;
+  }
+}
+
+/* =============================================
+   DARK MODE STYLES
+   ============================================= */
+
+.dark .loading {
+  color: var(--muted-foreground);
+}
+
+.dark .loginPrompt {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .loginPrompt h1 {
+  color: var(--foreground);
+}
+
+.dark .loginPrompt p {
+  color: var(--muted-foreground);
+}
+
+.dark .loginButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .loginButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .comingSoon {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.dark .comingSoon h2 {
+  color: var(--foreground);
+}
+
+.dark .comingSoon p {
+  color: var(--muted-foreground);
+}
+
+.dark .comingSoon li {
+  color: var(--muted-foreground);
+}
+
+.dark .comingSoonButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .comingSoonButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .referralCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .referralCard:hover {
+  border-color: var(--primary);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark .referralTitle {
+  color: var(--foreground);
+}
+
+.dark .referralDescription {
+  color: var(--muted-foreground);
+}
+
+.dark .referralReward {
+  color: var(--accent);
+}
+
+.dark .referralButton {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .referralButton:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dark .referralButton:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.dark .statsCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.dark .statsTitle {
+  color: var(--foreground);
+}
+
+.dark .statsValue {
+  color: var(--accent);
+}
+
+.dark .statsLabel {
+  color: var(--muted-foreground);
+}
+
+.dark .copyButton {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.dark .copyButton:hover {
+  background: var(--secondary);
+  opacity: 0.9;
+}
+
+.dark .shareButton {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.dark .shareButton:hover {
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+/* Mobile dark mode adjustments */
+@media (max-width: 768px) {
+  .dark .container {
+    padding: 1rem;
+  }
+  
+  .dark .title {
+    font-size: 2rem;
+  }
+  
+  .dark .subtitle {
+    font-size: 1rem;
+  }
+  
+  .dark .referralCard {
+    margin-bottom: 1rem;
   }
 }

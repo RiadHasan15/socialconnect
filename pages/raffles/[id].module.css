@@ -1,0 +1,976 @@
+.container {
+  background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.modernContainer {
+  background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Back Button */
+.backButtonContainer {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto 20px;
+  padding: 0 20px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: white;
+  color: #333;
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.backButton:hover {
+  background: #f8f9fa;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.backButton svg {
+  transition: transform 0.3s ease;
+}
+
+.backButton:hover svg {
+  transform: translateX(-4px);
+}
+
+.loadingContainer,
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 20px;
+}
+
+.ticketContainer {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+
+.ticketContainer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(to right, #1a2a6c, #b21f1f, #fdbb2d);
+  z-index: 1;
+}
+
+/* Slideshow */
+.slideshow {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  object-fit: cover;
+}
+
+.slide.active {
+  opacity: 1;
+}
+
+.slideArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.2s;
+}
+
+.slideArrow:hover {
+  background: #e41e3f;
+}
+
+.slideArrow.left {
+  left: 15px;
+}
+
+.slideArrow.right {
+  right: 15px;
+}
+
+/* Countdown */
+.countdownOverlay {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 8px;
+  padding: 8px 15px;
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+}
+
+.countdownBox {
+  text-align: center;
+  min-width: 40px;
+}
+
+.countdownValue {
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  display: block;
+}
+
+.countdownLabel {
+  font-size: 10px;
+  color: #ddd;
+  margin-top: 2px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Prize Details */
+.prizeDetails {
+  padding: 20px;
+}
+
+.titleContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 10px;
+}
+
+.prizeTitle {
+  color: #2a52be;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  flex: 1;
+}
+
+.titlePrice {
+  font-size: 22px;
+  font-weight: bold;
+  color: #fff;
+  background: #e41e3f;
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: 1px solid #e41e3f;
+  box-shadow: 0 3px 6px rgba(228, 30, 63, 0.3);
+  white-space: nowrap;
+}
+
+/* Draw Info */
+.drawInfo {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0;
+  gap: 10px;
+}
+
+.infoBox {
+  text-align: center;
+  padding: 12px 8px;
+  background: linear-gradient(135deg, #f8f9ff, #eef1ff);
+  border-radius: 8px;
+  flex: 1;
+  border: 1px solid #e0e7ff;
+  box-shadow: 0 2px 8px rgba(42, 82, 190, 0.1);
+}
+
+.infoIcon {
+  color: #2a52be;
+  margin-bottom: 5px;
+}
+
+.infoLabel {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 3px;
+}
+
+.infoValue {
+  font-weight: bold;
+  font-size: 16px;
+  color: #e41e3f;
+}
+
+/* Progress */
+.progressContainer {
+  margin: 20px 0;
+  background: #f5f5f5;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.progressTotal {
+  color: #e41e3f;
+  font-weight: bold;
+}
+
+.progressBar {
+  height: 12px;
+  background: #eee;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #ffd0d0 inset;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #e41e3f 0%, #fa2a52 100%);
+  transition: width 0.5s cubic-bezier(0.36, 2, 0.41, 0.97);
+  animation: progressMove 1.2s cubic-bezier(0.36, 2, 0.41, 0.97);
+}
+
+@keyframes progressMove {
+  from {
+    width: 0;
+  }
+}
+
+/* Ticket Grid */
+.ticketGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.ticketOption {
+  padding: 12px 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  background: #fff;
+  color: #2a52be;
+}
+
+.ticketOption:hover {
+  border-color: #2a52be;
+  box-shadow: 0 2px 8px rgba(42, 82, 190, 0.12);
+  background: #f7f8fa;
+  color: #e41e3f;
+}
+
+.ticketOption.selected {
+  background: linear-gradient(135deg, #1a2a6c, #2a52be);
+  color: #fff;
+  border-color: #1a2a6c;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(26, 42, 108, 0.3);
+}
+
+.ticketOption.selected .ticketPrice {
+  background: #e41e3f;
+  color: #fff;
+}
+
+.ticketQuantity {
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.ticketPrice {
+  background: #f0f2f5;
+  color: #e41e3f;
+  font-weight: bold;
+  font-size: 15px;
+  margin: 6px 0 2px 0;
+  padding: 2px 8px;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+.ticketDiscount {
+  background: #ffd700;
+  color: #333;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  display: block;
+  margin: 4px auto 0 auto;
+  width: max-content;
+  font-weight: bold;
+}
+
+.buyBtn {
+  background: linear-gradient(135deg, #e41e3f, #c00e2f);
+  color: white;
+  border: none;
+  padding: 16px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  width: 100%;
+  margin-top: 15px;
+  transition: all 0.3s;
+  box-shadow: 0 4px 10px rgba(228, 30, 63, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.buyBtn:hover {
+  background: linear-gradient(135deg, #c00e2f, #a80f2d);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(228, 30, 63, 0.4);
+}
+
+.buyBtn:active {
+  transform: translateY(1px);
+}
+
+/* Tabs */
+.tabsContainer {
+  max-width: 900px;
+  width: 100%;
+  margin: 20px auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.tabsHeader {
+  display: flex;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 15px 0;
+  cursor: pointer;
+  font-weight: 600;
+  color: #666;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.tab.active {
+  color: #e41e3f;
+}
+
+.tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #e41e3f;
+}
+
+.tabsContent {
+  padding: 20px;
+}
+
+.tabContent {
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sectionTitle {
+  font-size: 22px;
+  color: #1a2a6c;
+  margin-bottom: 20px;
+  text-align: center;
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.sectionTitle::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(to right, #e41e3f, #fdbb2d);
+  border-radius: 2px;
+}
+
+/* Buyers List */
+.buyersList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.buyerItem {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background: #f8f9ff;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.buyerAvatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 15px;
+  border: 2px solid #e0e7ff;
+}
+
+.buyerDetails {
+  flex: 1;
+}
+
+.buyerName {
+  font-weight: 600;
+  color: #333;
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+
+.buyerInfo {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: #666;
+  gap: 8px;
+}
+
+.ticketCount {
+  background: #e41e3f;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.buyerTime {
+  margin-left: auto;
+  color: #999;
+  font-size: 12px;
+}
+
+/* My Tickets */
+.noTickets {
+  text-align: center;
+  padding: 30px;
+  color: #666;
+}
+
+.noTicketsIcon {
+  color: #e0e7ff;
+  margin-bottom: 15px;
+}
+
+.noTickets h3 {
+  margin: 10px 0;
+  color: #333;
+}
+
+.myTicketsList {
+  display: grid;
+  gap: 10px;
+}
+
+.myTicketItem {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  background: #f8f9ff;
+  border-radius: 10px;
+  gap: 10px;
+}
+
+/* Load More */
+.loadMoreContainer {
+  text-align: center;
+  margin-top: 20px;
+  padding: 20px 0 10px;
+}
+
+.loadMoreBtn {
+  background: linear-gradient(135deg, #1a2a6c, #2a52be);
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(26, 42, 108, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loadMoreBtn:hover {
+  background: linear-gradient(135deg, #2a52be, #3a6ae1);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(26, 42, 108, 0.4);
+}
+
+/* Winners Section */
+.winnersSection {
+  max-width: 900px;
+  width: 100%;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  padding: 20px;
+  margin: 20px auto 0;
+}
+
+.winnersGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.winnerCard {
+  background: #f8f8f8;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.winnerCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+.winnerImage {
+  height: 120px;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+.winnerDetails {
+  padding: 15px;
+}
+
+.winnerPrize {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a2a6c;
+  margin-bottom: 10px;
+}
+
+.winnerInfo {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.winnerAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+  border: 2px solid #e41e3f;
+}
+
+.winnerName {
+  font-weight: 600;
+  color: #333;
+  font-size: 15px;
+}
+
+.winnerBadge {
+  background: #e41e3f;
+  color: white;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+.winnerStats {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+.statItem {
+  text-align: center;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.statValue {
+  font-weight: 700;
+  font-size: 14px;
+  color: #e41e3f;
+}
+
+/* Payment Modal */
+.paymentModal {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modalContent {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 450px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  animation: modalAppear 0.4s ease-out;
+}
+
+@keyframes modalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.closeModal {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 28px;
+  cursor: pointer;
+  color: #777;
+  transition: all 0.3s ease;
+}
+
+.closeModal:hover {
+  color: #e41e3f;
+  transform: scale(1.1);
+}
+
+.modalTitle {
+  font-size: 22px;
+  margin-bottom: 10px;
+  color: #1a2a6c;
+}
+
+.modalSubtitle {
+  color: #666;
+  margin-bottom: 25px;
+  font-size: 16px;
+}
+
+.modalPrice {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 25px;
+}
+
+.modalPrice span {
+  color: #e41e3f;
+}
+
+.paymentOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.paymentBtn {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  color: #333;
+}
+
+.paymentBtn:hover {
+  border-color: #1a2a6c;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.paymentBtn.selected {
+  border-color: #1a2a6c;
+  background: #f0f8ff;
+  box-shadow: 0 5px 15px rgba(26, 42, 108, 0.15);
+}
+
+.paymentIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  font-size: 20px;
+  color: white;
+}
+
+.walletIcon {
+  background: linear-gradient(135deg, #1a2a6c, #2a52be);
+}
+
+.paypalIcon {
+  background: linear-gradient(135deg, #003087, #009cde);
+}
+
+.stripeIcon {
+  background: linear-gradient(135deg, #5433ff, #20bdff);
+}
+
+.checkIcon {
+  margin-left: auto;
+  color: #2ecc71;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.paymentBtn.selected .checkIcon {
+  opacity: 1;
+}
+
+/* FAQ Section */
+.faqsSection {
+  padding: 60px 20px;
+  margin-top: 60px;
+}
+
+.faqsContainer {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  padding: 50px 40px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.faqsTitle {
+  font-size: 32px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.faqsTitle span {
+  text-decoration: underline;
+  text-decoration-color: #ff6b9d;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+.faqItem {
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 15px;
+}
+
+.faqItem:last-child {
+  border-bottom: none;
+}
+
+.faqQuestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+
+.faqQuestion:hover {
+  color: #1a2a6c;
+}
+
+.faqQuestionText {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2196f3;
+  flex: 1;
+  padding-right: 15px;
+}
+
+.faqIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ff6b9d;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.faqItem.active .faqIcon {
+  transform: rotate(45deg);
+  background: #e41e3f;
+}
+
+.faqAnswer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+  color: #666;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.faqItem.active .faqAnswer {
+  max-height: 300px;
+  padding-bottom: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ticketContainer,
+  .tabsContainer,
+  .winnersSection {
+    max-width: 600px;
+  }
+
+  .backButtonContainer {
+    max-width: 600px;
+  }
+
+  .winnersGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .ticketGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .countdownBox {
+    min-width: 35px;
+  }
+
+  .countdownValue {
+    font-size: 16px;
+  }
+
+  .drawInfo {
+    flex-direction: column;
+  }
+
+  .prizeTitle {
+    font-size: 20px;
+  }
+
+  .winnersGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .backButton {
+    font-size: 14px;
+    padding: 10px 18px;
+  }
+
+  .backButton span {
+    display: none;
+  }
+
+  .backButtonContainer {
+    padding: 0 10px;
+  }
+
+  .ticketContainer,
+  .tabsContainer,
+  .winnersSection {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+}

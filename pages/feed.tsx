@@ -8,6 +8,7 @@ import { CreatorCarousel } from "../components/CreatorCarousel";
 import { FeaturedRaffles } from "../components/FeaturedRaffles";
 import { PostCard } from "../components/PostCard";
 import { Button } from "../components/Button";
+import { AuthGuard } from "../components/AuthGuard";
 import { useAuth } from "../helpers/useAuth";
 import { FeedDataService, SupabasePost, SupabaseProfile } from "../helpers/supabaseDataServices";
 import { RealtimeService } from "../helpers/realtimeService";
@@ -178,6 +179,14 @@ export default function FeedPage() {
   const transformPostForCard = (post: SupabasePost) => {
     const profile = post.profiles;
     
+    // Debug media URLs
+    console.log('Transforming post:', {
+      id: post.id,
+      media_urls: post.media_urls,
+      media_types: post.media_types,
+      hasProfile: !!profile
+    });
+    
     // Determine content type based on premium status and pay-per-post price
     let contentType: "free" | "subscription" | "pay-per-post" = "free";
     if (post.is_premium) {
@@ -226,7 +235,7 @@ export default function FeedPage() {
   }
 
   return (
-    <>
+    <AuthGuard>
       <Head>
         <title>Feed - Tip</title>
         <meta name="description" content="Discover amazing content from creators around the world." />
@@ -374,6 +383,6 @@ export default function FeedPage() {
           )}
         </section>
       </div>
-    </>
+    </AuthGuard>
   );
 }

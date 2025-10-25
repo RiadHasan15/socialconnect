@@ -265,18 +265,7 @@ export class MessagingService {
     try {
       const { data, error } = await supabase
         .from('conversations')
-        .select(`
-          *,
-          last_message:messages!conversations_last_message_id_fkey (
-            *,
-            sender:profiles!messages_sender_id_fkey (
-              id,
-              username,
-              display_name,
-              avatar_url
-            )
-          )
-        `)
+        .select('*')
         .or(`participant1_id.eq.${userId},participant2_id.eq.${userId}`)
         .order('updated_at', { ascending: false });
 
@@ -285,7 +274,7 @@ export class MessagingService {
         throw error;
       }
 
-      // Get other participant info and unread counts
+      // Get other participant info, last message, and unread counts
       const conversationsWithDetails = await Promise.all(
         (data || []).map(async (conv) => {
           const otherParticipantId = conv.participant1_id === userId 
@@ -298,6 +287,25 @@ export class MessagingService {
             .select('id, username, display_name, avatar_url')
             .eq('id', otherParticipantId)
             .single();
+
+          // Get last message if last_message_id exists
+          let lastMessage: any = null;
+          if (conv.last_message_id) {
+            const { data: lastMsg } = await supabase
+              .from('messages')
+              .select(`
+                *,
+                sender:profiles!messages_sender_id_fkey (
+                  id,
+                  username,
+                  display_name,
+                  avatar_url
+                )
+              `)
+              .eq('id', conv.last_message_id)
+              .single();
+            lastMessage = lastMsg;
+          }
 
           // Get unread count - messages that don't have read status for this user
           const { data: unreadMessages } = await supabase
@@ -322,6 +330,7 @@ export class MessagingService {
           return {
             ...conv,
             other_participant: otherParticipant,
+            last_message: lastMessage,
             unread_count: unreadCount || 0
           };
         })
@@ -421,6 +430,24 @@ export class MessagingService {
    */
   static async getSpamMessages(userId: string): Promise<Message[]> {
     try {
+      // First get conversations where user is a participant
+      const { data: userConversations, error: convError } = await supabase
+        .from('conversations')
+        .select('id')
+        .or(`participant1_id.eq.${userId},participant2_id.eq.${userId}`);
+
+      if (convError) {
+        console.error('Error fetching user conversations:', convError);
+        throw convError;
+      }
+
+      if (!userConversations || userConversations.length === 0) {
+        return [];
+      }
+
+      const conversationIds = userConversations.map(conv => conv.id);
+
+      // Now get spam messages from those conversations
       const { data, error } = await supabase
         .from('messages')
         .select(`
@@ -430,15 +457,10 @@ export class MessagingService {
             username,
             display_name,
             avatar_url
-          ),
-          conversation:conversations!messages_conversation_id_fkey (
-            id,
-            participant1_id,
-            participant2_id
           )
         `)
         .eq('is_spam', true)
-        .or(`conversation.participant1_id.eq.${userId},conversation.participant2_id.eq.${userId}`)
+        .in('conversation_id', conversationIds)
         .order('created_at', { ascending: false });
 
       if (error) {
