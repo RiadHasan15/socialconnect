@@ -73,7 +73,8 @@ export async function processAndUploadImage(
   const opts = { ...DEFAULT_OPTIONS, ...options };
   
   // Dynamic import for server-side only
-  const sharp = (await import('sharp')).default;
+  const sharpModule = await import('sharp');
+  const sharp = sharpModule.default || sharpModule;
 
   // Get original metadata
   const metadata = await sharp(buffer).metadata();
