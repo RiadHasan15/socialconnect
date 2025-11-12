@@ -70,8 +70,12 @@ export const AppLayout = ({ children, className = "" }: AppLayoutProps) => {
   // Define navigation items based on authentication status
   const getNavItems = () => {
     if (!user) {
-      // When not logged in, only show Premium tab
+      // When not logged in, show public navigation items
       return [
+        { icon: <Compass size={20} />, label: "Explore", path: "/explore" },
+        { icon: <Trophy size={20} />, label: "Rate My Fit", path: "/rate-my-fit" },
+        { icon: <Coins size={20} />, label: "Shop", path: "/shop" },
+        { icon: <Gift size={20} />, label: "Raffles", path: "/raffles" },
         { icon: <Crown size={20} />, label: "Premium", path: "/premium" }
       ];
     }
