@@ -23,10 +23,40 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth() as any;
-  const { signIn, signInWithGoogle, error: authError, isLoading: authLoading, user, isAuthReady } = auth || {};
+  
+  // Handle case where auth context might not be available
+  if (!auth) {
+    console.error('[LOGIN] Auth context not available');
+    return (
+      <div style={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center', 
+        minHeight: '100vh',
+        flexDirection: 'column',
+        gap: '1rem'
+      }}>
+        <p>Error: Authentication system not initialized. Please refresh the page.</p>
+      </div>
+    );
+  }
+  
+  const { signIn, signInWithGoogle, error: authError, isLoading: authLoading, user, isAuthReady } = auth;
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [forceShow, setForceShow] = useState(false);
+
+  // Fallback timeout - show page after 3 seconds even if auth isn't ready
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!isAuthReady) {
+        console.warn('[LOGIN] Auth not ready after 3s, showing page anyway');
+        setForceShow(true);
+      }
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [isAuthReady]);
 
   // Redirect authenticated users to /feed
   React.useEffect(() => {
@@ -83,9 +113,38 @@ export default function LoginPage() {
     }
   };
 
-  if (!isAuthReady) {
-    // Optionally, show a loading spinner here
-    return null;
+  if (!isAuthReady && !forceShow) {
+    // Show loading state while auth initializes
+    return (
+      <>
+        <Head>
+          <title>Login - Tip</title>
+          <meta name="description" content="Sign in to your Tip account" />
+        </Head>
+        <div className={styles.container}>
+          <div className={styles.background}>
+            <div className={styles.blob1}></div>
+            <div className={styles.blob2}></div>
+            <div className={styles.blob3}></div>
+          </div>
+          <div className={styles.content}>
+            <div className={styles.loginCard}>
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                minHeight: '400px',
+                flexDirection: 'column',
+                gap: '1rem'
+              }}>
+                <Sparkles className={styles.logoIcon} style={{ animation: 'sparkle 2s ease-in-out infinite' }} />
+                <p style={{ color: 'var(--muted-foreground)' }}>Loading...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
   }
 
   // ...existing code for the login form and page...
